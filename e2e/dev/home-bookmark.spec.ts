@@ -80,7 +80,7 @@ test('继续阅读卡带 3px 琥珀竖线与衬线原句，底部速览本篇最
     return { width: style.width, background: style.backgroundColor }
   })
   expect(bookmark.width).toBe('3px')
-  expect(bookmark.background).toBe('rgb(143, 90, 26)')
+  expect(bookmark.background).toBe('rgb(149, 86, 18)')
 
   const sentence = card.locator('.home-sentence')
   await expect(sentence).toHaveText('Employers approach hiring differently.')

@@ -83,7 +83,7 @@ test('导航 / 选择器 / Toast / 钉住竖线的运行时样式符合 token', 
   }, threadId)
   await expect(page.locator('.assistant-text[data-answer-id] p')).toContainText('alpha')
 
-  // 140ms 不在 token 的 150–260ms 里：收起侧栏的文字/计数/悬停提示都用 150ms 悬停档。
+  // #86 统一动效节奏：收起侧栏的文字/计数/悬停提示用 170ms 快速档 (--dur-fast)。
   await page.locator('.nav-collapse').click()
   await expect(page.locator('.globals')).toHaveClass(/is-collapsed/)
   const durations = await page.evaluate(() => {
@@ -102,9 +102,9 @@ test('导航 / 选择器 / Toast / 钉住竖线的运行时样式符合 token', 
       tipRadius: getComputedStyle(document.querySelector('.nav-tip')!).borderRadius
     }
   })
-  expect(durations.label[0]).toContain('0.15s')
-  expect(durations.count[0]).toContain('0.15s')
-  expect(durations.tip[0]).toContain('0.15s')
+  expect(durations.label[0]).toContain('0.17s')
+  expect(durations.count[0]).toContain('0.17s')
+  expect(durations.tip[0]).toContain('0.17s')
   expect(`${durations.label[0]}${durations.count[0]}${durations.tip[0]}`).not.toContain('0.14s')
   expect(durations.kbd).toBe('12px')
   expect(durations.collapseRadius).toBe('8px')

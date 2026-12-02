@@ -12,10 +12,10 @@ import type {
   GlobalEntryResult,
   SearchShortcuts
 } from '../../../shared/global-search'
-import type { LibraryArticle } from '../../../shared/library'
-import type { HomeEntryChip } from '../../../shared/library'
+import type { LibraryArticle, HomeEntryChip } from '../../../shared/library'
 import { loadSearchShortcuts, searchEverything } from '../api'
 import { focusablesIn, trapTabTarget } from '../components/focus-trap'
+import { SymmetricOverlay } from '../components/motion/SymmetricOverlay'
 import { ENTRY_SEARCH_MATCH_LABELS } from '../entries/format'
 import { failureText } from '../errors'
 import { navigate } from '../navigate'
@@ -29,18 +29,48 @@ const ERROR_FALLBACK = '搜索没有完成，再试一次。'
 const IDLE_TEXT = '输入关键词，同时搜词条名、原句、学习内容与文章正文。'
 
 /**
- * 全局搜索覆盖层。它只挂在当前页面上方，不改变地址、不重挂载底页：
- * 关闭（Esc / 点外部）只是收起自己，底页的对象、草稿、筛选与滚动都不动。
- * 只有点结果时才真正导航，并把这次搜索的查询与来源记下来，供阅读页返回「搜索结果」。
+ * 全局搜索覆盖层：挂在 SymmetricOverlay 对称进退场容器里，不改变地址、不重挂载底页。
+ * Esc / 点外部收起时播放对称退场，并把焦点还给打开它的控件。
  */
 export function GlobalSearch({
+  open,
   initialQuery,
   onClose,
   onChooseResult
 }: {
+  open: boolean
   initialQuery: string
   onClose: () => void
-  /** 点结果是一次显式目标定位；同 hash 时也靠它让底页重新执行 focus。 */
+  onChooseResult: () => void
+}) {
+  return (
+    <SymmetricOverlay
+      open={open}
+      variant="scrim"
+      className="global-search"
+      exitDurationMs={220}
+      role="presentation"
+      onPointerDown={(event) => event.stopPropagation()}
+    >
+      <GlobalSearchContent
+        open={open}
+        initialQuery={initialQuery}
+        onClose={onClose}
+        onChooseResult={onChooseResult}
+      />
+    </SymmetricOverlay>
+  )
+}
+
+function GlobalSearchContent({
+  open,
+  initialQuery,
+  onClose,
+  onChooseResult
+}: {
+  open: boolean
+  initialQuery: string
+  onClose: () => void
   onChooseResult: () => void
 }) {
   const [machine, dispatch] = useReducer(searchReducer, INITIAL_SEARCH_MACHINE, (base) =>
@@ -53,22 +83,59 @@ export function GlobalSearch({
   const inputRef = useRef<HTMLInputElement>(null)
   const panelRef = useRef<HTMLElement>(null)
   const restoreFocus = useRef<HTMLElement | null>(null)
+  const wasOpen = useRef(false)
+  const closingForNavigation = useRef(false)
 
-  // 打开就把焦点放进输入框；关闭时还给打开它的按钮，且不把底页滚回顶部。
+  const restoreTriggerFocus = (): void => {
+    const target = restoreFocus.current
+    restoreFocus.current = null
+    if (target !== null && target.isConnected) target.focus({ preventScroll: true })
+  }
+
+  const beginNavigation = (): void => {
+    closingForNavigation.current = true
+    onChooseResult()
+    onClose()
+  }
+
+  // 打开（含退场途中被重新打开）时重置输入状态、记录来源焦点并聚焦搜索框；
+  // 非导航收起时立刻把焦点还给打开它的入口。
   useLayoutEffect(() => {
-    restoreFocus.current =
-      document.activeElement instanceof HTMLElement ? document.activeElement : null
-    inputRef.current?.focus({ preventScroll: true })
+    if (open && !wasOpen.current) {
+      closingForNavigation.current = false
+      if (!(document.activeElement && panelRef.current?.contains(document.activeElement))) {
+        restoreFocus.current =
+          document.activeElement instanceof HTMLElement ? document.activeElement : null
+      }
+      setInput(initialQuery)
+      dispatch(
+        initialQuery.trim() === ''
+          ? { type: 'closed' }
+          : { type: 'query-changed', query: initialQuery }
+      )
+      inputRef.current?.focus({ preventScroll: true })
+    } else if (!open && wasOpen.current) {
+      if (!closingForNavigation.current) {
+        restoreTriggerFocus()
+      } else {
+        restoreFocus.current = null
+      }
+    }
+    wasOpen.current = open
+  }, [open, initialQuery])
+
+  // 组件最终卸载兜底归还焦点（如异常关闭）。
+  useEffect(() => {
     return () => {
-      const target = restoreFocus.current
-      restoreFocus.current = null
-      if (target !== null && target.isConnected) target.focus({ preventScroll: true })
+      if (!closingForNavigation.current) {
+        restoreTriggerFocus()
+      }
     }
   }, [])
 
-  // Esc 在捕获阶段只关搜索：preventDefault + stopPropagation，不让阅读页退出、
-  // 对话停止生成或取消编辑；输入法组合态里的 Esc 交给输入法。
+  // Esc 在捕获阶段只关搜索：退场期间不再拦 Esc，交给底层页面。
   useEffect(() => {
+    if (!open) return
     const onKeyDown = (event: KeyboardEvent): void => {
       if (event.key !== 'Escape' || event.isComposing) return
       event.preventDefault()
@@ -78,27 +145,28 @@ export function GlobalSearch({
     }
     window.addEventListener('keydown', onKeyDown, true)
     return () => window.removeEventListener('keydown', onKeyDown, true)
-  }, [onClose])
+  }, [open, onClose])
 
-  // 空态的最近文章 / 最近词条只读一次：打开搜索时若还没输入，就摆出来。
+  // 每次打开读一次最近文章 / 最近词条快捷项。
   useEffect(() => {
+    if (!open) return
     let active = true
     loadSearchShortcuts().then(
       (value) => {
         if (active) setShortcuts(value)
       },
       () => {
-        // 读不到最近项时仍能正常输入搜索，不把覆盖层卡在错误态。
         if (active) setShortcuts(null)
       }
     )
     return () => {
       active = false
     }
-  }, [])
+  }, [open])
 
   // 查询进入加载态才发请求；快速改词、清空或关闭后，旧回复靠代次丢弃。
   useEffect(() => {
+    if (!open) return
     const state = machine.state
     if (state.status !== 'loading') return
     let active = true
@@ -121,14 +189,13 @@ export function GlobalSearch({
     return () => {
       active = false
     }
-  }, [machine.state, machine.requestId])
+  }, [open, machine.state, machine.requestId])
 
   const state = machine.state
 
   function chooseEntry(result: GlobalEntryResult): void {
     rememberSearchSession({ query: state.query, originHash: currentLocationHash() })
-    onChooseResult()
-    onClose()
+    beginNavigation()
     const hit = result.hit
     if (hit.match === 'sentence') {
       navigate('entries', { entryId: hit.entryId, entrySentenceId: hit.entrySentenceId })
@@ -143,8 +210,7 @@ export function GlobalSearch({
 
   function chooseArticle(result: GlobalArticleResult): void {
     rememberSearchSession({ query: state.query, originHash: currentLocationHash() })
-    onChooseResult()
-    onClose()
+    beginNavigation()
     navigate('reading', {
       articleId: result.article.id,
       readingFrom: 'search',
@@ -158,23 +224,19 @@ export function GlobalSearch({
     })
   }
 
-  /** 空态最近文章：直接进阅读；返回时重新打开空的搜索面板，而不是旧查询。 */
   function chooseRecentArticle(article: LibraryArticle): void {
     clearSearchSession()
-    onChooseResult()
-    onClose()
+    beginNavigation()
     navigate('reading', { articleId: article.id, readingFrom: 'search' })
   }
 
   function chooseRecentEntry(entry: HomeEntryChip): void {
-    onChooseResult()
-    onClose()
+    beginNavigation()
     navigate('entries', { entryId: entry.id })
   }
 
   function choosePage(route: (typeof NAV_ITEMS)[number]['route']): void {
-    onChooseResult()
-    onClose()
+    beginNavigation()
     navigate(route)
   }
 
@@ -196,15 +258,17 @@ export function GlobalSearch({
   }
 
   return (
-    <div
-      className="global-search"
-      role="presentation"
-      onPointerDown={(event) => event.stopPropagation()}
-    >
-      <div className="global-search-backdrop" aria-hidden="true" onClick={onClose} />
+    <>
+      <div
+        className="global-search-backdrop"
+        aria-hidden="true"
+        onClick={() => {
+          if (open) onClose()
+        }}
+      />
       <section
         ref={panelRef}
-        className="global-search-panel"
+        className="global-search-panel motion-scrim-box"
         role="dialog"
         aria-modal="true"
         aria-label="全局搜索"
@@ -402,11 +466,10 @@ export function GlobalSearch({
           ) : null}
         </div>
       </section>
-    </div>
+    </>
   )
 }
 
-/** 结果的一组：标题带计数，空组也给一句明确的话，不整组消失。 */
 function ResultGroup({
   title,
   count,

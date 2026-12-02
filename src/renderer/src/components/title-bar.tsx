@@ -1,20 +1,16 @@
-import type { Route } from '../routes'
-import { navLabel } from '../navigation'
-import { BrandMark } from './brand-mark'
+import type { TitleBarSurface } from '../../../shared/theme'
 
 /**
- * 融合式原生覆盖标题栏在渲染层的顶栏：34px 高、整条可拖动窗口。
- * 右上角约 138px 留给原生最小化 / 最大化 / 关闭按钮，所以这里不放控件，
- * 只用 CSS padding-right 让开；页面里的按钮都在顶栏下方，不会盖住系统按钮。
+ * 顶部纯底盘拖动条：32px 高、无文字、无底线，与左侧全局栏共同组成连续 L 型底盘；
+ * 右上角留出原生最小化 / 最大化 / 关闭控制区（≥ 138px），不放任何交互控件。
  */
-export function TitleBar({ route }: { route: Route }) {
+export function TitleBar({ surface = 'chassis' }: { surface?: TitleBarSurface }) {
   return (
-    <header className="titlebar" data-titlebar="true">
-      <span className="titlebar-brand">
-        <BrandMark />
-        <span>拾词</span>
-      </span>
-      <span className="titlebar-crumb">/ {navLabel(route)}</span>
-    </header>
+    <header
+      className="titlebar"
+      data-titlebar="true"
+      data-surface={surface}
+      aria-hidden="true"
+    />
   )
 }

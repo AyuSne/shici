@@ -1,12 +1,23 @@
 import { app, BrowserWindow, nativeTheme } from 'electron'
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
-import {
-  titleBarOverlayFor,
-  THEME_PAPER,
-  type TitleBarOverlay
-} from '../shared/theme'
-import { resolveTheme, type Theme, type ThemePreference } from '../shared/types'
+import type { TitleBarSurface } from '../shared/theme'
+import type { Theme, ThemePreference } from '../shared/types'
+import type { SetTitleBarSurfaceResult } from '../shared/ui-preferences'
+import { createWindowOverlaySync } from './window-overlay'
+
+const overlaySync = createWindowOverlaySync({
+  platform: process.platform,
+  setThemeSource(preference) {
+    nativeTheme.themeSource = preference
+  },
+  shouldUseDarkColors() {
+    return nativeTheme.shouldUseDarkColors
+  },
+  getWindows() {
+    return BrowserWindow.getAllWindows()
+  }
+})
 
 /**
  * 开发态窗口宿主仍是通用 electron.exe，需显式指到随产物复制的 icon.ico；
@@ -25,29 +36,19 @@ function resolveWindowIcon(): string | undefined {
  * 跟随系统时 Windows 改了深浅，调用方用 nativeTheme 的 updated 事件再调一次。
  */
 export function applyThemePreference(preference: ThemePreference): Theme {
-  nativeTheme.themeSource = preference
-  const theme = resolveTheme(preference, nativeTheme.shouldUseDarkColors)
-  for (const window of BrowserWindow.getAllWindows()) {
-    window.setBackgroundColor(THEME_PAPER[theme])
-    applyTitleBarOverlay(window, titleBarOverlayFor(theme))
-  }
-  return theme
+  return overlaySync.applyTheme(preference)
 }
 
 /**
- * 右上角窗口控制区与暖纸 / 深墨 token 保持一致。覆盖标题栏只在 Windows / Linux
- * 生效；macOS 由系统交通灯接管，不调用这个接口，免得平台差异把启动弄挂。
+ * 同步原生覆盖标题栏的视觉表面（常规 L 型底盘 vs 专注模式纸面画布），纯内存不落库。
  */
-function applyTitleBarOverlay(window: BrowserWindow, overlay: TitleBarOverlay): void {
-  if (process.platform === 'darwin') {
-    return
-  }
-  window.setTitleBarOverlay(overlay)
+export function setTitleBarSurface(surface: TitleBarSurface): SetTitleBarSurfaceResult {
+  return overlaySync.setSurface(surface)
 }
 
 export function createMainWindow(themePreference: ThemePreference): BrowserWindow {
   // 先让 Electron 按偏好解析系统配色，窗口底色与界面首帧才一致。
-  const theme = applyThemePreference(themePreference)
+  applyThemePreference(themePreference)
 
   const icon = resolveWindowIcon()
   const window = new BrowserWindow({
@@ -59,13 +60,13 @@ export function createMainWindow(themePreference: ThemePreference): BrowserWindo
     minHeight: 640,
     show: false,
     title: '拾词',
-    // 融合式原生标题栏：渲染层画 34px 顶栏并留出右上角控制区，颜色随主题实时更新。
+    // 融合式原生标题栏：渲染层顶部 32px 纯底盘拖动条，颜色随主题与表面实时更新。
     titleBarStyle: 'hidden',
     ...(process.platform === 'darwin'
       ? {}
-      : { titleBarOverlay: titleBarOverlayFor(theme) }),
+      : { titleBarOverlay: overlaySync.currentOverlay() }),
     ...(icon === undefined ? {} : { icon }),
-    backgroundColor: THEME_PAPER[theme],
+    backgroundColor: overlaySync.currentBackdrop(),
     webPreferences: {
       preload: join(__dirname, '../preload/index.js'),
       contextIsolation: true,

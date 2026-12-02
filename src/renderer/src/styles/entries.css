@@ -430,7 +430,7 @@
   margin-bottom: 4px;
   padding-bottom: 6px;
   border-bottom: 1px solid var(--rule);
-  font-family: var(--font-serif);
+  font-family: var(--font-ui);
   font-size: 14px;
   font-weight: 600;
   line-height: 20px;
@@ -789,7 +789,7 @@
 
 .entries-rail-title {
   margin-top: 12px;
-  font-family: var(--font-serif);
+  font-family: var(--font-ui);
   font-size: 16px;
   font-weight: 600;
   line-height: 24px;
@@ -819,6 +819,7 @@
   border-radius: 999px;
   background: var(--panel);
   color: var(--ink-2);
+  font-family: var(--font-serif);
   font-size: 12px;
   line-height: 16px;
   transition:
@@ -896,7 +897,7 @@
 .entry-note-body h3,
 .entry-note-body h4 {
   margin: 0 0 6px;
-  font-family: var(--font-serif);
+  font-family: var(--font-ui);
   font-size: 14px;
   font-weight: 600;
   line-height: 20px;

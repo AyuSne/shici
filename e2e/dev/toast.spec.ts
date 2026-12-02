@@ -88,6 +88,7 @@ test('Toast 在标题栏下方顶部安全区，不遮挡对话输入框与底�
 
   const toast = page.locator('.toast')
   await expect(toast).toHaveAttribute('role', 'status')
+  await expect(toast).toHaveAttribute('data-motion-state', 'open')
   const geometry = await page.evaluate(() => {
     const boxOf = (selector: string) => {
       const element = document.querySelector(selector)
@@ -204,12 +205,28 @@ test('浅色与深色下 Toast 文字与撤销按钮都达到 4.5:1', async ({
 test('减少动态效果时 Toast 不播放入场与倒计时动画', async ({ launch, userDataDirectory }) => {
   seedUnfiledPin(userDataDirectory)
   const { page } = await launch({ env: { CORPUS_DIRECTORY: corpusDirectory } })
-  await page.emulateMedia({ reducedMotion: 'reduce' })
   await discardOnePin(page)
-  const animations = await page.locator('.toast').evaluate((element) => ({
-    toast: getComputedStyle(element).animationName,
-    progress: getComputedStyle(element.querySelector('.toast-progress')!).animationName
-  }))
+  const normalToast = page.locator('.toast')
+  await expect(normalToast).toHaveAttribute('data-motion-state', 'open')
+  const normalDuration = await normalToast.evaluate(
+    (element) => Number.parseFloat(getComputedStyle(element).transitionDuration)
+  )
+  expect(normalDuration).toBeGreaterThan(0)
+  await normalToast.getByRole('button', { name: '撤销' }).click()
+  await expect(normalToast).toHaveCount(0)
+
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.locator('.pin-card').first().getByRole('button', { name: '丢弃' }).click()
+  await expect(page.locator('.toast')).toContainText('已丢弃')
+  const animations = await page.locator('.toast').evaluate((element) => {
+    const style = getComputedStyle(element)
+    return {
+      toast: style.animationName,
+      transition: style.transitionDuration,
+      progress: getComputedStyle(element.querySelector('.toast-progress')!).animationName
+    }
+  })
   expect(animations.toast).toBe('none')
+  expect(animations.transition).toBe('0s')
   expect(animations.progress).toBe('none')
 })

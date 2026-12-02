@@ -310,7 +310,7 @@
 
 .article-words-empty-title {
   color: var(--ink);
-  font-family: var(--font-serif);
+  font-family: var(--font-ui);
   font-size: 20px;
   font-weight: 600;
   line-height: 28px;

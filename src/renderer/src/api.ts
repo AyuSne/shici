@@ -86,8 +86,10 @@ import type {
 } from '../../shared/settings'
 import type {
   SaveSidebarPreferenceResult,
+  SetTitleBarSurfaceResult,
   UiPreferences
 } from '../../shared/ui-preferences'
+import type { TitleBarSurface } from '../../shared/theme'
 import type {
   ActivateProviderRequest,
   ActivateProviderResult,
@@ -181,6 +183,11 @@ export function saveSidebarPreference(
   collapsed: boolean
 ): Promise<SaveSidebarPreferenceResult> {
   return invoke('ui:sidebar', { collapsed })
+}
+
+/** 同步原生 titleBarOverlay 表面（底盘 vs 画布），纯内存信号、不触发计数重查。 */
+export function setTitleBarSurface(surface: TitleBarSurface): Promise<SetTitleBarSurfaceResult> {
+  return invoke('ui:titlebar-surface', { surface })
 }
 
 /**

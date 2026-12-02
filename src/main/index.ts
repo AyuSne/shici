@@ -128,7 +128,7 @@ import {
 } from './settings/providers'
 import { saveThemePreference } from './settings/theme'
 import { readUiPreferences, saveSidebarPreference } from './settings/ui-preferences'
-import { applyThemePreference, createMainWindow } from './window'
+import { applyThemePreference, createMainWindow, setTitleBarSurface } from './window'
 
 const DATABASE_FILE = 'english-learning.db'
 /** 构建时把 docs/corpus 的 JSON 复制到主进程产物旁边。 */
@@ -257,6 +257,7 @@ function start(): void {
     // 界面偏好与主题一样只落 setting 表；侧栏折叠随整库备份 / 恢复一起走。
     'ui:preferences': () => readUiPreferences(opened),
     'ui:sidebar': (payload) => saveSidebarPreference(opened, payload),
+    'ui:titlebar-surface': (payload) => setTitleBarSurface(payload?.surface),
     // 左栏计数独立一条轻查询：首屏不跟它互相等，写成功后由渲染层发失效信号重查。
     'counts:summary': () => readNavCounts(opened),
     'home:summary': () => readHomeSummary(opened),

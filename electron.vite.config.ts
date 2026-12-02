@@ -102,6 +102,24 @@ function iconAssets(): Plugin {
   }
 }
 
+/**
+ * Source Serif 4（OFL 1.1）许可全文随渲染产物放进 out/renderer/assets，随 app.asar 分发。
+ */
+function fontLicenseAsset(): Plugin {
+  return {
+    name: 'app-font-license-asset',
+    writeBundle() {
+      const source = resolve(
+        process.cwd(),
+        'src/renderer/src/assets/fonts/LICENSE-SOURCE-SERIF-4.md'
+      )
+      const target = resolve(process.cwd(), 'out/renderer/assets')
+      mkdirSync(target, { recursive: true })
+      cpSync(source, join(target, 'LICENSE-SOURCE-SERIF-4.md'))
+    }
+  }
+}
+
 export default defineConfig({
   main: {
     plugins: [externalizeDepsPlugin(), corpusAssets(), dictionaryAssets(), iconAssets()],
@@ -119,6 +137,6 @@ export default defineConfig({
     plugins: [externalizeDepsPlugin()]
   },
   renderer: {
-    plugins: [react(), contentSecurityPolicy()]
+    plugins: [react(), contentSecurityPolicy(), fontLicenseAsset()]
   }
 })

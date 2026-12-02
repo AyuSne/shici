@@ -1,67 +1,77 @@
-# 界面 token 表
+# 界面 token 表（最佳融合版）
 
-更新日期：2026-11-17。实现直接照抄本表；数值的一手依据见 [阅读界面的第一手依据](./research/reading-ui-primary-sources.md)，本表只给结论。
+更新日期：2026-12-02。实现直接照抄本表；视觉与交互基准为 `docs/prototypes/shici-final-blend-prototype.html`（`5da89e2`），并按 WCAG ≥ 4.5:1 校准。
 
 ## 1. 颜色
 
-对比度是对着同列的底色实测的（WCAG 公式，不四舍五入）。正文与 12px 以上的文字一律 ≥4.5:1。
+对比度是对着同列的底色实测的（WCAG 公式，不四舍五入）。所有承载信息的文字与 12px 以上文本一律 ≥ 4.5:1。
+
+### 三层表面色阶与墨色
 
 | 语义 | 浅色 | 深色 | 用途 |
 | --- | --- | --- | --- |
-| `--paper` | `#FBFAF3` | `#1A1A1E` | 页面底 |
-| `--panel` | `#FFFEF9` | `#22221F` | 卡片、输入框、弹层 |
-| `--sunken` | `#F8F5EC` | `#141416` | 侧栏、抽屉、条目底 |
-| `--ink` | `#1A1A17`（16.67） | `#E8E4DA`（13.67） | 正文与标题 |
-| `--ink-2` | `#6E6A5E`（5.16） | `#A8A29A`（6.86） | 次级文字、出处行、提示 |
-| `--ink-3` | `#A9A399` | `#6E6A62` | 禁用态、占位符；**不承载信息** |
-| `--amber` | `#8F5A1A`（5.51） | `#D9A441`（7.71） | 已收集、钉住、强调 |
-| `--amber-underline` | `#8A6A28`（4.81） | `#C9A15A`（7.21） | 已收集的虚线下划线 |
-| `--blue` | `#2F5FA8`（6.04） | `#7FA7E8`（7.10） | 稍后看 |
-| `--bed-select` | `#F2E4BE` | `#4A3B1E` | 本次选中（上面写 `--ink`：13.8 / 11.4） |
-| `--bed-pin` | `#FBF2DC` | `#332A15` | 钉住标签、钉板新卡 |
+| `--bg-chassis` | `#EBE7E0` | `#0F0F11` | 顶部 32px 纯底盘拖动条、左侧全局栏（L 型底盘） |
+| `--bg-canvas` | `#FAF9F5` | `#17171A` | 四圆角（14px）内嵌工作画布底 |
+| `--bg-elevated` | `#FFFFFF` | `#202024` | 卡片、输入框、侧栏选中白底胶囊 |
+| `--bg-subtle` | `#F2EFE9` | `#1C1C20` | 次级衬底、分段底座、摘录底 |
+| `--bg-popover` | `rgba(255, 255, 253, 0.96)` | `rgba(34, 34, 39, 0.96)` | 高不透明浮卡、自绘下拉、抽屉、搜索弹层 |
+| `--ink` | `#1B1A17` | `#EEEAE1` | 正文与标题（在画布上 16.52 / 14.90） |
+| `--ink-2` | `#635F56` | `#A39E95` | 次级文字、出处行、计数、提示（在底盘与画布上均 ≥ 5.16:1） |
+| `--ink-3` | `#969186` | `#6D6961` | 禁用态、占位符；**严禁承载信息** |
+| `--accent` | `#955612` | `#E2AA4E` | 已收集、钉住、强调（在底盘/画布/浮起面板上均 ≥ 4.71:1） |
+| `--blue` | `#2A5CA5` | `#7FA9EC` | 稍后看（≥ 5.37:1） |
+| `--danger` | `#B83D27` | `#E6826B` | 丢弃、停止、错误标题（≥ 4.56:1） |
+| `--success` | `#21734C` | `#5AC490` | 在线/离线点、连接已验证（≥ 4.71:1） |
+
+### 兼容语义别名（页面迁移期间共用）
+
+| 语义 | 浅色 | 深色 | 对应/用途 |
+| --- | --- | --- | --- |
+| `--paper` | `#FAF9F5` | `#17171A` | 等同 `--bg-canvas` |
+| `--panel` | `#FFFFFF` | `#202024` | 等同 `--bg-elevated` |
+| `--sunken` | `#F2EFE9` | `#1C1C20` | 等同 `--bg-subtle` |
+| `--amber` | `#955612` | `#E2AA4E` | 等同 `--accent` |
+| `--amber-underline` | `#8A6A28` | `#C9A15A` | 已收集的虚线下划线（4.78 / 7.44） |
+| `--bed-select` | `#F2E4BE` | `#4A3B1E` | 本次选中（上写 `--ink`：13.77 / 9.04） |
+| `--bed-pin` | `#FBF2DC` | `#332A15` | 钉住标签、钉板卡（上写 `--accent`：5.21 / 6.81） |
 | `--line-pin` | `#E3D3AE` | `#5A4A2A` | 钉住卡片描边 |
-| `--danger` | `#B4432A`（5.31） | `#E08A72`（7.0） | 丢弃、停止、错误标题 |
-| `--danger-bed` | `#FDF4EE` | `#2E1F1A` | 错误块底 |
-| `--rule` | `#E6E0D0` | `#33322D` | 分隔线、边框 |
-| `--hover` | `#F3EEE1` | `#2A2A26` | 悬停底 |
+| `--danger-bed` | `#FDF4EE` | `#2E1F1A` | 错误块底（上写 `--danger`：5.18 / 5.85） |
+| `--rule` | `#E6E0D0` | `#33322D` | 分隔线与兼容边框 |
+| `--hover` | `#F3EEE1` | `#2A2A26` | 兼容悬停底 |
 
 规则：
 
 - 琥珀只做强调与小面积文字，**不做大段正文色**；要更亮就换 `--ink`，不要调琥珀。
-- 提示类小字一律 `--ink-2`。原型里出现过的 `#9A9384` 只有 2.92:1，作废。
-- 词状态三色固定：已收集 `--amber` + 下划线 `--amber-underline`、稍后看 `--blue`、本次选中 `--bed-select`；不再加第四色。
-- 深色不用纯黑，`--paper` 用 `#1A1A1E`。
+- 提示、计数、脚注、副标题一律使用 `--ink-2`（严禁使用 `--ink-3` 承载信息）。
+- 词状态三色固定：已收集 `--accent` + 下划线 `--amber-underline`、稍后看 `--blue`、本次选中 `--bed-select`。
+- 深色不用纯黑，`--bg-chassis` 用 `#0F0F11`，`--bg-canvas` 用 `#17171A`。
 
 ```css
-:root{
-  --paper:#FBFAF3; --panel:#FFFEF9; --sunken:#F8F5EC;
-  --ink:#1A1A17; --ink-2:#6E6A5E; --ink-3:#A9A399;
-  --amber:#8F5A1A; --amber-underline:#8A6A28; --blue:#2F5FA8;
-  --bed-select:#F2E4BE; --bed-pin:#FBF2DC; --line-pin:#E3D3AE;
-  --danger:#B4432A; --danger-bed:#FDF4EE;
-  --rule:#E6E0D0; --hover:#F3EEE1;
+:root {
+  --bg-chassis: #EBE7E0;  --bg-canvas: #FAF9F5;  --bg-elevated: #FFFFFF;  --bg-subtle: #F2EFE9;
+  --ink: #1B1A17;         --ink-2: #635F56;      --ink-3: #969186;
+  --accent: #955612;      --blue: #2A5CA5;       --danger: #B83D27;       --success: #21734C;
+  --bg-popover: rgba(255, 255, 253, 0.96);
 }
-[data-theme="dark"]{
-  --paper:#1A1A1E; --panel:#22221F; --sunken:#141416;
-  --ink:#E8E4DA; --ink-2:#A8A29A; --ink-3:#6E6A62;
-  --amber:#D9A441; --amber-underline:#C9A15A; --blue:#7FA7E8;
-  --bed-select:#4A3B1E; --bed-pin:#332A15; --line-pin:#5A4A2A;
-  --danger:#E08A72; --danger-bed:#2E1F1A;
-  --rule:#33322D; --hover:#2A2A26;
+[data-theme="dark"] {
+  --bg-chassis: #0F0F11;  --bg-canvas: #17171A;  --bg-elevated: #202024;  --bg-subtle: #1C1C20;
+  --ink: #EEEAE1;         --ink-2: #A39E95;      --ink-3: #6D6961;
+  --accent: #E2AA4E;      --blue: #7FA9EC;       --danger: #E6826B;       --success: #5AC490;
+  --bg-popover: rgba(34, 34, 39, 0.96);
 }
 ```
 
-## 2. 字体
+## 2. 字体与随包许可
 
 | 场景 | 字体栈 |
 | --- | --- |
-| 阅读正文（英文） | `"Source Serif 4", Sitka, Georgia, "Songti SC", serif` |
-| 界面 | `"Segoe UI Variable", "Segoe UI", "Microsoft YaHei UI", system-ui, sans-serif` |
+| 英文阅读正文、英文词头、英文原句（`--font-serif`） | `"Source Serif 4", Georgia, "Microsoft YaHei UI", sans-serif` |
+| 界面、中文标题与全部 UI 控件（`--font-ui`） | `"Inter", "Segoe UI Variable", "Segoe UI", "Microsoft YaHei UI", system-ui, -apple-system, sans-serif` |
+| 等宽代码 / ID（`--font-mono`） | `"Cascadia Code", "JetBrains Mono", ui-monospace, Consolas, monospace` |
 
-- Source Serif 4（OFL、可变）随包分发，不依赖系统；不写 `"Sitka Text"`（20px 已超出它的 9.5–13.5pt 光学区间）。
-- 中文界面文字用 Microsoft YaHei UI，最小 12px。
-- 标题、词条名、篇名可用衬线（`serif` 栈）；按钮、标签、正文之外的界面文字一律无衬线。
-- 正文不加字距；大写小标签 `letter-spacing:.06em`。
+- `Source Serif 4`（Adobe，SIL Open Font License 1.1）随包离线内置 `latin` 与 `latin-ext` 可变 `.woff2`（常规 `400..700` 与斜体 `400..600`）于 `src/renderer/src/assets/fonts/`，许可全文随包放在 `LICENSE-SOURCE-SERIF-4.md`，不联网请求、不依赖系统预装。
+- 中文标题、中文界面与全部 UI 控件严格统一无衬线（`--font-ui`），彻底消除 Windows 老宋体（SimSun）混排；中文最小 12px。
+- 英文回退栈避免尾部裸写 `serif`，防止混排中文字符在 Windows 回退到宋体。
 
 ## 3. 字号与行高
 
@@ -86,30 +96,16 @@
 | title | 20 / 28 | 页内标题 |
 | display | 23 / 32 | 页面主标题 |
 
-## 4. 间距
+## 4. 间距、圆角与阴影
 
-4 / 8 / 12 / 16 / 24 / 32 / 48。
+- 间距：4 / 8 / 12 / 16 / 24 / 32 / 48。
+- 圆角：小控件 `8px`（`--r-sm`）、卡片/输入 `12px`（`--r-md`）、内嵌工作画布与弹层/抽屉 `14px`（`--r-lg`）、胶囊 `999px`。
+- 阴影：`--shadow-xs`、`--shadow-sm`、`--shadow-canvas`、`--shadow-md`、`--shadow-lg` + `--highlight-top` 顶边微高光；优先以三层表面色阶与轻投影区分空间，减少满屏 1px 边框。
 
-角色固定值：页面左右 32；卡片内 12–16；列表项间距 8；区块之间 24；对话消息之间 22–26；输入框内 10–14。
+## 5. 外壳、布局与状态
 
-## 5. 圆角与阴影
-
-| 用途 | 圆角 |
-| --- | --- |
-| 小标签、角标 | 4 |
-| 按钮、输入、下拉 | 8 |
-| 卡片、卡片内块 | 10 |
-| 气泡、弹层、抽屉 | 14 |
-| 胶囊（chip、开关） | 999 |
-
-| 层级 | 阴影 |
-| --- | --- |
-| 浮起（抽屉、浮钮） | `0 6px 20px rgba(60,48,30,.06)` |
-| 弹层（钉住弹层、确认框） | `0 20px 50px rgba(40,32,20,.18)` |
-
-深色下阴影改为 `rgba(0,0,0,.45)` 与 `rgba(0,0,0,.6)`，靠 `--panel` 提亮区分层级。
-
-## 6. 布局
+- 顶部拖动条高度 `--titlebar-height: 32px`（无文字、无底线），主进程 `titleBarOverlay` 高度对齐 `32px`，背景按解析后主题与表面（`'chassis'` 底盘色 vs `'canvas'` 纸面画布色）实时同步。
+- 左侧全局栏：展开 `222px`，收起 `58px` 图标轨，外围 L 型底盘配合右/下 `8px` 衬距托起 `14px` 圆角内嵌工作画布。
 
 | 场景 | 尺寸 |
 | --- | --- |
@@ -122,16 +118,14 @@
 
 断点：<1100px 管理页收成两栏（右栏改抽屉）；<1000px 阅读页的页边注改为行内展开；<900px 线程栏改抽屉。
 
-## 7. 状态
+- 悬停：优先使用 `--bg-hover` / `--hover`，轻微提升对比或加深描边。
+- 焦点：`outline: 2px solid var(--accent); outline-offset: 2px`，不用默认蓝框。
+- 禁用：`color: var(--ink-3)`，不加透明度，避免对比度二次衰减。
+- 深色下所有 `<img>` 不加滤镜，图标使用 `currentColor`。
 
-- 悬停：底 `--hover`，边框加深一档（`--rule` → `#CFC5AF`）。
-- 焦点：`outline:2px solid var(--amber); outline-offset:2px`，不用默认蓝框。
-- 选中（文字选区）：浏览器默认即可，不自定义。
-- 禁用：`color:var(--ink-3)`，不加透明度，避免对比度二次衰减。
-- 深色下所有 `<img>` 不加滤镜，图标用 `currentColor`。
+## 6. 动效规范
 
-## 8. 动效
-
-- 悬停、聚焦 150ms `ease-out`；toast 180ms 淡入；抽屉 180ms 位移不超过 8px。
-- 不做缩放、不做弹跳、不做视差。
-- 尊重 `prefers-reduced-motion: reduce`：全部改为 0ms。
+- 两条统一曲线：`--ease-fluid: cubic-bezier(0.22, 1, 0.36, 1)`、`--ease-spring: cubic-bezier(0.24, 1.14, 0.36, 1)`。
+- 四档统一节奏：`--dur-micro: 120ms`、`--dur-fast: 170ms`、`--dur-normal: 240ms`、`--dur-smooth: 320ms`。
+- 6 个统一原语：`SlidingIndicator`（FLIP 共享元素滑块）、`SymmetricOverlay`（挂载/退场对称浮层）、`SlideDrawer`（纯 `transform + opacity` 可打断右侧抽屉）、`SmoothCurtain`（`grid-template-rows: 0fr ↔ 1fr` 平滑拉帘）、`StatefulButton`（按压微缩 `0.975` 与原地加载/对勾反馈）、`SymmetricToast`（顶部居中对称进退场 + 5 秒倒计时与撤销）。
+- 严格遵守 `@media (prefers-reduced-motion: reduce)` 全站动效归零（含 JS 退场延时）。

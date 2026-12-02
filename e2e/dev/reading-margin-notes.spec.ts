@@ -81,7 +81,7 @@ test.describe('宽屏页边眉批', () => {
     }))
     // 设备像素比会把 3px 折成 2.4px 这类值；只断言它确实是一条可见的琥珀竖线。
     expect(border.width).toBeGreaterThan(2)
-    expect(border.color).toBe('rgb(143, 90, 26)')
+    expect(border.color).toBe('rgb(149, 86, 18)')
 
     // 正文列仍是 620，眉批只占页边。
     const paragraph = page.locator('.reading-paragraph').first()

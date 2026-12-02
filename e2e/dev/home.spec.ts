@@ -10,6 +10,10 @@ test.describe('应用骨架', () => {
   test('首次启动显示全局栏六项与「先读一篇」空态', async ({ launch }) => {
     const { page } = await launch()
 
+    await expect(page.locator('.titlebar')).toHaveText('')
+    await expect(page.locator('.globals .brand')).toContainText('拾词')
+    await expect(page.locator('.globals .brand .brand-mark')).toBeVisible()
+
     const navigation = page.getByRole('navigation', { name: '全局导航' })
     await expect(navigation).toBeVisible()
     // 六个按钮的可访问名称保持原标签；计数是独立元素，不并进按钮文本。

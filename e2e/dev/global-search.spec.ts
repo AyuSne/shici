@@ -1019,7 +1019,20 @@ test('焦点与输入法：Tab 不跑出覆盖层，组合态的 Esc 不关闭�
     )
   })
   await expect(searchDialog(page)).toBeVisible()
+  const overlay = page.locator('.global-search')
+  await expect(overlay).toHaveAttribute('data-motion-state', 'open')
+  expect(
+    await overlay.evaluate((el) => Number.parseFloat(getComputedStyle(el).transitionDuration))
+  ).toBeGreaterThan(0)
 
+  await page.keyboard.press('Escape')
+  await expect(searchDialog(page)).toHaveCount(0)
+
+  // 减少动态效果时对称进退场归零且立即关闭。
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await openSearch(page)
+  await expect(overlay).toHaveAttribute('data-motion-state', 'open')
+  expect(await overlay.evaluate((el) => getComputedStyle(el).transitionDuration)).toBe('0s')
   await page.keyboard.press('Escape')
   await expect(searchDialog(page)).toHaveCount(0)
 })

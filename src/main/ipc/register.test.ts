@@ -295,6 +295,11 @@ function uiHandlers() {
     'ui:sidebar': (payload: { collapsed: boolean }) => ({
       saved: true,
       collapsed: payload.collapsed
+    }),
+    'ui:titlebar-surface': (payload: { surface: 'chassis' | 'canvas' }) => ({
+      applied: true,
+      surface: payload.surface,
+      theme: 'light' as const
     })
   }
 }
@@ -420,9 +425,14 @@ describe('registerIpcHandlers', () => {
     ).toEqual([])
   })
 
-  it('界面偏好读写进入契约，启动值带侧栏折叠状态', () => {
+  it('界面偏好读写与标题栏表面同步进入契约，启动值带侧栏折叠状态', () => {
     expect(IPC_CHANNELS).toEqual(
-      expect.arrayContaining(['ui:preferences', 'ui:sidebar', 'search:shortcuts'])
+      expect.arrayContaining([
+        'ui:preferences',
+        'ui:sidebar',
+        'ui:titlebar-surface',
+        'search:shortcuts'
+      ])
     )
     expect(bootstrap.sidebarCollapsed).toBe(false)
   })

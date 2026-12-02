@@ -197,7 +197,7 @@
 }
 
 .pin-dialog-title {
-  font-family: var(--font-serif);
+  font-family: var(--font-ui);
   font-size: 16px;
   font-weight: 600;
   line-height: 24px;
@@ -532,18 +532,6 @@
   color: var(--ink-2);
   font-size: 12px;
   line-height: 16px;
-}
-
-/* ---------- 撤销提示 ---------- */
-
-.toast-undo {
-  margin-left: 12px;
-  color: var(--paper);
-  font-size: 12px;
-  font-weight: 600;
-  line-height: 16px;
-  text-decoration: underline;
-  text-underline-offset: 2px;
 }
 
 /* ---------- 学习内容来源行 ---------- */

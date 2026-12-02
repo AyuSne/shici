@@ -230,7 +230,7 @@ for (const theme of ['light', 'dark'] as const) {
         // 900：覆盖层降级，但有明确关闭按钮，且不盖住顶栏与原生窗口控制区。
         expect(layout.scrollPaddingRight).toBe('0px')
         expect(Number.parseFloat(layout.drawerWidth)).toBeLessThanOrEqual(360)
-        expect(layout.drawer.top).toBeGreaterThanOrEqual(34)
+        expect(layout.drawer.top).toBeGreaterThanOrEqual(32)
       }
 
       await expectReadableText(page, [

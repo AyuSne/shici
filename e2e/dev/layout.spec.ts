@@ -151,7 +151,7 @@ async function walkPages(handle: AppHandle, breakpoint: number): Promise<void> {
   await expect(page.getByRole('heading', { name: '先读一篇' })).toBeVisible()
   await expectNoHorizontalOverflow(page)
   const globalBar = await page.locator('.globals').boundingBox()
-  expect(Math.round(globalBar?.width ?? 0)).toBe(224)
+  expect(Math.round(globalBar?.width ?? 0)).toBe(222)
   await expectInsideViewport(page, '.home-actions .button-primary')
 
   // 文章库：管理页在 1100 以下收成两栏（详情落到列表下面），不横向溢出。

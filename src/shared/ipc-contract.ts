@@ -156,6 +156,8 @@ import type { AppBootstrap } from './types'
 import type {
   SaveSidebarPreferenceRequest,
   SaveSidebarPreferenceResult,
+  SetTitleBarSurfaceRequest,
+  SetTitleBarSurfaceResult,
   UiPreferences
 } from './ui-preferences'
 
@@ -170,6 +172,11 @@ export interface IpcContract {
   'ui:sidebar': {
     payload: SaveSidebarPreferenceRequest
     result: SaveSidebarPreferenceResult
+  }
+  /** 同步原生 titleBarOverlay 表面（底盘 vs 画布），纯内存不落库。 */
+  'ui:titlebar-surface': {
+    payload: SetTitleBarSurfaceRequest
+    result: SetTitleBarSurfaceResult
   }
   'counts:summary': { payload: undefined; result: NavCounts }
   'home:summary': { payload: undefined; result: HomeSummary }
@@ -399,6 +406,7 @@ const CHANNEL_TABLE: Record<IpcChannel, true> = {
   'app:bootstrap': true,
   'ui:preferences': true,
   'ui:sidebar': true,
+  'ui:titlebar-surface': true,
   'counts:summary': true,
   'home:summary': true,
   'library:list': true,

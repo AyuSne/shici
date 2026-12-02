@@ -46,7 +46,7 @@
 
 .reading-bar-title {
   overflow: hidden;
-  font-family: var(--font-serif);
+  font-family: var(--font-ui);
   font-size: 16px;
   font-weight: 600;
   line-height: 24px;
@@ -836,7 +836,7 @@
 
 .reading-empty-title {
   margin-bottom: 8px;
-  font-family: var(--font-serif);
+  font-family: var(--font-ui);
   font-size: 23px;
   font-weight: 600;
   line-height: 32px;
@@ -1000,7 +1000,7 @@
 
 .reading-drawer-title {
   color: var(--ink);
-  font-family: var(--font-serif);
+  font-family: var(--font-ui);
   font-size: 16px;
   font-weight: 600;
   line-height: 24px;
@@ -1163,7 +1163,7 @@
 
 .reading-drawer-empty-title {
   color: var(--ink);
-  font-family: var(--font-serif);
+  font-family: var(--font-ui);
   font-size: 16px;
   font-weight: 600;
   line-height: 24px;

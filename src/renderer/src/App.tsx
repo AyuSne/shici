@@ -164,29 +164,31 @@ export function App() {
   // 「本篇选词」是同一篇文章下的只读子视图，同样不显示全局栏。
   return (
     <div className="app-shell">
-      <TitleBar route={view.route} />
+      <TitleBar surface="chassis" />
 
       {view.route === 'reading' ? (
         <div className="app-stage" data-shell-stage="reading">
-          {view.readingWords ? (
-            <ArticleWordsPage
-              articleId={view.articleId}
-              readingFrom={view.readingFrom}
-              wordsFrom={view.readingWordsFrom}
-            />
-          ) : (
-            <ReadingPage
-              articleId={view.articleId}
-              entrySentenceId={view.entrySentenceId}
-              reselect={view.reselect}
-              readingFrom={view.readingFrom}
-              searchParagraphId={view.searchParagraphId}
-              searchSentenceOrdinal={view.searchSentenceOrdinal}
-              searchQuery={view.searchQuery}
-              focusRevision={focusRevision}
-              onOpenSearch={openSearch}
-            />
-          )}
+          <div className="app-canvas">
+            {view.readingWords ? (
+              <ArticleWordsPage
+                articleId={view.articleId}
+                readingFrom={view.readingFrom}
+                wordsFrom={view.readingWordsFrom}
+              />
+            ) : (
+              <ReadingPage
+                articleId={view.articleId}
+                entrySentenceId={view.entrySentenceId}
+                reselect={view.reselect}
+                readingFrom={view.readingFrom}
+                searchParagraphId={view.searchParagraphId}
+                searchSentenceOrdinal={view.searchSentenceOrdinal}
+                searchQuery={view.searchQuery}
+                focusRevision={focusRevision}
+                onOpenSearch={openSearch}
+              />
+            )}
+          </div>
         </div>
       ) : (
         <div className={sidebarCollapsed ? 'app is-sidebar-collapsed' : 'app'}>
@@ -196,42 +198,43 @@ export function App() {
             onToggleCollapsed={toggleSidebar}
             onOpenSearch={() => openSearch()}
           />
-          <main className={mainClass}>
-            {view.route === 'home' ? (
-              <HomePage />
-            ) : view.route === 'entries' ? (
-              <EntriesPage
-                entryId={view.entryId}
-                entrySentenceId={view.entrySentenceId}
-                noteId={view.noteId}
-                focusRevision={focusRevision}
-              />
-            ) : view.route === 'chat' ? (
-              <ChatPage
-                threadId={view.threadId}
-                pinId={view.pinId}
-                fromEntryId={view.fromEntryId}
-              />
-            ) : view.route === 'library' ? (
-              <LibraryPage
-                articleId={view.articleId}
-                corpusImport={corpusImport ?? bootstrap.corpusImport}
-                onReimport={setCorpusImport}
-              />
-            ) : (
-              <SettingsPage />
-            )}
-          </main>
+          <div className="app-canvas">
+            <main className={mainClass}>
+              {view.route === 'home' ? (
+                <HomePage />
+              ) : view.route === 'entries' ? (
+                <EntriesPage
+                  entryId={view.entryId}
+                  entrySentenceId={view.entrySentenceId}
+                  noteId={view.noteId}
+                  focusRevision={focusRevision}
+                />
+              ) : view.route === 'chat' ? (
+                <ChatPage
+                  threadId={view.threadId}
+                  pinId={view.pinId}
+                  fromEntryId={view.fromEntryId}
+                />
+              ) : view.route === 'library' ? (
+                <LibraryPage
+                  articleId={view.articleId}
+                  corpusImport={corpusImport ?? bootstrap.corpusImport}
+                  onReimport={setCorpusImport}
+                />
+              ) : (
+                <SettingsPage />
+              )}
+            </main>
+          </div>
         </div>
       )}
 
-      {searchOpen ? (
-        <GlobalSearch
-          initialQuery={searchQuery}
-          onClose={closeSearch}
-          onChooseResult={requestTargetFocus}
-        />
-      ) : null}
+      <GlobalSearch
+        open={searchOpen}
+        initialQuery={searchQuery}
+        onClose={closeSearch}
+        onChooseResult={requestTargetFocus}
+      />
       <ToastHost />
     </div>
   )

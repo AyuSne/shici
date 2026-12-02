@@ -5,7 +5,8 @@ import {
   loadEntryList,
   loadNavCounts,
   saveGeneratedArticle,
-  searchEverything
+  searchEverything,
+  setTitleBarSurface
 } from './api'
 import {
   resetNavCountsInvalidationForTest,
@@ -89,6 +90,17 @@ describe('api 写成功边界', () => {
       articles: []
     })
     expect(invoke).toHaveBeenCalledWith('search:global', { query: 'hiring' })
+    expect(notified).not.toHaveBeenCalled()
+  })
+
+  it('同步标题栏表面是纯视觉信号，不触发计数失效', async () => {
+    invoke.mockResolvedValueOnce({ applied: true, surface: 'canvas', theme: 'light' })
+    await expect(setTitleBarSurface('canvas')).resolves.toEqual({
+      applied: true,
+      surface: 'canvas',
+      theme: 'light'
+    })
+    expect(invoke).toHaveBeenCalledWith('ui:titlebar-surface', { surface: 'canvas' })
     expect(notified).not.toHaveBeenCalled()
   })
 })

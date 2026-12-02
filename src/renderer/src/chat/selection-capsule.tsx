@@ -20,10 +20,10 @@ const CAPSULE_GAP = 8
 const FALLBACK_HEIGHT = 30
 
 function titlebarSafeTop(): number {
-  if (typeof window === 'undefined') return 42
+  if (typeof window === 'undefined') return 40
   const value = getComputedStyle(document.documentElement).getPropertyValue('--titlebar-height')
   const parsed = Number.parseFloat(value)
-  const titlebar = Number.isFinite(parsed) && parsed > 0 ? parsed : 34
+  const titlebar = Number.isFinite(parsed) && parsed > 0 ? parsed : 32
   return titlebar + CAPSULE_GAP
 }
 

@@ -77,7 +77,7 @@ test.describe('轻遮重读', () => {
       .poll(() =>
         word.locator('.reading-mask-rest').evaluate((element) => getComputedStyle(element).color)
       )
-      .toBe('rgb(143, 90, 26)')
+      .toBe('rgb(149, 86, 18)')
 
     await page.mouse.move(2, 2)
     await expect

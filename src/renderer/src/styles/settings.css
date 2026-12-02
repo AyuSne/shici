@@ -78,7 +78,7 @@
 
 .settings-section h2 {
   margin: 0 0 4px;
-  font-family: var(--font-serif);
+  font-family: var(--font-ui);
   font-size: 16px;
   font-weight: 600;
   line-height: 24px;
@@ -185,7 +185,7 @@
 }
 
 .profile-name {
-  font-family: var(--font-serif);
+  font-family: var(--font-ui);
   font-size: 14px;
   font-weight: 600;
   line-height: 20px;
@@ -628,7 +628,7 @@
 
 .custom-provider-form h3 {
   margin: 0 0 12px;
-  font-family: var(--font-serif);
+  font-family: var(--font-ui);
   font-size: 16px;
   font-weight: 600;
   line-height: 24px;
@@ -712,7 +712,7 @@
 
 .profile-form h3 {
   margin: 0 0 12px;
-  font-family: var(--font-serif);
+  font-family: var(--font-ui);
   font-size: 16px;
   font-weight: 600;
   line-height: 24px;
@@ -833,7 +833,7 @@
 
 .data-card-title {
   margin: 0 0 8px;
-  font-family: var(--font-serif);
+  font-family: var(--font-ui);
   font-size: 14px;
   font-weight: 600;
   line-height: 20px;

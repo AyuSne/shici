@@ -178,7 +178,7 @@
 }
 
 .chat-title {
-  font-family: var(--font-serif);
+  font-family: var(--font-ui);
   font-size: 23px;
   font-weight: 600;
   line-height: 32px;
@@ -231,7 +231,7 @@
 }
 
 .chat-empty-title {
-  font-family: var(--font-serif);
+  font-family: var(--font-ui);
   font-size: 23px;
   font-weight: 600;
   line-height: 32px;
@@ -291,7 +291,7 @@
 
 .assistant-text h3,
 .assistant-text h4 {
-  font-family: var(--font-serif);
+  font-family: var(--font-ui);
   font-size: 16px;
   line-height: 24px;
   font-weight: 600;

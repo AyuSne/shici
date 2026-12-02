@@ -1,6 +1,8 @@
+import { useRef } from 'react'
 import type { NavCountKey } from '../../../shared/counts'
 import { BrandMark } from './brand-mark'
 import { Icon } from './icons'
+import { SlidingIndicator } from './motion/SlidingIndicator'
 import { navigateFromGlobal } from '../navigate'
 import { NAV_ITEMS } from '../navigation'
 import { useNavCounts } from '../nav-counts/use-nav-counts'
@@ -17,9 +19,9 @@ const COUNT_TEXT: Record<NavCountKey, (value: number) => string> = {
 }
 
 /**
- * A+B 融合侧栏：同一个 DOM 在 224px 完整栏与 56px 图标轨道之间切换。
- * 收起态只隐藏文字与计数（保留节点），悬停图标浮出「页面名 + 计数」；
- * 有未归档钉住时，对话图标角上显示一颗克制的琥珀微点。
+ * 统一可折叠全局侧栏：同一个 DOM 在 222px 完整栏与 58px 图标轨之间平滑切换。
+ * 展开态由 SlidingIndicator（FLIP 共享元素白底胶囊）指示当前页；
+ * 收起态保留悬停浮标（「页面名 + 计数」）与未归档琥珀微点。
  */
 export function GlobalNav({
   route,
@@ -33,6 +35,7 @@ export function GlobalNav({
   onOpenSearch: () => void
 }) {
   const counts = useNavCounts().counts
+  const navRef = useRef<HTMLElement>(null)
   const toggleLabel = collapsed ? '展开侧栏' : '收起侧栏'
 
   return (
@@ -66,13 +69,25 @@ export function GlobalNav({
         <Icon name="search" />
         <span className="nav-label">搜索</span>
         <kbd className="nav-kbd">Ctrl K</kbd>
+        {collapsed ? (
+          <span className="nav-tip" aria-hidden="true">
+            全局搜索 · Ctrl K
+          </span>
+        ) : null}
       </button>
-      <nav className="nav" aria-label="全局导航">
+      <nav ref={navRef} className="nav" aria-label="全局导航">
+        <SlidingIndicator
+          axis="y"
+          activeKey={`${route}:${collapsed ? 'c' : 'e'}`}
+          containerRef={navRef}
+          className="nav-pill-bg"
+        />
         {NAV_ITEMS.map((item) => {
           const value = item.count === undefined || counts === null ? null : counts[item.count]
           const countText =
             item.count === undefined || value === null ? null : COUNT_TEXT[item.count](value)
           const tooltip = countText === null ? item.label : `${item.label} · ${countText}`
+          const isUnfiledAccent = item.count === 'unfiled' && value !== null && value > 0
           return (
             <button
               key={item.route}
@@ -87,11 +102,15 @@ export function GlobalNav({
               <Icon name={item.icon} />
               <span className="nav-label">{item.label}</span>
               {value === null ? null : (
-                <span className="nav-count" data-nav-count={item.count} aria-hidden="true">
+                <span
+                  className={isUnfiledAccent ? 'nav-count is-accent' : 'nav-count'}
+                  data-nav-count={item.count}
+                  aria-hidden="true"
+                >
                   {value}
                 </span>
               )}
-              {item.count === 'unfiled' && value !== null && value > 0 ? (
+              {isUnfiledAccent ? (
                 <span className="nav-dot" data-nav-dot="true" aria-hidden="true" />
               ) : null}
               {collapsed ? (
@@ -117,6 +136,7 @@ export function GlobalNav({
         })}
       </nav>
       <div className="nav-foot">
+        <span className="nav-offline-dot" aria-hidden="true" />
         <span className="nav-text">离线可用 · 模型调用按设置</span>
       </div>
     </aside>

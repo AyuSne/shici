@@ -11,8 +11,10 @@ import { databasePath } from '../fixtures/database'
 import { seedWordEntries } from '../fixtures/entries'
 
 /**
- * #80 外壳：融合标题栏、A+B 可折叠侧栏（224 ↔ 56、Ctrl+B、悬停提示、未归档琥珀点、
- * 重启持久化、阅读页全隐藏并恢复偏好），以及 prefers-reduced-motion 下 0ms。
+ * #86 外壳与 #80 A+B 折叠规范：
+ * 32px 无文字无底线纯底盘拖动条、14px 圆角悬浮画布 .app-canvas、
+ * L 型底盘连续视觉（222 ↔ 58、Ctrl+B、SlidingIndicator 共享滑块、悬停提示、未归档琥珀点、
+ * 重启持久化、阅读页全隐藏并恢复偏好）、ui:titlebar-surface 同步与 prefers-reduced-motion 下 0ms。
  * 全部走真实 Electron 窗口与真实 SQLite，不用页面内假状态。
  */
 
@@ -122,7 +124,7 @@ async function saveTheme(
 }
 
 test.describe('A+B 可折叠侧栏', () => {
-  test('按钮与 Ctrl+B 在 224 / 56 间切换，收起态悬停显示页面名与计数，重启保持', async ({
+  test('按钮与 Ctrl+B 在 222 / 58 间切换，SlidingIndicator 跟随导航，收起态悬停显示页面名与计数，重启保持', async ({
     launch,
     userDataDirectory
   }) => {
@@ -132,10 +134,20 @@ test.describe('A+B 可折叠侧栏', () => {
     const first = await launch({ env: environment() })
     const page = first.page
     await expect(nav(page)).toBeVisible()
-    await waitForWidth(page, 224)
+    await waitForWidth(page, 222)
+
+    // FLIP 白底胶囊跟随当前激活项；切换页面会移动 translateY。
+    const pill = nav(page).locator('.nav-pill-bg')
+    await expect(pill).toHaveCSS('opacity', '1')
+    const pillY = () => pill.evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).m42)
+    const homeY = await pillY()
+    await nav(page).getByRole('button', { name: '文章库', exact: true }).click()
+    await expect.poll(pillY).toBeGreaterThan(homeY + 40)
+    await nav(page).getByRole('button', { name: '首页', exact: true }).click()
+    await expect.poll(pillY).toBe(homeY)
 
     await page.getByRole('button', { name: '收起侧栏' }).click()
-    await waitForWidth(page, 56)
+    await waitForWidth(page, 58)
     // 单 DOM：只是同一个 .globals 加收起态，不换成另一棵导航树。
     await expect(page.locator('.globals')).toHaveCount(1)
     await expect(page.locator('.nav-label').first()).toBeHidden()
@@ -149,22 +161,22 @@ test.describe('A+B 可折叠侧栏', () => {
       .toBe('1')
 
     await page.keyboard.press('Control+b')
-    await waitForWidth(page, 224)
+    await waitForWidth(page, 222)
     await expect(page.locator('.nav-label').first()).toBeVisible()
 
     await page.keyboard.press('Control+b')
-    await waitForWidth(page, 56)
+    await waitForWidth(page, 58)
     await first.close()
 
     const second = await launch({ userDataDirectory, env: environment() })
-    await waitForWidth(second.page, 56)
+    await waitForWidth(second.page, 58)
     await second.page.getByRole('button', { name: '展开侧栏' }).click()
-    await waitForWidth(second.page, 224)
+    await waitForWidth(second.page, 222)
   })
 
   test('Ctrl+B 忽略输入法组合态与长按重复，不会连跳', async ({ launch }) => {
     const { page } = await launch({ env: environment() })
-    await waitForWidth(page, 224)
+    await waitForWidth(page, 222)
 
     await page.evaluate(() => {
       window.dispatchEvent(
@@ -178,7 +190,7 @@ test.describe('A+B 可折叠侧栏', () => {
       )
     })
     await page.waitForTimeout(250)
-    await waitForWidth(page, 224)
+    await waitForWidth(page, 222)
 
     await page.evaluate(() => {
       window.dispatchEvent(
@@ -192,20 +204,25 @@ test.describe('A+B 可折叠侧栏', () => {
       )
     })
     await page.waitForTimeout(250)
-    await waitForWidth(page, 224)
+    await waitForWidth(page, 222)
 
     await page.keyboard.press('Control+b')
-    await waitForWidth(page, 56)
+    await waitForWidth(page, 58)
   })
 
-  test('阅读页完全隐藏全局栏，退出后恢复用户偏好的收起态', async ({ launch, userDataDirectory }) => {
+  test('阅读页完全隐藏全局栏并保留 14px 圆角悬浮画布，退出后恢复用户偏好的收起态', async ({
+    launch,
+    userDataDirectory
+  }) => {
     seedWordEntries(userDataDirectory, corpusDirectory, {
       picks: [{ entry: article, paragraphIndex: 0, needle: 'approach' }]
     })
     const { page } = await launch({ env: environment() })
-    await waitForWidth(page, 224)
+    await waitForWidth(page, 222)
+    await expect(page.locator('.app-canvas')).toHaveCSS('border-radius', '14px')
+
     await page.getByRole('button', { name: '收起侧栏' }).click()
-    await waitForWidth(page, 56)
+    await waitForWidth(page, 58)
 
     await nav(page).getByRole('button', { name: '文章库' }).click()
     await page.locator('.library-row').first().click()
@@ -216,10 +233,11 @@ test.describe('A+B 可折叠侧栏', () => {
     await expect(page.locator('[data-reading-page="true"]')).toBeVisible()
     await expect(page.locator('.globals')).toHaveCount(0)
     await expect(page.locator('.titlebar')).toBeVisible()
+    await expect(page.locator('.app-stage .app-canvas')).toHaveCSS('border-radius', '14px')
 
     await page.keyboard.press('Escape')
     await expect(page.getByRole('heading', { name: '文章库', level: 1 })).toBeVisible()
-    await waitForWidth(page, 56)
+    await waitForWidth(page, 58)
   })
 
   test('有未归档钉住时，收起态对话图标显示琥珀微点，展开后不显示', async ({
@@ -232,15 +250,15 @@ test.describe('A+B 可折叠侧栏', () => {
     await expect(chat.locator('.nav-dot')).toBeHidden()
 
     await page.getByRole('button', { name: '收起侧栏' }).click()
-    await waitForWidth(page, 56)
+    await waitForWidth(page, 58)
     await expect(chat.locator('.nav-dot')).toBeVisible()
     const color = await chat
       .locator('.nav-dot')
       .evaluate((element) => getComputedStyle(element).backgroundColor)
-    expect(color).toBe('rgb(143, 90, 26)')
+    expect(color).toBe('rgb(149, 86, 18)')
 
     await page.getByRole('button', { name: '展开侧栏' }).click()
-    await waitForWidth(page, 224)
+    await waitForWidth(page, 222)
     await expect(chat.locator('.nav-dot')).toBeHidden()
   })
 })
@@ -270,7 +288,7 @@ test('侧栏折叠偏好随整库备份 / 恢复往返，不升 schema 版本', 
     const backupFile = join(workspace, 'shell-backup.db')
     const { page, electronApp } = await launch({ env: environment() })
     if (electronApp === null) throw new Error('需要开发版 Electron 进程')
-    await waitForWidth(page, 224)
+    await waitForWidth(page, 222)
     const schemaVersion = await page.evaluate(async () => {
       const api = (window as unknown as {
         api: { invoke(channel: string, payload?: unknown): Promise<unknown> }
@@ -281,7 +299,7 @@ test('侧栏折叠偏好随整库备份 / 恢复往返，不升 schema 版本', 
 
     // 备份时是收起态。
     await page.getByRole('button', { name: '收起侧栏' }).click()
-    await waitForWidth(page, 56)
+    await waitForWidth(page, 58)
     await stubSaveDialog(electronApp, backupFile)
     await nav(page).getByRole('button', { name: '设置' }).click()
     await page
@@ -291,9 +309,9 @@ test('侧栏折叠偏好随整库备份 / 恢复往返，不升 schema 版本', 
     await page.getByRole('button', { name: '立即备份' }).click()
     await expect(page.locator('.toast')).toContainText('已备份到 shell-backup.db')
 
-    // 备份后展开，恢复应当退回备份时的 56px。
+    // 备份后展开，恢复应当退回备份时的 58px。
     await page.getByRole('button', { name: '展开侧栏' }).click()
-    await waitForWidth(page, 224)
+    await waitForWidth(page, 222)
 
     await stubOpenDialog(electronApp, backupFile)
     await page.getByRole('button', { name: '从备份恢复…' }).click()
@@ -303,7 +321,7 @@ test('侧栏折叠偏好随整库备份 / 恢复往返，不升 schema 版本', 
     await confirm.getByRole('button', { name: '恢复', exact: true }).click()
     await reloaded
     await expect(page.getByRole('heading', { name: '设置', level: 1 })).toBeVisible()
-    await waitForWidth(page, 56)
+    await waitForWidth(page, 58)
 
     const schemaAfter = await page.evaluate(async () => {
       const api = (window as unknown as {
@@ -318,8 +336,8 @@ test('侧栏折叠偏好随整库备份 / 恢复往返，不升 schema 版本', 
   }
 })
 
-test.describe('融合标题栏与纸墨微动效', () => {
-  test('顶栏可拖动、右上角给原生控制区留位，颜色随浅色 / 深色 / 跟随系统实时更新', async ({
+test.describe('L 型立体底盘、32px 纯拖动条与统一动效', () => {
+  test('顶栏为 32px 无文字无底线纯拖动条，原生控制区与底盘/画布色彩随主题及 ui:titlebar-surface 实时同步', async ({
     launch
   }) => {
     const handle: AppHandle = await launch({ env: environment() })
@@ -328,16 +346,19 @@ test.describe('融合标题栏与纸墨微动效', () => {
 
     const titlebar = page.locator('.titlebar')
     await expect(titlebar).toBeVisible()
+    await expect(titlebar).toHaveText('')
     const geometry = await titlebar.evaluate((element) => {
       const style = getComputedStyle(element)
       const box = element.getBoundingClientRect()
       return {
         height: box.height,
+        borderBottomWidth: style.borderBottomWidth,
         appRegion: style.getPropertyValue('-webkit-app-region'),
         paddingRight: Number.parseFloat(style.paddingRight)
       }
     })
-    expect(Math.round(geometry.height)).toBe(34)
+    expect(Math.round(geometry.height)).toBe(32)
+    expect(geometry.borderBottomWidth).toBe('0px')
     expect(geometry.appRegion).toBe('drag')
     // 原生最小化 / 最大化 / 关闭在右上角约 138px；渲染层必须让开。
     expect(geometry.paddingRight).toBeGreaterThanOrEqual(138)
@@ -359,13 +380,34 @@ test.describe('融合标题栏与纸墨微动效', () => {
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
     await expect
       .poll(async () => (await overlayCalls(electronApp)).at(-1))
-      .toEqual({ color: '#1A1A1E', symbolColor: '#E8E4DA', height: 34 })
+      .toEqual({ color: '#0F0F11', symbolColor: '#EEEAE1', height: 32 })
+
+    // 零 SQLite 改动切换底盘/画布表面同步（#86 对外提供，供后续 #87 阅读融入使用）。
+    await page.evaluate(async () => {
+      const api = (window as unknown as {
+        api: { invoke(channel: string, payload?: unknown): Promise<unknown> }
+      }).api
+      await api.invoke('ui:titlebar-surface', { surface: 'canvas' })
+    })
+    await expect
+      .poll(async () => (await overlayCalls(electronApp)).at(-1))
+      .toEqual({ color: '#17171A', symbolColor: '#EEEAE1', height: 32 })
+
+    await page.evaluate(async () => {
+      const api = (window as unknown as {
+        api: { invoke(channel: string, payload?: unknown): Promise<unknown> }
+      }).api
+      await api.invoke('ui:titlebar-surface', { surface: 'chassis' })
+    })
+    await expect
+      .poll(async () => (await overlayCalls(electronApp)).at(-1))
+      .toEqual({ color: '#0F0F11', symbolColor: '#EEEAE1', height: 32 })
 
     await saveTheme(page, '浅色')
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
     await expect
       .poll(async () => (await overlayCalls(electronApp)).at(-1))
-      .toEqual({ color: '#FBFAF3', symbolColor: '#1A1A17', height: 34 })
+      .toEqual({ color: '#EBE7E0', symbolColor: '#1B1A17', height: 32 })
 
     // 跟随系统：nativeTheme 的 updated 事件真的会重新推一份颜色到真实窗口。
     await saveTheme(page, '跟随系统')
@@ -378,7 +420,7 @@ test.describe('融合标题栏与纸墨微动效', () => {
     })
     await expect
       .poll(async () => (await overlayCalls(electronApp)).at(-1))
-      .toEqual({ color: '#1A1A1E', symbolColor: '#E8E4DA', height: 34 })
+      .toEqual({ color: '#0F0F11', symbolColor: '#EEEAE1', height: 32 })
 
     await electronApp.evaluate(({ nativeTheme }) => {
       Object.defineProperty(nativeTheme, 'shouldUseDarkColors', {
@@ -389,29 +431,31 @@ test.describe('融合标题栏与纸墨微动效', () => {
     })
     await expect
       .poll(async () => (await overlayCalls(electronApp)).at(-1))
-      .toEqual({ color: '#FBFAF3', symbolColor: '#1A1A17', height: 34 })
+      .toEqual({ color: '#EBE7E0', symbolColor: '#1B1A17', height: 32 })
   })
 
-  test('侧栏收合 200ms 纸墨缓出；减少动态效果时全局归零', async ({ launch }) => {
+  test('侧栏收合 240ms 流线缓出；减少动态效果时全局归零', async ({ launch }) => {
     const { page } = await launch({ env: environment() })
-    await waitForWidth(page, 224)
+    await waitForWidth(page, 222)
     const normal = await page
       .locator('.globals')
       .evaluate((element) => getComputedStyle(element).transitionDuration)
-    expect(normal).toContain('0.2s')
+    expect(normal).toContain('0.24s')
 
     await page.emulateMedia({ reducedMotion: 'reduce' })
     const reduced = await page.evaluate(() => ({
       globals: getComputedStyle(document.querySelector('.globals')!).transitionDuration,
       button: getComputedStyle(document.querySelector('.button')!).transitionDuration,
+      pill: getComputedStyle(document.querySelector('.nav-pill-bg')!).transitionDuration,
       chat: getComputedStyle(document.querySelector('.globals')!).animationDuration
     }))
     expect(reduced.globals).toBe('0s')
     expect(reduced.button).toBe('0s')
+    expect(reduced.pill).toBe('0s')
     expect(reduced.chat).toBe('0s')
 
     // 关掉动画后仍能切换，只是不再过渡。
     await page.getByRole('button', { name: '收起侧栏' }).click()
-    await waitForWidth(page, 56)
+    await waitForWidth(page, 58)
   })
 })

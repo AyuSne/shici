@@ -1,60 +1,136 @@
 /**
- * 界面 token。数值照抄 docs/ui-tokens.md，不要在组件里另写颜色或字号。
+ * 界面 token（最佳融合版 · WCAG 校准）。
+ * 数值与 docs/ui-tokens.md 保持一致，不要在组件里另写颜色或字号。
  */
 :root {
-  --paper: #fbfaf3;
-  --panel: #fffef9;
-  --sunken: #f8f5ec;
-  --ink: #1a1a17;
-  --ink-2: #6e6a5e;
-  --ink-3: #a9a399;
-  --amber: #8f5a1a;
+  /* 三层表面色阶：底盘 / 画布 / 浮起面板 */
+  --bg-chassis: #ebe7e0;
+  --bg-canvas: #faf9f5;
+  --bg-elevated: #ffffff;
+  --bg-subtle: #f2efe9;
+  --bg-hover: rgba(26, 25, 22, 0.048);
+  --bg-popover: rgba(255, 255, 253, 0.96);
+
+  /* 墨色与状态色（承载信息文字均 >= 4.5:1；--ink-3 仅限占位符与禁用态） */
+  --ink: #1b1a17;
+  --ink-2: #635f56;
+  --ink-3: #969186;
+  --accent: #955612;
+  --accent-soft: rgba(149, 86, 18, 0.11);
+  --accent-line: rgba(149, 86, 18, 0.3);
+  --accent-underline: rgba(149, 86, 18, 0.54);
+  --blue: #2a5ca5;
+  --danger: #b83d27;
+  --success: #21734c;
+
+  /* 边线、顶边高光与投影 */
+  --hair: rgba(26, 25, 22, 0.075);
+  --hair-soft: rgba(26, 25, 22, 0.115);
+  --highlight-top: inset 0 1px 0 rgba(255, 255, 255, 0.88);
+  --shadow-xs: 0 1px 2px rgba(28, 23, 16, 0.04), 0 0 0 1px var(--hair);
+  --shadow-sm:
+    0 3px 10px -2px rgba(28, 23, 16, 0.055),
+    0 1px 2px rgba(28, 23, 16, 0.035),
+    0 0 0 1px var(--hair);
+  --shadow-canvas:
+    0 4px 20px -4px rgba(28, 23, 16, 0.065),
+    0 0 0 1px rgba(26, 25, 22, 0.07);
+  --shadow-md:
+    0 12px 32px -8px rgba(28, 23, 16, 0.12),
+    0 3px 10px -2px rgba(28, 23, 16, 0.05),
+    0 0 0 1px var(--hair-soft);
+  --shadow-lg:
+    0 24px 56px -12px rgba(22, 18, 12, 0.2),
+    0 6px 18px -4px rgba(22, 18, 12, 0.08),
+    0 0 0 1px var(--hair-soft);
+
+  /* 圆角档位 */
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 14px;
+
+  /* 既有语义别名（各页面平滑迁移期间共用同一色阶） */
+  --paper: #faf9f5;
+  --panel: #ffffff;
+  --sunken: #f2efe9;
+  --amber: #955612;
   --amber-underline: #8a6a28;
-  --blue: #2f5fa8;
   --bed-select: #f2e4be;
   --bed-pin: #fbf2dc;
   --line-pin: #e3d3ae;
-  --danger: #b4432a;
   --danger-bed: #fdf4ee;
   --rule: #e6e0d0;
   --hover: #f3eee1;
-  --shadow-dialog: 0 20px 50px rgba(40, 32, 20, .18);
-  /* 悬停时边框加深一档：浅色下即 token 表里的 #CFC5AF。 */
+  --shadow-dialog: var(--shadow-lg);
   --rule-hover: color-mix(in srgb, var(--rule) 87%, var(--ink));
 
-  --font-ui: "Segoe UI Variable", "Segoe UI", "Microsoft YaHei UI", system-ui, sans-serif;
-  --font-serif: "Source Serif 4", Sitka, Georgia, "Songti SC", serif;
+  /* 字族：界面与中文严格无衬线；Source Serif 4 仅用于英文正文、词头与原句 */
+  --font-ui:
+    'Inter', 'Segoe UI Variable', 'Segoe UI', 'Microsoft YaHei UI', system-ui, -apple-system,
+    sans-serif;
+  --font-serif: 'Source Serif 4', Georgia, 'Microsoft YaHei UI', sans-serif;
+  --font-mono: 'Cascadia Code', 'JetBrains Mono', ui-monospace, Consolas, monospace;
 
-  /* 纸墨微动效：起手干脆、落点轻缓；零弹跳、零缩放，reduced-motion 下全部归零。 */
-  --ease-paper: cubic-bezier(0.22, 1, 0.36, 1);
-  --motion-collapse: 200ms;
-  --motion-float: 180ms;
-  --motion-hover: 150ms;
+  /* 统一动效曲线与四档节奏；prefers-reduced-motion: reduce 下全站归零 */
+  --ease-fluid: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.24, 1.14, 0.36, 1);
+  --dur-micro: 120ms;
+  --dur-fast: 170ms;
+  --dur-normal: 240ms;
+  --dur-smooth: 320ms;
+
+  --ease-paper: var(--ease-fluid);
+  --motion-collapse: var(--dur-normal);
+  --motion-float: var(--dur-fast);
+  --motion-hover: var(--dur-fast);
   --motion-ink: 260ms;
-  /* 融合标题栏：渲染层顶栏与原生覆盖控制区共用。 */
-  --titlebar-height: 34px;
+
+  /* 顶部纯底盘拖动条与原生窗口覆盖控制区共用高度 */
+  --titlebar-height: 32px;
 
   color-scheme: light;
 }
 
-[data-theme="dark"] {
-  --paper: #1a1a1e;
-  --panel: #22221f;
-  --sunken: #141416;
-  --ink: #e8e4da;
-  --ink-2: #a8a29a;
-  --ink-3: #6e6a62;
-  --amber: #d9a441;
+[data-theme='dark'] {
+  --bg-chassis: #0f0f11;
+  --bg-canvas: #17171a;
+  --bg-elevated: #202024;
+  --bg-subtle: #1c1c20;
+  --bg-hover: rgba(246, 241, 231, 0.06);
+  --bg-popover: rgba(34, 34, 39, 0.96);
+
+  --ink: #eeeae1;
+  --ink-2: #a39e95;
+  --ink-3: #6d6961;
+  --accent: #e2aa4e;
+  --accent-soft: rgba(226, 170, 78, 0.16);
+  --accent-line: rgba(226, 170, 78, 0.38);
+  --accent-underline: rgba(226, 170, 78, 0.62);
+  --blue: #7fa9ec;
+  --danger: #e6826b;
+  --success: #5ac490;
+
+  --hair: rgba(255, 250, 240, 0.075);
+  --hair-soft: rgba(255, 250, 240, 0.12);
+  --highlight-top: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.28), 0 0 0 1px var(--hair);
+  --shadow-sm: 0 4px 14px rgba(0, 0, 0, 0.34), 0 0 0 1px var(--hair);
+  --shadow-canvas: 0 6px 24px rgba(0, 0, 0, 0.42), 0 0 0 1px rgba(255, 250, 240, 0.07);
+  --shadow-md: 0 14px 36px rgba(0, 0, 0, 0.5), 0 0 0 1px var(--hair-soft);
+  --shadow-lg: 0 28px 64px rgba(0, 0, 0, 0.68), 0 0 0 1px var(--hair-soft);
+
+  --paper: #17171a;
+  --panel: #202024;
+  --sunken: #1c1c20;
+  --amber: #e2aa4e;
   --amber-underline: #c9a15a;
-  --blue: #7fa7e8;
   --bed-select: #4a3b1e;
   --bed-pin: #332a15;
   --line-pin: #5a4a2a;
-  --danger: #e08a72;
   --danger-bed: #2e1f1a;
   --rule: #33322d;
   --hover: #2a2a26;
-  --shadow-dialog: 0 20px 50px rgba(0, 0, 0, .6);
+  --shadow-dialog: var(--shadow-lg);
 
   color-scheme: dark;
 }

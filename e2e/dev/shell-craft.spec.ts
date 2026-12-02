@@ -184,3 +184,76 @@ test('主按钮悬停与按压都有清晰反馈，不缩放不弹跳', async ({
     true
   )
 })
+
+test('随包 Source Serif 4 离线可用，英文正文用衬线且中文标题与界面保持无衬线', async ({
+  launch,
+  userDataDirectory
+}) => {
+  seedWordEntries(userDataDirectory, corpusDirectory, {
+    picks: [{ entry: article, paragraphIndex: 0, needle: 'approach' }]
+  })
+  const externalUrls: string[] = []
+  const { page } = await launch({ env: { CORPUS_DIRECTORY: corpusDirectory, DEEPSEEK_API_KEY: '' } })
+  page.on('request', (request) => {
+    const url = request.url()
+    if (/^https?:\/\//i.test(url) && !/^https?:\/\/(127\.0\.0\.1|localhost)/i.test(url)) {
+      externalUrls.push(url)
+    }
+  })
+
+  const homeFonts = await page.evaluate(() => {
+    const homeTitle = document.querySelector('.home-title')
+    const brand = document.querySelector('.globals .brand')
+    return {
+      homeTitleFont: homeTitle ? getComputedStyle(homeTitle).fontFamily : '',
+      brandFont: brand ? getComputedStyle(brand).fontFamily : ''
+    }
+  })
+
+  expect(homeFonts.homeTitleFont.toLowerCase()).not.toContain('source serif')
+  expect(homeFonts.homeTitleFont.toLowerCase()).not.toContain('simsun')
+  expect(homeFonts.brandFont.toLowerCase()).not.toContain('source serif')
+  expect(homeFonts.brandFont.toLowerCase()).not.toContain('simsun')
+
+  // 进入阅读页，验证英文正文自动触发随包 Source Serif 4（Regular + Italic）离线加载。
+  await nav(page).getByRole('button', { name: '文章库' }).click()
+  await page.locator('.library-row').first().click()
+  await page
+    .getByRole('complementary', { name: '文章详情' })
+    .getByRole('button', { name: '继续阅读' })
+    .click()
+  const readingParagraph = page.locator('.reading-paragraph').first()
+  await expect(readingParagraph).toBeVisible()
+
+  const typography = await page.evaluate(async () => {
+    await document.fonts.ready
+    const autoLoadedFaces: Array<{ style: string; weight: string }> = []
+    document.fonts.forEach((face) => {
+      if (face.family.replace(/['"]/g, '') === 'Source Serif 4' && face.status === 'loaded') {
+        autoLoadedFaces.push({ style: face.style, weight: face.weight })
+      }
+    })
+    await document.fonts.load('italic 400 16px "Source Serif 4"', 'approach')
+    const allLoadedFaces: Array<{ style: string; weight: string }> = []
+    document.fonts.forEach((face) => {
+      if (face.family.replace(/['"]/g, '') === 'Source Serif 4' && face.status === 'loaded') {
+        allLoadedFaces.push({ style: face.style, weight: face.weight })
+      }
+    })
+    const paragraph = document.querySelector('.reading-paragraph')
+    return {
+      autoLoadedCount: autoLoadedFaces.length,
+      regularReady: document.fonts.check('400 16px "Source Serif 4"', 'approach'),
+      italicReady: document.fonts.check('italic 400 16px "Source Serif 4"', 'approach'),
+      hasItalicFace: allLoadedFaces.some((face) => face.style === 'italic'),
+      readingFont: paragraph ? getComputedStyle(paragraph).fontFamily : ''
+    }
+  })
+
+  expect(externalUrls).toEqual([])
+  expect(typography.autoLoadedCount).toBeGreaterThanOrEqual(1)
+  expect(typography.regularReady).toBe(true)
+  expect(typography.italicReady).toBe(true)
+  expect(typography.hasItalicFace).toBe(true)
+  expect(typography.readingFont.toLowerCase()).toContain('source serif 4')
+})

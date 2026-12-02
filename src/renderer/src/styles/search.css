@@ -1,10 +1,5 @@
 /* ---------- 全局搜索覆盖层 ---------- */
 
-/* 全局栏里的搜索入口：与导航项同一套排版，单独留出间距。 */
-.nav-search {
-  margin-bottom: 8px;
-}
-
 /*
  * 覆盖层只盖在当前页面上方：位置固定、独立焦点，不参与底页布局，
  * 所以打开与关闭都不会重挂载底页，也不会改变它的滚动位置。
@@ -17,17 +12,18 @@
   display: flex;
   align-items: flex-start;
   justify-content: center;
-  padding: 48px 16px 24px;
+  padding: 13vh 16px 24px;
 }
 
 .global-search-backdrop {
   position: absolute;
   inset: 0;
-  background: color-mix(in srgb, var(--ink) 28%, transparent);
+  background: rgba(18, 16, 12, 0.28);
+  backdrop-filter: blur(6px);
 }
 
 [data-theme="dark"] .global-search-backdrop {
-  background: color-mix(in srgb, #000 55%, transparent);
+  background: rgba(0, 0, 0, 0.52);
 }
 
 .global-search-panel {
@@ -36,10 +32,11 @@
   width: min(640px, calc(100vw - 32px));
   max-height: min(70vh, 640px);
   flex-direction: column;
-  border: 1px solid var(--rule);
-  border-radius: 14px;
-  background: var(--panel);
-  box-shadow: var(--shadow-dialog);
+  border-radius: var(--r-lg);
+  background: var(--bg-popover);
+  backdrop-filter: blur(24px);
+  box-shadow: var(--shadow-lg), var(--highlight-top);
+  overflow: hidden;
 }
 
 .global-search-head {
@@ -180,12 +177,16 @@
 .global-search-hit-title {
   overflow: hidden;
   color: var(--ink);
-  font-family: var(--font-serif);
+  font-family: var(--font-ui);
   font-size: 15px;
   font-weight: 600;
   line-height: 22px;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.global-search-entry .global-search-hit-title {
+  font-family: var(--font-serif);
 }
 
 .global-search-hit-kind {
@@ -266,12 +267,16 @@
   min-width: 0;
   overflow: hidden;
   color: var(--ink);
-  font-family: var(--font-serif);
+  font-family: var(--font-ui);
   font-size: 14px;
   font-weight: 600;
   line-height: 20px;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.global-search-shortcut[data-shortcut='entry'] .global-search-shortcut-title {
+  font-family: var(--font-serif);
 }
 
 .global-search-shortcut-meta {

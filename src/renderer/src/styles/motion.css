@@ -1,0 +1,363 @@
+/**
+ * 6 个零新依赖统一动效原语与通用无障碍自绘下拉样式。
+ * 曲线：--ease-fluid / --ease-spring；节奏：120 / 170 / 240 / 320ms。
+ */
+
+/* ---------- 1. SlidingIndicator（FLIP 共享元素滑块） ---------- */
+
+.motion-indicator {
+  position: absolute;
+  pointer-events: none;
+  border-radius: var(--r-sm);
+  background: var(--bg-elevated);
+  box-shadow: var(--shadow-xs), var(--highlight-top);
+  transition:
+    transform var(--dur-normal) var(--ease-spring),
+    width var(--dur-normal) var(--ease-spring),
+    height var(--dur-normal) var(--ease-spring),
+    opacity var(--dur-fast) var(--ease-fluid);
+}
+
+.motion-indicator[data-axis='y'] {
+  top: 0;
+  right: 0;
+  left: 0;
+}
+
+.motion-indicator[data-axis='x'] {
+  top: 4px;
+  left: 0;
+  height: calc(100% - 8px);
+  border-radius: var(--r-sm);
+}
+
+/* ---------- 2. SymmetricOverlay（对称进退场浮层） ---------- */
+
+.motion-overlay {
+  opacity: 0;
+  transform: translateY(-6px) scale(0.97);
+  transition:
+    opacity var(--dur-fast) var(--ease-fluid),
+    transform var(--dur-normal) var(--ease-spring);
+}
+
+.motion-overlay.is-open {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.motion-overlay.is-exiting {
+  opacity: 0;
+  transform: translateY(-6px) scale(0.97);
+  pointer-events: none;
+  transition:
+    opacity var(--dur-fast) var(--ease-fluid),
+    transform var(--dur-fast) var(--ease-fluid);
+}
+
+/* 遮罩背板型浮层（如全局搜索） */
+.motion-scrim {
+  opacity: 0;
+  transition: opacity var(--dur-fast) var(--ease-fluid);
+}
+
+.motion-scrim.is-open {
+  opacity: 1;
+}
+
+.motion-scrim.is-exiting {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.motion-scrim .motion-scrim-box {
+  transform: translateY(-10px) scale(0.97);
+  transition: transform var(--dur-normal) var(--ease-spring);
+}
+
+.motion-scrim.is-open .motion-scrim-box {
+  transform: translateY(0) scale(1);
+}
+
+.motion-scrim.is-exiting .motion-scrim-box {
+  transform: translateY(-10px) scale(0.97);
+  transition: transform var(--dur-fast) var(--ease-fluid);
+}
+
+/* ---------- 3. SlideDrawer（纯 transform + opacity 可打断右侧抽屉） ---------- */
+
+.motion-drawer {
+  opacity: 0;
+  transform: translateX(28px) scale(0.985);
+  pointer-events: none;
+  transition:
+    transform var(--dur-smooth) var(--ease-fluid),
+    opacity var(--dur-fast) var(--ease-fluid);
+}
+
+.motion-drawer.is-open {
+  opacity: 1;
+  transform: translateX(0) scale(1);
+  pointer-events: auto;
+}
+
+.motion-drawer.is-exiting {
+  opacity: 0;
+  transform: translateX(28px) scale(0.985);
+  pointer-events: none;
+  transition:
+    transform var(--dur-smooth) var(--ease-fluid),
+    opacity var(--dur-smooth) var(--ease-fluid);
+}
+
+/* ---------- 4. SmoothCurtain（grid-template-rows 平滑拉帘） ---------- */
+
+.motion-curtain {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows var(--dur-normal) var(--ease-fluid),
+    opacity var(--dur-fast) var(--ease-fluid);
+}
+
+.motion-curtain.is-open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.motion-curtain-inner {
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* ---------- 5. StatefulButton（克制微缩按压 + 加载 / 对勾绘制） ---------- */
+
+.motion-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: var(--r-sm);
+  background: var(--bg-elevated);
+  color: var(--ink);
+  box-shadow: var(--shadow-xs), var(--highlight-top);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 18px;
+  white-space: nowrap;
+  user-select: none;
+  transition:
+    transform var(--dur-micro) var(--ease-fluid),
+    background var(--dur-fast) var(--ease-fluid),
+    box-shadow var(--dur-fast) var(--ease-fluid),
+    color var(--dur-fast) var(--ease-fluid);
+}
+
+.motion-btn:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--bg-elevated) 94%, var(--ink) 4%);
+  box-shadow: var(--shadow-sm), var(--highlight-top);
+}
+
+.motion-btn:active:not(:disabled) {
+  transform: scale(0.975);
+}
+
+.motion-btn:disabled {
+  color: var(--ink-3);
+  cursor: default;
+}
+
+.motion-btn-primary {
+  background: var(--ink);
+  color: var(--bg-canvas);
+  box-shadow:
+    0 2px 8px rgba(24, 22, 18, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+.motion-btn-primary:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--ink) 88%, var(--bg-canvas));
+  box-shadow:
+    0 6px 16px rgba(24, 22, 18, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+.motion-btn-accent {
+  background: var(--accent-soft);
+  color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent-line);
+}
+
+.motion-btn-accent:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+}
+
+.motion-btn-ghost {
+  background: transparent;
+  color: var(--ink-2);
+  box-shadow: none;
+}
+
+.motion-btn-ghost:hover:not(:disabled) {
+  background: var(--bg-hover);
+  color: var(--ink);
+  box-shadow: none;
+}
+
+.motion-btn-sm {
+  height: 28px;
+  padding: 0 12px;
+  border-radius: var(--r-sm);
+  font-size: 12px;
+}
+
+.motion-spinner {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: motion-spin 620ms linear infinite;
+}
+
+.motion-check-draw {
+  stroke-dasharray: 24;
+  stroke-dashoffset: 24;
+  animation: motion-draw-check var(--dur-smooth) var(--ease-fluid) forwards;
+}
+
+@keyframes motion-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes motion-draw-check {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* ---------- 通用无障碍自绘下拉（CustomSelect） ---------- */
+
+.custom-select {
+  position: relative;
+  display: inline-block;
+}
+
+.custom-select-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 120px;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: var(--r-sm);
+  background: var(--bg-subtle);
+  box-shadow: inset 0 0 0 1px var(--hair-soft);
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 18px;
+  text-align: left;
+  transition:
+    background var(--dur-fast) var(--ease-fluid),
+    box-shadow var(--dur-fast) var(--ease-fluid);
+}
+
+.custom-select-btn:hover:not(:disabled) {
+  background: var(--bg-hover);
+}
+
+.custom-select-btn:disabled {
+  color: var(--ink-3);
+  cursor: default;
+}
+
+.custom-select-value {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.custom-select-chevron {
+  flex: none;
+  color: var(--ink-2);
+  transition: transform var(--dur-fast) var(--ease-fluid);
+}
+
+.custom-select-btn[aria-expanded='true'] .custom-select-chevron {
+  transform: rotate(180deg);
+}
+
+.custom-select-menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  z-index: 60;
+  min-width: max(100%, 190px);
+  padding: 4px;
+  border-radius: var(--r-lg);
+  background: var(--bg-popover);
+  backdrop-filter: blur(20px);
+  box-shadow: var(--shadow-lg), var(--highlight-top);
+  transform-origin: top left;
+}
+
+.custom-select-list {
+  max-height: 256px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.custom-select-opt {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: var(--r-sm);
+  color: var(--ink-2);
+  font-size: 13px;
+  line-height: 18px;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background var(--dur-micro) var(--ease-fluid),
+    color var(--dur-micro) var(--ease-fluid);
+}
+
+.custom-select-detail {
+  color: var(--ink-2);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.custom-select-opt[data-active='true'],
+.custom-select-opt:hover:not([aria-disabled='true']) {
+  background: var(--bg-hover);
+  color: var(--ink);
+}
+
+.custom-select-opt[aria-selected='true'] {
+  color: var(--accent);
+  font-weight: 500;
+}
+
+.custom-select-opt[aria-disabled='true'] {
+  color: var(--ink-3);
+  cursor: default;
+}
+
+.custom-select-check {
+  flex: none;
+  color: var(--accent);
+}

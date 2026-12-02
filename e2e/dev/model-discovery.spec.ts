@@ -209,7 +209,7 @@ test.describe('获取可用模型', () => {
     })
     expect(focusStyle.focusVisible).toBe(true)
     expect(focusStyle.style).toBe('solid')
-    expect(focusStyle.color).toBe('rgb(143, 90, 26)')
+    expect(focusStyle.color).toBe('rgb(149, 86, 18)')
     expect(focusStyle.width).toBeGreaterThanOrEqual(1.5)
     expect(focusStyle.width).toBeLessThanOrEqual(2)
     expect(focusStyle.offset).toBeGreaterThanOrEqual(1.5)
