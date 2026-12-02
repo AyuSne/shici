@@ -141,6 +141,9 @@ button:focus-visible {
   border-radius: var(--r-lg);
   background: var(--bg-canvas);
   box-shadow: var(--shadow-canvas), var(--highlight-top);
+  transition:
+    border-radius var(--dur-normal) var(--ease-fluid),
+    box-shadow var(--dur-normal) var(--ease-fluid);
 }
 
 .app-canvas > .main,
@@ -149,6 +152,10 @@ button:focus-visible {
   min-height: 0;
 }
 
+/*
+ * 统一外壳：222 完整栏 ↔ 58 图标轨 ↔ 0（阅读专注模式整栏让出）。
+ * 阅读页与「本篇选词」都在这一套网格里，Ctrl+B 在任何页面都只切换这一列。
+ */
 .app {
   display: grid;
   flex: 1;
@@ -156,11 +163,33 @@ button:focus-visible {
   grid-template-columns: 222px minmax(0, 1fr);
   padding: 0 8px 8px 0;
   background: var(--bg-chassis);
-  transition: grid-template-columns var(--dur-normal) var(--ease-fluid);
+  transition:
+    grid-template-columns var(--dur-normal) var(--ease-fluid),
+    padding var(--dur-normal) var(--ease-fluid);
 }
 
 .app.is-sidebar-collapsed {
   grid-template-columns: 58px minmax(0, 1fr);
+}
+
+.app.is-focus-mode {
+  grid-template-columns: 0 minmax(0, 1fr);
+  padding: 0;
+}
+
+.app.is-focus-mode .app-canvas {
+  border-radius: 0;
+  box-shadow: none;
+}
+
+/* 专注模式把整栏让给画布：还在 DOM 里，但不进无障碍树、不接点击。 */
+.app .globals.is-hidden {
+  width: 0;
+  min-width: 0;
+  padding: 0;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
 }
 
 .globals {
@@ -492,6 +521,19 @@ button:focus-visible {
   padding: 32px 32px 48px;
 }
 
+/* 阅读页自己管滚动与留白：外壳这一层不给 padding，也不出现第二条滚动条。 */
+.main-reading {
+  display: flex;
+  padding: 0;
+  overflow: hidden;
+}
+
+.main-reading > .reading {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
+
 /* ---------- 页面 ---------- */
 
 .page {
@@ -576,8 +618,75 @@ button:focus-visible {
   background: color-mix(in srgb, var(--ink) 80%, var(--paper));
 }
 
-.home-section {
+/* ---------- 首页：非对称双栏 ---------- */
+
+.home {
+  max-width: 1040px;
+}
+
+.home-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 16px;
   margin-bottom: 24px;
+  border-bottom: 1px solid var(--hair);
+}
+
+.home-header > div:first-child {
+  min-width: 0;
+}
+
+.home-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.38fr) minmax(280px, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+/* 空态与「都读完了」只有一块主内容：单栏铺满，右侧列表折到下面。 */
+.home-grid-single {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.home-aside {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  min-width: 0;
+}
+
+.home-intro {
+  min-width: 0;
+}
+
+.section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.section-head .section-label {
+  margin-bottom: 0;
+}
+
+.section-link {
+  flex: none;
+  color: var(--ink-2);
+  font-size: 12px;
+  line-height: 16px;
+  transition: color var(--dur-fast) var(--ease-fluid);
+}
+
+.section-link:hover {
+  color: var(--accent);
+}
+
+.home-section {
+  margin-bottom: 0;
 }
 
 .section-label {
@@ -595,49 +704,78 @@ button:focus-visible {
   line-height: 18px;
 }
 
-/* 首页「最近收集」的词条 chip：主词形在上，规模在下。 */
+/* 最近收集：一行一个词条，主词形 + 音标 + 首义一瞥 + 原句条数。 */
 .home-entries {
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+  flex-direction: column;
 }
 
 .home-entry {
   display: flex;
-  min-width: 128px;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 4px;
+  width: auto;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 -12px;
   padding: 8px 12px;
-  border: 1px solid var(--rule);
-  border-radius: 10px;
-  background: var(--panel);
+  border-radius: var(--r-sm);
   text-align: left;
   transition:
-    background 150ms ease-out,
-    border-color 150ms ease-out;
+    background var(--dur-fast) var(--ease-fluid),
+    transform var(--dur-micro) var(--ease-fluid);
 }
 
 .home-entry:hover {
-  border-color: var(--line-pin);
-  background: var(--bed-pin);
+  background: var(--bg-hover);
+}
+
+.home-entry:active {
+  transform: scale(0.985);
+}
+
+.home-entry-main {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
 }
 
 .home-entry-form {
   color: var(--ink);
   font-family: var(--font-serif);
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 600;
-  line-height: 20px;
+  line-height: 24px;
 }
 
-.home-entry-meta {
+.home-entry-phonetic {
   color: var(--ink-2);
+  font-family: var(--font-ui);
   font-size: 12px;
   line-height: 16px;
 }
 
-/* 首页「稍后看」的单列：词形可点进词条，右侧就地移除。 */
+.home-entry-sense {
+  flex-basis: 100%;
+  overflow: hidden;
+  color: var(--ink-2);
+  font-size: 12px;
+  line-height: 16px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.home-entry-meta {
+  flex: none;
+  color: var(--ink-2);
+  font-size: 12px;
+  line-height: 16px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* 稍后看：单列，行高平滑收拢后移除；5 秒内可从顶部 Toast 撤销。 */
 .home-later {
   margin: 0;
   padding: 0;
@@ -648,12 +786,15 @@ button:focus-visible {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 8px 0;
-  border-bottom: 1px solid var(--rule);
+  margin: 0 -12px;
+  padding: 8px 12px;
+  border-radius: var(--r-sm);
+  transition: background var(--dur-fast) var(--ease-fluid);
 }
 
-.home-later-row:last-child {
-  border-bottom: 0;
+.home-later-row:hover,
+.home-later-row:focus-within {
+  background: var(--bg-hover);
 }
 
 .home-later-open {
@@ -662,9 +803,6 @@ button:focus-visible {
   flex: 1;
   align-items: baseline;
   gap: 8px;
-  padding: 0;
-  border: 0;
-  background: none;
   text-align: left;
 }
 
@@ -677,25 +815,29 @@ button:focus-visible {
 }
 
 .home-later-meta {
+  overflow: hidden;
   color: var(--ink-2);
   font-size: 12px;
   line-height: 16px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .home-later-remove {
   flex: none;
-  padding: 4px 0;
-  border: 0;
-  border-bottom: 1px solid transparent;
-  background: none;
+  padding: 4px 8px;
+  border-radius: var(--r-sm);
   color: var(--ink-2);
   font-size: 12px;
   line-height: 16px;
   white-space: nowrap;
+  transition:
+    background var(--dur-fast) var(--ease-fluid),
+    color var(--dur-fast) var(--ease-fluid);
 }
 
 .home-later-remove:hover {
-  border-color: var(--rule);
+  background: var(--bg-hover);
   color: var(--ink);
 }
 
@@ -704,18 +846,24 @@ button:focus-visible {
   cursor: default;
 }
 
-.home-later-notice {
-  margin-top: 8px;
-  color: var(--ink-2);
-  font-size: 12px;
-  line-height: 16px;
+.home-library {
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 18px;
+  text-decoration: underline;
+  text-decoration-color: var(--rule);
+  text-underline-offset: 4px;
 }
 
-.home-later-error {
-  margin-top: 8px;
-  color: var(--danger);
-  font-size: 12px;
-  line-height: 16px;
+.home-library:hover {
+  text-decoration-color: var(--amber);
+}
+
+@media (max-width: 1000px) {
+  .home-grid,
+  .home-grid-single {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 /* ---------- 错误块 ---------- */

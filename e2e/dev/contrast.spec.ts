@@ -222,7 +222,7 @@ async function runMainPagesContrast(page: Page): Promise<void> {
     element.scrollTop = 600
   })
   await page.waitForTimeout(900)
-  await page.keyboard.press('Escape')
+  await nav(page, '文章库')
   await expect(page.getByRole('heading', { name: '文章库', level: 1 })).toBeVisible()
   await nav(page, '首页')
   await expect(page.locator('.home-continue')).toBeVisible()

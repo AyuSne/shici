@@ -162,7 +162,7 @@ async function walkPages(handle: AppHandle, breakpoint: number): Promise<void> {
   expect(await gridTracks(page, '.library-columns')).toHaveLength(1)
   await expectInsideViewport(page, '.library-row')
 
-  // 阅读：620 列在任何断点都放得下；≤999 页边注改行内。
+  // 阅读：正文列最多 620；侧栏在左，窄断点下正文列随可用宽度收窄，不横向溢出。
   await page.locator('.library-row').first().click()
   await page
     .getByRole('complementary', { name: '文章详情' })
@@ -172,7 +172,8 @@ async function walkPages(handle: AppHandle, breakpoint: number): Promise<void> {
   await expectNoHorizontalOverflow(page)
   const paragraph = page.locator('.reading-paragraph').first()
   const paragraphBox = await paragraph.boundingBox()
-  expect(Math.round(paragraphBox?.width ?? 0)).toBe(620)
+  expect(Math.round(paragraphBox?.width ?? 0)).toBeLessThanOrEqual(620)
+  expect(Math.round(paragraphBox?.width ?? 0)).toBeGreaterThanOrEqual(540)
   await expectInsideViewport(page, '.reading-bar-title')
   if (actualWidth <= 999) {
     await expect(page.locator('.reading-notes').first()).toBeHidden()
@@ -184,7 +185,7 @@ async function walkPages(handle: AppHandle, breakpoint: number): Promise<void> {
   } else {
     await expect(page.locator('.reading-notes').first()).toBeVisible()
   }
-  await page.keyboard.press('Escape')
+  await nav(page, '文章库')
   await expect(page.getByRole('heading', { name: '文章库', level: 1 })).toBeVisible()
 
   // 词条：收起时两栏，1100 以下点开右栏变抽屉；900 动作常驻、文字换成图标。

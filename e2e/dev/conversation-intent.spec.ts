@@ -69,8 +69,9 @@ test('离开阅读页后打开已有对话 B，迟到的轻问 A 不激活、不
   await expect.poll(held.pending).toBe(true)
 
   // 打开请求还在主进程里挂着：先离开阅读页，再打开另一条已有对话 B。
-  await page.locator('.reading-back').click()
-  await expect(page.getByRole('navigation', { name: '全局导航' })).toBeVisible()
+  await page.getByRole('navigation', { name: '全局导航' })
+    .getByRole('button', { name: '文章库' }).click()
+  await expect(page.getByRole('heading', { name: '文章库', level: 1 })).toBeVisible()
   await page.evaluate((threadId) => {
     window.location.hash = `#/chat/${threadId}`
   }, threadB)

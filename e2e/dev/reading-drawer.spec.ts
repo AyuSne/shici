@@ -334,7 +334,6 @@ test('另一条对话正在生成时抽屉只给明确忙状态，不把旧流�
   const stub = await startStream({ kind: 'hang', text: ['另一条的回答'] })
   const { page } = await launch({ env: environment(stub.baseUrl) })
   await openArticle(page, TITLE)
-  await page.keyboard.press('Escape')
 
   // 先在对话页发起一条会挂住的生成。
   await page
@@ -361,8 +360,7 @@ test('另一条对话正在生成时抽屉只给明确忙状态，不把旧流�
   // 收回抽屉不打断那条流；回对话页能看到它仍在输出并能停止。
   await page.keyboard.press('Escape')
   await expect(drawer(page)).toHaveCount(0)
-  await page.keyboard.press('Escape')
-  await expect(page.getByRole('navigation', { name: '全局导航' })).toBeVisible()
+  await expect(page.locator('[data-reading-page="true"]')).toBeVisible()
   await page
     .getByRole('navigation', { name: '全局导航' })
     .getByRole('button', { name: '对话' })

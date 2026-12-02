@@ -136,7 +136,7 @@ test('阅读导航在没有读过的文章时显示空态，有时续读最近�
   await page.getByRole('complementary', { name: '文章详情' })
     .getByRole('button', { name: '继续阅读' }).click()
   await expect(page.getByRole('heading', { name: otherTitle, level: 1 })).toBeVisible()
-  await page.keyboard.press('Escape')
+  await nav.getByRole('button', { name: '文章库' }).click()
   await expect(page.getByRole('heading', { name: '文章库', level: 1 })).toBeVisible()
   await nav.getByRole('button', { name: '首页' }).click()
   await nav.getByRole('button', { name: '阅读' }).click()

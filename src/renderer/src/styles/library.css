@@ -100,11 +100,10 @@
   margin-bottom: 24px;
 }
 
-/* 生成文章单独一段：与真题场次同一种列表节奏，但头部不写场次。 */
+/* 生成文章单独一段：与真题场次同一种列表节奏，但头部不写场次；不再画硬边框。 */
 .library-ai-section {
   margin-bottom: 24px;
-  padding-top: 16px;
-  border-top: 1px solid var(--rule);
+  padding-top: 6px;
 }
 
 .library-ai-head {
@@ -168,12 +167,16 @@
 .library-rows {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 4px;
   margin: 0;
-  padding: 0;
+  padding: 8px 12px 16px;
   list-style: none;
 }
 
+/*
+ * 行本身不再画硬边框：悬停只铺一层暖纸，选中态用浮起的卡片阴影。
+ * 列表留出内边距，选中的投影落在列表自己的盒子内，不会被拉帘裁掉一半。
+ */
 .library-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -182,25 +185,22 @@
     "meta progress";
   gap: 4px 12px;
   width: 100%;
-  padding: 10px 12px;
-  border: 1px solid transparent;
-  border-radius: 10px;
-  background: var(--panel);
+  padding: 12px;
+  border-radius: var(--r-sm);
+  background: transparent;
   text-align: left;
   transition:
-    background 150ms ease-out,
-    border-color 150ms ease-out;
+    background var(--dur-fast) var(--ease-fluid),
+    box-shadow var(--dur-normal) var(--ease-fluid);
 }
 
 .library-row:hover {
-  border-color: var(--rule);
-  background: var(--hover);
+  background: var(--bg-hover);
 }
 
 .library-row[aria-current="true"] {
-  border-color: var(--rule);
-  background: var(--panel);
-  box-shadow: 0 0 0 1px var(--rule);
+  background: var(--bg-elevated);
+  box-shadow: var(--shadow-sm), var(--highlight-top);
 }
 
 .library-row-name {
@@ -256,9 +256,9 @@
   position: sticky;
   top: 0;
   padding: 16px;
-  border: 1px solid var(--rule);
-  border-radius: 10px;
-  background: var(--panel);
+  border-radius: var(--r-lg);
+  background: var(--bg-elevated);
+  box-shadow: var(--shadow-sm), var(--highlight-top);
 }
 
 .library-detail-title {
@@ -398,35 +398,80 @@
   line-height: 18px;
 }
 
-/* ---------- 首页：继续阅读 ---------- */
+/* ---------- 首页：继续阅读书页卡 ---------- */
 
 /*
- * 首页「继续阅读」书页卡：左侧 3px 琥珀书签竖线，原句用衬线体；
- * 卡片底部速览本篇最近拾下的词条，点一下直达词条。
+ * 书页主卡：左侧 3px 琥珀书签竖线，原句用衬线体、只留纸面底色；
+ * 顶部一枚位置药丸（停在第 N 段 · 读到 N%），底部速览本篇最近拾下的词条。
  */
 .home-continue {
   position: relative;
-  margin-bottom: 28px;
-  padding: 22px 24px 18px 28px;
-  border: 1px solid var(--rule);
-  border-radius: 14px;
-  background: var(--panel);
-  box-shadow: 0 2px 10px rgba(60, 48, 30, 0.03);
+  min-width: 0;
+  padding: 24px 24px 20px;
+  border-radius: var(--r-lg);
+  background: var(--bg-elevated);
+  box-shadow: var(--shadow-sm), var(--highlight-top);
   overflow: hidden;
+  transition: box-shadow var(--dur-normal) var(--ease-fluid);
 }
 
 .home-continue::before {
   content: "";
   position: absolute;
-  top: 0;
-  bottom: 0;
+  top: 16px;
+  bottom: 16px;
   left: 0;
   width: 3px;
+  border-radius: 0 3px 3px 0;
   background: var(--amber);
 }
 
-[data-theme="dark"] .home-continue {
-  box-shadow: none;
+.home-continue:hover {
+  box-shadow: var(--shadow-md), var(--highlight-top);
+}
+
+.home-continue-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+  color: var(--ink-2);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.meta-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--bed-pin);
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  white-space: nowrap;
+}
+
+.home-continue-meta .eyebrow {
+  margin-bottom: 0;
+}
+
+.home-continue-source {
+  overflow: hidden;
+  color: var(--ink-2);
+  font-size: 12px;
+  line-height: 16px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.home-continue .home-title {
+  margin-top: 2px;
+  font-size: 23px;
+  line-height: 32px;
+  letter-spacing: -0.015em;
 }
 
 .home-continue .home-actions {
@@ -438,10 +483,10 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   margin-top: 12px;
   padding-top: 12px;
-  border-top: 1px solid var(--rule);
+  border-top: 1px solid var(--hair);
 }
 
 .home-picked-label {
@@ -452,22 +497,24 @@
 }
 
 .home-picked-chip {
-  padding: 3px 10px;
-  border: 1px solid var(--line-pin);
+  padding: 4px 8px;
   border-radius: 999px;
   background: var(--bed-pin);
-  color: var(--amber);
+  color: var(--accent);
   font-family: var(--font-serif);
   font-size: 13px;
   line-height: 18px;
   transition:
-    border-color var(--motion-hover) ease-out,
-    background var(--motion-hover) ease-out;
+    background var(--dur-fast) var(--ease-fluid),
+    transform var(--dur-micro) var(--ease-fluid);
 }
 
 .home-picked-chip:hover {
-  border-color: var(--amber);
-  background: color-mix(in srgb, var(--bed-pin) 70%, var(--paper));
+  background: color-mix(in srgb, var(--bed-pin) 62%, var(--accent-soft));
+}
+
+.home-picked-chip:active {
+  transform: scale(0.95);
 }
 
 .home-meta,
@@ -501,19 +548,6 @@
   color: var(--amber);
 }
 
-.home-library {
-  color: var(--ink);
-  font-size: 13px;
-  line-height: 18px;
-  text-decoration: underline;
-  text-decoration-color: var(--rule);
-  text-underline-offset: 4px;
-}
-
-.home-library:hover {
-  text-decoration-color: var(--amber);
-}
-
 @media (max-width: 1100px) {
   .library-columns {
     grid-template-columns: minmax(0, 1fr);
@@ -536,14 +570,31 @@
   gap: 8px;
   width: 100%;
   border: 0;
-  padding: 4px 0;
+  padding: 8px 0;
   background: transparent;
   color: inherit;
   font: inherit;
   text-align: left;
   cursor: pointer;
+  transition: color var(--dur-fast) var(--ease-fluid);
 }
+.library-group-toggle:hover { color: var(--ink); }
 .library-group-toggle:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+.library-chevron {
+  display: inline-block;
+  color: var(--ink-2);
+  font-size: 10px;
+  line-height: 1;
+  transition: transform var(--dur-normal) var(--ease-fluid);
+}
+.library-group-toggle[aria-expanded="true"] .library-chevron { transform: rotate(90deg); }
 .library-set { margin: 0 0 12px 16px; }
-.library-set-head { color: var(--ink-2); font-size: 13px; font-weight: 600; margin: 0 0 4px; }
+.library-set-head { color: var(--ink-2); font-size: 13px; font-weight: 600; margin: 0 0 2px; }
 .library-source-word-list .chat-main-link { font-family: var(--font-serif); }
+
+@media (prefers-reduced-motion: reduce) {
+  .library-chevron,
+  .library-row {
+    transition: none;
+  }
+}

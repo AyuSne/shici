@@ -366,8 +366,8 @@ test.describe('收官验收 · 错误态', () => {
     await writeError.getByRole('button', { name: '重试保存' }).click()
     await expect(page.locator('.reading-write-error')).toHaveCount(0)
 
-    // 阅读设置：保存被拒 → 面板里给「再存一次」，重试写入的是刚才那份值。
-    await page.getByRole('button', { name: '阅读设置' }).click()
+    // 阅读排版：保存被拒 → 面板里给「再存一次」，重试写入的是刚才那份值。
+    await page.getByRole('button', { name: '排版', exact: true }).click()
     await electronApp.evaluate(({ ipcMain }) => {
       ipcMain.removeHandler('reading:settings')
       ipcMain.handle('reading:settings', async () => {

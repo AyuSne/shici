@@ -354,10 +354,11 @@ test.describe('词条页', () => {
     await expect(focused).toHaveText('Employers approach hiring differently.')
     await expect(focused).toBeInViewport()
 
-    // 点正文别处，底色撤掉；退回词条页再走一次「回词条」。
+    // 点正文别处，底色撤掉；换页走左侧全局栏，再走一次「回词条」。
     await page.locator('.reading-bar-title').click()
     await expect(page.locator('.reading-sentence-focused')).toHaveCount(0)
-    await page.keyboard.press('Escape')
+    await page.getByRole('navigation', { name: '全局导航' })
+      .getByRole('button', { name: '词条' }).click()
     await expect(page.getByRole('heading', { name: '词条', level: 1 })).toBeVisible()
 
     await entryRow(page, 'approach').click()

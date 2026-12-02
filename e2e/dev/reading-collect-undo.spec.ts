@@ -60,7 +60,10 @@ test.describe('收词反馈与撤销', () => {
     await expect(page.locator('.reading-collected')).toHaveText(['approach'])
 
     await expect(page.locator('.toast')).toContainText('已拾下「approach」')
-    await page.keyboard.press('Escape')
+    await page
+      .getByRole('navigation', { name: '全局导航' })
+      .getByRole('button', { name: '文章库' })
+      .click()
     await expect(page.getByRole('heading', { name: '文章库', level: 1 })).toBeVisible()
     await expect(page.locator('[data-nav-count="entries"]')).toHaveText('1')
 
@@ -112,7 +115,10 @@ test.describe('收词反馈与撤销', () => {
     await page.keyboard.press('Control+z')
     await expect(page.locator('.reading-collected')).toHaveText(['approach'])
 
-    await page.keyboard.press('Escape')
+    await page
+      .getByRole('navigation', { name: '全局导航' })
+      .getByRole('button', { name: '文章库' })
+      .click()
     await expect(page.getByRole('heading', { name: '文章库', level: 1 })).toBeVisible()
     await expect(page.locator('[data-nav-count="entries"]')).toHaveText('1')
   })

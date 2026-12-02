@@ -457,19 +457,22 @@ test.describe('设置与密钥', () => {
     }
 
     async function leaveReading(): Promise<void> {
-      // 阅读设置面板开着时，第一次 Esc 只关面板；没开时按一次就退回文章库。
-      const panel = page.getByRole('region', { name: '阅读设置' })
+      // 排版浮层开着时，第一次 Esc 只关浮层；之后按左栏回到文章库。
+      const panel = page.getByRole('region', { name: '阅读排版' })
       if (await panel.isVisible()) {
         await page.keyboard.press('Escape')
         await expect(panel).toBeHidden()
       }
-      await page.keyboard.press('Escape')
+      await page
+        .getByRole('navigation', { name: '全局导航' })
+        .getByRole('button', { name: '文章库' })
+        .click()
       await expect(page.getByRole('heading', { name: '文章库', level: 1 })).toBeVisible()
     }
 
     // 第一篇：在阅读页面板里改成本篇覆盖值 22。
     await openArticle(0)
-    await page.getByRole('button', { name: '阅读设置' }).click()
+    await page.getByRole('button', { name: '排版', exact: true }).click()
     await page.getByRole('group', { name: '字号' }).getByRole('button', { name: '22' }).click()
     await expect(page.locator('.reading-paragraph').first()).toHaveCSS('font-size', '22px')
     await leaveReading()

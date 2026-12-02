@@ -7,9 +7,8 @@ import { ErrorBlock } from '../components/error-block'
 import { showToast } from '../components/toast-store'
 import { failureText } from '../errors'
 import { useLaterMark } from '../later/use-later-mark'
-import { forgetLibraryArticle, goBack, navigate, replaceRoute } from '../navigate'
-import type { ReadingSource, WordsSource } from '../routes'
-import { articleWordsBackTarget } from './back-target'
+import { forgetLibraryArticle, navigate, replaceRoute } from '../navigate'
+import type { ReadingSource } from '../routes'
 import { ArticleWordsEntryCard } from './article-words-entry'
 import { articleWordsSummaryText, paragraphWordsCountText, paragraphWordsLabel } from './article-words-format'
 
@@ -29,12 +28,13 @@ import { articleWordsSummaryText, paragraphWordsCountText, paragraphWordsLabel }
  */
 export function ArticleWordsPage({
   articleId,
-  readingFrom,
-  wordsFrom
+  entrySentenceId,
+  readingFrom
 }: {
   articleId: string | null
+  /** 阅读页当初定位到的那条原句；「回到阅读」把它带回去，回跳条才接得上。 */
+  entrySentenceId: string | null
   readingFrom: ReadingSource | null
-  wordsFrom: WordsSource | null
 }) {
   const [view, setView] = useState<ArticleWordsView | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -350,44 +350,31 @@ export function ArticleWordsPage({
     )
   }
 
-  const backTarget = articleWordsBackTarget({ articleId, readingFrom, wordsFrom })
+  const completed = view?.article.progress.state === 'completed'
 
   /**
-   * 页脚进来时退回上一层（就是刚才那页阅读页），保留阅读页的定位与滚动；
-   * 刷新后浏览器历史里仍是那页阅读页，所以这条退路仍然成立。文章库详情进来
-   * 或直接打开地址时没有可退的上一页，按映射显式去文章库或阅读页，不猜历史。
+   * 留在统一外壳里的整理工作台：顶栏只保留显式的「回到阅读」，不再有返回箭头；
+   * 换页走左侧全局栏，读完 / 收回已读完仍在顶栏原地完成。
+   * 阅读页当初是从词条或搜索定位过来的，那条原句随地址往返，回去后回跳条仍在。
    */
-  function goBackFromWords(): void {
-    if (wordsFrom === 'reader' && articleId !== null) {
-      goBack('reading', { articleId, readingFrom })
-      return
-    }
-    navigate(backTarget.route, backTarget.options)
-  }
-
   function backToReading(): void {
     if (articleId === null) {
       navigate('library')
       return
     }
-    navigate('reading', { articleId, readingFrom })
+    navigate('reading', { articleId, entrySentenceId, readingFrom })
   }
-
-  const completed = view?.article.progress.state === 'completed'
 
   return (
     <div className="reading reading-words" data-article-words="true">
       <header className="reading-bar">
-        <button
-          type="button"
-          className="reading-back"
-          aria-label={backTarget.ariaLabel}
-          onClick={goBackFromWords}
-        >
-          <span aria-hidden="true">←</span> {backTarget.label}
-        </button>
         <div className="reading-bar-text">
           <h1 className="reading-bar-title">{view?.article.title ?? '本篇选词'}</h1>
+          {view === null ? null : (
+            <p className="reading-bar-line">
+              <span className="reading-bar-meta">本篇选词</span>
+            </p>
+          )}
         </div>
         <div className="reading-bar-actions">
           {view === null ? null : (

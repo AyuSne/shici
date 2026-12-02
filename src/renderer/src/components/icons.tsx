@@ -17,6 +17,8 @@ export type IconName =
   | 'spark'
   | 'eye'
   | 'close'
+  | 'type'
+  | 'focus'
 
 const PATHS: Record<IconName, ReactNode> = {
   home: (
@@ -87,6 +89,24 @@ const PATHS: Record<IconName, ReactNode> = {
     <>
       <path d="m6 6 12 12" />
       <path d="m18 6-12 12" />
+    </>
+  ),
+  // 排版：一个大写 A 与两条字距参考线。
+  type: (
+    <>
+      <path d="M4 20 9.5 4 15 20" />
+      <path d="M6.2 14.5h6.6" />
+      <path d="M18 9v11" />
+      <path d="M15.5 20h5" />
+    </>
+  ),
+  // 专注：四角取景框，中间留空表示清屏。
+  focus: (
+    <>
+      <path d="M4 9V5a1 1 0 0 1 1-1h4" />
+      <path d="M20 9V5a1 1 0 0 0-1-1h-4" />
+      <path d="M4 15v4a1 1 0 0 0 1 1h4" />
+      <path d="M20 15v4a1 1 0 0 1-1 1h-4" />
     </>
   )
 }

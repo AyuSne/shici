@@ -34,7 +34,10 @@ async function expandDrawer(page: import('@playwright/test').Page): Promise<void
   await drawer.getByRole('button', { name: '在对话页展开' }).click()
 }
 
-test('阅读页返回按钮标明来源，缺省时仍可返回', async ({ launch, userDataDirectory }) => {
+test('阅读页留在统一侧栏外壳里，来自词条时顶栏下方给定位回跳条，回词条原路返回', async ({
+  launch,
+  userDataDirectory
+}) => {
   seedWordEntries(userDataDirectory, corpusDirectory, {
     picks: [{ entry: article, paragraphIndex: 0, needle: 'approach' }]
   })
@@ -44,40 +47,26 @@ test('阅读页返回按钮标明来源，缺省时仍可返回', async ({ launc
   await page.locator('.library-row').first().click()
   await page.getByRole('complementary', { name: '文章详情' })
     .getByRole('button', { name: '继续阅读' }).click()
-  await expect(page.getByRole('button', { name: '返回文章库' })).toContainText('文章库')
-  await page.getByRole('button', { name: '返回文章库' }).click()
 
-  await nav.getByRole('button', { name: '首页' }).click()
-  await page.getByRole('button', { name: '继续阅读' }).click()
-  await expect(page.getByRole('button', { name: '返回首页' })).toContainText('首页')
-  await page.getByRole('button', { name: '返回首页' }).click()
+  // 常规阅读没有返回首页 / 文章库的按钮：换页走左边这条统一侧栏。
+  await expect(page.locator('[data-reading-page="true"]')).toBeVisible()
+  await expect(nav).toBeVisible()
+  await expect(page.getByRole('button', { name: /^返回/ })).toHaveCount(0)
 
+  // 从词条「回到原文」：顶栏下方出现定位回跳条，回词条一次到位。
   await nav.getByRole('button', { name: '词条' }).click()
   await page.locator('.entries-row').filter({ hasText: 'approach' }).click()
   await page.getByRole('button', { name: '回到原文' }).first().click()
-  await expect(page.getByRole('button', { name: '返回词条' })).toContainText('词条')
-  await page.getByRole('button', { name: '返回词条' }).click()
-
-  // 全局搜索：直接带 from=search 打开时返回按钮写「搜索结果」；没有搜索记录时
-  // 点它打开搜索覆盖层，仍然停在阅读页，而不是假装跳首页。
-  await page.evaluate((id) => { window.location.hash = `#/reading/${id}?from=search` }, article.id)
-  await expect(page.getByRole('button', { name: '返回搜索结果' })).toContainText('搜索结果')
-  await page.getByRole('button', { name: '返回搜索结果' }).click()
-  const searchDialog = page.getByRole('dialog', { name: '全局搜索' })
-  await expect(searchDialog).toBeVisible()
-  await expect.poll(() => page.evaluate(() => window.location.hash)).toBe(
-    `#/reading/${article.id}?from=search`
-  )
-  await page.keyboard.press('Escape')
-  await expect(searchDialog).toHaveCount(0)
-  await expect(page.locator('[data-reading-page="true"]')).toBeVisible()
-  await page.evaluate((id) => { window.location.hash = `#/reading/${id}` }, article.id)
-  await expect(page.getByRole('button', { name: '返回', exact: true })).toBeVisible()
-  await page.getByRole('button', { name: '返回', exact: true }).click()
-  await expect(page.getByRole('button', { name: '返回搜索结果' })).toBeVisible()
+  const bar = page.locator('.reading-context')
+  await expect(bar).toContainText('来自词条 approach')
+  await bar.getByRole('button', { name: '回词条' }).click()
+  await expect(page.getByRole('heading', { name: '词条', level: 1 })).toBeVisible()
+  await expect(
+    page.getByRole('region', { name: '词条内容' }).getByRole('heading', { name: 'approach', level: 2 })
+  ).toBeVisible()
 })
 
-test('重启后从阅读回到原词条并定位所选原句', async ({ launch, userDataDirectory }) => {
+test('重启后定位回跳条仍在，回词条并定位所选原句', async ({ launch, userDataDirectory }) => {
   seedWordEntries(userDataDirectory, corpusDirectory, {
     picks: [{ entry: article, paragraphIndex: 0, needle: 'approach' }]
   })
@@ -88,11 +77,12 @@ test('重启后从阅读回到原词条并定位所选原句', async ({ launch, 
   const sentence = first.page.locator('.entry-sentence')
     .filter({ hasText: 'Employers approach hiring differently.' })
   await sentence.getByRole('button', { name: '回到原文' }).click()
-  await expect(first.page.getByRole('button', { name: '返回词条' })).toBeVisible()
+  await expect(first.page.locator('.reading-context')).toContainText('来自词条 approach')
   await first.close()
 
   const second = await launch({ userDataDirectory, env: { CORPUS_DIRECTORY: corpusDirectory } })
-  await second.page.getByRole('button', { name: '返回词条' }).click()
+  await expect(second.page.locator('.reading-context')).toContainText('来自词条 approach')
+  await second.page.locator('.reading-context').getByRole('button', { name: '回词条' }).click()
   await expect(second.page.getByRole('heading', { name: 'approach', level: 2 })).toBeVisible()
   const restored = second.page.locator('.entry-sentence')
     .filter({ hasText: 'Employers approach hiring differently.' })
@@ -100,26 +90,173 @@ test('重启后从阅读回到原词条并定位所选原句', async ({ launch, 
   await expect(restored).toBeInViewport()
 })
 
-test('没有读过文章时从首页进入空阅读页，仍标明首页来源', async ({ launch }) => {
+test('没有读过文章时从首页进入空阅读页，仍在统一侧栏里并可从左栏回首页', async ({
+  launch
+}) => {
   const { page } = await launch({ env: { CORPUS_DIRECTORY: corpusDirectory } })
-  await page.getByRole('navigation', { name: '全局导航' })
-    .getByRole('button', { name: '阅读' }).click()
-  await expect(page.getByRole('button', { name: '返回首页' })).toBeVisible()
+  const nav = page.getByRole('navigation', { name: '全局导航' })
+  await nav.getByRole('button', { name: '阅读' }).click()
+  await expect(page.locator('.reading-empty')).toContainText('先挑一篇')
+  await expect(nav).toBeVisible()
   await expect.poll(() => page.evaluate(() => window.location.hash)).toBe('#/reading?from=home')
-  await page.getByRole('button', { name: '返回首页' }).click()
+  await nav.getByRole('button', { name: '首页' }).click()
   await expect(page.getByRole('heading', { name: '先读一篇' })).toBeVisible()
 })
 
-test('重启后没有来源的阅读页仍可返回首页', async ({ launch, userDataDirectory }) => {
+test('重启后没有来源的阅读页不再显示回跳条，也不会被 Esc 踢出去', async ({
+  launch,
+  userDataDirectory
+}) => {
   const first = await launch({ env: { CORPUS_DIRECTORY: corpusDirectory } })
   await first.page.evaluate((id) => { window.location.hash = `#/reading/${id}` }, article.id)
-  await expect(first.page.getByRole('button', { name: '返回', exact: true })).toBeVisible()
+  await expect(first.page.locator('[data-reading-page="true"]')).toBeVisible()
+  await expect(first.page.locator('.reading-context')).toHaveCount(0)
   await first.close()
+
   const second = await launch({ userDataDirectory, env: { CORPUS_DIRECTORY: corpusDirectory } })
-  await second.page.getByRole('button', { name: '返回', exact: true }).click()
-  await expect(second.page.getByRole('navigation', { name: '全局导航' })
-    .getByRole('button', { name: '首页' })).toHaveAttribute('aria-current', 'page')
+  await expect(second.page.locator('[data-reading-page="true"]')).toBeVisible()
+  await expect(second.page.locator('.reading-context')).toHaveCount(0)
+  await second.page.keyboard.press('Escape')
+  await expect(second.page.locator('[data-reading-page="true"]')).toBeVisible()
+  await second.page.getByRole('navigation', { name: '全局导航' })
+    .getByRole('button', { name: '首页' }).click()
   await expect(second.page.getByRole('region', { name: '继续阅读' })).toBeVisible()
+})
+
+test('专注模式隐藏侧栏并把顶边切成画布色，Esc 逐层退出、切页自动退出，Ctrl+B 在阅读页可用', async ({
+  launch,
+  userDataDirectory
+}) => {
+  seedWordEntries(userDataDirectory, corpusDirectory, {
+    picks: [{ entry: article, paragraphIndex: 0, needle: 'approach' }]
+  })
+  const { page, electronApp } = await launch({ env: { CORPUS_DIRECTORY: corpusDirectory } })
+  if (electronApp === null) throw new Error('需要开发版 Electron 进程')
+  await page.getByRole('navigation', { name: '全局导航' })
+    .getByRole('button', { name: '文章库' }).click()
+  await page.locator('.library-row').first().click()
+  await page.getByRole('complementary', { name: '文章详情' })
+    .getByRole('button', { name: '继续阅读' }).click()
+
+  const nav = page.getByRole('navigation', { name: '全局导航' })
+  const shell = page.locator('.app')
+  await expect(shell).toHaveAttribute('data-sidebar-width', '222')
+  await expect(nav).toBeVisible()
+
+  // Ctrl+B 在阅读页可用：222 → 58 → 222。
+  await page.keyboard.press('Control+b')
+  await expect(shell).toHaveAttribute('data-sidebar-width', '58')
+  await page.keyboard.press('Control+b')
+  await expect(shell).toHaveAttribute('data-sidebar-width', '222')
+
+  // 专注模式：侧栏让出画布，顶边与原生 titleBarOverlay 切画布色。
+  await electronApp.evaluate(({ BrowserWindow }) => {
+    const window = BrowserWindow.getAllWindows()[0]
+    if (window === undefined) throw new Error('没有主窗口')
+    const calls: unknown[] = []
+    ;(globalThis as unknown as { __overlayCalls: unknown[] }).__overlayCalls = calls
+    const original = window.setTitleBarOverlay.bind(window)
+    window.setTitleBarOverlay = (options) => {
+      calls.push(options)
+      original(options)
+    }
+  })
+  await page.getByRole('button', { name: '专注', exact: true }).click()
+  await expect(shell).toHaveAttribute('data-sidebar-width', '0')
+  await expect(nav).toHaveCount(0)
+  await expect(page.locator('.titlebar')).toHaveAttribute('data-surface', 'canvas')
+  await expect
+    .poll(() =>
+      electronApp.evaluate(
+        () =>
+          (globalThis as unknown as { __overlayCalls?: unknown[] }).__overlayCalls?.at(-1) ??
+          null
+      )
+    )
+    .toMatchObject({ color: '#FAF9F5' })
+
+  // Esc 退出专注模式，人仍留在阅读页；顶边回到 L 型底盘色。
+  await page.keyboard.press('Escape')
+  await expect(shell).toHaveAttribute('data-sidebar-width', '222')
+  await expect(page.locator('[data-reading-page="true"]')).toBeVisible()
+  await expect
+    .poll(() =>
+      electronApp.evaluate(
+        () =>
+          (globalThis as unknown as { __overlayCalls?: unknown[] }).__overlayCalls?.at(-1) ??
+          null
+      )
+    )
+    .toMatchObject({ color: '#EBE7E0' })
+
+  // 专注模式里按 Ctrl+B 等于「退出专注并把左栏还给用户」。
+  await page.getByRole('button', { name: '专注', exact: true }).click()
+  await expect(shell).toHaveAttribute('data-sidebar-width', '0')
+  await page.keyboard.press('Control+b')
+  await expect(shell).toHaveAttribute('data-sidebar-width', '222')
+  await expect(page.locator('[data-reading-page="true"]')).toBeVisible()
+
+  // 再进专注，切到「本篇选词」自动退出。
+  await page.getByRole('button', { name: '专注', exact: true }).click()
+  await expect(shell).toHaveAttribute('data-sidebar-width', '0')
+  await page.getByRole('button', { name: '查看本篇已拾词' }).click()
+  await expect(page.locator('[data-article-words="true"]')).toBeVisible()
+  await expect(shell).toHaveAttribute('data-sidebar-width', '222')
+  await expect(nav).toBeVisible()
+})
+
+test('轻问抽屉在 <1440 视口把展开的侧栏临时收成 58px，关闭还原且不改写持久化偏好', async ({
+  launch,
+  userDataDirectory
+}) => {
+  seedWordEntries(userDataDirectory, corpusDirectory, {
+    picks: [{ entry: article, paragraphIndex: 0, needle: 'approach' }]
+  })
+  const { page, electronApp } = await launch({ env: { CORPUS_DIRECTORY: corpusDirectory } })
+  if (electronApp === null) throw new Error('需要开发版 Electron 进程')
+  const nav = page.getByRole('navigation', { name: '全局导航' })
+  const shell = page.locator('.app')
+  await nav.getByRole('button', { name: '文章库' }).click()
+  await page.locator('.library-row').first().click()
+  await page
+    .getByRole('complementary', { name: '文章详情' })
+    .getByRole('button', { name: '继续阅读' })
+    .click()
+  await expect(page.locator('[data-reading-page="true"]')).toBeVisible()
+  await expect(shell).toHaveAttribute('data-sidebar-width', '222')
+
+  // 默认 1280 视口 < 1440：打开抽屉，展开的侧栏临时收成图标轨；关闭后还原。
+  await page.getByRole('button', { name: '问模型' }).click()
+  await expect(page.locator('.reading-drawer')).toBeVisible()
+  await expect(shell).toHaveAttribute('data-sidebar-width', '58')
+  await page.locator('.reading-drawer').getByRole('button', { name: '收回轻问' }).click()
+  await expect(page.locator('.reading-drawer')).toHaveCount(0)
+  await expect(shell).toHaveAttribute('data-sidebar-width', '222')
+
+  // 视口 ≥ 1440：抽屉滑入但不占侧栏的宽度。
+  await electronApp.evaluate(({ BrowserWindow }) => {
+    BrowserWindow.getAllWindows()[0]?.setContentSize(1501, 900)
+  })
+  await expect.poll(() => page.evaluate(() => window.innerWidth)).toBeGreaterThanOrEqual(1500)
+  await page.getByRole('button', { name: '问模型' }).click()
+  await expect(page.locator('.reading-drawer')).toBeVisible()
+  await expect(shell).toHaveAttribute('data-sidebar-width', '222')
+
+  // 用户本来就收起时，抽屉开关都停在 58：让位没有把偏好改写成展开。
+  await page.keyboard.press('Escape')
+  await expect(page.locator('.reading-drawer')).toHaveCount(0)
+  await electronApp.evaluate(({ BrowserWindow }) => {
+    BrowserWindow.getAllWindows()[0]?.setContentSize(1281, 900)
+  })
+  await expect.poll(() => page.evaluate(() => window.innerWidth)).toBeLessThan(1440)
+  await page.getByRole('button', { name: '收起侧栏' }).click()
+  await expect(shell).toHaveAttribute('data-sidebar-width', '58')
+  await page.getByRole('button', { name: '问模型' }).click()
+  await expect(page.locator('.reading-drawer')).toBeVisible()
+  await expect(shell).toHaveAttribute('data-sidebar-width', '58')
+  await page.locator('.reading-drawer').getByRole('button', { name: '收回轻问' }).click()
+  await expect(page.locator('.reading-drawer')).toHaveCount(0)
+  await expect(shell).toHaveAttribute('data-sidebar-width', '58')
 })
 
 test('刚收下与已收集的词都能直接打开选中的词条', async ({ launch }) => {
@@ -302,16 +439,16 @@ test('注释开关显示当前状态，并与正文的注释一致', async ({ la
   await page.getByRole('complementary', { name: '文章详情' })
     .getByRole('button', { name: '继续阅读' }).click()
   const hide = page.getByRole('button', { name: '隐藏原文注释' })
-  await expect(hide).toHaveText('注释：开')
+  await expect(hide).toHaveText('原卷注释')
   await expect(hide).toHaveAttribute('aria-pressed', 'true')
   await expect(page.locator('.reading-notes')).toBeVisible()
   await hide.click()
   const show = page.getByRole('button', { name: '显示原文注释' })
-  await expect(show).toHaveText('注释：关')
+  await expect(show).toHaveText('原卷注释')
   await expect(show).toHaveAttribute('aria-pressed', 'false')
   await expect(page.locator('.reading-notes')).toBeHidden()
   await show.click()
-  await expect(hide).toHaveText('注释：开')
+  await expect(hide).toHaveText('原卷注释')
   await expect(page.locator('.reading-notes')).toBeVisible()
 })
 

@@ -52,8 +52,8 @@ function seed(userDataDirectory: string): void {
 }
 
 async function openSettingsPanel(page: import('@playwright/test').Page): Promise<void> {
-  await page.getByRole('button', { name: '阅读设置' }).click()
-  await expect(page.getByRole('region', { name: '阅读设置' })).toBeVisible()
+  await page.getByRole('button', { name: '排版', exact: true }).click()
+  await expect(page.getByRole('region', { name: '阅读排版' })).toBeVisible()
 }
 
 test.describe('宽屏页边眉批', () => {
@@ -105,7 +105,10 @@ test.describe('宽屏页边眉批', () => {
     await expect(page.locator('.reading-note-pinned')).toHaveCount(1)
 
     // 离开再重开这一篇：全局偏好从本机库读回，不用再点一次。
-    await page.keyboard.press('Escape')
+    await page
+      .getByRole('navigation', { name: '全局导航' })
+      .getByRole('button', { name: '文章库' })
+      .click()
     await expect(page.getByRole('heading', { name: '文章库', level: 1 })).toBeVisible()
     await openArticle(page, articleTitle)
     await expect(page.locator('.reading-note:not(.reading-note-pinned)')).toHaveCount(0)
@@ -152,6 +155,14 @@ test.describe('宽屏页边眉批', () => {
     if (electronApp === null) throw new Error('需要开发版 Electron 进程')
     await openArticle(page, articleTitle)
 
+    // 宽屏（视口 ≥1550）时浮卡只占页边缝，不与眉批重叠。
+    await electronApp.evaluate(({ BrowserWindow }) => {
+      const window = BrowserWindow.getAllWindows()[0]
+      if (!window) throw new Error('没有主窗口')
+      window.setContentSize(1701, 900)
+    })
+    await expect.poll(() => page.evaluate(() => window.innerWidth)).toBeGreaterThanOrEqual(1700)
+
     await page.locator('.reading-collected').filter({ hasText: 'approach' }).first().click()
     const card = page.getByRole('complementary', { name: '词条' })
     await expect(card).toBeVisible()
@@ -160,6 +171,7 @@ test.describe('宽屏页边眉批', () => {
     const cardBox = await card.boundingBox()
     expect((notesBox?.x ?? 0) + (notesBox?.width ?? 0)).toBeLessThanOrEqual((cardBox?.x ?? 0) + 1)
 
+    // 视口收窄后眉批临时收起，卡片仍在，正文列仍为 620。
     await electronApp.evaluate(({ BrowserWindow }) => {
       const window = BrowserWindow.getAllWindows()[0]
       if (!window) throw new Error('没有主窗口')

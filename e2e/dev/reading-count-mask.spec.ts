@@ -54,8 +54,8 @@ test.afterAll(async () => {
 const meta = (page: Page) => page.locator('.reading-bar-meta')
 
 async function openSettings(page: Page): Promise<void> {
-  await page.getByRole('button', { name: '阅读设置' }).click()
-  await expect(page.getByRole('region', { name: '阅读设置' })).toBeVisible()
+  await page.getByRole('button', { name: '排版', exact: true }).click()
+  await expect(page.getByRole('region', { name: '阅读排版' })).toBeVisible()
 }
 
 test('收词与撤销后本篇曾收词数即时刷新，文案说明是「曾收」不是「本篇已拾」', async ({

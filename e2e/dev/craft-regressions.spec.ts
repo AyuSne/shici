@@ -209,20 +209,24 @@ test('导航 / 选择器 / Toast / 钉住竖线的运行时样式符合 token', 
   })
   if (settled !== 'missing') expect(settled).toBe('none')
 
-  // 轻问抽屉位移 ≤6px：直接读实际加载样式表里的关键帧，不靠静态偏移。
+  // 轻问抽屉改用 SlideDrawer：纯 transform + opacity 过渡，不再自带位移关键帧。
   await page.evaluate((articleId) => {
     window.location.hash = `#/reading/${articleId}?from=home`
   }, article.id)
   await expect(page.locator('[data-reading-page="true"]')).toBeVisible()
   await page.locator('.reading-bar').getByRole('button', { name: '问模型' }).click()
   await expect(page.locator('.reading-drawer')).toBeVisible()
-  expect(animationStyles.drawerFrames.length).toBeGreaterThan(0)
-  const shifts = animationStyles.drawerFrames
-    .join(' ')
-    .match(/translateX\(([-\d.]+)px\)/g)
-    ?.map((value) => Math.abs(Number(/translateX\(([-\d.]+)px\)/.exec(value)![1])))
-    .filter((value) => Number.isFinite(value))
-  expect(shifts === undefined ? 0 : Math.max(...shifts)).toBeLessThanOrEqual(6)
+  const drawerMotion = await page.locator('.reading-drawer-shell').evaluate((element) => {
+    const style = getComputedStyle(element)
+    return {
+      transform: style.transitionProperty,
+      duration: style.transitionDuration,
+      animation: style.animationName
+    }
+  })
+  expect(drawerMotion.animation).toBe('none')
+  expect(drawerMotion.transform).toContain('transform')
+  expect(drawerMotion.transform).toContain('opacity')
 })
 
 test('阅读眉批标签 / 词条菜单 / 首页 chip 的字号与圆角落在 token 梯度上', async ({
@@ -250,7 +254,6 @@ test('阅读眉批标签 / 词条菜单 / 首页 chip 的字号与圆角落在 t
   expect(glanceFont).toBe('12px')
 
   // 词条右栏维护菜单的圆角也是 8px 档。
-  await page.locator('.reading-back').click()
   await expect(page.getByRole('navigation', { name: '全局导航' })).toBeVisible()
   await page
     .getByRole('navigation', { name: '全局导航' })

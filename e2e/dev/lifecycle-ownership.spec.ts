@@ -124,7 +124,8 @@ test('完成回调迟于离开阅读页：不再导航回旧文章的本篇选�
   await expect.poll(held.pending).toBe(true)
 
   // 完成还没回，用户已经退出阅读页回到首页。
-  await page.locator('.reading-back').click()
+  await page.getByRole('navigation', { name: '全局导航' })
+    .getByRole('button', { name: '首页', exact: true }).click()
   await expect(page.locator('[data-reading-page="true"]')).toHaveCount(0)
   const leftHash = await page.evaluate(() => window.location.hash)
 

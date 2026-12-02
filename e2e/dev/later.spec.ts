@@ -109,9 +109,11 @@ test.describe('稍后看', () => {
       .click()
     await expect(later.locator('.home-later-row')).toHaveCount(0)
     await expect(later.getByText(laterEmptyText)).toBeVisible()
-    const notice = later.locator('.home-later-notice')
-    await expect(notice).toHaveText('已移除「approach」的稍后看标记。')
-    await expect(notice).toHaveAttribute('role', 'status')
+    // 移除给一条 5 秒可撤销的 Toast；撤销把这一行原样放回。
+    await expect(page.locator('.toast')).toContainText('已移除「approach」的稍后看标记。')
+    await page.locator('.toast-undo').click()
+    await expect(later.locator('.home-later-row')).toHaveCount(1)
+    await expect(later.locator('.home-later-form')).toHaveText(['approach'])
     await expect(page.locator('.home-entry')).toHaveCount(3)
   })
 
@@ -136,9 +138,7 @@ test.describe('稍后看', () => {
       '已把「approach」加入稍后看。'
     )
 
-    // 退出阅读，回首页看到同一条标记。
-    await page.keyboard.press('Escape')
-    await page.keyboard.press('Escape')
+    // 直接换页回首页：阅读页也在统一侧栏里，不需要靠 Esc 退出。
     await nav(page, '首页')
     const later = page.getByRole('region', { name: '稍后看' })
     await expect(later.locator('.home-later-form')).toHaveText(['approach'])

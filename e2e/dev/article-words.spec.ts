@@ -88,7 +88,7 @@ test('从阅读顶栏查看本篇已拾词，按段落列出词条与原句，�
   await expect.poll(() => page.evaluate(() => window.location.hash)).toMatch(/^#\/entries\//)
 })
 
-test('底部读完进入本篇选词后，左上返回指向阅读页而不是文章库', async ({
+test('底部读完进入本篇选词后，顶栏只留显式的「回到阅读」', async ({
   launch,
   userDataDirectory
 }) => {
@@ -101,15 +101,15 @@ test('底部读完进入本篇选词后，左上返回指向阅读页而不是�
   await page.getByRole('button', { name: '读完并整理本篇选词' }).click()
   await expect(page.locator('[data-article-words="true"]')).toBeVisible()
 
-  // 页脚是直接上游：说「返回阅读」，回阅读页，且阅读页自己的「返回文章库」没被改写。
-  const back = page.getByRole('button', { name: '返回阅读' })
-  await expect(back).toContainText('阅读')
+  // 统一外壳里不再有返回箭头：顶栏明说「回到阅读」，点下去回的就是这一篇。
+  await expect(page.getByRole('button', { name: /^返回/ })).toHaveCount(0)
+  const back = page.getByRole('button', { name: '回到阅读' })
   await back.click()
   await expect(page.locator('[data-reading-page="true"]')).toBeVisible()
   await expect(page.getByRole('heading', { name: TITLE, level: 1 })).toBeVisible()
-  const readingBack = page.getByRole('button', { name: '返回文章库' })
-  await expect(readingBack).toBeVisible()
-  await readingBack.click()
+  // 换页统一走左侧全局栏。
+  await page.getByRole('navigation', { name: '全局导航' })
+    .getByRole('button', { name: '文章库' }).click()
   await expect(page.getByRole('heading', { name: '文章库', level: 1 })).toBeVisible()
 })
 
@@ -122,33 +122,30 @@ test('阅读页原本来自词条或首页时，经本篇选词回来仍回到�
   })
   const { page } = await launch({ env: { CORPUS_DIRECTORY: corpusDirectory } })
 
-  // 首页 → 继续阅读 → 本篇选词 → 返回阅读 → 返回首页。顶栏查看不写完成时间，
+  // 首页 → 继续阅读 → 本篇选词 → 回到阅读。顶栏查看不写完成时间，
   // 首页的「继续阅读」仍在。
   await openArticle(page, TITLE)
-  await page.keyboard.press('Escape')
   await page.getByRole('navigation', { name: '全局导航' })
     .getByRole('button', { name: '首页' }).click()
   await page.getByRole('button', { name: '继续阅读' }).click()
-  await expect(page.getByRole('button', { name: '返回首页' })).toBeVisible()
+  await expect(page.locator('[data-reading-page="true"]')).toBeVisible()
   await page.getByRole('button', { name: '查看本篇已拾词' }).click()
-  await expect(page.getByRole('button', { name: '返回阅读' })).toBeVisible()
-  await page.getByRole('button', { name: '返回阅读' }).click()
-  await expect(page.getByRole('button', { name: '返回首页' })).toBeVisible()
-  await page.getByRole('button', { name: '返回首页' }).click()
-  // 顶栏查看不写完成时间：首页仍有「继续阅读」，不是「都读完了」的空态。
+  await page.getByRole('button', { name: '回到阅读' }).click()
+  await expect(page.locator('[data-reading-page="true"]')).toBeVisible()
+  await page.getByRole('navigation', { name: '全局导航' })
+    .getByRole('button', { name: '首页' }).click()
   await expect(page.getByRole('region', { name: '继续阅读' })).toBeVisible()
 
-  // 词条 → 原文 → 本篇选词 → 返回阅读 → 返回词条。
+  // 词条 → 原文 → 本篇选词 → 回到阅读 → 回词条。
   await page.getByRole('navigation', { name: '全局导航' })
     .getByRole('button', { name: '词条' }).click()
   await page.locator('.entries-row').filter({ hasText: 'approach' }).click()
   await page.getByRole('button', { name: '回到原文' }).first().click()
-  await expect(page.getByRole('button', { name: '返回词条' })).toBeVisible()
+  await expect(page.locator('.reading-context')).toContainText('来自词条 approach')
   await page.getByRole('button', { name: '查看本篇已拾词' }).click()
-  await expect(page.getByRole('button', { name: '返回阅读' })).toBeVisible()
-  await page.getByRole('button', { name: '返回阅读' }).click()
-  await expect(page.getByRole('button', { name: '返回词条' })).toBeVisible()
-  await page.getByRole('button', { name: '返回词条' }).click()
+  await page.getByRole('button', { name: '回到阅读' }).click()
+  await expect(page.locator('.reading-context')).toContainText('来自词条 approach')
+  await page.locator('.reading-context').getByRole('button', { name: '回词条' }).click()
   await expect(page.getByRole('heading', { name: '词条', level: 1 })).toBeVisible()
 })
 
@@ -176,8 +173,11 @@ test('文章库详情显示收词条数，并能从「本篇收过」打开本�
   await expect(page.locator('[data-article-words="true"]')).toBeVisible()
   await expect(page.locator('.article-words-summary')).toHaveText('2 个词条 · 3 条原句')
 
-  // 文章库详情是直接上游：返回目标就是文章库，并且仍选中这一篇。
-  await page.getByRole('button', { name: '返回文章库' }).click()
+  // 文章库详情是直接上游：本篇选词顶栏的「回到阅读」仍回这一篇；回文章库走左侧全局栏。
+  await page.getByRole('button', { name: '回到阅读' }).click()
+  await expect(page.locator('[data-reading-page="true"]')).toBeVisible()
+  await page.getByRole('navigation', { name: '全局导航' })
+    .getByRole('button', { name: '文章库' }).click()
   await expect(page.getByRole('heading', { name: '文章库', level: 1 })).toBeVisible()
   await expect(
     page.getByRole('complementary', { name: '文章详情' }).locator('.library-detail-title')
@@ -216,13 +216,13 @@ test('进入、退出与刷新本篇选词都不改阅读位置与本篇阅读�
   await openArticle(page, TITLE)
 
   // 本篇阅读设置：字号调到 22。
-  await page.getByRole('button', { name: '阅读设置' }).click()
+  await page.getByRole('button', { name: '排版', exact: true }).click()
   await page
     .getByRole('group', { name: '字号' })
     .getByRole('button', { name: '22', exact: true })
     .click()
   expect(await readingFontSize(page)).toBe('22px')
-  await page.getByRole('button', { name: '阅读设置' }).click()
+  await page.getByRole('button', { name: '排版', exact: true }).click()
   // 等这一笔设置写进本机库，再验证进入子视图不会把它改回旧值。
   await page.waitForTimeout(300)
 
@@ -265,8 +265,11 @@ test('直接打开本篇选词地址也能读，且不把阅读设置带跑', as
   await expect(page.locator('[data-article-words="true"]')).toBeVisible()
   await expect(page.getByRole('heading', { name: TITLE, level: 1 })).toBeVisible()
   await expect(page.locator('.article-words-empty')).toBeVisible()
-  // 直接打开地址没有上游信息：左上固定说「返回阅读」，点下去也确定回阅读页。
-  await page.getByRole('button', { name: '返回阅读' }).click()
+  // 直接打开地址没有上游信息：顶栏固定说「回到阅读」，点下去也确定回阅读页。
+  await page
+    .locator('.reading-bar')
+    .getByRole('button', { name: '回到阅读' })
+    .click()
   await expect(page.locator('[data-reading-page="true"]')).toBeVisible()
   await expect(page.getByRole('heading', { name: TITLE, level: 1 })).toBeVisible()
 })

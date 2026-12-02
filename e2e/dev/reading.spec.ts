@@ -90,8 +90,16 @@ async function openFromLibrary(page: Page, index: number): Promise<void> {
 }
 
 async function openSettings(page: Page): Promise<void> {
-  await page.getByRole('button', { name: '阅读设置' }).click()
-  await expect(page.getByRole('region', { name: '阅读设置' })).toBeVisible()
+  await page.getByRole('button', { name: '排版', exact: true }).click()
+  await expect(page.getByRole('region', { name: '阅读排版' })).toBeVisible()
+}
+
+async function leaveReadingForLibrary(page: Page): Promise<void> {
+  await page
+    .getByRole('navigation', { name: '全局导航' })
+    .getByRole('button', { name: '文章库' })
+    .click()
+  await expect(page.getByRole('heading', { name: '文章库', level: 1 })).toBeVisible()
 }
 
 test.describe('阅读页与阅读设置', () => {
@@ -100,7 +108,7 @@ test.describe('阅读页与阅读设置', () => {
     await openFromLibrary(page, 0)
 
     await expect(page.getByRole('heading', { name: longMatchTitle, level: 1 })).toBeVisible()
-    await expect(page.getByRole('navigation', { name: '全局导航' })).toHaveCount(0)
+    await expect(page.getByRole('navigation', { name: '全局导航' })).toBeVisible()
 
     const firstParagraph = page.locator('.reading-paragraph').first()
     await expect(firstParagraph).toHaveCSS('font-size', '20px')
@@ -146,12 +154,13 @@ test.describe('阅读页与阅读设置', () => {
     await expect(page.locator('.reading-notes').first()).toBeHidden()
     await expect(page.getByText('字号 22 · 行距 2.0 · 按本篇记住')).toBeVisible()
 
-    // 第一次 Esc 关设置，第二次才退回文章库。
+    // Esc 只关排版浮层，不再把人踢离阅读页。
     await page.keyboard.press('Escape')
-    await expect(page.getByRole('region', { name: '阅读设置' })).toBeHidden()
+    await expect(page.getByRole('region', { name: '阅读排版' })).toBeHidden()
     await expect(page.locator('[data-reading-page="true"]')).toBeVisible()
     await page.keyboard.press('Escape')
-    await expect(page.getByRole('heading', { name: '文章库', level: 1 })).toBeVisible()
+    await expect(page.locator('[data-reading-page="true"]')).toBeVisible()
+    await leaveReadingForLibrary(page)
 
     // 同一篇的设置在重新打开后还在。
     await openFromLibrary(page, 0)
@@ -162,7 +171,7 @@ test.describe('阅读页与阅读设置', () => {
     await page.keyboard.press('Escape')
 
     // 换一篇仍是全局默认，说明上一步只记住了那一篇。
-    await page.keyboard.press('Escape')
+    await leaveReadingForLibrary(page)
     await openFromLibrary(page, 1)
     await expect(page.getByRole('heading', { name: carefulTitle, level: 1 })).toBeVisible()
     await expect(page.locator('.reading-paragraph').first()).toHaveCSS('font-size', '20px')
@@ -228,8 +237,7 @@ test.describe('阅读页与阅读设置', () => {
     const paragraphOrdinal = Number(matched?.[1]) - 1
     const sentenceOrdinal = Number(matched?.[2]) - 1
 
-    await page.keyboard.press('Escape')
-    await expect(page.getByRole('heading', { name: '文章库', level: 1 })).toBeVisible()
+    await leaveReadingForLibrary(page)
 
     await page
       .getByRole('navigation', { name: '全局导航' })

@@ -251,6 +251,27 @@ describe('routeHash', () => {
     ).toBe('#/reading/a?sentence=es-1&reselect=1')
   })
 
+  it('本篇选词把定位原句一起带走：回到阅读后回跳条接得上，但不把「重新圈定」带进子视图', () => {
+    const hash = routeHash('reading', {
+      articleId: 'a',
+      words: true,
+      entrySentenceId: 'es-1',
+      readingFrom: 'entries',
+      wordsFrom: 'reader',
+      reselect: true
+    })
+    expect(hash).toBe('#/reading/a/words?sentence=es-1&from=entries&wordsFrom=reader')
+    expect(parseView(hash)).toEqual(
+      view('reading', {
+        articleId: 'a',
+        entrySentenceId: 'es-1',
+        readingWords: true,
+        readingFrom: 'entries',
+        readingWordsFrom: 'reader'
+      })
+    )
+  })
+
   it('词条页把词条 id 编进 hash', () => {
     expect(routeHash('entries', { entryId: 'entry 1' })).toBe('#/entries/entry%201')
     expect(routeHash('entries')).toBe('#/entries')

@@ -128,7 +128,8 @@ async function geometry(page: Page): Promise<{
       viewport: { width: window.innerWidth, height: window.innerHeight },
       drawer,
       bar: measure('.reading-bar')!,
-      body: measure('.reading-body')!,
+      // 量正文列本身（620 的那一栏），不是撑满整行的网格容器。
+      body: measure('.reading-body .reading-paragraph')!,
       notes: measure('.reading-notes'),
       scrollPaddingRight: getComputedStyle(
         document.querySelector<HTMLElement>('.reading-scroll')!
@@ -203,6 +204,8 @@ for (const theme of ['light', 'dark'] as const) {
       expect(motion).toEqual({ name: 'none', duration: '0s' })
       await page.emulateMedia({ reducedMotion: 'no-preference' })
 
+      // 让位是 320ms 的平滑过渡：等它跑完再量正文与抽屉的相对位置。
+      await page.waitForTimeout(420)
       const layout = await geometry(page)
       expect(layout.drawer.top, '抽屉盖住标题栏或阅读顶栏').toBeGreaterThanOrEqual(
         layout.bar.bottom - 1
@@ -212,26 +215,30 @@ for (const theme of ['light', 'dark'] as const) {
       expect(layout.drawer.bottom).toBeLessThanOrEqual(layout.viewport.height + 1)
       await expect(page.locator('.reading-drawer').getByRole('button', { name: '收回轻问' })).toBeVisible()
 
-      if (width >= 1050) {
-        expect(layout.scrollPaddingRight).toBe('352px')
+      // 让位以「阅读舞台」宽度为准：舞台够宽时正文整体左移、不与抽屉相交；
+      // 舞台不够宽时抽屉按覆盖层滑入，正文不动。
+      const stage = await page.locator('.reading-stage').evaluate((element) => {
+        const box = element.getBoundingClientRect()
+        const scroller = document.querySelector<HTMLElement>('.reading-scroll')!
+        return {
+          width: box.width,
+          translated: getComputedStyle(scroller).transform !== 'none'
+        }
+      })
+      expect(layout.scrollPaddingRight).toBe('0px')
+      if (stage.width >= 1050) {
+        expect(stage.translated).toBe(true)
         expect(layout.body.right, `正文与抽屉相交（${width}）`).toBeLessThanOrEqual(
           layout.drawer.left + 1
         )
-        expect(layout.body.width).toBeGreaterThanOrEqual(width === 1280 ? 820 : 620)
-        if (width === 1280) {
-          expect(layout.notes).not.toBeNull()
-          expect(layout.notes?.display).not.toBe('none')
-          expect(layout.notes?.right ?? 0).toBeLessThanOrEqual(layout.drawer.left + 1)
-        } else {
-          // 1100：抽屉优先；页边眉批临时收起，正文列仍是 620。
-          expect(layout.notes?.display).toBe('none')
-        }
+        expect(layout.body.width).toBeGreaterThanOrEqual(620)
       } else {
-        // 900：覆盖层降级，但有明确关闭按钮，且不盖住顶栏与原生窗口控制区。
-        expect(layout.scrollPaddingRight).toBe('0px')
-        expect(Number.parseFloat(layout.drawerWidth)).toBeLessThanOrEqual(360)
-        expect(layout.drawer.top).toBeGreaterThanOrEqual(32)
+        expect(stage.translated).toBe(false)
       }
+
+      // 侧栏在 1440 以下会让出 58px：舞台宽度被压缩后页边眉批临时收起，
+      // 抽屉关掉、侧栏展开后仍按断点恢复。
+      expect(layout.notes?.display ?? 'none').toBe('none')
 
       await expectReadableText(page, [
         { label: '轻问标题', selector: '.reading-drawer-title' },

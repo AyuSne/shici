@@ -125,7 +125,10 @@ test.describe('选词与原句', () => {
     await expect(page.locator('.reading-collected')).toHaveText(['hiring'])
 
     // 退回文章库再打开，弱高亮还在，说明原句与归属都落了库。
-    await page.keyboard.press('Escape')
+    await page
+      .getByRole('navigation', { name: '全局导航' })
+      .getByRole('button', { name: '文章库' })
+      .click()
     await expect(page.getByRole('heading', { name: '文章库', level: 1 })).toBeVisible()
     await page.locator('.library-row').first().click()
     await page
@@ -180,12 +183,12 @@ test.describe('选词与原句', () => {
     await clickAway(page)
     await expect(page.locator('.reading-collected')).toHaveCount(1)
 
-    await page.getByRole('button', { name: '阅读设置' }).click()
+    await page.getByRole('button', { name: '排版', exact: true }).click()
     await page.getByRole('checkbox', { name: '已收集的词弱高亮' }).uncheck()
     await expect(page.locator('.reading-collected')).toHaveCount(0)
     await page.keyboard.press('Escape')
 
-    await page.getByRole('button', { name: '阅读设置' }).click()
+    await page.getByRole('button', { name: '排版', exact: true }).click()
     await page.getByRole('checkbox', { name: '已收集的词弱高亮' }).check()
     await page.keyboard.press('Escape')
     await expect(page.locator('.reading-collected')).toHaveCount(1)

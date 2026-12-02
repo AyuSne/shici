@@ -19,18 +19,21 @@ const COUNT_TEXT: Record<NavCountKey, (value: number) => string> = {
 }
 
 /**
- * 统一可折叠全局侧栏：同一个 DOM 在 222px 完整栏与 58px 图标轨之间平滑切换。
+ * 统一可折叠全局侧栏：同一个 DOM 在 222px 完整栏与 58px 图标轨之间平滑切换；
+ * 阅读专注模式下整栏让出画布（宽度归零、`inert`，不进无障碍树）。
  * 展开态由 SlidingIndicator（FLIP 共享元素白底胶囊）指示当前页；
  * 收起态保留悬停浮标（「页面名 + 计数」）与未归档琥珀微点。
  */
 export function GlobalNav({
   route,
   collapsed,
+  hidden = false,
   onToggleCollapsed,
   onOpenSearch
 }: {
   route: Route
   collapsed: boolean
+  hidden?: boolean
   onToggleCollapsed: () => void
   onOpenSearch: () => void
 }) {
@@ -40,8 +43,17 @@ export function GlobalNav({
 
   return (
     <aside
-      className={collapsed ? 'globals is-collapsed' : 'globals'}
+      className={[
+        'globals',
+        collapsed ? 'is-collapsed' : '',
+        hidden ? 'is-hidden' : ''
+      ]
+        .filter(Boolean)
+        .join(' ')}
       data-sidebar-collapsed={collapsed ? 'true' : 'false'}
+      data-sidebar-hidden={hidden ? 'true' : 'false'}
+      aria-hidden={hidden ? true : undefined}
+      inert={hidden ? true : undefined}
     >
       <div className="nav-head">
         <div className="brand">

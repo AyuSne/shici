@@ -219,7 +219,7 @@ test('空输入列出最近 3 篇文章、最近 5 条词条与常用跳转，�
   await expect(
     page.getByRole('heading', { name: '2026年6月 · 第1套 · 仔细阅读 Passage One', level: 1 })
   ).toBeVisible()
-  await page.getByRole('button', { name: '返回搜索结果' }).click()
+  await page.locator('.reading-context').getByRole('button', { name: '回搜索结果' }).click()
   await expect(searchDialog(page)).toBeVisible()
   await expect(searchInput(page)).toHaveValue('')
   await expect(page.getByRole('region', { name: '最近打开的文章' })).toBeVisible()

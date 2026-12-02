@@ -43,8 +43,8 @@ function seed(userDataDirectory: string): void {
 }
 
 async function openSettingsPanel(page: Page): Promise<void> {
-  await page.getByRole('button', { name: '阅读设置' }).click()
-  await expect(page.getByRole('region', { name: '阅读设置' })).toBeVisible()
+  await page.getByRole('button', { name: '排版', exact: true }).click()
+  await expect(page.getByRole('region', { name: '阅读排版' })).toBeVisible()
 }
 
 test.describe('轻遮重读', () => {
@@ -95,8 +95,6 @@ test.describe('轻遮重读', () => {
     await page.getByRole('complementary', { name: '词条' }).getByRole('button', { name: '关闭' }).click()
 
     // 设置页里读回同一个开关；关掉后立刻回到素读。
-    await page.keyboard.press('Escape')
-    await expect(page.getByRole('heading', { name: '文章库', level: 1 })).toBeVisible()
     await page
       .getByRole('navigation', { name: '全局导航' })
       .getByRole('button', { name: '设置' })
@@ -111,7 +109,10 @@ test.describe('轻遮重读', () => {
     await openArticle(page, articleTitle)
     await expect(page.locator('.reading-masked')).toHaveCount(0)
     await expect(page.locator('.reading-collected')).toHaveText(['approach'])
-    await page.keyboard.press('Escape')
+    await page
+      .getByRole('navigation', { name: '全局导航' })
+      .getByRole('button', { name: '文章库' })
+      .click()
     await expect(page.getByRole('heading', { name: '文章库', level: 1 })).toBeVisible()
     // 揭开词形不会额外收词、建统计或排程：导航计数仍是原来那一个词条。
     await expect(page.locator('[data-nav-count="entries"]')).toHaveText('1')

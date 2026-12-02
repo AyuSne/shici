@@ -172,7 +172,10 @@ test.describe('收官验收 · 强杀重启', () => {
     const footer = (await page.locator('.reading-foot span').first().textContent()) ?? ''
     const footerMatch = footer.match(/读到 第 (\d+) 段 · 第 (\d+) 句/)
     expect(footerMatch).not.toBeNull()
-    await page.keyboard.press('Escape')
+    await page
+      .getByRole('navigation', { name: '全局导航' })
+      .getByRole('button', { name: '文章库' })
+      .click()
     await expect(page.getByRole('heading', { name: '文章库', level: 1 })).toBeVisible()
 
     // 从词条开线程、提问、把回答钉到词条。

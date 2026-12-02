@@ -103,7 +103,10 @@ test.describe('收官验收 · 整条学习链路', () => {
       element.scrollTop = 600
     })
     await page.waitForTimeout(900)
-    await page.keyboard.press('Escape')
+    await page
+      .getByRole('navigation', { name: '全局导航' })
+      .getByRole('button', { name: '文章库' })
+      .click()
     await expect(page.getByRole('heading', { name: '文章库', level: 1 })).toBeVisible()
 
     await nav(page, '首页').click()
@@ -119,7 +122,8 @@ test.describe('收官验收 · 整条学习链路', () => {
 
     await page.getByRole('button', { name: '继续阅读' }).click()
     await expect(page.locator('[data-reading-page="true"]')).toBeVisible()
-    await page.keyboard.press('Escape')
+    // 阅读页不再靠 Esc 退出：换页走左侧全局栏。
+    await nav(page, '首页').click()
     await expect(page.getByRole('heading', { name: displayTitle, level: 1 })).toBeVisible()
 
     // 5. 词条：原句已按文章分组收进来。

@@ -148,8 +148,9 @@ test('最后一条仍走危险确认；确认后词条与正文一起消失、�
   await expect(page.locator('.reading-collected')).toHaveCount(0)
   await expect(page.getByText('原句与这个词条已删除。')).toBeVisible()
 
-  // 阅读页隐藏全局栏；退出阅读后看真实的左栏计数。
-  await page.locator('.reading-back').click()
+  // 阅读页现在也留在统一侧栏里；换页用左栏，计数照旧。
+  await page.getByRole('navigation', { name: '全局导航' })
+    .getByRole('button', { name: '文章库' }).click()
   await expect(page.getByRole('heading', { name: '文章库', level: 1 })).toBeVisible()
   await expect(page.locator('[data-nav-count="entries"]')).toHaveText('0')
 })
@@ -163,7 +164,8 @@ test('离开阅读页后撤销仍落库，但不把界面拉回旧文章', async
   await expect(page.getByText('原句已删除。')).toBeVisible()
 
   // 退出阅读页回到文章库；顶部撤销仍可点。
-  await page.locator('.reading-back').click()
+  await page.getByRole('navigation', { name: '全局导航' })
+    .getByRole('button', { name: '文章库' }).click()
   await expect(page.getByRole('heading', { name: '文章库', level: 1 })).toBeVisible()
   await page.locator('.toast-undo').click()
   await page.waitForTimeout(200)

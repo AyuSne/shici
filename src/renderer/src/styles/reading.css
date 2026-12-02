@@ -1,11 +1,34 @@
 /* ---------- 阅读页 ---------- */
 
 .reading {
+  position: relative;
   display: flex;
   flex-direction: column;
   height: 100%;
-  background: var(--paper);
+  min-height: 0;
+  overflow: hidden;
+  background: var(--bg-canvas);
   color: var(--ink);
+}
+
+/* 顶部 2px 琥珀丝线：贴在最上方，只做视觉进度，不参与布局也不挡点击。 */
+.reading-progress {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: 35;
+  height: 2px;
+  pointer-events: none;
+}
+
+.reading-progress-fill {
+  width: 100%;
+  height: 100%;
+  background: var(--accent);
+  opacity: 0.78;
+  transform-origin: left center;
+  transition: transform var(--dur-micro) linear;
 }
 
 .reading-bar {
@@ -14,29 +37,10 @@
   align-items: center;
   gap: 12px;
   padding: 10px 24px;
-  border-bottom: 1px solid var(--rule);
-  background: var(--paper);
-}
-
-.reading-back {
-  display: flex;
-  flex: none;
-  align-items: center;
-  gap: 4px;
-  padding: 0 8px;
-  height: 32px;
-  border-radius: 8px;
-  color: var(--ink-2);
-  font-size: 13px;
-  line-height: 1;
-  transition:
-    background 150ms ease-out,
-    color 150ms ease-out;
-}
-
-.reading-back:hover {
-  background: var(--hover);
-  color: var(--ink);
+  border-bottom: 1px solid var(--hair);
+  background: color-mix(in srgb, var(--bg-canvas) 90%, transparent);
+  backdrop-filter: blur(14px);
+  z-index: 20;
 }
 
 .reading-bar-text {
@@ -54,56 +58,125 @@
   white-space: nowrap;
 }
 
-.reading-bar-meta {
+.reading-bar-line {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: nowrap;
+  gap: 8px;
   overflow: hidden;
   color: var(--ink-2);
   font-size: 12px;
   line-height: 16px;
-  text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.reading-bar-meta,
+.reading-bar-count {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.reading-bar-separator {
+  color: var(--ink-3);
+}
+
+/* 计数滚轮：数字收在一个 1.25em 的窗口里，拾词时向上滚一下。 */
+.roll-num {
+  display: inline-flex;
+  overflow: hidden;
+  height: 1.25em;
+  line-height: 1.25;
+  vertical-align: middle;
+  font-variant-numeric: tabular-nums;
+}
+
+.roll-num-inner {
+  display: inline-block;
+}
+
+.roll-num.is-bumping .roll-num-inner {
+  animation: reading-count-bump 300ms var(--ease-spring);
+}
+
+@keyframes reading-count-bump {
+  0% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  40% {
+    transform: translateY(-62%);
+    opacity: 0;
+  }
+  41% {
+    transform: translateY(62%);
+    opacity: 0;
+  }
+  100% {
+    transform: translateY(0);
+    opacity: 1;
+  }
 }
 
 .reading-bar-actions {
   display: flex;
+  flex: none;
   align-items: center;
-  gap: 8px;
+  gap: 4px;
   margin-left: auto;
 }
 
 .reading-tool {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 6px 10px;
-  border: 1px solid var(--rule);
-  border-radius: 8px;
-  background: var(--panel);
+  gap: 8px;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 999px;
   color: var(--ink-2);
   font-size: 12px;
+  font-weight: 500;
   line-height: 16px;
+  white-space: nowrap;
   transition:
-    border-color var(--motion-hover) ease-out,
-    background var(--motion-hover) ease-out,
-    color var(--motion-hover) ease-out;
+    background var(--dur-fast) var(--ease-fluid),
+    color var(--dur-fast) var(--ease-fluid),
+    transform var(--dur-micro) var(--ease-fluid);
 }
 
 .reading-tool:hover {
-  border-color: var(--rule-hover);
-  background: var(--hover);
+  background: var(--bg-hover);
   color: var(--ink);
 }
 
-.reading-tool[aria-expanded="true"] {
-  border-color: var(--amber);
-  color: var(--ink);
+.reading-tool:active {
+  transform: scale(0.96);
 }
 
+.reading-tool[aria-expanded="true"],
 .reading-tool[aria-pressed="true"] {
-  border-color: var(--amber);
-  color: var(--ink);
+  background: var(--accent-soft);
+  color: var(--accent);
 }
 
-/* 阅读设置：挂在顶栏按钮下的浮层。 */
+.reading-tool:disabled {
+  color: var(--ink-3);
+  cursor: default;
+}
+
+/* 窄窗口只留图标：可访问名称由按钮文字保留（CSS 隐藏不影响无障碍树）。 */
+@media (max-width: 1099.98px) {
+  .reading-tool {
+    width: 32px;
+    justify-content: center;
+    padding: 0;
+  }
+
+  .reading-tool-label {
+    display: none;
+  }
+}
+
+/* 排版浮层：挂在「排版」按钮下的自绘面板。 */
 
 .reading-settings-anchor {
   position: relative;
@@ -113,17 +186,13 @@
   position: absolute;
   top: calc(100% + 8px);
   right: 0;
-  z-index: 30;
-  width: 280px;
+  z-index: 50;
+  width: 288px;
   padding: 16px;
-  border: 1px solid var(--rule);
-  border-radius: 14px;
-  background: var(--panel);
-  box-shadow: 0 20px 50px rgba(40, 32, 20, 0.18);
-}
-
-[data-theme="dark"] .reading-settings {
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+  border-radius: var(--r-lg);
+  background: var(--bg-popover);
+  backdrop-filter: blur(20px);
+  box-shadow: var(--shadow-lg), var(--highlight-top);
 }
 
 .reading-settings-eyebrow {
@@ -138,7 +207,7 @@
 .reading-settings-global-head {
   margin-top: 16px;
   padding-top: 12px;
-  border-top: 1px solid var(--rule);
+  border-top: 1px solid var(--hair);
 }
 
 .reading-setting {
@@ -156,41 +225,49 @@
 }
 
 .reading-segments {
+  position: relative;
   display: flex;
   gap: 4px;
+  padding: 2px;
+  border-radius: var(--r-sm);
+  background: var(--bg-subtle);
+}
+
+.reading-segment-indicator {
+  top: 2px;
+  left: 2px;
+  height: calc(100% - 4px);
+  border-radius: 6px;
 }
 
 .reading-segment {
+  position: relative;
+  z-index: 1;
   min-width: 38px;
-  padding: 5px 8px;
-  border: 1px solid var(--rule);
-  border-radius: 8px;
-  background: var(--panel);
+  padding: 4px 8px;
+  border-radius: 6px;
   color: var(--ink-2);
   font-size: 12px;
   line-height: 16px;
   transition:
-    background 150ms ease-out,
-    border-color 150ms ease-out,
-    color 150ms ease-out;
+    color var(--dur-fast) var(--ease-fluid),
+    font-weight var(--dur-fast) var(--ease-fluid);
 }
 
 .reading-segment:hover {
-  border-color: var(--rule-hover);
-  background: var(--hover);
   color: var(--ink);
 }
 
 .reading-segment[aria-pressed="true"] {
-  border-color: var(--ink);
-  background: var(--ink);
-  color: var(--paper);
+  color: var(--ink);
+  font-weight: 600;
 }
 
 .reading-toggle {
   display: flex;
   align-items: center;
   gap: 8px;
+  margin-bottom: 8px;
   color: var(--ink);
   cursor: pointer;
   font-size: 13px;
@@ -211,7 +288,7 @@
 .reading-settings-note {
   margin-top: 12px;
   padding-top: 12px;
-  border-top: 1px solid var(--rule);
+  border-top: 1px solid var(--hair);
   color: var(--ink-2);
   font-size: 12px;
   line-height: 16px;
@@ -237,7 +314,7 @@
 
 /* 正文 */
 
-/* 从词条跳过来：定位条 + 整句底色高亮，点别处才撤。 */
+/* 定位回跳条：来自词条或搜索结果时贴在顶栏下方，给一条明确的回跳；重启后仍在。 */
 
 .reading-context {
   display: flex;
@@ -245,21 +322,35 @@
   align-items: center;
   gap: 12px;
   padding: 8px 24px;
-  border-bottom: 1px solid var(--line-pin);
-  background: var(--bed-pin);
-  font-size: 13px;
-  line-height: 18px;
+  border-bottom: 1px solid var(--accent-line);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 12px;
+  line-height: 16px;
 }
 
 .reading-context-text {
   min-width: 0;
   flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .reading-context-actions {
   display: flex;
   flex: none;
-  gap: 8px;
+  gap: 6px;
+}
+
+.reading-context-actions .reading-tool {
+  color: var(--accent);
+  background: color-mix(in srgb, var(--bg-canvas) 62%, transparent);
+}
+
+.reading-context-actions .reading-tool:hover {
+  background: var(--bg-canvas);
+  color: var(--accent);
 }
 
 .reading-sentence-focused {
@@ -275,11 +366,50 @@
   box-shadow: 0 0 0 4px var(--bed-select);
 }
 
+/* 正文舞台：轻问抽屉打开时正文平滑让位，舞台自己做成容器查询的宿主。 */
+.reading-stage {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  container-type: inline-size;
+}
+
 .reading-scroll {
   flex: 1;
+  min-width: 0;
   min-height: 0;
   overflow-y: auto;
   scrollbar-gutter: stable;
+  transition: transform var(--dur-smooth) var(--ease-fluid);
+  will-change: transform;
+}
+
+/*
+ * 舞台够宽时才把正文整列向左让出抽屉的宽度：620 正文加页边注仍留在抽屉左侧。
+ * 舞台不宽时抽屉按覆盖层滑入，正文不动、不被挤窄。
+ */
+@container (min-width: 1050px) {
+  .reading-stage[data-drawer="true"] .reading-scroll {
+    transform: translateX(-152px);
+  }
+}
+
+/* 让位后右侧只剩抽屉的宽度：页边注临时收起，正文列不被挤窄。 */
+@container (max-width: 1269.98px) {
+  .reading-stage[data-drawer="true"] .reading-notes {
+    display: none;
+  }
+
+  .reading-stage[data-drawer="true"] .reading-body-with-notes {
+    grid-template-columns: minmax(0, 620px);
+  }
+
+  .reading-stage[data-drawer="true"]
+    .reading-body-letters.reading-body-with-notes {
+    grid-template-columns: 32px minmax(0, 620px);
+  }
 }
 
 .reading-sheet {
@@ -477,7 +607,7 @@
   }
 }
 
-/* 词条卡：阅读页右侧浮层，点已收集的词打开。 */
+/* 词条卡：阅读页右侧浮层，点已收集的词打开。96% 纸面 + 模糊背板，压字不透。 */
 
 .reading-panel {
   position: fixed;
@@ -490,32 +620,36 @@
   max-height: calc(100vh - 112px);
   overflow-y: auto;
   padding: 16px;
-  border: 1px solid var(--rule);
-  border-radius: 14px;
-  background: var(--panel);
-  box-shadow: 0 20px 50px rgba(40, 32, 20, 0.18);
+  border-radius: var(--r-lg);
+  background: var(--bg-popover);
+  backdrop-filter: blur(18px);
+  box-shadow: var(--shadow-lg), var(--highlight-top);
 }
 
-[data-theme="dark"] .reading-panel {
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+.reading-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
 }
 
 /*
  * 宽屏且页边眉批可见时，卡只占页边剩下的那条缝，不压住眉批；
  * 窗口不够宽时收起页边眉批，正文列仍保持 620，不被挤窄。
- * 断点留一点余量，避开 125%/175% 缩放下 1279.5 这类分数视口宽度落在两条规则之间。
+ * 阅读页现在带着 222 的全局栏，所以门槛相应右移 222：视口 1550 以下让位。
  */
-@media (min-width: 1270px) {
+@media (min-width: 1550px) {
   .reading[data-panel="true"][data-margin-notes="true"] .reading-panel {
     width: clamp(
       150px,
-      calc((100vw - var(--reading-grid-width, 820px)) / 2 - 24px),
+      calc((100vw - 222px - var(--reading-grid-width, 820px)) / 2 - 24px),
       336px
     );
   }
 }
 
-@media (max-width: 1269.98px) {
+@media (max-width: 1549.98px) {
   .reading[data-panel="true"][data-margin-notes="true"] .reading-notes {
     display: none;
   }
@@ -528,14 +662,6 @@
     .reading-body-letters.reading-body-with-notes {
     grid-template-columns: 32px minmax(0, 620px);
   }
-}
-
-.reading-panel-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 8px;
 }
 
 .reading-panel-eyebrow {
@@ -905,7 +1031,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .reading-back,
   .reading-tool,
   .reading-segment {
     transition: none;
@@ -915,72 +1040,39 @@
 /* ---------- 迷你轻问抽屉 ---------- */
 
 /*
- * 右侧抽屉：窄屏是覆盖层（有明确关闭按钮、落在融合标题栏与阅读顶栏之下），
- * 宽屏把正文区往左让出抽屉的宽度，正文仍保持 620；不够两栏的最小宽度从 1050
- * 起算，避免把正文挤窄。抽屉自己滚动，不碰阅读正文的滚动位置。
+ * 轻问抽屉：外壳是 Stage 里的一个绝对定位层，滑入滑出完全交给 SlideDrawer 的
+ * transform / opacity（随时可打断）；抽屉自己滚动，不碰阅读正文的滚动位置。
+ * 95% 以上的纸面底色 + 模糊背板，压在正文上也不透字。
  */
-.reading-drawer {
-  position: fixed;
-  top: 96px;
+.reading-drawer-shell {
+  position: absolute;
+  top: 16px;
   right: 16px;
   bottom: 16px;
-  z-index: 55;
+  z-index: 45;
+  width: 348px;
+  max-width: calc(100% - 32px);
+}
+
+.reading-drawer {
+  position: relative;
   display: flex;
   flex-direction: column;
-  width: 336px;
-  max-width: calc(100vw - 32px);
+  width: 100%;
+  height: 100%;
   overflow: hidden;
-  border: 1px solid var(--rule);
-  border-radius: 14px;
-  background: var(--panel);
-  box-shadow: 0 6px 20px rgba(60, 48, 30, 0.08);
-  animation: reading-drawer-in var(--motion-float) var(--ease-paper);
-}
-
-[data-theme="dark"] .reading-drawer {
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
-}
-
-@keyframes reading-drawer-in {
-  from {
-    opacity: 0.6;
-    transform: translateX(6px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
-}
-
-@media (min-width: 1050px) {
-  .reading[data-drawer="true"] .reading-scroll {
-    padding-right: 352px;
-  }
-}
-
-@media (min-width: 1050px) and (max-width: 1269.98px) {
-  .reading[data-drawer="true"] .reading-notes {
-    display: none;
-  }
-
-  .reading[data-drawer="true"] .reading-body-with-notes {
-    grid-template-columns: minmax(0, 620px);
-  }
-
-  .reading[data-drawer="true"] .reading-body-letters.reading-body-with-notes {
-    grid-template-columns: 32px minmax(0, 620px);
-  }
+  border-radius: var(--r-lg);
+  background: var(--bg-popover);
+  backdrop-filter: blur(22px);
+  box-shadow: var(--shadow-lg), var(--highlight-top);
 }
 
 @media (max-width: 1049.98px) {
-  .reading-drawer {
-    width: min(360px, calc(100vw - 32px));
-    box-shadow: 0 20px 50px rgba(40, 32, 20, 0.18);
-  }
-
-  [data-theme="dark"] .reading-drawer {
-    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+  .reading-drawer-shell {
+    top: 12px;
+    right: 12px;
+    bottom: 12px;
+    width: min(360px, calc(100% - 24px));
   }
 }
 
@@ -1224,16 +1316,12 @@
   z-index: 50;
   max-width: 280px;
   padding: 10px 12px;
-  border: 1px solid var(--line-pin);
-  border-radius: 10px;
-  background: var(--panel);
-  box-shadow: 0 6px 20px rgba(60, 48, 30, 0.12);
+  border-radius: var(--r-md);
+  background: var(--bg-popover);
+  backdrop-filter: blur(18px);
+  box-shadow: var(--shadow-md), var(--highlight-top);
   pointer-events: none;
   animation: reading-glance-in var(--motion-hover) ease-out;
-}
-
-[data-theme="dark"] .reading-glance {
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
 }
 
 .reading-glance-head {

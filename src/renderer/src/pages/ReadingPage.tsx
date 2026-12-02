@@ -37,17 +37,17 @@ import { ErrorBlock } from '../components/error-block'
 import { failureText } from '../errors'
 import { showToast, toastStore } from '../components/toast-store'
 import { Icon } from '../components/icons'
+import { SlideDrawer } from '../components/motion/SlideDrawer'
+import { escapeLayerFor } from '../shell/focus-mode'
 import { useLaterMark } from '../later/use-later-mark'
 import { readingPointText } from '../library/format'
 import {
   forgetLibraryArticle,
-  goBack,
   navigate,
   replaceLocation,
   replaceRoute
 } from '../navigate'
 import { buildReadingBlocks } from '../reading/content'
-import { readingBackTarget } from '../reading/back-target'
 import { searchUiOwns } from '../search/ownership'
 import { readSearchSession } from '../search/session'
 import {
@@ -58,6 +58,7 @@ import {
 } from '../reading/entry-panel'
 import { ReadingParagraphView, type ReadingMarginNote } from '../reading/paragraph'
 import { QuestionDrawer } from '../reading/question-drawer'
+import { readingProgress } from '../reading/progress'
 import { scrollTargetIntoReading } from '../reading/scroll'
 import { readParagraphSelection, readReadingExcerpt, selectionOffsets, locateWordAt, selectParagraphRange, type ReadingSelection, type ReadingExcerpt } from '../reading/selection'
 import { ReadingSettingsPanel } from '../reading/settings-panel'
@@ -78,6 +79,12 @@ type ReadingPageProps = {
   searchQuery: string | null
   /** 显式点搜索结果的代次；同 hash 时也靠它重新滚回命中句/段。 */
   focusRevision: number
+  /** 阅读专注模式：隐藏侧栏、顶边切画布色。 */
+  focusMode: boolean
+  /** 打开 / 退出专注模式。 */
+  onToggleFocusMode: () => void
+  /** 轻问抽屉开关：外壳据此决定要不要临时把侧栏收成图标轨。 */
+  onDrawerOpenChange: (open: boolean) => void
   /** 阅读顶栏的搜索入口：与全局栏共用同一个覆盖层。 */
   onOpenSearch: (query?: string) => void
 }
@@ -112,11 +119,12 @@ function entryIdOf(target: EventTarget | null): string | null {
 }
 
 /**
- * 阅读页：收起全局栏，620 列宽正文居中，长篇匹配在段首标原卷字母。
+ * 阅读页：留在统一可折叠外壳里，620 列宽正文居中，长篇匹配在段首标原卷字母。
  * 字号行距、注释与弱高亮按篇记住；滚动时把最后读到的位置写回本机库。
  *
  * 圈选一个词或短语就完成选词：当场麦色高亮，落成词条下的一条原句；
  * 已收集的表达在重读时弱高亮，点一下打开词条卡，可从卡里删原句。
+ * 顶部 2px 琥珀丝线跟着滚动推进；轻问抽屉打开时正文平滑让位，专注模式把侧栏整栏让出。
  */
 export function ReadingPage({
   articleId,
@@ -127,6 +135,9 @@ export function ReadingPage({
   searchSentenceOrdinal,
   searchQuery,
   focusRevision,
+  focusMode,
+  onToggleFocusMode,
+  onDrawerOpenChange,
   onOpenSearch
 }: ReadingPageProps) {
   const [view, setView] = useState<ReadingView | null>(null)
@@ -156,6 +167,14 @@ export function ReadingPage({
   const [excerpt, setExcerpt] = useState<(ReadingExcerpt & { rect: DOMRect }) | null>(null)
   const [glance, setGlance] = useState<GlanceState | null>(null)
   const [revealedMaskIds, setRevealedMaskIds] = useState<ReadonlySet<string>>(new Set())
+  /** 顶部 2px 琥珀丝线：0–1，跟着正文滚动推进。 */
+  const [scrollProgress, setScrollProgress] = useState(0)
+  /** 拾词后顶部计数滚轮跳一下；打开文章时读回的已收词不跳。 */
+  const [countBumped, setCountBumped] = useState(false)
+  const countBaseline = useRef<{ articleId: string | null; count: number }>({
+    articleId: null,
+    count: 0
+  })
   const later = useLaterMark()
 
   const { scrollRef, position, writeError, retryWrite } = useReadingPosition(view)
@@ -235,6 +254,59 @@ export function ReadingPage({
       }
     }
   }, [])
+
+  // 轻问抽屉是右侧那一块空间的唯一主人：打开 / 收起都告诉外壳，让它在窄视口临时收轨。
+  useEffect(() => {
+    onDrawerOpenChange(drawerOpen)
+  }, [drawerOpen, onDrawerOpenChange])
+
+  // 卸载时把抽屉关掉，别把「让位」留在别的页面上。
+  useEffect(() => {
+    return () => onDrawerOpenChange(false)
+  }, [onDrawerOpenChange])
+
+  // 顶部丝线：按滚动容器实际尺寸算比例；一屏放得下时铺满。
+  useEffect(() => {
+    const container = scrollRef.current
+    if (container === null) return
+    let frame = 0
+    const measure = (): void => {
+      frame = 0
+      setScrollProgress(
+        readingProgress({
+          scrollTop: container.scrollTop,
+          scrollHeight: container.scrollHeight,
+          clientHeight: container.clientHeight
+        })
+      )
+    }
+    const onScroll = (): void => {
+      if (frame === 0) frame = window.requestAnimationFrame(measure)
+    }
+    container.addEventListener('scroll', onScroll, { passive: true })
+    measure()
+    return () => {
+      container.removeEventListener('scroll', onScroll)
+      if (frame !== 0) window.cancelAnimationFrame(frame)
+    }
+  }, [view, scrollRef])
+
+  // 拾词后顶部计数滚轮跳一下。打开一篇时读回的已收词只是校准基线，
+  // 不滚数字：只有这次真的新收下（或撤销后回退）才处理。
+  useEffect(() => {
+    const article = view?.article.id ?? null
+    const baseline = countBaseline.current
+    if (baseline.articleId !== article) {
+      countBaseline.current = { articleId: article, count: collected.length }
+      return
+    }
+    const previous = baseline.count
+    countBaseline.current = { articleId: article, count: collected.length }
+    if (collected.length <= previous) return
+    setCountBumped(true)
+    const timer = window.setTimeout(() => setCountBumped(false), 320)
+    return () => window.clearTimeout(timer)
+  }, [collected.length, view?.article.id])
 
   useEffect(() => {
     if (articleId === null) {
@@ -357,22 +429,19 @@ export function ReadingPage({
   }, [view, searchParagraphId, searchSentenceOrdinal, scrollRef, focusRevision])
 
   /**
-   * 离开阅读页。来自全局搜索时，返回的是「搜索结果」本身：按原来的查询重新打开
-   * 覆盖层，并回到搜索前的那一页——不伪装标签，也不把用户丢到首页。
+   * 回到「搜索结果」本身：按原来的查询重新打开覆盖层，并回到搜索前的那一页——
+   * 不伪装标签，也不把用户丢到首页。常规阅读不再有返回文章库 / 首页的按钮，
+   * 换页统一走左侧全局栏；这条只在定位回跳条上出现。
    */
-  function leaveReading(): void {
-    if (readingFrom === 'search') {
-      const session = readSearchSession()
-      onOpenSearch(session?.query ?? '')
-      if (session !== null) replaceLocation(session.originHash)
-      return
-    }
-    const target = readingBackTarget(readingFrom, entrySentenceId)
-    goBack(target.route, target.options)
+  function backToSearchResults(): void {
+    const session = readSearchSession()
+    onOpenSearch(session?.query ?? '')
+    if (session !== null) replaceLocation(session.originHash)
   }
 
-  // Esc 先取消词条定位，再关词条卡，再关设置，最后离开阅读页（来自搜索时回搜索结果）。
-  // 抽屉打开时 Esc 归抽屉：内层钉住弹层 → 选中胶囊 → 收回抽屉，不到这里退出阅读页。
+  // Esc 严格按「浮层 / 下拉 → 轻问抽屉 → 退出专注模式」的层级消费。
+  // 抽屉打开时 Esc 归抽屉自己（它管钉住弹层与选中胶囊）；层级用完就停在阅读页，
+  // 不再把人踢回文章库或首页——离开阅读走左侧全局栏。
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent): void => {
       if (event.key !== 'Escape' || event.isComposing) return
@@ -380,30 +449,44 @@ export function ReadingPage({
         closeQuestionDrawer()
         return
       }
-      if (drawerOpen) return
-      if (excerpt !== null) {
-        setExcerpt(null)
-        window.getSelection()?.removeAllRanges()
+      const layer = escapeLayerFor({
+        overlayOpen: excerpt !== null || settingsOpen || panel !== null,
+        drawerOpen,
+        focusMode
+      })
+      if (layer === 'overlay') {
+        if (excerpt !== null) {
+          setExcerpt(null)
+          window.getSelection()?.removeAllRanges()
+          return
+        }
+        if (settingsOpen) {
+          setSettingsOpen(false)
+          return
+        }
+        if (panel !== null) {
+          setPanel(null)
+          setActiveSelection(null)
+        }
         return
       }
-      if (focus !== null) {
-        setFocus(null)
-        return
+      if (layer === 'focus-mode') {
+        event.preventDefault()
+        onToggleFocusMode()
       }
-      if (panel !== null) {
-        setPanel(null)
-        setActiveSelection(null)
-        return
-      }
-      if (settingsOpen) {
-        setSettingsOpen(false)
-        return
-      }
-      leaveReading()
+      // drawer：让抽屉自己的监听器收；none：停在阅读页。
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [excerpt, focus, panel, settingsOpen, readingFrom, entrySentenceId, onOpenSearch, drawerOpen, drawerOpening])
+  }, [
+    excerpt,
+    panel,
+    settingsOpen,
+    focusMode,
+    onToggleFocusMode,
+    drawerOpen,
+    drawerOpening
+  ])
 
   /**
    * Ctrl/Cmd+Z 只撤销当前那条还活着的收词提示。输入框里不抢浏览器自身的撤销，
@@ -1094,6 +1177,7 @@ export function ReadingPage({
     navigate('reading', {
       articleId: forArticleId,
       words: true,
+      entrySentenceId,
       readingFrom,
       wordsFrom: 'reader'
     })
@@ -1304,9 +1388,6 @@ export function ReadingPage({
                   glanceLookup.entry.senses[0]!.text
                 }`.trim()
 
-  const backTarget = readingBackTarget(readingFrom, entrySentenceId)
-  const backLabel = backTarget.label
-
   return (
     <div
       className="reading"
@@ -1315,6 +1396,7 @@ export function ReadingPage({
       data-margin-notes={marginColumnVisible ? 'true' : 'false'}
       data-panel={panel === null ? 'false' : 'true'}
       data-drawer={drawerOpen || drawerOpening ? 'true' : 'false'}
+      data-focus-mode={focusMode ? 'true' : 'false'}
       style={
         {
           '--reading-font-size': `${settings?.fontSize ?? DEFAULT_READING_PREFERENCES.fontSize}px`,
@@ -1324,52 +1406,61 @@ export function ReadingPage({
         } as CSSProperties
       }
     >
+      {/* 顶部 2px 琥珀丝线：跟着正文滚动推进，不占布局、不挡点击。 */}
+      <div className="reading-progress" aria-hidden="true" data-reading-progress="true">
+        <div
+          className="reading-progress-fill"
+          style={{ transform: `scaleX(${scrollProgress})` }}
+        />
+      </div>
+
       <header className="reading-bar">
-        <button
-          type="button"
-          className="reading-back"
-          aria-label={backTarget.ariaLabel}
-          onClick={leaveReading}
-        >
-          <span aria-hidden="true">←</span> {backLabel || '返回'}
-        </button>
         <div className="reading-bar-text">
           <h1 className="reading-bar-title">{view?.article.title ?? '阅读'}</h1>
           {view === null ? null : (
-            <p className="reading-bar-meta">本篇含 {knownWordCount} 个曾收词</p>
+            <p className="reading-bar-line">
+              <span className="reading-bar-meta">本篇含 {knownWordCount} 个曾收词</span>
+              <span className="reading-bar-separator" aria-hidden="true">
+                ·
+              </span>
+              <span className="reading-bar-count">
+                本篇已拾{' '}
+                <span className={countBumped ? 'roll-num is-bumping' : 'roll-num'}>
+                  <span className="roll-num-inner">{collected.length}</span>
+                </span>{' '}
+                词
+              </span>
+            </p>
           )}
         </div>
         <div className="reading-bar-actions">
-          {/* 搜索入口与全局栏共用同一个覆盖层；阅读页收起全局栏后仍能搜。 */}
-          <button
-            type="button"
-            className="reading-tool reading-search-trigger"
-            aria-label="全局搜索"
-            data-search-trigger="true"
-            onClick={() => onOpenSearch()}
-          >
-            <Icon name="search" size={14} />
-            搜索
-          </button>
           {view && settings ? (
             <>
               <button
                 type="button"
                 className="reading-tool reading-words-preview"
+                aria-label="查看本篇已拾词"
                 onClick={() => openArticleWords()}
               >
-                查看本篇已拾词
+                <Icon name="book" size={14} />
+                <span className="reading-tool-label">查看本篇已拾词</span>
               </button>
               <button
                 type="button"
                 className="reading-tool"
+                aria-label="问模型"
                 disabled={drawerOpening}
+                aria-pressed={drawerOpen}
                 onClick={() =>
-                  void openQuestionDrawer({ main: { kind: 'article', articleId: view.article.id } })
+                  drawerOpen
+                    ? closeQuestionDrawer()
+                    : void openQuestionDrawer({
+                        main: { kind: 'article', articleId: view.article.id }
+                      })
                 }
               >
                 <Icon name="chat" size={14} />
-                问模型
+                <span className="reading-tool-label">问模型</span>
               </button>
               <button
                 type="button"
@@ -1381,31 +1472,52 @@ export function ReadingPage({
                 }
               >
                 <Icon name="eye" size={14} />
-                注释：{settings.annotationsVisible ? '开' : '关'}
+                <span className="reading-tool-label">原卷注释</span>
+              </button>
+              <button
+                type="button"
+                className="reading-tool"
+                aria-label="轻遮重读"
+                aria-pressed={globals.lightMask}
+                onClick={() => updateGlobals({ lightMask: !globals.lightMask })}
+              >
+                <Icon name="eye" size={14} />
+                <span className="reading-tool-label">轻遮重读</span>
               </button>
               <div className="reading-settings-anchor" ref={settingsButtonRef}>
                 <button
                   type="button"
                   className="reading-tool"
+                  aria-label="排版"
                   aria-expanded={settingsOpen}
                   aria-haspopup="true"
                   onClick={() => setSettingsOpen((open) => !open)}
                 >
-                  <Icon name="settings" size={14} />
-                  阅读设置
+                  <Icon name="type" size={14} />
+                  <span className="reading-tool-label">排版</span>
                 </button>
-                {settingsOpen ? (
-                  <ReadingSettingsPanel
-                    settings={settings}
-                    globals={globals}
-                    error={settingsError}
-                    onChange={updatePreferences}
-                    onGlobalsChange={updateGlobals}
-                    onRetry={retryPreferences}
-                    panelRef={settingsPanelRef}
-                  />
-                ) : null}
+                <ReadingSettingsPanel
+                  open={settingsOpen}
+                  settings={settings}
+                  globals={globals}
+                  error={settingsError}
+                  onChange={updatePreferences}
+                  onGlobalsChange={updateGlobals}
+                  onRetry={retryPreferences}
+                  panelRef={settingsPanelRef}
+                />
               </div>
+              <button
+                type="button"
+                className="reading-tool reading-focus-toggle"
+                aria-label={focusMode ? '退出专注' : '专注'}
+                aria-pressed={focusMode}
+                title={focusMode ? '退出专注模式 (Esc)' : '隐藏侧栏、专注读这一篇'}
+                onClick={onToggleFocusMode}
+              >
+                <Icon name="focus" size={14} />
+                <span className="reading-tool-label">{focusMode ? '退出专注' : '专注'}</span>
+              </button>
             </>
           ) : null}
         </div>
@@ -1431,25 +1543,30 @@ export function ReadingPage({
             <button
               type="button"
               className="reading-tool"
-              onClick={() => navigate('entries', { entryId: focus.entryId })}
+              onClick={() =>
+                navigate('entries', {
+                  entryId: focus.entryId,
+                  entrySentenceId: focus.sentence.id
+                })
+              }
             >
               回词条
             </button>
           </div>
         </div>
-      ) : searchParagraphId === null ? null : (
+      ) : searchParagraphId === null && readingFrom !== 'search' ? null : (
         <div className="reading-context" role="status">
           <p className="reading-context-text">
-            {searchQuery === null
-              ? '来自全局搜索 · 命中正文这一段'
-              : `来自搜索「${searchQuery}」· 命中正文这一段`}
+            {searchParagraphId === null
+              ? '来自全局搜索'
+              : searchQuery === null
+                ? '来自全局搜索 · 命中正文这一段'
+                : `来自搜索「${searchQuery}」· 命中正文这一段`}
           </p>
           <div className="reading-context-actions">
-            {readingFrom === 'search' ? (
-              <button type="button" className="reading-tool" onClick={leaveReading}>
-                回搜索结果
-              </button>
-            ) : null}
+            <button type="button" className="reading-tool" onClick={backToSearchResults}>
+              回搜索结果
+            </button>
           </div>
         </div>
       )}
@@ -1484,76 +1601,92 @@ export function ReadingPage({
           <p className="reading-empty-line">正在打开文章…</p>
         </div>
       ) : (
-        <div className="reading-scroll" ref={scrollRef} onScroll={clearGlance}>
-          <div className="reading-sheet">
-            {writeError === null ? null : (
-              <ErrorBlock
-                className="reading-write-error"
-                message={writeError}
-                actionLabel="重试保存"
-                onAction={retryWrite}
-              />
-            )}
-            {completeError === null ? null : (
-              <ErrorBlock
-                className="reading-write-error"
-                message={completeError}
-                actionLabel="再试一次"
-                onAction={finishAndOpenArticleWords}
-              />
-            )}
-            <div
-              className={bodyClassName}
-              onMouseUp={(event) => {
-                // 双击的第二下由 onDoubleClick 统一处理，避免 duplicate 选词卡盖住词条卡。
-                if (event.detail < 2) collectCurrentSelection()
-              }}
-              onDoubleClick={handleBodyDoubleClick}
-              onMouseOver={handleBodyMouseOver}
-              onMouseOut={handleBodyMouseOut}
-              onKeyUp={(event) => {
-                if (event.shiftKey || event.key === 'Shift') collectCurrentSelection()
-              }}
-              onClick={handleBodyClick}
-              onKeyDown={handleBodyKeyDown}
-            >
-              {blocks.map(({ paragraph, blocks: paragraphBlocks }) => (
-                <ReadingParagraphView
-                  key={paragraph.id}
-                  paragraph={paragraph}
-                  blocks={paragraphBlocks}
-                  focusedSentenceOrdinal={
-                    focus !== null && focus.sentence.paragraphId === paragraph.id
-                      ? focus.sentence.sentenceOrdinal
-                      : searchParagraphId === paragraph.id
-                        ? searchSentenceOrdinal
-                        : null
-                  }
-                  focusedParagraph={
-                    searchParagraphId === paragraph.id && searchSentenceOrdinal === null
-                  }
-                  showAnnotationRows={showAnnotationRows}
-                  marginNotes={
-                    globals.marginNoteMode === 'hidden'
-                      ? []
-                      : (marginPinnedByParagraph.get(paragraph.id) ?? [])
-                  }
+        <div
+          className="reading-stage"
+          data-drawer={drawerOpen || drawerOpening ? 'true' : 'false'}
+        >
+          <div className="reading-scroll" ref={scrollRef} onScroll={clearGlance}>
+            <div className="reading-sheet">
+              {writeError === null ? null : (
+                <ErrorBlock
+                  className="reading-write-error"
+                  message={writeError}
+                  actionLabel="重试保存"
+                  onAction={retryWrite}
                 />
-              ))}
-              <footer className="reading-foot">
-                <span>{position ? `读到 ${readingPointText(position)}` : '还没开始读'}</span>
-                <button
-                  type="button"
-                  className="reading-foot-words"
-                  disabled={completing}
-                  onClick={finishAndOpenArticleWords}
-                >
-                  {completing ? '正在标记已读完…' : '读完并整理本篇选词'}
-                </button>
-                <span>位置自动记住</span>
-              </footer>
+              )}
+              {completeError === null ? null : (
+                <ErrorBlock
+                  className="reading-write-error"
+                  message={completeError}
+                  actionLabel="再试一次"
+                  onAction={finishAndOpenArticleWords}
+                />
+              )}
+              <div
+                className={bodyClassName}
+                onMouseUp={(event) => {
+                  // 双击的第二下由 onDoubleClick 统一处理，避免 duplicate 选词卡盖住词条卡。
+                  if (event.detail < 2) collectCurrentSelection()
+                }}
+                onDoubleClick={handleBodyDoubleClick}
+                onMouseOver={handleBodyMouseOver}
+                onMouseOut={handleBodyMouseOut}
+                onKeyUp={(event) => {
+                  if (event.shiftKey || event.key === 'Shift') collectCurrentSelection()
+                }}
+                onClick={handleBodyClick}
+                onKeyDown={handleBodyKeyDown}
+              >
+                {blocks.map(({ paragraph, blocks: paragraphBlocks }) => (
+                  <ReadingParagraphView
+                    key={paragraph.id}
+                    paragraph={paragraph}
+                    blocks={paragraphBlocks}
+                    focusedSentenceOrdinal={
+                      focus !== null && focus.sentence.paragraphId === paragraph.id
+                        ? focus.sentence.sentenceOrdinal
+                        : searchParagraphId === paragraph.id
+                          ? searchSentenceOrdinal
+                          : null
+                    }
+                    focusedParagraph={
+                      searchParagraphId === paragraph.id && searchSentenceOrdinal === null
+                    }
+                    showAnnotationRows={showAnnotationRows}
+                    marginNotes={
+                      globals.marginNoteMode === 'hidden'
+                        ? []
+                        : (marginPinnedByParagraph.get(paragraph.id) ?? [])
+                    }
+                  />
+                ))}
+                <footer className="reading-foot">
+                  <span>{position ? `读到 ${readingPointText(position)}` : '还没开始读'}</span>
+                  <button
+                    type="button"
+                    className="reading-foot-words"
+                    disabled={completing}
+                    onClick={finishAndOpenArticleWords}
+                  >
+                    {completing ? '正在标记已读完…' : '读完并整理本篇选词'}
+                  </button>
+                  <span>位置自动记住</span>
+                </footer>
+              </div>
             </div>
           </div>
+
+          {/* 轻问抽屉是纯合成层滑入：只动 transform / opacity，随时可打断。 */}
+          <SlideDrawer open={drawerOpen} className="reading-drawer-shell" exitDurationMs={320}>
+            <QuestionDrawer
+              onClose={closeQuestionDrawer}
+              onExpand={(threadId) => {
+                setDrawerOpen(false)
+                navigate('chat', { threadId })
+              }}
+            />
+          </SlideDrawer>
         </div>
       )}
 
@@ -1628,16 +1761,6 @@ export function ReadingPage({
           }
         />
       )}
-
-      {drawerOpen ? (
-        <QuestionDrawer
-          onClose={closeQuestionDrawer}
-          onExpand={(threadId) => {
-            setDrawerOpen(false)
-            navigate('chat', { threadId })
-          }}
-        />
-      ) : null}
     </div>
   )
 }

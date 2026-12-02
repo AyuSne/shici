@@ -210,7 +210,7 @@ test.describe('A+B 可折叠侧栏', () => {
     await waitForWidth(page, 58)
   })
 
-  test('阅读页完全隐藏全局栏并保留 14px 圆角悬浮画布，退出后恢复用户偏好的收起态', async ({
+  test('阅读页留在同一套可折叠侧栏里，专注模式才整栏让出画布，退出后恢复用户偏好', async ({
     launch,
     userDataDirectory
   }) => {
@@ -231,11 +231,27 @@ test.describe('A+B 可折叠侧栏', () => {
       .getByRole('button', { name: '继续阅读' })
       .click()
     await expect(page.locator('[data-reading-page="true"]')).toBeVisible()
-    await expect(page.locator('.globals')).toHaveCount(0)
-    await expect(page.locator('.titlebar')).toBeVisible()
-    await expect(page.locator('.app-stage .app-canvas')).toHaveCSS('border-radius', '14px')
 
+    // 阅读页不再整栏消失：同一条 58px 图标轨还在，画布仍是 14px 圆角悬浮层。
+    await expect(page.locator('.globals')).toHaveCount(1)
+    await waitForWidth(page, 58)
+    await expect(page.locator('.titlebar')).toBeVisible()
+    await expect(page.locator('.app-canvas')).toHaveCSS('border-radius', '14px')
+
+    // 专注模式：侧栏整栏让出、画布铺满、顶边切画布色；Esc 退出后回到用户的 58px 偏好。
+    await page.getByRole('button', { name: '专注', exact: true }).click()
+    await waitForWidth(page, 0)
+    await expect(page.locator('.app-canvas')).toHaveCSS('border-radius', '0px')
+    await expect(page.locator('.titlebar')).toHaveAttribute('data-surface', 'canvas')
     await page.keyboard.press('Escape')
+    await waitForWidth(page, 58)
+    await expect(page.locator('.titlebar')).toHaveAttribute('data-surface', 'chassis')
+    await expect(page.locator('[data-reading-page="true"]')).toBeVisible()
+
+    // 从阅读页直接换页也不把专注模式带过去。
+    await page.getByRole('button', { name: '专注', exact: true }).click()
+    await waitForWidth(page, 0)
+    await page.evaluate(() => { window.location.hash = '#/library' })
     await expect(page.getByRole('heading', { name: '文章库', level: 1 })).toBeVisible()
     await waitForWidth(page, 58)
   })

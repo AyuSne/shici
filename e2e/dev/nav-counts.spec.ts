@@ -216,7 +216,10 @@ test('收词后词条数即时更新；稍后看不计数；删最后一句连�
   await selectText(page, 0, 'approach')
   await expect(page.locator('.reading-selected').filter({ hasText: 'approach' })).toBeVisible()
   await clickAway(page)
-  await page.keyboard.press('Escape')
+  await page
+    .getByRole('navigation', { name: '全局导航' })
+    .getByRole('button', { name: '文章库' })
+    .click()
   await expect(page.getByRole('heading', { name: '文章库', level: 1 })).toBeVisible()
   await expectCounts(page, { entries: 1, articles: 2, unfiled: 0 })
 

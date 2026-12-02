@@ -1,4 +1,4 @@
-import { useId, type RefObject } from 'react'
+import { useId, useRef, type RefObject } from 'react'
 import type {
   ReadingGlobalPreferences,
   ReadingPreferences,
@@ -10,10 +10,17 @@ import {
   READING_FONT_SIZES,
   READING_LINE_HEIGHTS
 } from '../../../shared/reading'
+import { SlidingIndicator } from '../components/motion/SlidingIndicator'
+import { SymmetricOverlay } from '../components/motion/SymmetricOverlay'
 import { settingsLabel, settingsSourceLabel } from './settings-text'
 
-/** 阅读设置面板：字号、行距、注释与弱高亮，附带当前值来自本篇还是全局。 */
+/**
+ * 自绘排版浮层：字号 / 行距两段用 SlidingIndicator 的 FLIP 白底胶囊滑动，
+ * 外层用 SymmetricOverlay 做对称进退场。注释、弱高亮与全局阅读偏好仍收在同一块里，
+ * 阅读时不必为了调一行字离开正文。
+ */
 export function ReadingSettingsPanel({
+  open,
   settings,
   globals,
   error,
@@ -22,6 +29,7 @@ export function ReadingSettingsPanel({
   onRetry,
   panelRef
 }: {
+  open: boolean
   settings: ReadingSettings
   globals: ReadingGlobalPreferences
   error: string | null
@@ -31,8 +39,14 @@ export function ReadingSettingsPanel({
   panelRef: RefObject<HTMLElement | null>
 }) {
   return (
-    <section className="reading-settings" aria-label="阅读设置" ref={panelRef}>
-      <p className="reading-settings-eyebrow">本篇阅读</p>
+    <SymmetricOverlay
+      open={open}
+      elementRef={panelRef}
+      className="reading-settings"
+      role="region"
+      aria-label="阅读排版"
+    >
+      <p className="reading-settings-eyebrow">阅读排版</p>
 
       <ReadingSettingGroup
         label="字号"
@@ -120,7 +134,7 @@ export function ReadingSettingsPanel({
           </button>
         </div>
       )}
-    </section>
+    </SymmetricOverlay>
   )
 }
 
@@ -138,12 +152,19 @@ function ReadingSettingGroup<T extends number>({
   onSelect: (value: T) => void
 }) {
   const labelId = useId()
+  const groupRef = useRef<HTMLDivElement>(null)
   return (
     <div className="reading-setting">
       <span className="reading-setting-label" id={labelId}>
         {label}
       </span>
-      <div className="reading-segments" role="group" aria-labelledby={labelId}>
+      <div className="reading-segments" role="group" aria-labelledby={labelId} ref={groupRef}>
+        <SlidingIndicator
+          axis="x"
+          activeKey={selected}
+          containerRef={groupRef}
+          className="reading-segment-indicator"
+        />
         {options.map((value) => (
           <button
             type="button"

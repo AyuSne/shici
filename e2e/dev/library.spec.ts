@@ -87,10 +87,15 @@ test.describe('语料导入与文章库', () => {
 
     await detail.getByRole('button', { name: '继续阅读' }).click()
     await expect(page.getByRole('heading', { name: title ?? '', level: 1 })).toBeVisible()
-    await expect(page.getByRole('navigation', { name: '全局导航' })).toHaveCount(0)
+    // 阅读页留在统一侧栏里：换页走左栏，而不是靠 Esc 把人踢出去。
+    await expect(page.getByRole('navigation', { name: '全局导航' })).toBeVisible()
 
-    // 阅读页收起全局栏，Esc 退回文章库。
     await page.keyboard.press('Escape')
+    await expect(page.locator('[data-reading-page="true"]')).toBeVisible()
+    await page
+      .getByRole('navigation', { name: '全局导航' })
+      .getByRole('button', { name: '文章库' })
+      .click()
     await expect(page.getByRole('heading', { name: '文章库', level: 1 })).toBeVisible()
 
     await page
@@ -101,7 +106,7 @@ test.describe('语料导入与文章库', () => {
     const homeTitle = title?.split(' · ').at(-1) ?? ''
     await expect(page.getByRole('heading', { name: homeTitle })).toBeVisible()
     await expect(page.getByText('上次停在 第 1 段 · 第 1 句')).toBeVisible()
-    await expect(page.getByText(/读到 \d+%/)).toBeVisible()
+    await expect(page.locator('.home-meta')).toHaveText(/读到 \d+%/)
   })
 
   test('二次启动不重复导入，继续阅读仍在', async ({ launch, userDataDirectory }) => {
@@ -123,7 +128,10 @@ test.describe('语料导入与文章库', () => {
 
     const second = await launch({ userDataDirectory })
     await expect(second.page.locator('[data-reading-page="true"]')).toBeVisible()
-    await second.page.keyboard.press('Escape')
+    await second.page
+      .getByRole('navigation', { name: '全局导航' })
+      .getByRole('button', { name: '文章库' })
+      .click()
     await expect(second.page.getByRole('heading', { name: '文章库', level: 1 })).toBeVisible()
     await expect(second.page.getByText('63 篇 · 7 个场次')).toBeVisible()
     await expect(second.page.locator('.library-row')).toHaveCount(3)

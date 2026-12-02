@@ -170,7 +170,7 @@ export function parseView(hash: string): View {
     if (articleId === null) {
       return blankView('reading')
     }
-    const sentence = readingWords ? null : params.get('sentence')
+    const sentence = params.get('sentence')
     const entrySentenceId = sentence === null ? null : decodeSegment(sentence)
     const searchTarget = readingWords ? null : parseSearchTarget(params.get('search'))
     const searchQuery =
@@ -182,7 +182,8 @@ export function parseView(hash: string): View {
       threadId: null,
       entrySentenceId,
       noteId: null,
-      reselect: entrySentenceId !== null && params.get('reselect') === '1',
+      // 「本篇选词」只带回定位，不参与重新圈定：圈选永远发生在正文页。
+      reselect: !readingWords && entrySentenceId !== null && params.get('reselect') === '1',
       searchParagraphId: searchTarget?.paragraphId ?? null,
       searchSentenceOrdinal: searchTarget?.sentenceOrdinal ?? null,
       searchQuery,
@@ -245,9 +246,10 @@ export function routeHash(route: Route, options: RouteHashOptions = {}): string 
       ? `#/reading/${encodeURIComponent(options.articleId)}${words ? '/words' : ''}`
       : '#/reading'
     const params: string[] = []
-    if (options.articleId && !words && options.entrySentenceId) {
+    // 定位回跳条跟着地址走：「本篇选词」也带上它，回到阅读后才接得上那条原句。
+    if (options.articleId && options.entrySentenceId) {
       params.push(`sentence=${encodeURIComponent(options.entrySentenceId)}`)
-      if (options.reselect) {
+      if (!words && options.reselect) {
         params.push('reselect=1')
       }
     }

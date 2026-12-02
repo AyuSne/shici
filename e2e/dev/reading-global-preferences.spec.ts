@@ -66,7 +66,10 @@ test.describe('阅读全局偏好', () => {
     await expect(page.locator('.reading-collected')).toHaveText(['approach'])
 
     // 回到设置页，开关仍是开的：全局偏好存在本机库，不是这一篇的临时状态。
-    await page.keyboard.press('Escape')
+    await page
+      .getByRole('navigation', { name: '全局导航' })
+      .getByRole('button', { name: '文章库' })
+      .click()
     await expect(page.getByRole('heading', { name: '文章库', level: 1 })).toBeVisible()
     await openReadingSettings(page)
     await expect(page.getByRole('checkbox', { name: '静默圈词' })).toBeChecked()
@@ -83,7 +86,7 @@ test.describe('阅读全局偏好', () => {
     const { page } = await launch({ env: { CORPUS_DIRECTORY: corpusDirectory } })
     await openArticle(page, articleTitle)
 
-    await page.getByRole('button', { name: '阅读设置' }).click()
+    await page.getByRole('button', { name: '排版', exact: true }).click()
     await page.getByRole('checkbox', { name: '静默圈词' }).check()
     await page.keyboard.press('Escape')
 
@@ -98,7 +101,10 @@ test.describe('阅读全局偏好', () => {
     await clickAway(page)
     await expect(page.locator('.reading-collected')).toHaveText(['approach'])
 
-    await page.keyboard.press('Escape')
+    await page
+      .getByRole('navigation', { name: '全局导航' })
+      .getByRole('button', { name: '文章库' })
+      .click()
     await expect(page.getByRole('heading', { name: '文章库', level: 1 })).toBeVisible()
     await openReadingSettings(page)
     await expect(page.getByRole('checkbox', { name: '静默圈词' })).toBeChecked()

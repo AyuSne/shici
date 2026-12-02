@@ -14,6 +14,7 @@ import {
 } from '../api'
 import { failureText } from '../errors'
 import { ErrorBlock } from '../components/error-block'
+import { SmoothCurtain } from '../components/motion/SmoothCurtain'
 import { showToast } from '../components/toast-store'
 import { getChatStore, openThreadForMain } from '../chat/store'
 import { LibraryArticleActions } from '../library/article-actions'
@@ -346,24 +347,28 @@ export function LibraryPage({
                     <h2 className="library-session-head">
                       <button type="button" className="library-group-toggle" aria-expanded={expanded}
                         onClick={() => toggleSession(session.id)}>
-                        <span aria-hidden="true">{expanded ? '▾' : '▸'}</span> {session.label}
+                        <span className="library-chevron" aria-hidden="true">▸</span> {session.label}
                         <span className="library-session-count">{session.sets.reduce((n, set) => n + set.articles.length, 0)} 篇</span>
                       </button>
                     </h2>
-                    {expanded ? session.sets.map((set) => {
-                      const key = `${session.id}:${set.id}`
-                      const setExpanded = expansion.expandedSets.includes(key)
-                      return <section key={key} className="library-set">
-                        <h3 className="library-set-head">
-                          <button type="button" className="library-group-toggle" aria-expanded={setExpanded}
-                            onClick={() => toggleSet(key)}>
-                            <span aria-hidden="true">{setExpanded ? '▾' : '▸'}</span> {set.label}
-                            <span className="library-session-count">{set.articles.length} 篇</span>
-                          </button>
-                        </h3>
-                        {setExpanded ? <ArticleRowList articles={set.articles} selectedId={selectedId} onSelect={select} inSet /> : null}
-                      </section>
-                    }) : null}
+                    <SmoothCurtain open={expanded} unmountClosed className="library-session-curtain">
+                      {session.sets.map((set) => {
+                        const key = `${session.id}:${set.id}`
+                        const setExpanded = expansion.expandedSets.includes(key)
+                        return <section key={key} className="library-set">
+                          <h3 className="library-set-head">
+                            <button type="button" className="library-group-toggle" aria-expanded={setExpanded}
+                              onClick={() => toggleSet(key)}>
+                              <span className="library-chevron" aria-hidden="true">▸</span> {set.label}
+                              <span className="library-session-count">{set.articles.length} 篇</span>
+                            </button>
+                          </h3>
+                          <SmoothCurtain open={setExpanded} unmountClosed className="library-rows-curtain">
+                            <ArticleRowList articles={set.articles} selectedId={selectedId} onSelect={select} inSet />
+                          </SmoothCurtain>
+                        </section>
+                      })}
+                    </SmoothCurtain>
                   </section>
                 )
               })}
@@ -371,16 +376,18 @@ export function LibraryPage({
                 <h2 className="library-ai-head">
                   <button type="button" className="library-group-toggle" aria-expanded={expansion.aiExpanded}
                     onClick={() => updateExpansion({ aiExpanded: !expansion.aiExpanded })}>
-                    <span aria-hidden="true">{expansion.aiExpanded ? '▾' : '▸'}</span> AI 生成
+                    <span className="library-chevron" aria-hidden="true">▸</span> AI 生成
                     <span className="library-session-count">{listing.aiArticles.length} 篇</span>
                   </button>
                 </h2>
-                {expansion.aiExpanded ? listing.aiArticles.length === 0 ? (
-                  <div className="library-ai-empty">
-                    <p className="empty-line">用一组词生成第一篇</p>
-                    <button type="button" className="button button-small" onClick={() => navigate('entries')}>去词条页选词</button>
-                  </div>
-                ) : <ArticleRowList articles={listing.aiArticles} selectedId={selectedId} onSelect={select} /> : null}
+                <SmoothCurtain open={expansion.aiExpanded} unmountClosed className="library-rows-curtain">
+                  {listing.aiArticles.length === 0 ? (
+                    <div className="library-ai-empty">
+                      <p className="empty-line">用一组词生成第一篇</p>
+                      <button type="button" className="button button-small" onClick={() => navigate('entries')}>去词条页选词</button>
+                    </div>
+                  ) : <ArticleRowList articles={listing.aiArticles} selectedId={selectedId} onSelect={select} />}
+                </SmoothCurtain>
               </section>
             </>
           ) : null}

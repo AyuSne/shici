@@ -174,12 +174,12 @@ test('底部「读完并整理本篇选词」才写完成：文章库、首页�
   await openArticle(page, TITLE_ONE)
 
   // 本篇设置调到 22，读到末尾，记下页脚位置；读完与收回都不该改这两项。
-  await page.getByRole('button', { name: '阅读设置' }).click()
+  await page.getByRole('button', { name: '排版', exact: true }).click()
   await page
     .getByRole('group', { name: '字号' })
     .getByRole('button', { name: '22', exact: true })
     .click()
-  await page.getByRole('button', { name: '阅读设置' }).click()
+  await page.getByRole('button', { name: '排版', exact: true }).click()
   await page.waitForTimeout(300)
   await page.locator('.reading-scroll').evaluate((element) => {
     element.scrollTop = element.scrollHeight
@@ -289,11 +289,8 @@ test('继续阅读按最近未读完回退，阅读 tab 与首页用同一份选
   const { page } = await launch({ env: { CORPUS_DIRECTORY: corpusDirectory } })
   // 依次打开三篇，让「最近打开」的次序固定为 THREE > TWO > ONE。
   await openArticle(page, TITLE_ONE)
-  await page.keyboard.press('Escape')
   await openArticle(page, TITLE_TWO)
-  await page.keyboard.press('Escape')
   await openArticle(page, TITLE_THREE)
-  await page.keyboard.press('Escape')
 
   // 读完最近打开的第三篇：继续阅读退回第二篇。
   await openArticle(page, TITLE_THREE)
@@ -310,7 +307,6 @@ test('继续阅读按最近未读完回退，阅读 tab 与首页用同一份选
     `#/reading/${articleTwo.id}?from=home`
   )
   await expect(page.getByRole('heading', { name: TITLE_TWO, level: 1 })).toBeVisible()
-  await page.keyboard.press('Escape')
 
   // 读完第二篇：继续阅读退回第一篇。
   await openArticle(page, TITLE_TWO)
@@ -338,7 +334,8 @@ test('继续阅读按最近未读完回退，阅读 tab 与首页用同一份选
   await nav(page, '阅读')
   await expect.poll(() => page.evaluate(() => window.location.hash)).toBe('#/reading?from=home')
   await expect(page.getByRole('heading', { name: '先挑一篇' })).toBeVisible()
-  await expect(page.getByRole('navigation', { name: '全局导航' })).toHaveCount(0)
+  // 空阅读页也留在统一侧栏里：靠左栏离开，而不是靠 Esc。
+  await expect(page.getByRole('navigation', { name: '全局导航' })).toBeVisible()
 })
 
 test('本篇选词地址指向已不存在的文章时沿用 #41 的退路回到文章库', async ({ launch }) => {

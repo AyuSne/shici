@@ -436,11 +436,13 @@ test('文章正文命中：普通未收集句也能进入真实阅读、滚到�
   await expect(focused).toHaveText('A zebra never appears in the corpus.')
   await expect(focused).toBeInViewport()
   await expect(page.locator('.reading-context')).toContainText('来自搜索「zebra」')
-  await expect(page.getByRole('button', { name: '返回搜索结果' })).toBeVisible()
+  await expect(
+    page.locator('.reading-context').getByRole('button', { name: '回搜索结果' })
+  ).toBeVisible()
   expect(await page.evaluate(() => window.location.hash)).toContain('from=search')
 
-  // 返回「搜索结果」不是假标签：回到搜索前的页面，并重新打开同一批结果。
-  await page.getByRole('button', { name: '返回搜索结果' }).click()
+  // 回「搜索结果」不是假标签：回到搜索前的页面，并重新打开同一批结果。
+  await page.locator('.reading-context').getByRole('button', { name: '回搜索结果' }).click()
   await expect(searchDialog(page)).toBeVisible()
   await expect(searchInput(page)).toHaveValue('zebra')
   await expect(page.getByRole('region', { name: '文章' }).locator('.global-search-article')).toHaveCount(1)
@@ -507,7 +509,9 @@ test('文章篇名命中：进入文章本身，不伪造正文句定位', async
     page.getByRole('heading', { name: '2026年6月 · 第1套 · 仔细阅读 Passage One', level: 1 })
   ).toBeVisible()
   await expect(page.locator('.reading-sentence-focused')).toHaveCount(0)
-  await expect(page.getByRole('button', { name: '返回搜索结果' })).toBeVisible()
+  await expect(
+    page.locator('.reading-context').getByRole('button', { name: '回搜索结果' })
+  ).toBeVisible()
 })
 
 test('AI 生成文章端到端：本地生成 → 存为文章 → 搜正文独有词 → 文章组 → 阅读高亮正确句', async ({
@@ -556,7 +560,7 @@ test('AI 生成文章端到端：本地生成 → 存为文章 → 搜正文独�
   await expect(page.locator('.reading-context')).toContainText('来自搜索「luminous」')
 
   // 回到搜索结果：同一查询、同一批结果，底页回到生成文章时所在的线程。
-  await page.getByRole('button', { name: '返回搜索结果' }).click()
+  await page.locator('.reading-context').getByRole('button', { name: '回搜索结果' }).click()
   await expect(searchDialog(page)).toBeVisible()
   await expect(searchInput(page)).toHaveValue('luminous')
   await expect(articleGroup.locator('.global-search-article')).toHaveCount(1)
@@ -638,15 +642,15 @@ test('阅读页顶栏开搜索：词条卡、设置与定位高亮在 Esc/点外
 
   const searchTrigger = page.getByRole('button', { name: '全局搜索' })
 
-  // 阅读设置开着时打开搜索：入口本身的 pointerdown 不能先关掉设置。
-  await page.getByRole('button', { name: '阅读设置' }).click()
+  // 排版浮层开着时打开搜索：入口本身的 pointerdown 不能先关掉浮层。
+  await page.getByRole('button', { name: '排版', exact: true }).click()
   await expect(page.locator('.reading-settings')).toBeVisible()
   await searchTrigger.click()
   await expect(searchDialog(page)).toBeVisible()
   await page.keyboard.press('Escape')
   await expect(searchDialog(page)).toHaveCount(0)
   await expect(page.locator('.reading-settings')).toBeVisible()
-  await page.getByRole('button', { name: '阅读设置' }).click()
+  await page.getByRole('button', { name: '排版', exact: true }).click()
 
   // 已收词卡片开着时打开搜索：Esc 与点外部都只关搜索。
   await page.locator('.reading-collected').filter({ hasText: 'approach' }).first().click()
@@ -666,7 +670,6 @@ test('阅读页顶栏开搜索：词条卡、设置与定位高亮在 Esc/点外
 
   // 从学习内容回跳的定位高亮同理：开关搜索不撤这句。
   await page.getByRole('button', { name: '关闭' }).click()
-  await page.getByRole('button', { name: '返回文章库' }).click()
   await page.getByRole('navigation', { name: '全局导航' }).getByRole('button', { name: '词条' }).click()
   await page.locator('.entries-row').filter({ hasText: 'approach' }).click()
   await page
