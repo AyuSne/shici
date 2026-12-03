@@ -47,6 +47,7 @@ import {
 import { PinTargetDialog } from '../chat/pin-target-dialog'
 import { LearningInstructionPanel } from '../instructions/learning-instructions'
 import { ErrorBlock } from '../components/error-block'
+import { SmoothCurtain } from '../components/motion/SmoothCurtain'
 import {
   liveAnswerText,
   liveAnswerThinking,
@@ -164,6 +165,8 @@ export function ChatPage({
   const [boardTab, setBoardTab] = useState<PinTab>('thread')
   const [freshPinIds, setFreshPinIds] = useState<readonly string[]>([])
   const [selection, setSelection] = useState<PinSelection | null>(null)
+  /** 选区收掉后保留最后一帧锚点，胶囊才能对称收回而不是瞬间消失。 */
+  const [capsuleAnchor, setCapsuleAnchor] = useState<PinSelection | null>(null)
   const [pinDialog, setPinDialog] = useState<PinDialogState | null>(null)
   const [dialogBusy, setDialogBusy] = useState(false)
   const [busyPinId, setBusyPinId] = useState<string | null>(null)
@@ -297,6 +300,11 @@ export function ChatPage({
     const timer = window.setTimeout(() => setFreshPinIds([]), 4000)
     return () => window.clearTimeout(timer)
   }, [freshPinIds])
+
+  // 每次拿到新选区就记下锚点：选区收掉后胶囊还要靠它定位退场。
+  useEffect(() => {
+    if (selection !== null) setCapsuleAnchor(selection)
+  }, [selection])
 
   useEffect(() => {
     if (selection === null) {
@@ -939,6 +947,8 @@ export function ChatPage({
   const sourceEntryId =
     fromEntryId ??
     (source?.pin.target.kind === 'entry' ? source.pin.target.entryId : null)
+  /** 选区收掉后仍留一帧锚点：胶囊在退场动画里原路收回，而不是瞬间消失。 */
+  const capsuleSelection = selection ?? capsuleAnchor
 
   return (
     <div className="chat-page" data-rail-collapsed={railCollapsed ? 'true' : 'false'}>
@@ -1336,24 +1346,26 @@ export function ChatPage({
         }}
       />
 
-      {selection === null ? null : (
+      {capsuleSelection === null ? null : (
         <SelectionCapsule
+          open={selection !== null}
+          onExitComplete={() => setCapsuleAnchor(null)}
           anchor={{
-            top: selection.rect.top,
-            left: selection.rect.left,
-            width: selection.rect.width,
-            height: selection.rect.height
+            top: capsuleSelection.rect.top,
+            left: capsuleSelection.rect.left,
+            width: capsuleSelection.rect.width,
+            height: capsuleSelection.rect.height
           }}
           onPin={() =>
             openCreateDialog({
-              answerId: selection.answerId,
-              start: selection.start,
-              end: selection.end,
-              text: selection.text
+              answerId: capsuleSelection.answerId,
+              start: capsuleSelection.start,
+              end: capsuleSelection.end,
+              text: capsuleSelection.text
             })
           }
           onFollowUp={followUpSelection}
-          onCopy={() => copyText(selection.text)}
+          onCopy={() => copyText(capsuleSelection.text)}
         />
       )}
 
@@ -1773,11 +1785,11 @@ function ThinkingSection({
         <span>{label}</span>
         <span className="thinking-action">{expanded ? '收起' : '展开'}</span>
       </button>
-      {expanded ? (
+      <SmoothCurtain open={expanded} unmountClosed className="thinking-curtain">
         <div className="thinking-body" data-testid="thinking-body">
           {text}
         </div>
-      ) : null}
+      </SmoothCurtain>
     </div>
   )
 }

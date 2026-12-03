@@ -244,16 +244,28 @@ async function runMainPagesContrast(page: Page): Promise<void> {
     { label: '词条音标速览', selector: '.entries-dict-phonetic' },
     { label: '词条词典速览', selector: '.entries-dict-sense' },
     { label: '词条学习内容徽标', selector: '.entries-rail-badge' },
+    { label: '词条行词形', selector: '.entries-row-name' },
+    { label: '词条行元信息', selector: '.entries-row-meta' },
+    { label: '筛选下拉按钮', selector: '.entries-filter .custom-select-btn' },
+    { label: '筛选标签', selector: '.entries-filter-label' },
     { label: '原句文字', selector: '.entry-sentence-text' },
     { label: '原句里的词形', selector: '.entry-surface' },
     { label: '原句出处', selector: '.entry-sentence-source' },
     { label: '文章分组名', selector: '.entry-group-head' }
   ])
+
+  // 自绘下拉的选项也是承载信息的文字。
+  await page.getByRole('combobox', { name: '按学习内容筛选', exact: true }).click()
+  await expect(page.locator('.custom-select-opt').first()).toBeVisible()
+  await expectReadableText(page, [{ label: '自绘下拉选项', selector: '.custom-select-opt' }])
+  await page.keyboard.press('Escape')
+
   await page.getByRole('button', { name: /^词典与学习内容/ }).click()
   await expect(page.locator('.entry-note-body')).toBeVisible()
   await expectReadableText(page, [
     { label: '学习内容正文', selector: '.entry-note-body' },
     { label: '右栏分区标签', selector: '.entries-rail-open .section-label' },
+    { label: '右栏小节链接', selector: '.entries-rail-open .section-link' },
     { label: '主词形当前项', selector: '.entry-form-current' }
   ])
 
@@ -315,6 +327,12 @@ async function runChatPinsContrast(page: Page, stub: SseStub): Promise<void> {
     { label: '被钉段落底色上的正文', selector: '.assistant-text p.is-pinned' }
   ])
 
+  // 钉板拉手在收起态也要读得清：计数与竖排文字都承载信息。
+  await expectReadableText(page, [
+    { label: '钉板拉手计数', selector: '.pin-board-count' },
+    { label: '钉板拉手文字', selector: '.pin-board-label' }
+  ])
+
   await page.getByRole('button', { name: /^钉板 / }).click()
   await expect(page.locator('.pin-card')).toBeVisible()
   await expectReadableText(page, [
@@ -322,6 +340,7 @@ async function runChatPinsContrast(page: Page, stub: SseStub): Promise<void> {
     { label: '钉板卡片出处', selector: '.pin-card-provenance' },
     { label: '钉板落点标签', selector: '.pin-card-target' },
     { label: '钉板卡片动作', selector: '.pin-card-action' },
+    { label: '钉板分类 tab', selector: '.pin-board-tab[aria-selected="true"]' },
     { label: '钉板页脚', selector: '.pin-board-foot-text' }
   ])
   await page.getByRole('button', { name: '关闭钉板' }).click()

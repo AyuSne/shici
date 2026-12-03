@@ -76,17 +76,33 @@ export function SlidingIndicator({
       }
     }
 
-    apply()
-    const container = containerRef.current
-    if (container === null || typeof ResizeObserver !== 'function') {
-      return () => {
-        if (frameRef.current !== null) cancelAnimationFrame(frameRef.current)
+    let observer: ResizeObserver | null = null
+    let retryFrame: number | null = null
+    let retries = 0
+
+    // 父级容器的 ref 在子组件的 layout effect 之后才挂上，所以首帧可能还量不到：
+    // 量不到就下一帧再试（最多几帧），否则抽屉、下拉这类后挂载的容器永远停在未测量状态。
+    const attach = (): void => {
+      const container = containerRef.current
+      if (container === null) {
+        retryFrame = null
+        if (retries >= 3) return
+        retries += 1
+        retryFrame = requestAnimationFrame(attach)
+        return
+      }
+      retryFrame = null
+      apply()
+      if (typeof ResizeObserver === 'function') {
+        observer = new ResizeObserver(apply)
+        observer.observe(container)
       }
     }
-    const observer = new ResizeObserver(apply)
-    observer.observe(container)
+    attach()
+
     return () => {
-      observer.disconnect()
+      if (retryFrame !== null) cancelAnimationFrame(retryFrame)
+      observer?.disconnect()
       if (frameRef.current !== null) {
         cancelAnimationFrame(frameRef.current)
         frameRef.current = null

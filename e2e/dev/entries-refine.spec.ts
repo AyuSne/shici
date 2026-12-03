@@ -154,16 +154,22 @@ test('原句行只露高频动作：无邻句不显示前后句，有邻句 200m
   const sentence = page.locator('.entry-sentence').first()
   await sentence.hover()
   const curtain = sentence.locator('.entry-neighbors-curtain')
-  await expect(curtain).toHaveAttribute('data-open', 'false')
+  // 收起态整块内容不在 DOM 里：不给读取与定位留一份重复正文。
+  await expect(curtain).toHaveCount(0)
   await expect(sentence.getByRole('button', { name: '前后句' })).toBeVisible()
-  expect(
-    await curtain.evaluate((element) => getComputedStyle(element).transitionDuration)
-  ).toBe('0.2s')
   await sentence.getByRole('button', { name: '前后句' }).click()
   await expect(curtain).toHaveAttribute('data-open', 'true')
+  // 拉帘走统一的 --dur-normal 档：行高 0.24s，透明度 0.17s。
+  const curtainMotion = await curtain.evaluate((element) => {
+    const style = getComputedStyle(element)
+    return { property: style.transitionProperty, duration: style.transitionDuration }
+  })
+  expect(curtainMotion.property).toContain('grid-template-rows')
+  expect(curtainMotion.duration).toContain('0.24s')
   await expect(sentence.locator('.entry-neighbors')).toContainText('下一句')
   await sentence.getByRole('button', { name: '前后句' }).click()
-  await expect(curtain).toHaveAttribute('data-open', 'false')
+  // 收起动画跑完才把内容拿掉。
+  await expect(curtain).toHaveCount(0)
 
   // 低频动作只在 ··· 菜单里。
   await sentence.getByRole('button', { name: '更多原句操作' }).click()

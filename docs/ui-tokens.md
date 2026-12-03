@@ -1,4 +1,6 @@
-# 界面 token 表（最佳融合版）
+# 界面 token 表
+
+更新日期：2026-12-03。（最佳融合版）
 
 更新日期：2026-12-02。实现直接照抄本表；视觉与交互基准为 `docs/prototypes/shici-final-blend-prototype.html`（`5da89e2`），并按 WCAG ≥ 4.5:1 校准。
 
@@ -95,6 +97,7 @@
 | section | 16 / 24 | 小标题 |
 | title | 20 / 28 | 页内标题 |
 | display | 23 / 32 | 页面主标题 |
+| headword | 32 / 38 | 词条页中栏英文词头（Source Serif 4，字距 −0.015em） |
 
 ## 4. 间距、圆角与阴影
 

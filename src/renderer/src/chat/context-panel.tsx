@@ -6,6 +6,7 @@ import type {
   ThreadContextSummary
 } from '../../../shared/threads'
 import { Icon } from '../components/icons'
+import { SymmetricOverlay } from '../components/motion/SymmetricOverlay'
 import {
   articleTitleMatches,
   contextPickerEmptyText,
@@ -253,198 +254,201 @@ export function ContextPanel({
         </ul>
       )}
 
-      {pickerOpen ? (
-        <div className="context-picker" role="group" aria-label="可加入的上下文">
-          <div className="context-picker-bar">
-            <div className="context-picker-search-wrap">
-              <Icon name="search" size={14} className="context-picker-search-icon" />
-              <input
-                ref={searchRef}
-                type="text"
-                className="context-picker-search"
-                aria-label="搜索上下文"
-                placeholder="搜索文章、段落、词条或学习内容…"
-                value={query}
-                onChange={(event) => setQuery(event.target.value)}
-              />
-              {query === '' ? null : (
+      <SymmetricOverlay
+        open={pickerOpen}
+        className="context-picker"
+        role="group"
+        aria-label="可加入的上下文"
+      >
+            <div className="context-picker-bar">
+              <div className="context-picker-search-wrap">
+                <Icon name="search" size={14} className="context-picker-search-icon" />
+                <input
+                  ref={searchRef}
+                  type="text"
+                  className="context-picker-search"
+                  aria-label="搜索上下文"
+                  placeholder="搜索文章、段落、词条或学习内容…"
+                  value={query}
+                  onChange={(event) => setQuery(event.target.value)}
+                />
+                {query === '' ? null : (
+                  <button
+                    type="button"
+                    className="context-picker-clear"
+                    aria-label="清空搜索"
+                    onClick={() => {
+                      setQuery('')
+                      searchRef.current?.focus()
+                    }}
+                  >
+                    <Icon name="close" size={12} />
+                  </button>
+                )}
+              </div>
+              <button
+                type="button"
+                className="context-picker-done"
+                onClick={onClosePicker}
+              >
+                完成
+              </button>
+            </div>
+
+            <div className="context-picker-tabs" role="tablist" aria-label="材料分类">
+              {([
+                ['related', '当前相关'],
+                ['articles', '文章与段落'],
+                ['words', '词条与学习内容']
+              ] as const).map(([key, label]) => (
                 <button
+                  key={key}
                   type="button"
-                  className="context-picker-clear"
-                  aria-label="清空搜索"
-                  onClick={() => {
-                    setQuery('')
-                    searchRef.current?.focus()
-                  }}
+                  role="tab"
+                  className="context-picker-tab"
+                  aria-selected={section === key}
+                  onClick={() => setSection(key)}
                 >
-                  <Icon name="close" size={12} />
+                  {label}
                 </button>
+              ))}
+            </div>
+
+            <div className="context-picker-body">
+              {candidates === null ? (
+                <p className="context-picker-empty">正在读取可加的材料…</p>
+              ) : section === 'related' ? (
+                renderItems(candidates.items, 'related')
+              ) : section === 'words' ? (
+                renderItems(candidates.libraryItems, 'words')
+              ) : filteredArticles.length === 0 ? (
+                <p className="context-picker-empty">{contextPickerEmptyText('articles', query)}</p>
+              ) : (
+                <div className="context-article-list">
+                  {filteredArticles.map((article) => {
+                    const data = materials[article.id]
+                    const titleMatches = articleTitleMatches(article.title, query)
+                    const isOpen = expanded === article.id
+                    const fullIncluded = included.has(`article:${article.id}`)
+                    const addingThis = addingArticleId === article.id
+                    return (
+                      <section key={article.id} className="context-article">
+                        <div className="context-article-row">
+                          <button
+                            type="button"
+                            className="context-article-toggle"
+                            aria-expanded={isOpen}
+                            onClick={() => {
+                              setExpanded(isOpen ? null : article.id)
+                              setSelected([])
+                            }}
+                          >
+                            <span className="context-article-chevron" aria-hidden="true">
+                              ▸
+                            </span>
+                            <span className="context-article-title">{article.title}</span>
+                          </button>
+                          <button
+                            type="button"
+                            className={
+                              fullIncluded
+                                ? 'context-article-quick is-added'
+                                : 'context-article-quick'
+                            }
+                            disabled={fullIncluded || addingThis}
+                            onClick={() => void addFullArticle(article.id)}
+                          >
+                            {fullIncluded ? '已加全文' : addingThis ? '加入中…' : '+ 全文'}
+                          </button>
+                        </div>
+                        {isOpen ? (
+                          data ? (
+                            <div className="context-article-body">
+                              {data.paragraphs
+                                .filter(
+                                  (paragraph) =>
+                                    titleMatches || matchesContextSearch(paragraph, query)
+                                )
+                                .map((paragraph) => {
+                                  const paragraphIncluded =
+                                    fullIncluded || included.has(paragraph.id)
+                                  return (
+                                    <label
+                                      key={paragraph.id}
+                                      className="context-paragraph"
+                                      data-included={paragraphIncluded ? 'true' : undefined}
+                                    >
+                                      <input
+                                        type="checkbox"
+                                        className="context-paragraph-check"
+                                        disabled={paragraphIncluded}
+                                        checked={
+                                          paragraphIncluded || selected.includes(paragraph.id)
+                                        }
+                                        onChange={(event) =>
+                                          setSelected((previous) =>
+                                            event.target.checked
+                                              ? [...previous, paragraph.id]
+                                              : previous.filter((id) => id !== paragraph.id)
+                                          )
+                                        }
+                                      />
+                                      <span className="context-paragraph-text">
+                                        <strong className="context-paragraph-label">
+                                          {paragraph.label}
+                                        </strong>{' '}
+                                        {paragraph.text}
+                                      </span>
+                                    </label>
+                                  )
+                                })}
+                              <div className="context-article-actions">
+                                <button
+                                  type="button"
+                                  className="button button-small"
+                                  disabled={!data.article || fullIncluded}
+                                  onClick={() => {
+                                    if (data.article) {
+                                      onAdd(data.article)
+                                      setSelected([])
+                                    }
+                                  }}
+                                >
+                                  {fullIncluded ? '已加入全文' : '加入全文'}
+                                </button>
+                                <button
+                                  type="button"
+                                  className="button button-small"
+                                  disabled={selected.length === 0 || fullIncluded}
+                                  onClick={() => {
+                                    onAddMany(
+                                      data.paragraphs.filter((paragraph) =>
+                                        selected.includes(paragraph.id)
+                                      )
+                                    )
+                                    setSelected([])
+                                  }}
+                                >
+                                  {selected.length > 0
+                                    ? `加入所选段落 (${selected.length})`
+                                    : '加入所选段落'}
+                                </button>
+                              </div>
+                            </div>
+                          ) : (
+                            <p className="context-picker-empty">正在读取段落…</p>
+                          )
+                        ) : null}
+                      </section>
+                    )
+                  })}
+                </div>
               )}
             </div>
-            <button
-              type="button"
-              className="context-picker-done"
-              onClick={onClosePicker}
-            >
-              完成
-            </button>
-          </div>
-
-          <div className="context-picker-tabs" role="tablist" aria-label="材料分类">
-            {([
-              ['related', '当前相关'],
-              ['articles', '文章与段落'],
-              ['words', '词条与笔记']
-            ] as const).map(([key, label]) => (
-              <button
-                key={key}
-                type="button"
-                role="tab"
-                className="context-picker-tab"
-                aria-selected={section === key}
-                onClick={() => setSection(key)}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-
-          <div className="context-picker-body">
-            {candidates === null ? (
-              <p className="context-picker-empty">正在读取可加的材料…</p>
-            ) : section === 'related' ? (
-              renderItems(candidates.items, 'related')
-            ) : section === 'words' ? (
-              renderItems(candidates.libraryItems, 'words')
-            ) : filteredArticles.length === 0 ? (
-              <p className="context-picker-empty">{contextPickerEmptyText('articles', query)}</p>
-            ) : (
-              <div className="context-article-list">
-                {filteredArticles.map((article) => {
-                  const data = materials[article.id]
-                  const titleMatches = articleTitleMatches(article.title, query)
-                  const isOpen = expanded === article.id
-                  const fullIncluded = included.has(`article:${article.id}`)
-                  const addingThis = addingArticleId === article.id
-                  return (
-                    <section key={article.id} className="context-article">
-                      <div className="context-article-row">
-                        <button
-                          type="button"
-                          className="context-article-toggle"
-                          aria-expanded={isOpen}
-                          onClick={() => {
-                            setExpanded(isOpen ? null : article.id)
-                            setSelected([])
-                          }}
-                        >
-                          <span className="context-article-chevron" aria-hidden="true">
-                            ▸
-                          </span>
-                          <span className="context-article-title">{article.title}</span>
-                        </button>
-                        <button
-                          type="button"
-                          className={
-                            fullIncluded
-                              ? 'context-article-quick is-added'
-                              : 'context-article-quick'
-                          }
-                          disabled={fullIncluded || addingThis}
-                          onClick={() => void addFullArticle(article.id)}
-                        >
-                          {fullIncluded ? '已加全文' : addingThis ? '加入中…' : '+ 全文'}
-                        </button>
-                      </div>
-                      {isOpen ? (
-                        data ? (
-                          <div className="context-article-body">
-                            {data.paragraphs
-                              .filter(
-                                (paragraph) =>
-                                  titleMatches || matchesContextSearch(paragraph, query)
-                              )
-                              .map((paragraph) => {
-                                const paragraphIncluded =
-                                  fullIncluded || included.has(paragraph.id)
-                                return (
-                                  <label
-                                    key={paragraph.id}
-                                    className="context-paragraph"
-                                    data-included={paragraphIncluded ? 'true' : undefined}
-                                  >
-                                    <input
-                                      type="checkbox"
-                                      className="context-paragraph-check"
-                                      disabled={paragraphIncluded}
-                                      checked={
-                                        paragraphIncluded || selected.includes(paragraph.id)
-                                      }
-                                      onChange={(event) =>
-                                        setSelected((previous) =>
-                                          event.target.checked
-                                            ? [...previous, paragraph.id]
-                                            : previous.filter((id) => id !== paragraph.id)
-                                        )
-                                      }
-                                    />
-                                    <span className="context-paragraph-text">
-                                      <strong className="context-paragraph-label">
-                                        {paragraph.label}
-                                      </strong>{' '}
-                                      {paragraph.text}
-                                    </span>
-                                  </label>
-                                )
-                              })}
-                            <div className="context-article-actions">
-                              <button
-                                type="button"
-                                className="button button-small"
-                                disabled={!data.article || fullIncluded}
-                                onClick={() => {
-                                  if (data.article) {
-                                    onAdd(data.article)
-                                    setSelected([])
-                                  }
-                                }}
-                              >
-                                {fullIncluded ? '已加入全文' : '加入全文'}
-                              </button>
-                              <button
-                                type="button"
-                                className="button button-small"
-                                disabled={selected.length === 0 || fullIncluded}
-                                onClick={() => {
-                                  onAddMany(
-                                    data.paragraphs.filter((paragraph) =>
-                                      selected.includes(paragraph.id)
-                                    )
-                                  )
-                                  setSelected([])
-                                }}
-                              >
-                                {selected.length > 0
-                                  ? `加入所选段落 (${selected.length})`
-                                  : '加入所选段落'}
-                              </button>
-                            </div>
-                          </div>
-                        ) : (
-                          <p className="context-picker-empty">正在读取段落…</p>
-                        )
-                      ) : null}
-                    </section>
-                  )
-                })}
-              </div>
-            )}
-          </div>
-          {summary.charCount > 50000 ? (
-            <p className="context-picker-warn">已选内容较多，发送时可能需要更长时间。</p>
-          ) : null}
-        </div>
-      ) : null}
+            {summary.charCount > 50000 ? (
+              <p className="context-picker-warn">已选内容较多，发送时可能需要更长时间。</p>
+            ) : null}
+      </SymmetricOverlay>
     </section>
   )
 }

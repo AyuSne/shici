@@ -252,12 +252,26 @@ async function walkPages(handle: AppHandle, breakpoint: number): Promise<void> {
   await page.getByRole('button', { name: /^钉板 / }).click()
   const board = page.locator('.pin-board-open')
   await expect(board).toBeVisible()
-  const boardBox = await board.boundingBox()
-  expect(Math.round(boardBox?.width ?? 0)).toBe(336)
-  const viewport = await page.evaluate(() => window.innerWidth)
-  expect(Math.round((boardBox?.x ?? 0) + (boardBox?.width ?? 0))).toBeLessThanOrEqual(
-    viewport + 1
-  )
+  // 抽屉是合成层滑出：等它落到展开态、位移与缩放都归位后再量。
+  await expect(board).toHaveAttribute('data-motion-state', 'open')
+  const boardGeometry = async () =>
+    page.evaluate(() => {
+      const element = document.querySelector('.pin-board-open')
+      if (element === null) return null
+      const rect = element.getBoundingClientRect()
+      return {
+        width: Math.round(rect.width),
+        right: Math.round(rect.right),
+        viewport: window.innerWidth
+      }
+    })
+  await expect
+    .poll(async () => (await boardGeometry())?.width ?? 0)
+    .toBe(336)
+  // 宽度与右边缘在同一次读取里量，避免两次读取之间窗口或过渡再变。
+  const geometry = await boardGeometry()
+  expect(geometry?.width).toBe(336)
+  expect(geometry?.right ?? 0).toBeLessThanOrEqual((geometry?.viewport ?? 0) + 1)
   await page.getByRole('button', { name: '关闭钉板' }).click()
   await expect(page.locator('.pin-board-open')).toHaveCount(0)
 

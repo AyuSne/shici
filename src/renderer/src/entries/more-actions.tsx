@@ -6,6 +6,7 @@ import {
   moveEntrySentence,
   moveLearningNote
 } from '../api'
+import { CustomSelect } from '../components/custom-select'
 import { SearchableTargetPicker } from '../components/searchable-target-picker'
 import type { SearchableTarget } from '../components/target-search'
 import { failureText } from '../errors'
@@ -281,27 +282,25 @@ export function MoreActions({
         </>
       ) : form === 'split' ? (
         <>
-          <label className="entry-more-field">
+          <div className="entry-more-field">
             <span>拆哪一条</span>
-            <select
-              aria-label="要拆的原句"
+            <CustomSelect
+              label="要拆的原句"
+              options={sentences.map((choice) => ({
+                value: choice.sentence.id,
+                // 收起态也要读得出是哪一条：词形 + 段句页，篇名放进选项详情。
+                label: `${choice.sentence.surface} · ${sentenceSourceText(choice.sentence)}`,
+                detail: choice.articleTitle
+              }))}
               value={splitSentenceId}
-              onChange={(event) => {
+              onChange={(sentenceId) => {
                 const choice =
-                  sentences.find((candidate) => candidate.sentence.id === event.target.value) ??
-                  null
-                setSplitSentenceId(event.target.value)
+                  sentences.find((candidate) => candidate.sentence.id === sentenceId) ?? null
+                setSplitSentenceId(sentenceId)
                 setSplitTarget(defaultSplitTarget(choice))
               }}
-            >
-              {sentences.map((choice) => (
-                <option key={choice.sentence.id} value={choice.sentence.id}>
-                  {choice.sentence.surface} · {sentenceSourceText(choice.sentence)} ·{' '}
-                  {choice.articleTitle}
-                </option>
-              ))}
-            </select>
-          </label>
+            />
+          </div>
           <label className="entry-more-field">
             <span>拆到</span>
             <SearchableTargetPicker
@@ -341,20 +340,15 @@ export function MoreActions({
         </>
       ) : form === 'main-form' ? (
         <>
-          <label className="entry-more-field">
+          <div className="entry-more-field">
             <span>新的主词形</span>
-            <select
-              aria-label="新的主词形"
+            <CustomSelect
+              label="新的主词形"
+              options={forms.map((candidate) => ({ value: candidate, label: candidate }))}
               value={mainForm}
-              onChange={(event) => setMainForm(event.target.value)}
-            >
-              {forms.map((candidate) => (
-                <option key={candidate} value={candidate}>
-                  {candidate}
-                </option>
-              ))}
-            </select>
-          </label>
+              onChange={setMainForm}
+            />
+          </div>
           <div className="entries-rail-actions">
             <button type="button" className="button" disabled={busy} onClick={() => void submitMainForm()}>
               换主词形
@@ -366,20 +360,18 @@ export function MoreActions({
         </>
       ) : (
         <>
-          <label className="entry-more-field">
+          <div className="entry-more-field">
             <span>移动哪一条</span>
-            <select
-              aria-label="要移动的学习内容"
+            <CustomSelect
+              label="要移动的学习内容"
+              options={page.notes.map((note) => ({
+                value: note.id,
+                label: noteExcerpt(note.body)
+              }))}
               value={moveNoteId}
-              onChange={(event) => setMoveNoteId(event.target.value)}
-            >
-              {page.notes.map((note) => (
-                <option key={note.id} value={note.id}>
-                  {noteExcerpt(note.body)}
-                </option>
-              ))}
-            </select>
-          </label>
+              onChange={setMoveNoteId}
+            />
+          </div>
           <label className="entry-more-field">
             <span>移到</span>
             <SearchableTargetPicker

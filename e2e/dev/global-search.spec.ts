@@ -8,6 +8,7 @@ import { createPin } from '../../src/main/pins/pins'
 import { fixtureArticle, writeCorpusDirectory } from '../../src/testing/corpus-fixture'
 import { startSseStub, type SseStub, type StubScript } from '../../src/testing/sse-stub'
 import { expect, test } from '../fixtures/app'
+import { chooseCustomSelect } from '../fixtures/custom-select'
 import { databasePath } from '../fixtures/database'
 import { seedWordEntries, type SeedNote, type SeedPick } from '../fixtures/entries'
 import { openArticle } from '../fixtures/reading'
@@ -180,6 +181,14 @@ async function openEntries(page: Page): Promise<void> {
   await expect(page.getByRole('heading', { name: '词条', level: 1 })).toBeVisible()
 }
 
+/** 右栏已有学习内容时写新一条的输入框默认收着，先点「写一条」展开。 */
+async function openNoteDraft(rail: ReturnType<Page['locator']>): Promise<void> {
+  const trigger = rail.getByRole('button', { name: '写一条' })
+  if ((await trigger.count()) > 0) {
+    await trigger.click()
+  }
+}
+
 async function openChat(page: Page): Promise<void> {
   await nav(page).getByRole('button', { name: '对话' }).click()
 }
@@ -320,8 +329,11 @@ test('已挂载词条页内搜另一个词条：主词形/原句/学习内容都
   expect(secondSentenceHash).not.toContain('note=')
 
   // 搜索词与筛选还停在上一次内容时，也不能挡住选中的 B 打开。
+  // 右栏在窄容器里是覆盖抽屉，会拦住左栏控件，先收起来。
+  const closeRail = page.getByRole('button', { name: '收起词典与学习内容' })
+  if ((await closeRail.count()) > 0) await closeRail.click()
   await page.getByRole('searchbox', { name: '搜词条名、原句或学习内容' }).fill('zzzz-no-entry')
-  await page.getByRole('combobox', { name: '按学习内容筛选' }).selectOption('no-notes')
+  await chooseCustomSelect(page, '按学习内容筛选', '没有学习内容')
   await openSearch(page)
   await searchInput(page).fill('hiring')
   await entryResults().click()
@@ -341,7 +353,7 @@ test('已挂载词条页内搜另一个词条：主词形/原句/学习内容都
   const collapseRail = page.getByRole('button', { name: '收起词典与学习内容' })
   if ((await collapseRail.count()) > 0) await collapseRail.click()
   await page.getByRole('button', { name: '清空搜索' }).click()
-  await page.getByRole('combobox', { name: '按学习内容筛选' }).selectOption('all')
+  await chooseCustomSelect(page, '按学习内容筛选', '全部')
   const historyBefore = await page.evaluate(() => window.history.length)
   await row('approach').click()
   await expect(mainHeading()).toHaveText('approach')
@@ -587,6 +599,7 @@ test('Esc 与点外部关闭：词条的选中、草稿、搜索与排序、滚�
   await page.getByRole('button', { name: /^词典与学习内容/ }).click()
   const rail = page.locator('.entries-rail-open')
   await expect(rail).toBeVisible()
+  await openNoteDraft(rail)
   await rail.getByRole('textbox', { name: '写学习内容' }).fill('草稿：还没保存的笔记')
   await expect(page.getByRole('button', { name: '字母', exact: true })).toHaveAttribute(
     'aria-pressed',

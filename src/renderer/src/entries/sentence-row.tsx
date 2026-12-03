@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
 import type { EntrySentence } from '../../../shared/entries'
+import { SmoothCurtain } from '../components/motion/SmoothCurtain'
 import { sentenceSourceText } from './format'
 
 /**
  * 一条原句：原句文字里把当时圈下的词形标出来，下面写清楚它出处的段、句、页。
  * 高频动作只留「回到原文 / 前后句 / 问模型」；低频的重新圈定与删除收进 `···`。
- * 没有前后句时不渲染灰置按钮；有邻句时用 200ms 的 grid 拉帘原地展开。
+ * 没有前后句时不渲染灰置按钮；有邻句时用 SmoothCurtain 的 grid 拉帘原地展开，
+ * 收起后整块内容连 DOM 一起拿掉，不给读取与定位留一份重复正文。
  */
 export function SentenceRow({
   sentence,
@@ -25,8 +27,6 @@ export function SentenceRow({
   onRequestDelete: () => void
 }) {
   const [neighborsOpen, setNeighborsOpen] = useState(false)
-  /** 第一次展开才把邻句挂进 DOM：收起时不留一份重复正文给读取与定位添乱。 */
-  const [neighborsMounted, setNeighborsMounted] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
   const menuRef = useRef<HTMLDivElement>(null)
   const hasNeighbors = sentence.previousSentence !== null || sentence.nextSentence !== null
@@ -68,10 +68,7 @@ export function SentenceRow({
             className="entry-action"
             aria-label="前后句"
             aria-expanded={neighborsOpen}
-            onClick={() => {
-              if (!neighborsOpen) setNeighborsMounted(true)
-              setNeighborsOpen((open) => !open)
-            }}
+            onClick={() => setNeighborsOpen((open) => !open)}
           >
             <span className="entry-action-icon" aria-hidden="true">
               ⋯
@@ -126,30 +123,24 @@ export function SentenceRow({
         </div>
       </div>
 
-      <div
-        className="entry-neighbors-curtain"
-        data-open={neighborsOpen ? 'true' : 'false'}
-        aria-hidden={neighborsOpen ? undefined : true}
-      >
-        <div className="entry-neighbors-curtain-inner">
-          {neighborsMounted && hasNeighbors ? (
-            <div className="entry-neighbors" role="group" aria-label="同篇前后句">
-              {sentence.previousSentence === null ? null : (
-                <p className="entry-neighbor">
-                  <span className="entry-neighbor-label">上一句</span>
-                  {sentence.previousSentence}
-                </p>
-              )}
-              {sentence.nextSentence === null ? null : (
-                <p className="entry-neighbor">
-                  <span className="entry-neighbor-label">下一句</span>
-                  {sentence.nextSentence}
-                </p>
-              )}
-            </div>
-          ) : null}
-        </div>
-      </div>
+      <SmoothCurtain open={neighborsOpen} unmountClosed className="entry-neighbors-curtain">
+        {hasNeighbors ? (
+          <div className="entry-neighbors" role="group" aria-label="同篇前后句">
+            {sentence.previousSentence === null ? null : (
+              <p className="entry-neighbor">
+                <span className="entry-neighbor-label">上一句</span>
+                {sentence.previousSentence}
+              </p>
+            )}
+            {sentence.nextSentence === null ? null : (
+              <p className="entry-neighbor">
+                <span className="entry-neighbor-label">下一句</span>
+                {sentence.nextSentence}
+              </p>
+            )}
+          </div>
+        ) : null}
+      </SmoothCurtain>
     </li>
   )
 }

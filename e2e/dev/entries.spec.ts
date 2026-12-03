@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fixtureArticle, writeCorpusDirectory } from '../../src/testing/corpus-fixture'
 import { expect, test } from '../fixtures/app'
+import { chooseCustomSelect } from '../fixtures/custom-select'
 import { seedWordEntries, type SeedPick } from '../fixtures/entries'
 import { selectText } from '../fixtures/reading'
 
@@ -192,6 +193,8 @@ test.describe('词条页', () => {
     await expect(groups.nth(1).locator('.entry-surface')).toHaveText(['approach', 'Approaching'])
 
     // 动作默认收起，悬停与键盘聚焦都要能拿到。
+    // 先等词典速览落位：它异步到齐后会把中栏整体下推，太早悬停会丢掉悬停态。
+    await expect(main.locator('.entries-dict-glance')).toBeVisible()
     const sentence = groups.nth(1).locator('.entry-sentence').first()
     const actions = sentence.locator('.entry-sentence-actions')
     await expect(actions).toHaveCSS('opacity', '0')
@@ -233,13 +236,17 @@ test.describe('词条页', () => {
     await rail.getByRole('button', { name: '保存修改' }).click()
     await expect(rail.locator('.entry-note-body')).toHaveText(['记：approach 在原文是「做法」。'])
 
-    // 再写一条，置顶另一条，置顶的排最前。
+    // 再写一条：已有学习内容时输入框默认收着，点「写一条」才展开。
+    await expect(rail.getByRole('textbox', { name: '写学习内容' })).toHaveCount(0)
+    await rail.getByRole('button', { name: '写一条' }).click()
     await rail.getByRole('textbox', { name: '写学习内容' }).fill('第二条：approach to training')
     await rail.getByRole('button', { name: '保存学习内容' }).click()
     await expect(rail.locator('.entry-note-body')).toHaveText([
       '第二条：approach to training',
       '记：approach 在原文是「做法」。'
     ])
+    // 存好之后输入框又收回去，正文与编辑器不同屏。
+    await expect(rail.getByRole('textbox', { name: '写学习内容' })).toHaveCount(0)
     const first = rail.locator('.entry-note').filter({ hasText: '做法' })
     await first.getByRole('button', { name: '置顶' }).click()
     await expect(first.locator('.entry-note-pin')).toHaveText('已置顶')
@@ -253,9 +260,7 @@ test.describe('词条页', () => {
 
     // 从「更多」里移到另一个词条。
     await openMore(page, '移动学习内容…')
-    await rail
-      .getByRole('combobox', { name: '要移动的学习内容' })
-      .selectOption({ label: '第二条：approach to training' })
+    await chooseCustomSelect(rail, '要移动的学习内容', '第二条：approach to training')
     await chooseTarget(rail, '移动到词条', 'Con', 'Context')
     await rail.getByRole('button', { name: '移过去' }).click()
     await expect(rail.locator('.entry-note-body')).toHaveText([
@@ -285,7 +290,7 @@ test.describe('词条页', () => {
 
     const rail = page.locator('.entries-rail-open')
     await openMore(page, '换主词形…')
-    await rail.getByRole('combobox', { name: '新的主词形' }).selectOption({ label: 'Approaching' })
+    await chooseCustomSelect(rail, '新的主词形', 'Approaching')
     await rail.getByRole('button', { name: '换主词形', exact: true }).click()
     await expect(page.getByRole('region', { name: '词条内容' }).getByRole('heading', { level: 2 })).toHaveText(
       'Approaching'

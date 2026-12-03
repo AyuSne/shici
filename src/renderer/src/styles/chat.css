@@ -5,19 +5,15 @@
   padding: 0;
 }
 
+/*
+ * 对话页：左对话栏 + 中间宽单栏 + 右侧钉板窄条。
+ * 左栏折叠走真实的 width / opacity 过渡（不再 display: none），
+ * 收起时宽度归零、内容淡出，正文跟着平滑左移，动画随时可被打断。
+ */
 .chat-page {
   display: grid;
-  grid-template-columns: 236px minmax(0, 1fr) auto;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   height: 100%;
-  transition: grid-template-columns 200ms var(--ease-paper);
-}
-
-.chat-page[data-rail-collapsed='true'] {
-  grid-template-columns: 0 minmax(0, 1fr) auto;
-}
-
-.chat-page[data-rail-collapsed='true'] .chat-rail {
-  display: none;
 }
 
 /* ---------- 线程栏 ---------- */
@@ -26,10 +22,42 @@
   display: flex;
   grid-column: 1;
   flex-direction: column;
+  width: 236px;
+  min-width: 0;
   min-height: 0;
   padding: 16px 8px;
-  border-right: 1px solid var(--rule);
-  background: var(--sunken);
+  overflow: hidden;
+  visibility: visible;
+  border-right: 1px solid var(--hair);
+  background: color-mix(in srgb, var(--bg-subtle) 55%, var(--bg-canvas));
+  transition:
+    width var(--dur-normal) var(--ease-fluid),
+    padding var(--dur-normal) var(--ease-fluid),
+    border-right-width var(--dur-fast) var(--ease-fluid),
+    opacity var(--dur-fast) var(--ease-fluid),
+    border-color var(--dur-fast) var(--ease-fluid),
+    visibility 0s linear;
+}
+
+/*
+ * 收起：宽度与内边距真实过渡，边线也收掉（留 1px 透明边框会让元素仍有可见盒子）。
+ * visibility 等宽度收完再切，动画不被掐断，但收起后整栏退出 Tab 与无障碍树。
+ */
+.chat-page[data-rail-collapsed='true'] .chat-rail {
+  width: 0;
+  padding-right: 0;
+  padding-left: 0;
+  border-right-width: 0;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    width var(--dur-normal) var(--ease-fluid),
+    padding var(--dur-normal) var(--ease-fluid),
+    border-right-width var(--dur-fast) var(--ease-fluid),
+    opacity var(--dur-fast) var(--ease-fluid),
+    border-color var(--dur-fast) var(--ease-fluid),
+    visibility 0s linear var(--dur-normal);
 }
 
 .chat-rail-head {
@@ -344,6 +372,7 @@
   gap: 8px;
 }
 
+/* 展开/收起走 SmoothCurtain：整块内容一起平滑拉出，内部超 8 行自己滚。 */
 .thinking-toggle {
   display: flex;
   align-items: center;
@@ -650,17 +679,19 @@
 }
 
 /* 向上浮出的上下文选择器：不顶飞底部输入区，也不挤压上方对话流。 */
-@keyframes context-popover-in {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+.context-picker.motion-overlay {
+  transform: translateY(6px) scale(0.98);
 }
 
+.context-picker.motion-overlay.is-open {
+  transform: translateY(0) scale(1);
+}
+
+.context-picker.motion-overlay.is-exiting {
+  transform: translateY(6px) scale(0.98);
+}
+
+/* 上下文选择器走 SymmetricOverlay 的对称进退场，不再自己跑 keyframes。 */
 .context-picker {
   position: absolute;
   right: 0;
@@ -672,11 +703,11 @@
   gap: 8px;
   max-height: min(360px, 52vh);
   padding: 12px;
-  border: 1px solid var(--rule);
   border-radius: 14px;
-  background: var(--panel);
-  box-shadow: var(--shadow-dialog);
-  animation: context-popover-in var(--motion-float) var(--ease-paper) both;
+  background: var(--bg-popover);
+  backdrop-filter: blur(20px);
+  box-shadow: var(--shadow-lg), var(--highlight-top);
+  transform-origin: bottom center;
 }
 
 .context-picker-bar {

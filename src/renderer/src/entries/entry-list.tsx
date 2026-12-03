@@ -1,5 +1,7 @@
 import { useLayoutEffect, useRef } from 'react'
 import type { EntryListResult } from '../../../shared/entries'
+import { CustomSelect } from '../components/custom-select'
+import { SlidingIndicator } from '../components/motion/SlidingIndicator'
 import { SearchSnippetText } from '../search/snippet-text'
 import { entriesViewState, updateEntriesViewState } from '../view-state'
 import { ENTRY_SEARCH_MATCH_LABELS, entryListMetaText } from './format'
@@ -49,7 +51,17 @@ export function EntryList({
   onClearSelection: () => void
 }) {
   const listRef = useRef<HTMLUListElement>(null)
+  const segmentsRef = useRef<HTMLDivElement>(null)
   const restoredScroll = useRef(false)
+  // 选中行换位或可见行集合变了都要重新测量滑块；行数、查询与筛选都算进去，
+  // 只换选中项时 activeKey 也变，FLIP 才会从旧位置滑过去而不是瞬移。
+  const indicatorKey = [
+    selectedId ?? '',
+    listing?.entries.length ?? 0,
+    query,
+    sort,
+    filter
+  ].join('|')
 
   useLayoutEffect(() => {
     if (restoredScroll.current || listing === null || listRef.current === null) return
@@ -92,7 +104,8 @@ export function EntryList({
       </label>
 
       <div className="entries-toolbar">
-        <div className="entries-segments" role="group" aria-label="词条排序">
+        <div className="entries-segments" role="group" aria-label="词条排序" ref={segmentsRef}>
+          <SlidingIndicator axis="x" activeKey={sort} containerRef={segmentsRef} />
           <button
             type="button"
             className="entries-segment"
@@ -110,20 +123,15 @@ export function EntryList({
             字母
           </button>
         </div>
-        <label className="entries-filter">
+        <div className="entries-filter">
           <span className="entries-filter-label">筛选</span>
-          <select
-            aria-label="按学习内容筛选"
+          <CustomSelect<EntryFilter>
+            label="按学习内容筛选"
+            options={FILTERS.map((option) => ({ value: option.value, label: option.label }))}
             value={filter}
-            onChange={(event) => onFilter(event.target.value as EntryFilter)}
-          >
-            {FILTERS.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </select>
-        </label>
+            onChange={onFilter}
+          />
+        </div>
       </div>
 
       {selectedEntryIds.length === 0 ? null : (
@@ -173,6 +181,15 @@ export function EntryList({
             }
           }}
         >
+          <li className="entries-rows-indicator" aria-hidden="true">
+            <SlidingIndicator
+              axis="y"
+              activeKey={indicatorKey}
+              containerRef={listRef}
+              activeSelector='[data-entry-row-id][aria-current="true"]'
+              className="entries-active-bg"
+            />
+          </li>
           {(listing?.entries ?? []).map((entry) => {
             const checked = selectedEntryIds.includes(entry.id)
             return (

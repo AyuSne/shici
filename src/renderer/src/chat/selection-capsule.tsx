@@ -1,8 +1,12 @@
 import { useLayoutEffect, useRef, useState } from 'react'
+import { SymmetricOverlay } from '../components/motion/SymmetricOverlay'
 
 /**
  * 选中 AI 回复片段后浮在选区正上方的轻胶囊：钉住 / 追问 / 复制。
  * 只负责呈现与定位，不拥有对话或钉住状态；#82 的轻问抽屉可复用同一组件。
+ *
+ * 外层只做定位（固定坐标 + 贴选区上沿），内层交给 SymmetricOverlay 做对称进退场：
+ * 关掉选区时调用方保留最后一帧锚点，胶囊才收得回去而不是瞬间消失。
  *
  * 长选区滚动后起点可能在视口上方（rect.top 为负），所以不能直接拿 anchor.top
  * 定位。这里按「可见选区与安全区」算：优先贴在可见上沿，空间不够改到下方，
@@ -29,6 +33,8 @@ function titlebarSafeTop(): number {
 
 export function SelectionCapsule({
   anchor,
+  open = true,
+  onExitComplete,
   onPin,
   onFollowUp,
   onCopy,
@@ -36,6 +42,9 @@ export function SelectionCapsule({
 }: {
   /** 选区在视口里的矩形（getBoundingClientRect）。 */
   anchor: SelectionCapsuleAnchor
+  /** 选区还在时为 true；关掉后保留最后一帧锚点，让胶囊对称收回。 */
+  open?: boolean
+  onExitComplete?: () => void
   onPin: () => void
   onFollowUp: () => void
   onCopy: () => void
@@ -90,20 +99,26 @@ export function SelectionCapsule({
       role="toolbar"
       aria-label="选中片段操作"
     >
-      <button type="button" className="selection-capsule-action" disabled={busy} onClick={onPin}>
-        钉住
-      </button>
-      <button
-        type="button"
-        className="selection-capsule-action"
-        disabled={busy}
-        onClick={onFollowUp}
+      <SymmetricOverlay
+        open={open}
+        onExitComplete={onExitComplete}
+        className="selection-capsule-surface"
       >
-        追问
-      </button>
-      <button type="button" className="selection-capsule-action" onClick={onCopy}>
-        复制
-      </button>
+        <button type="button" className="selection-capsule-action" disabled={busy} onClick={onPin}>
+          钉住
+        </button>
+        <button
+          type="button"
+          className="selection-capsule-action"
+          disabled={busy}
+          onClick={onFollowUp}
+        >
+          追问
+        </button>
+        <button type="button" className="selection-capsule-action" onClick={onCopy}>
+          复制
+        </button>
+      </SymmetricOverlay>
     </div>
   )
 }

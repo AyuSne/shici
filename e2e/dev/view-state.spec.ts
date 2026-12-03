@@ -4,7 +4,9 @@ import { join } from 'node:path'
 import { fixtureArticle, writeCorpusDirectory } from '../../src/testing/corpus-fixture'
 import { startSseStub, type SseStub } from '../../src/testing/sse-stub'
 import { expect, test } from '../fixtures/app'
+import { chooseCustomSelect } from '../fixtures/custom-select'
 import { seedWordEntries } from '../fixtures/entries'
+import { settleTransitions } from '../fixtures/motion'
 
 const article = fixtureArticle({
   id: 'fixture-view-state',
@@ -112,7 +114,7 @@ test('词条搜索、排序、筛选和两处滚动在切页后保持', async ({
   await nav.getByRole('button', { name: '词条' }).click()
   await page.getByRole('searchbox', { name: '搜词条名、原句或学习内容' }).fill('Vocabulary')
   await page.getByRole('button', { name: '字母' }).click()
-  await page.getByLabel('按学习内容筛选').selectOption('no-notes')
+  await chooseCustomSelect(page, '按学习内容筛选', '没有学习内容')
   await expect(page.locator('.entries-row')).toHaveCount(31)
   await page
     .locator('.entries-row')
@@ -133,7 +135,9 @@ test('词条搜索、排序、筛选和两处滚动在切页后保持', async ({
   await nav.getByRole('button', { name: '词条' }).click()
   await expect(page.getByRole('searchbox', { name: '搜词条名、原句或学习内容' })).toHaveValue('Vocabulary')
   await expect(page.getByRole('button', { name: '字母' })).toHaveAttribute('aria-pressed', 'true')
-  await expect(page.getByLabel('按学习内容筛选')).toHaveValue('no-notes')
+  await expect(
+    page.getByRole('combobox', { name: '按学习内容筛选', exact: true })
+  ).toContainText('没有学习内容')
   await expect(page.getByRole('heading', { name: 'context', level: 2 })).toBeVisible()
   await expect.poll(() => list.evaluate((node) => node.scrollTop)).toBe(listTop)
   await expect.poll(() => main.evaluate((node) => node.scrollTop)).toBe(mainTop)
@@ -302,6 +306,8 @@ test('不同线程各自保留对话滚动位置与思维链展开状态', async
   await expect(page.getByRole('button', { name: '重新生成' })).toBeVisible()
   await page.locator('.thinking-toggle').click()
   await expect(page.getByTestId('thinking-body')).toBeVisible()
+  // 思维链是平滑拉帘：等展开过渡跑完再设滚动位置，否则滚动锚点会跟着补偿。
+  await settleTransitions(page, '.thinking-curtain')
   await scroll.evaluate((node) => { node.scrollTop = 500 })
   await expect.poll(() => scroll.evaluate((node) => node.scrollTop)).toBe(500)
 
@@ -365,6 +371,8 @@ test('空白学习发出第一问后，切页仍保留新线程的浏览状态',
   await page.locator('.thinking-toggle').click()
   await input.fill('尚未发送的第二问')
   const scroll = page.locator('.chat-scroll')
+  // 思维链是平滑拉帘：等展开过渡跑完再设滚动位置，否则滚动锚点会跟着补偿。
+  await settleTransitions(page, '.thinking-curtain')
   await scroll.evaluate((node) => { node.scrollTop = 400 })
   await expect.poll(() => scroll.evaluate((node) => node.scrollTop)).toBe(400)
 

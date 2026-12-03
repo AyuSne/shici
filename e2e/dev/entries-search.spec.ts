@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fixtureArticle, writeCorpusDirectory } from '../../src/testing/corpus-fixture'
 import { expect, test } from '../fixtures/app'
+import { chooseCustomSelect } from '../fixtures/custom-select'
 import { seedWordEntries, type SeedNote, type SeedPick } from '../fixtures/entries'
 
 const article = fixtureArticle({
@@ -167,19 +168,18 @@ test.describe('词条搜索', () => {
     await expect(page.locator('.entries-row-name')).toHaveText(['approach', 'approachable'])
 
     // 两个词条都有学习内容，has-notes 保留；no-notes 清空并给明确空态。
-    const filter = page.getByRole('combobox', { name: '按学习内容筛选' })
-    await filter.selectOption('has-notes')
+    await chooseCustomSelect(page, '按学习内容筛选', '有学习内容')
     await expect(page.locator('.entries-row-name')).toHaveText(['approach', 'approachable'])
-    await filter.selectOption('no-notes')
+    await chooseCustomSelect(page, '按学习内容筛选', '没有学习内容')
     await expect(page.locator('.entries-row')).toHaveCount(0)
     await expect(page.locator('.entries-empty')).toContainText('没有搜到「approach」')
 
     // 原句命中同样受筛选约束：approach 有学习内容时只剩它，且类型是「原句」。
-    await filter.selectOption('has-notes')
+    await chooseCustomSelect(page, '按学习内容筛选', '有学习内容')
     await searchBox(page).fill('hiring')
     await expect(page.locator('.entries-row')).toHaveCount(1)
     await expect(entryRow(page, 'approach').locator('.entries-row-hit-kind')).toHaveText('原句')
-    await filter.selectOption('no-notes')
+    await chooseCustomSelect(page, '按学习内容筛选', '没有学习内容')
     await expect(page.locator('.entries-row')).toHaveCount(0)
     await expect(page.locator('.entries-empty')).toContainText('没有搜到「hiring」')
   })

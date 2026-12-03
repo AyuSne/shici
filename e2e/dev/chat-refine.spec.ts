@@ -269,12 +269,20 @@ test('1280px 打开钉板时左栏一键折叠/展开，正文不被挤窄', asy
 
   await page.getByRole('button', { name: /^钉板 / }).click()
   await expect(page.getByRole('complementary', { name: '钉板' })).toBeVisible()
+  // 钉板是 44 → 336 的宽度过渡，等它铺开再量，否则量到的是半路宽度。
+  await expect
+    .poll(async () => Math.round((await page.locator('.pin-board').boundingBox())?.width ?? 0))
+    .toBe(336)
   const squeezed = (await page.locator('.chat-main').boundingBox())!.width
   expect(squeezed).toBeLessThan(openWidth)
 
   await toggle.click()
   await expect(page.locator('.chat-page')).toHaveAttribute('data-rail-collapsed', 'true')
   await expect(rail).toBeHidden()
+  // 左栏宽度是真实过渡，收到 0 之后再比正文宽度。
+  await expect
+    .poll(async () => Math.round((await page.locator('.chat-rail').boundingBox())?.width ?? 0))
+    .toBe(0)
   await expect
     .poll(async () => (await page.locator('.chat-main').boundingBox())?.width ?? 0)
     .toBeGreaterThan(squeezed + 200)
