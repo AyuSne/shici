@@ -2,14 +2,18 @@ import Database from 'better-sqlite3'
 import { startSseStub, type SseStub, type StubScript } from '../../src/testing/sse-stub'
 import { expect, test } from '../fixtures/app'
 import { openSettings } from '../fixtures/chat'
+import { chooseCustomSelect } from '../fixtures/custom-select'
 import { databasePath, seedBuiltinProvider } from '../fixtures/database'
 import {
   copiedText,
   deleteProvider,
+  openCredentialEditor,
   openAddConnectionDetails,
+  openCustomProviderForm,
   openManageModels,
   openProviderDetails,
   openProviderEditor,
+  pickBuiltinProvider,
   stubClipboard
 } from '../fixtures/settings-panel'
 
@@ -76,16 +80,16 @@ test.describe('内置提供商的极简添加流', () => {
     await openSettings(page)
 
     const form = page.locator('[data-add-mode="builtin"]')
-    await expect(form.getByLabel('内置提供商')).toBeVisible()
+    await expect(page.getByRole('group', { name: '内置提供商' })).toBeVisible()
     await expect(form.getByLabel('API 密钥')).toBeVisible()
     await expect(form.getByRole('button', { name: '保存提供商' })).toBeVisible()
     // 保存在本机时，环境变量名输入与相关说明完全不出现。
     await expect(form.getByLabel('环境变量名')).toHaveCount(0)
     await expect(form.getByText('DEEPSEEK_API_KEY')).toBeHidden()
 
-    // 接口地址、协议、模型目录预览与 Provider ID 分配规则收在默认折叠区。
-    const details = form.locator('details.add-connection-details')
-    await expect(details).not.toHaveAttribute('open', '')
+    // 接口地址、协议、模型目录预览与 Provider ID 分配规则收在默认折叠的拉帘里。
+    const toggle = form.locator('.add-connection-details-toggle')
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false')
     const preview = form.locator('.builtin-preview')
     await expect(preview).toBeHidden()
 
@@ -113,7 +117,7 @@ test.describe('内置提供商的极简添加流', () => {
     const { page } = await launch({ env: noEnvironmentConfig })
     await openSettings(page)
 
-    await page.getByRole('button', { name: '自定义 API', exact: true }).click()
+    await openCustomProviderForm(page)
     const form = page.locator('[data-custom-provider-form="true"]')
     await form.getByLabel('Provider ID').fill('quiet-relay')
     await form.getByLabel('显示名').fill('安静中转')
@@ -163,7 +167,7 @@ test.describe('内置提供商的极简添加流', () => {
         return store.__fetchCalls?.length ?? 0
       })
 
-    await page.getByLabel('内置提供商').selectOption('deepseek')
+    await pickBuiltinProvider(page, 'deepseek')
     await page.getByLabel('API 密钥').fill('sk-e2e-first-0001')
     await page.getByRole('button', { name: '保存提供商' }).click()
 
@@ -209,7 +213,7 @@ test.describe('内置提供商的极简添加流', () => {
     const { page } = handle
     await openSettings(page)
 
-    await page.getByLabel('内置提供商').selectOption('deepseek')
+    await pickBuiltinProvider(page, 'deepseek')
     await page.getByLabel('API 密钥').fill('sk-e2e-binding-0003')
     await page.getByRole('button', { name: '保存提供商' }).click()
     const deepseek = page.locator('[data-provider-key="deepseek"]')
@@ -217,7 +221,7 @@ test.describe('内置提供商的极简添加流', () => {
 
     // 打开另一张卡（Kimi）的凭据编辑，再点保存 DeepSeek 的 Toast 动作。
     const kimi = page.locator('[data-provider-key="kimi"]')
-    await kimi.getByRole('button', { name: '编辑凭据' }).click()
+    await openCredentialEditor(kimi)
     await expect(kimi.locator('[data-credential-editor-for="kimi"]')).toBeVisible()
     await expect(kimi.getByRole('radio', { name: '使用环境变量' })).toBeChecked()
 
@@ -246,7 +250,7 @@ test.describe('内置提供商的极简添加流', () => {
     const { page } = handle
     await openSettings(page)
 
-    await page.getByLabel('内置提供商').selectOption('deepseek')
+    await pickBuiltinProvider(page, 'deepseek')
     await page.getByLabel('API 密钥').fill('sk-e2e-late-0004')
     await page.getByRole('button', { name: '保存提供商' }).click()
     const card = page.locator('[data-provider-key="deepseek"]')
@@ -292,7 +296,7 @@ test.describe('内置提供商的极简添加流', () => {
       '现在没有使用中的提供商'
     )
 
-    await page.getByLabel('内置提供商').selectOption('glm')
+    await pickBuiltinProvider(page, 'glm')
     await page.getByLabel('API 密钥').fill('sk-e2e-after-delete-0005')
     await page.getByRole('button', { name: '保存提供商' }).click()
 
@@ -320,28 +324,22 @@ test.describe('提供商卡片的精炼日常态', () => {
     const card = page.locator('[data-provider-key="deepseek"]')
     await expect(card).toContainText('DeepSeek')
     await expect(card).toContainText('使用中')
-    const defaultModel = card.getByLabel('默认模型 DeepSeek')
+    const defaultModel = card.getByRole('combobox', { name: '默认模型 DeepSeek', exact: true })
     await expect(defaultModel).toBeVisible()
 
     // 完整目录与连接详情都不在展开态；日常态不摊开技术参数。
     await expect(card.locator('.model-editor')).toHaveCount(0)
-    await expect(card.locator('details.profile-details .profile-facts')).toBeHidden()
+    await expect(card.locator('.profile-details .profile-facts')).toBeHidden()
     await expect(card.locator('.profile-check')).toBeHidden()
 
     // 下拉换默认模型：立即保存，但绝不展开整个模型目录。
-    const proValue = await defaultModel
-      .locator('option', { hasText: 'deepseek-v4-pro' })
-      .getAttribute('value')
-    await defaultModel.selectOption({ label: 'deepseek-v4-pro' })
+    await chooseCustomSelect(card, '默认模型 DeepSeek', 'deepseek-v4-pro')
     await expect(page.locator('.toast')).toContainText('默认模型')
     await expect(card.locator('.model-editor')).toHaveCount(0)
-    await expect(defaultModel).toHaveValue(proValue ?? '')
+    await expect(defaultModel).toContainText('deepseek-v4-pro')
 
-    // 点「管理模型」才展开完整目录，单选跟随刚才的快速选择。
-    await expect(card.getByRole('button', { name: '管理模型', exact: true })).toHaveAttribute(
-      'aria-expanded',
-      'false'
-    )
+    // 点「··· → 管理模型」才展开完整目录，单选跟随刚才的快速选择。
+    await expect(card.locator('.model-editor')).toHaveCount(0)
     await openManageModels(card)
     await expect(card.locator('[data-model-row]')).toHaveCount(2)
     await expect(
@@ -350,7 +348,7 @@ test.describe('提供商卡片的精炼日常态', () => {
 
     // 连接详情同样按需展开，参数与验证记录都还在。
     await openProviderDetails(card)
-    await expect(card.locator('details.profile-details .profile-facts')).toBeVisible()
+    await expect(card.locator('.profile-details .profile-facts')).toBeVisible()
     await expect(card).toContainText('内置目录 · deepseek')
     await expect(card).toContainText('还没校验过')
   })

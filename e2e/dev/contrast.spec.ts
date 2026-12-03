@@ -273,13 +273,13 @@ async function runMainPagesContrast(page: Page): Promise<void> {
   await nav(page, '设置')
   await expect(page.getByText('还没有模型提供商')).toBeVisible()
   await expectReadableText(page, [
-    { label: '设置当前分区', selector: '.settings-nav-item[aria-current="location"]' },
+    { label: '设置当前分区', selector: '.settings-tab[aria-selected="true"]' },
     { label: '设置说明', selector: '.settings-desc' },
     { label: '空态说明', selector: '.settings-empty' }
   ])
   await page
-    .getByRole('complementary', { name: '设置分区' })
-    .getByRole('button', { name: '数据' })
+    .getByRole('tablist', { name: '设置分区' })
+    .getByRole('tab', { name: '数据' })
     .click()
   await expect(page.getByRole('heading', { name: '数据' })).toBeVisible()
   await expectReadableText(page, [

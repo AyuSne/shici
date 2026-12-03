@@ -48,6 +48,17 @@
 - 词状态三色固定：已收集 `--accent` + 下划线 `--amber-underline`、稍后看 `--blue`、本次选中 `--bed-select`。
 - 深色不用纯黑，`--bg-chassis` 用 `#0F0F11`，`--bg-canvas` 用 `#17171A`。
 
+### 设置页主题预览常量
+
+外观分区的三张选择卡要同时展示两套主题，所以这几项**不随当前主题切换**（定义在 `:root`，深色下也保持不变），数值就是上面两列的纸面/面板/强调色：
+
+| 语义 | 浅色纸样 | 深色纸样 | 用途 |
+| --- | --- | --- | --- |
+| `--preview-paper-*` | `#FAF9F5` | `#17171A` | 预览卡的纸面底 |
+| `--preview-panel-*` | `#FFFFFF` | `#202024` | 预览卡里那块浮起面板 |
+| `--preview-accent-*` | `#955612` | `#E2AA4E` | 预览卡的书签线 |
+| `--preview-edge-*` | `rgba(27, 26, 23, 0.14)` | `rgba(246, 241, 231, 0.18)` | 预览卡自身描边 |
+
 ```css
 :root {
   --bg-chassis: #EBE7E0;  --bg-canvas: #FAF9F5;  --bg-elevated: #FFFFFF;  --bg-subtle: #F2EFE9;
@@ -71,7 +82,7 @@
 | 界面、中文标题与全部 UI 控件（`--font-ui`） | `"Inter", "Segoe UI Variable", "Segoe UI", "Microsoft YaHei UI", system-ui, -apple-system, sans-serif` |
 | 等宽代码 / ID（`--font-mono`） | `"Cascadia Code", "JetBrains Mono", ui-monospace, Consolas, monospace` |
 
-- `Source Serif 4`（Adobe，SIL Open Font License 1.1）随包离线内置 `latin` 与 `latin-ext` 可变 `.woff2`（常规 `400..700` 与斜体 `400..600`）于 `src/renderer/src/assets/fonts/`，许可全文随包放在 `LICENSE-SOURCE-SERIF-4.md`，不联网请求、不依赖系统预装。
+- `Source Serif 4`（Adobe，SIL Open Font License 1.1）随包离线内置 `latin` 与 `latin-ext` 可变 `.woff2`（常规 `400..700` 与斜体 `400..600`）于 `src/renderer/src/assets/fonts/`，许可全文随包分发于 `licenses/LICENSE-SOURCE-SERIF-4.md`（构建时进 `out/renderer/assets`、打包时进 `resources/licenses`），不联网请求、不依赖系统预装。
 - 中文标题、中文界面与全部 UI 控件严格统一无衬线（`--font-ui`），彻底消除 Windows 老宋体（SimSun）混排；中文最小 12px。
 - 英文回退栈避免尾部裸写 `serif`，防止混排中文字符在 Windows 回退到宋体。
 
@@ -117,11 +128,13 @@
 | 线程栏 | 236 |
 | 钉板抽屉 | 336（收起 44） |
 | 管理页三栏 | 240 / 1fr / 320 |
+| 设置页单栏 | 最多 720，顶部滑动分段胶囊 + 舒展画布（无二级左侧栏） |
+| 厂商图标网格 | 3×3，≤900px 折成 2 列 |
 | 页边栏（阅读注文） | 200，≥1000px 显示 |
 | 轻问抽屉 | 348，舞台 ≥1050 时正文整列左移 152 |
 | 首页双栏 | 左 1.38fr / 右 minmax(280px, 1fr) |
 
-断点：<1100px 管理页收成两栏（右栏改抽屉）；<1000px 阅读页的页边注改为行内展开、首页双栏折单栏；<900px 线程栏改抽屉。轻问抽屉打开且视口 `<1440px` 时，展开的侧栏临时收为 `58px` 图标轨（纯内存让位，不改写持久化偏好）；阅读浮卡在视口 `<1550px` 时临时收起页边眉批，正文列仍为 620。
+断点：<1100px 管理页收成两栏（右栏改抽屉）；<1000px 阅读页的页边注改为行内展开、首页双栏折单栏；<900px 线程栏改抽屉、设置页顶部分段与厂商网格折行。轻问抽屉打开且视口 `<1440px` 时，展开的侧栏临时收为 `58px` 图标轨（纯内存让位，不改写持久化偏好）；阅读浮卡在视口 `<1550px` 时临时收起页边眉批，正文列仍为 620。
 
 - 悬停：优先使用 `--bg-hover` / `--hover`，轻微提升对比或加深描边。
 - 焦点：`outline: 2px solid var(--accent); outline-offset: 2px`，不用默认蓝框。

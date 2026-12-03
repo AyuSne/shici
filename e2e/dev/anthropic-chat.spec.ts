@@ -7,9 +7,11 @@ import { expect, test } from '../fixtures/app'
 import { ask, openChat, openSettings } from '../fixtures/chat'
 import {
   openAddConnectionDetails,
+  openCustomProviderForm,
   openManageModels,
   openProviderDetails,
-  openProviderEditor
+  openProviderEditor,
+  pickBuiltinProvider
 } from '../fixtures/settings-panel'
 
 /**
@@ -59,7 +61,7 @@ test.describe('Anthropic Messages 内置入口', () => {
     await openSettings(page)
 
     // 1. 从内置目录添加 Anthropic：端点与模型目录在折叠详情里带出。
-    await page.getByLabel('内置提供商').selectOption('anthropic')
+    await pickBuiltinProvider(page, 'anthropic')
     await openAddConnectionDetails(page)
     const preview = page.locator('.builtin-preview')
     await expect(preview).toContainText('https://api.anthropic.com')
@@ -167,20 +169,19 @@ test.describe('自定义 Anthropic Messages 协议', () => {
     const { page } = await launch({ env: noProviderEnv })
     await openSettings(page)
 
-    await page.getByRole('button', { name: '自定义 API' }).click()
-    const form = page.locator('[data-custom-provider-form="true"]')
-    await expect(form).toBeVisible()
+    const form = await openCustomProviderForm(page)
 
-    // 协议选项来自共享协议表：Anthropic Messages 已开放，不带「后续版本」。
-    const protocol = form.getByLabel('协议')
-    await expect(protocol.locator('option[value="anthropic-messages"]')).toBeEnabled()
-    await expect(protocol.locator('option[value="anthropic-messages"]')).not.toContainText(
-      '后续版本'
-    )
+    // 协议下拉来自共享协议表：四种协议都已开放，不带「后续版本」占位。
+    const protocol = form.getByRole('combobox', { name: '协议', exact: true })
+    await protocol.click()
+    const protocolList = form.getByRole('listbox', { name: '协议', exact: true })
+    await expect(protocolList.getByRole('option')).toHaveCount(4)
+    await expect(protocolList).not.toContainText('后续版本')
+    await protocolList.getByRole('option', { name: 'Anthropic Messages', exact: true }).click()
+    await expect(protocol).toContainText('Anthropic Messages')
 
     await form.getByLabel('Provider ID').fill('my-anthropic')
     await form.getByLabel('显示名').fill('我的 Anthropic')
-    await protocol.selectOption('anthropic-messages')
     await form.getByLabel('自定义接口地址').fill(stub.baseUrl)
     await form.getByLabel('自定义 API 密钥').fill('sk-custom-ant-0001')
     await form.getByLabel('首个模型 ID').fill('relay-anthropic-model')

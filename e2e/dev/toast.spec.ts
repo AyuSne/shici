@@ -183,8 +183,8 @@ test('浅色与深色下 Toast 文字与撤销按钮都达到 4.5:1', async ({
   await page.getByRole('button', { name: '关闭钉板' }).click()
   await nav(page).getByRole('button', { name: '设置', exact: true }).click()
   await page
-    .getByRole('complementary', { name: '设置分区' })
-    .getByRole('button', { name: '外观', exact: true })
+    .getByRole('tablist', { name: '设置分区' })
+    .getByRole('tab', { name: '外观', exact: true })
     .click()
   await page.getByRole('group', { name: '主题' }).getByRole('button', { name: '浅色' }).click()
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')

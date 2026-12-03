@@ -1,74 +1,104 @@
-/* 设置页：左导航 216 + 右侧 640 单列，数值照抄 docs/ui-tokens.md。 */
+/* 设置页：顶部滑动分段胶囊 + 舒展单列画布（720 上限），数值照抄 docs/ui-tokens.md。 */
 
 .main-settings {
   padding: 0;
 }
 
 .settings {
-  display: grid;
-  grid-template-columns: 216px minmax(0, 1fr);
+  display: block;
   height: 100%;
   min-height: 0;
 }
 
-.settings-nav {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  min-height: 0;
-  padding: 16px 8px;
-  overflow: auto;
-  background: var(--sunken);
-  border-right: 1px solid var(--rule);
-}
-
-.settings-nav-item {
-  padding: 8px 12px;
-  border-radius: 8px;
-  color: var(--ink-2);
-  font-size: 13px;
-  line-height: 18px;
-  text-align: left;
-  transition:
-    background 150ms ease-out,
-    color 150ms ease-out;
-}
-
-.settings-nav-item:hover {
-  background: var(--hover);
-}
-
-.settings-nav-item[aria-current] {
-  background: var(--panel);
-  color: var(--ink);
-  font-weight: 600;
-  box-shadow: 0 0 0 1px var(--rule);
-}
-
 .settings-main {
+  height: 100%;
   min-height: 0;
   padding: 24px 32px 48px;
   overflow: auto;
 }
 
 .settings-inner {
-  max-width: 640px;
+  max-width: 720px;
   margin: 0 auto;
 }
 
 .settings-head {
   display: flex;
-  align-items: baseline;
-  gap: 12px;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px 16px;
   margin-bottom: 24px;
+}
+
+.settings-head-title {
+  min-width: 0;
+}
+
+.settings-eyebrow {
+  margin: 0 0 2px;
+  color: var(--ink-2);
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.02em;
 }
 
 .settings-head .page-title {
   margin: 0;
 }
 
-.settings-head-note {
-  margin-left: auto;
+/* ---------- 顶部分段胶囊（FLIP 共享滑块） ---------- */
+
+.settings-tabs {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  gap: 0;
+  padding: 4px;
+  border-radius: 10px;
+  background: var(--bg-subtle);
+  box-shadow: inset 0 0 0 1px var(--hair);
+}
+
+.settings-tab {
+  position: relative;
+  z-index: 1;
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 8px;
+  color: var(--ink-2);
+  font-size: 13px;
+  line-height: 18px;
+  white-space: nowrap;
+  transition: color var(--dur-fast) var(--ease-fluid);
+}
+
+.settings-tab:hover {
+  color: var(--ink);
+}
+
+.settings-tab[aria-selected='true'] {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.settings-tab:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.settings-tabs .motion-indicator {
+  z-index: 0;
+}
+
+.settings-panel {
+  min-width: 0;
+}
+
+.settings-foot-note {
+  margin: 32px 0 0;
+  padding-top: 16px;
+  border-top: 1px solid var(--hair);
   color: var(--ink-2);
   font-size: 12px;
   line-height: 16px;
@@ -94,8 +124,9 @@
 .settings-empty {
   margin: 0 0 12px;
   padding: 12px 16px;
-  border: 1px dashed var(--rule);
-  border-radius: 10px;
+  border-radius: 12px;
+  background: var(--bg-subtle);
+  box-shadow: var(--shadow-xs), var(--highlight-top);
   color: var(--ink-2);
   font-size: 13px;
   line-height: 18px;
@@ -166,14 +197,16 @@
 
 .profile-card {
   padding: 12px 16px;
-  border: 1px solid var(--rule);
-  border-radius: 10px;
-  background: var(--panel);
+  border-radius: 14px;
+  background: var(--bg-elevated);
+  box-shadow: var(--shadow-xs), var(--highlight-top);
 }
 
 .profile-card.is-active {
-  border-color: var(--line-pin);
-  box-shadow: 0 0 0 2px var(--bed-pin);
+  box-shadow:
+    inset 0 0 0 1.5px var(--accent-line),
+    var(--shadow-xs),
+    var(--highlight-top);
 }
 
 .profile-head {
@@ -184,11 +217,49 @@
   margin-bottom: 4px;
 }
 
+/* 官方单色厂商图标：深浅色随卡片文字色，选中态由外框承担。 */
+.profile-icon-box {
+  display: grid;
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  background: var(--bg-subtle);
+  color: var(--ink);
+  place-items: center;
+}
+
 .profile-name {
   font-family: var(--font-ui);
   font-size: 14px;
   font-weight: 600;
   line-height: 20px;
+}
+
+/* 「设为使用中」：未使用的卡片上唯一的实心切换动作。 */
+.profile-switch {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--bg-subtle);
+  box-shadow: inset 0 0 0 1px var(--hair-soft);
+  color: var(--ink-2);
+  font-size: 12px;
+  line-height: 16px;
+  transition:
+    background var(--dur-fast) var(--ease-fluid),
+    color var(--dur-fast) var(--ease-fluid),
+    box-shadow var(--dur-fast) var(--ease-fluid);
+}
+
+.profile-switch:hover:not(:disabled) {
+  background: var(--bg-hover);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--accent-line);
+}
+
+.profile-switch:disabled {
+  color: var(--ink-3);
+  cursor: default;
 }
 
 .profile-chip {
@@ -224,35 +295,56 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 6px;
+  min-width: 0;
   color: var(--ink-2);
   font-size: 12px;
   line-height: 16px;
 }
 
-.profile-default-model select {
-  max-width: 200px;
-  padding: 4px 8px;
-  border: 1px solid var(--rule);
-  border-radius: 8px;
-  background: var(--panel);
-  color: var(--ink);
-  font: inherit;
+.profile-default-model .custom-select {
+  max-width: 220px;
+}
+
+.profile-default-model .custom-select-btn {
+  min-width: 0;
+  max-width: 220px;
+  height: 30px;
   font-size: 12px;
-}
-
-.profile-default-model select:hover {
-  border-color: var(--rule-hover);
-}
-
-.profile-default-model select:focus-visible {
-  outline: 2px solid var(--amber);
-  outline-offset: 2px;
 }
 
 .profile-actions {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 8px;
+}
+
+/* 「测试连接」原地变形：空闲 → 加载旋钮 → 绿勾，宽度跟着标签走。 */
+.profile-test-button.motion-btn {
+  height: 30px;
+  padding: 0 10px;
+  background: transparent;
+  color: var(--ink-2);
+  box-shadow: none;
+  font-size: 12px;
+  transition:
+    transform var(--dur-micro) var(--ease-fluid),
+    background var(--dur-fast) var(--ease-fluid),
+    color var(--dur-fast) var(--ease-fluid);
+}
+
+.profile-test-button.motion-btn:hover:not(:disabled) {
+  background: var(--bg-hover);
+  color: var(--ink);
+  box-shadow: none;
+}
+
+.profile-test-button.motion-btn[data-state='success'] {
+  color: var(--success);
+}
+
+.profile-more-toggle {
+  letter-spacing: 0.08em;
 }
 
 .profile-more {
@@ -261,9 +353,9 @@
   gap: 8px;
   margin-top: 8px;
   padding: 8px 12px;
-  border: 1px dashed var(--rule);
-  border-radius: 8px;
-  background: var(--sunken);
+  border-radius: 10px;
+  background: var(--bg-subtle);
+  box-shadow: inset 0 0 0 1px var(--hair);
 }
 
 .profile-issue,
@@ -326,16 +418,28 @@
   line-height: 16px;
 }
 
-.profile-details summary,
-.add-connection-details summary {
+/* 低频的连接参数不再用原生 details，而是同一套平滑拉帘的开关。 */
+.profile-details-toggle,
+.add-connection-details-toggle {
+  display: inline-flex;
   width: fit-content;
-  cursor: pointer;
+  align-items: center;
+  gap: 4px;
   color: var(--ink-2);
+  font-size: 12px;
+  line-height: 16px;
+  transition: color var(--dur-fast) var(--ease-fluid);
 }
 
-.profile-details summary:hover,
-.add-connection-details summary:hover {
+.profile-details-toggle:hover,
+.add-connection-details-toggle:hover {
   color: var(--ink);
+}
+
+.profile-details-toggle:focus-visible,
+.add-connection-details-toggle:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 .profile-details .profile-facts,
@@ -379,7 +483,8 @@
 }
 
 .profile-facts dt {
-  flex: 0 0 52px;
+  flex: 0 0 68px;
+  white-space: nowrap;
 }
 
 .profile-facts dd {
@@ -702,20 +807,210 @@
   align-items: center;
 }
 
-/* ---------- 配置表单 ---------- */
+/* ---------- 添加服务（3×3 官方图标网格 + 独立自定义入口） ---------- */
 
-.profile-form {
+.provider-add {
   margin-top: 24px;
   padding-top: 16px;
-  border-top: 1px solid var(--rule);
+  border-top: 1px solid var(--hair);
 }
 
-.profile-form h3 {
-  margin: 0 0 12px;
-  font-family: var(--font-ui);
-  font-size: 16px;
+.provider-add-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 8px;
+  background: var(--bg-subtle);
+  box-shadow: inset 0 0 0 1px var(--hair);
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 18px;
+  transition:
+    background var(--dur-fast) var(--ease-fluid),
+    box-shadow var(--dur-fast) var(--ease-fluid);
+}
+
+.provider-add-toggle:hover {
+  background: var(--bg-hover);
+  box-shadow: inset 0 0 0 1px var(--accent-line);
+}
+
+.provider-add-plus {
+  color: var(--accent);
   font-weight: 600;
-  line-height: 24px;
+}
+
+.provider-add-body {
+  min-width: 0;
+  padding-top: 14px;
+}
+
+.provider-add-title {
+  margin: 0 0 10px;
+  font-family: var(--font-ui);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 22px;
+}
+
+.provider-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 4px;
+}
+
+/*
+ * 厂商网格与外观卡共用同一张「可选卡片」表面：浮起底 + 顶边高光，
+ * 悬停轻抬、按压微缩、选中换成琥珀描边。两处只有排布方向不同。
+ */
+.provider-tile,
+.theme-card {
+  min-width: 0;
+  border-radius: 12px;
+  background: var(--bg-elevated);
+  box-shadow: var(--shadow-xs), var(--highlight-top);
+  color: var(--ink-2);
+  text-align: left;
+  transition:
+    transform var(--dur-micro) var(--ease-fluid),
+    box-shadow var(--dur-fast) var(--ease-fluid),
+    color var(--dur-fast) var(--ease-fluid),
+    background var(--dur-fast) var(--ease-fluid);
+}
+
+.provider-tile:hover:not(:disabled),
+.theme-card:hover:not(:disabled) {
+  color: var(--ink);
+  box-shadow: var(--shadow-sm), var(--highlight-top);
+}
+
+.provider-tile:active:not(:disabled),
+.theme-card:active:not(:disabled) {
+  transform: scale(0.975);
+}
+
+.provider-tile:disabled,
+.theme-card:disabled {
+  cursor: default;
+}
+
+.provider-tile[aria-pressed='true'],
+.theme-card[aria-pressed='true'] {
+  background: var(--accent-soft);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1.5px var(--accent), var(--shadow-xs);
+}
+
+.provider-tile {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+}
+
+.provider-tile .provider-icon-box {
+  background: var(--bg-subtle);
+  color: var(--ink);
+}
+
+/* 选中态把品牌标记抠成纸面色：浅色纸上的深琥珀、深色纸上的亮琥珀都够对比。 */
+.provider-tile[aria-pressed='true'] .provider-icon-box {
+  background: var(--accent);
+  color: var(--bg-canvas);
+}
+
+.provider-tile-text {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+}
+
+.provider-name {
+  overflow: hidden;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 18px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.provider-sub {
+  overflow: hidden;
+  color: var(--ink-2);
+  font-size: 12px;
+  line-height: 16px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.custom-provider-bar {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 12px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: var(--bg-subtle);
+  box-shadow: inset 0 0 0 1px var(--hair);
+  color: var(--ink-2);
+  font-size: 13px;
+  line-height: 18px;
+  transition:
+    background var(--dur-fast) var(--ease-fluid),
+    color var(--dur-fast) var(--ease-fluid),
+    box-shadow var(--dur-fast) var(--ease-fluid);
+}
+
+.custom-provider-bar:hover:not(:disabled) {
+  background: var(--bg-hover);
+  color: var(--ink);
+}
+
+.custom-provider-bar[aria-pressed='true'] {
+  background: var(--accent-soft);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+}
+
+.custom-provider-bar-main {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  gap: 10px;
+}
+
+.custom-provider-bar-hint {
+  flex: none;
+  color: var(--ink-2);
+  font-size: 12px;
+}
+
+.builtin-provider-form,
+.custom-provider-form {
+  margin-top: 16px;
+}
+
+.builtin-provider-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  margin: 0 0 12px;
+  color: var(--ink-2);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.builtin-provider-summary b {
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
 }
 
 .settings-field {
@@ -731,8 +1026,7 @@
   line-height: 16px;
 }
 
-.settings-field input,
-.settings-field select {
+.settings-field input {
   width: 100%;
   padding: 8px 12px;
   border: 1px solid var(--rule);
@@ -744,15 +1038,22 @@
   line-height: 18px;
 }
 
-.settings-field input:hover,
-.settings-field select:hover {
+.settings-field input:hover {
   border-color: var(--rule-hover);
 }
 
-.settings-field input:focus-visible,
-.settings-field select:focus-visible {
+.settings-field input:focus-visible {
   outline: 2px solid var(--amber);
   outline-offset: 2px;
+}
+
+/* 表单里的自绘下拉撑满一列，和输入框同高。 */
+.settings-field .custom-select {
+  width: 100%;
+}
+
+.settings-field .custom-select-btn {
+  width: 100%;
 }
 
 .field-hint {
@@ -874,35 +1175,170 @@
   line-height: 18px;
 }
 
+/* 外观：三张看图选择卡。卡面共用上面的可选卡片表面，这里只排方向。 */
+.theme-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 4px;
+}
+
+.theme-card {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+  padding: 12px;
+}
+
+/*
+ * 纸样：固定用 --preview-* 常量展示该档主题自己的纸面，不随当前主题切换，
+ * 否则深色下的「浅色暖纸」会画成深色。面板与书签线同理。
+ */
+.theme-card-preview {
+  position: relative;
+  display: block;
+  height: 52px;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--preview-paper-light);
+  box-shadow: inset 0 0 0 1px var(--preview-edge-light);
+}
+
+.theme-card-preview[data-theme-preview='dark'] {
+  background: var(--preview-paper-dark);
+  box-shadow: inset 0 0 0 1px var(--preview-edge-dark);
+}
+
+.theme-card-preview[data-theme-preview='system'] {
+  background: linear-gradient(
+    100deg,
+    var(--preview-paper-light) 0 50%,
+    var(--preview-paper-dark) 50% 100%
+  );
+  box-shadow: inset 0 0 0 1px var(--preview-edge-light);
+}
+
+.theme-card-preview-panel {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  left: 12px;
+  height: 22px;
+  border-radius: 8px;
+  background: var(--preview-panel-light);
+}
+
+[data-theme-preview='dark'] .theme-card-preview-panel {
+  background: var(--preview-panel-dark);
+}
+
+.theme-card-preview-panel::before {
+  content: '';
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  left: 8px;
+  height: 2px;
+  border-radius: 999px;
+  background: var(--preview-accent-light);
+}
+
+[data-theme-preview='dark'] .theme-card-preview-panel::before,
+[data-theme-preview='system'] .theme-card-preview-panel::before {
+  background: var(--preview-accent-dark);
+}
+
+.theme-card-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.theme-card-title {
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 18px;
+}
+
+.theme-card-hint {
+  color: var(--ink-2);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+/* ---------- 关于 ---------- */
+
+/* 随包开源许可：默认折起，展开后是 MIT 正文；字号走 caption 档。 */
+.settings-license {
+  margin-top: 12px;
+  color: var(--ink-2);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.settings-license summary {
+  width: fit-content;
+  color: var(--ink-2);
+  cursor: pointer;
+  transition: color var(--dur-fast) var(--ease-fluid);
+}
+
+.settings-license summary:hover {
+  color: var(--ink);
+}
+
+.settings-license summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.settings-license-copyright {
+  margin: 8px 0 4px;
+  color: var(--ink);
+}
+
+.settings-license-body {
+  margin: 0 0 6px;
+}
+
 /* ---------- 断点 ---------- */
 
 @media (max-width: 1000px) {
-  .settings {
-    grid-template-columns: 168px minmax(0, 1fr);
-  }
-
   .settings-main {
-    padding: 24px 16px 48px;
+    padding: 24px 16px 32px;
   }
 }
 
 @media (max-width: 900px) {
-  .settings {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto minmax(0, 1fr);
+  .settings-head {
+    align-items: flex-start;
+    flex-direction: column;
   }
 
-  .settings-nav {
-    flex-direction: row;
-    flex-wrap: wrap;
-    padding: 8px 12px;
-    border-right: 0;
-    border-bottom: 1px solid var(--rule);
+  .settings-tabs {
+    max-width: 100%;
+    overflow-x: auto;
+  }
+
+  .provider-grid,
+  .theme-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .settings-nav-item {
+  .settings-tab,
+  .theme-card,
+  .provider-tile,
+  .provider-add-toggle,
+  .custom-provider-bar,
+  .profile-switch,
+  .profile-test-button.motion-btn,
+  .profile-details-toggle,
+  .add-connection-details-toggle,
+  .profile-default-model .custom-select-btn {
     transition: none;
   }
 }

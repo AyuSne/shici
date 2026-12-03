@@ -100,8 +100,8 @@ test.describe('轻遮重读', () => {
       .getByRole('button', { name: '设置' })
       .click()
     await page
-      .getByRole('complementary', { name: '设置分区' })
-      .getByRole('button', { name: '阅读' })
+      .getByRole('tablist', { name: '设置分区' })
+      .getByRole('tab', { name: '阅读' })
       .click()
     await expect(page.getByRole('checkbox', { name: '轻遮重读' })).toBeChecked()
     await page.getByRole('checkbox', { name: '轻遮重读' }).uncheck()

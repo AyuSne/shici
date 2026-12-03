@@ -123,7 +123,7 @@ test.describe('内置提供商的聊天链路', () => {
     const kimi = page.locator('[data-provider-key="kimi"]')
     await setProviderActive(kimi)
     await expect(kimi).toContainText('使用中')
-    await expect(deepseek).not.toContainText('使用中')
+    await expect(deepseek.locator('.profile-chip.is-current')).toHaveCount(0)
 
     await openChat(page)
     await expect(page.locator('.chat-message-user').filter({ hasText: '第一问' })).toBeVisible()
@@ -239,7 +239,7 @@ test.describe('删除使用中的提供商', () => {
     await expect(page.locator('.settings-hint.is-warning')).toContainText(
       '现在没有使用中的提供商'
     )
-    await expect(page.locator('[data-provider-key="kimi"]')).not.toContainText('使用中')
+    await expect(page.locator('[data-provider-key="kimi"] .profile-chip.is-current')).toHaveCount(0)
 
     // 历史线程与钉住仍在；对话才提示没有配置，且没有回退到环境变量去请求。
     await openChat(page)

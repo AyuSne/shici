@@ -112,18 +112,33 @@
 
 /* ---------- 4. SmoothCurtain（grid-template-rows 平滑拉帘） ---------- */
 
+/*
+ * 收拢态是「真的不可见」：只用 0fr + overflow:hidden 时，被裁掉的内容仍有
+ * 布局盒子，无障碍树之外的命中测试与自动化可见性判断都会当它还在。
+ * visibility 延迟到收拢动画结束才切换，展开时立刻可见。
+ */
 .motion-curtain {
   display: grid;
   grid-template-rows: 0fr;
   opacity: 0;
+  visibility: visible;
   transition:
     grid-template-rows var(--dur-normal) var(--ease-fluid),
-    opacity var(--dur-fast) var(--ease-fluid);
+    opacity var(--dur-fast) var(--ease-fluid),
+    visibility 0s linear 0s;
 }
 
 .motion-curtain.is-open {
   grid-template-rows: 1fr;
   opacity: 1;
+}
+
+.motion-curtain[data-open='false'] {
+  visibility: hidden;
+  transition:
+    grid-template-rows var(--dur-normal) var(--ease-fluid),
+    opacity var(--dur-fast) var(--ease-fluid),
+    visibility 0s linear var(--dur-normal);
 }
 
 .motion-curtain-inner {

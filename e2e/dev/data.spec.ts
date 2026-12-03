@@ -36,7 +36,7 @@ async function createStub(script: StubScript): Promise<SseStub> {
 const noEnvironmentConfig = { DEEPSEEK_API_KEY: '' }
 
 function settingsNav(page: Page) {
-  return page.getByRole('complementary', { name: '设置分区' })
+  return page.getByRole('tablist', { name: '设置分区' })
 }
 
 async function openSettings(page: Page): Promise<void> {
@@ -49,7 +49,7 @@ async function openSettings(page: Page): Promise<void> {
 
 async function openData(page: Page): Promise<void> {
   await openSettings(page)
-  await settingsNav(page).getByRole('button', { name: '数据' }).click()
+  await settingsNav(page).getByRole('tab', { name: '数据', exact: true }).click()
   await expect(page.getByRole('heading', { name: '数据' })).toBeVisible()
 }
 
@@ -146,7 +146,7 @@ test.describe('备份、恢复与导出', () => {
     expect(readFileSync(backupFile).includes('e2e-secret-ciphertext-0001')).toBe(false)
 
     // 备份之后改成深色主题；恢复应当退回备份时的浅色。
-    await settingsNav(page).getByRole('button', { name: '外观' }).click()
+    await settingsNav(page).getByRole('tab', { name: '外观', exact: true }).click()
     await page.getByRole('group', { name: '主题' }).getByRole('button', { name: '深色' }).click()
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
 
@@ -227,7 +227,17 @@ test.describe('备份、恢复与导出', () => {
     await expect(page.getByText('答案来了。')).toBeVisible()
 
     await openData(page)
-    await page.getByRole('region', { name: '数据' }).getByLabel('对话').selectOption({ index: 1 })
+    // 对话选择也换成了自绘下拉：打开后直接点第一段对话。
+    const dataSection = page.getByRole('region', { name: '数据' })
+    await dataSection.getByRole('combobox', { name: '对话', exact: true }).click()
+    await dataSection
+      .getByRole('listbox', { name: '对话', exact: true })
+      .getByRole('option')
+      .first()
+      .click()
+    await expect(dataSection.getByRole('combobox', { name: '对话', exact: true })).not.toContainText(
+      '选择一段对话'
+    )
     await stubSaveDialog(electronApp, exportFile)
     await page.getByRole('button', { name: '导出为 JSONL' }).click()
 

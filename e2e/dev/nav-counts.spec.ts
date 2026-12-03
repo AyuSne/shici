@@ -496,8 +496,8 @@ async function stubOpenDialog(app: ElectronApplication, file: string): Promise<v
 async function openDataSection(page: Page): Promise<void> {
   await nav(page).getByRole('button', { name: '设置' }).click()
   await page
-    .getByRole('complementary', { name: '设置分区' })
-    .getByRole('button', { name: '数据' })
+    .getByRole('tablist', { name: '设置分区' })
+    .getByRole('tab', { name: '数据' })
     .click()
   await expect(page.getByRole('heading', { name: '数据' })).toBeVisible()
 }

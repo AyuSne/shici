@@ -7,9 +7,11 @@ import { expect, test } from '../fixtures/app'
 import { ask, openChat, openSettings } from '../fixtures/chat'
 import {
   openAddConnectionDetails,
+  openCustomProviderForm,
   openManageModels,
   openProviderDetails,
-  openProviderEditor
+  openProviderEditor,
+  pickBuiltinProvider
 } from '../fixtures/settings-panel'
 
 const stubs: GeminiSseStub[] = []
@@ -45,7 +47,7 @@ test.describe('Google Gemini 内置入口与聊天', () => {
     await openSettings(page)
 
     // 内置目录已经出现 Google Gemini，并在折叠详情里带出官方端点与 Gemini 协议模型。
-    await page.getByLabel('内置提供商').selectOption('gemini')
+    await pickBuiltinProvider(page, 'gemini')
     await openAddConnectionDetails(page)
     const preview = page.locator('.builtin-preview')
     await expect(preview).toContainText('https://generativelanguage.googleapis.com/v1beta')
@@ -105,16 +107,16 @@ test.describe('Google Gemini 内置入口与聊天', () => {
     await expect(page.locator('body')).not.toContainText(syntheticKey)
 
     // 自定义 API 的协议下拉里，四种协议在本批次都已启用。
-    await page.getByRole('button', { name: '自定义 API' }).click()
-    const form = page.locator('[data-custom-provider-form="true"]')
-    const protocol = form.getByLabel('协议')
-    await expect(protocol.locator('option')).toHaveCount(4)
-    await expect(protocol.locator('option[value="google-generative-ai"]')).toBeEnabled()
-    await expect(protocol.locator('option[value="google-generative-ai"]')).toHaveText(
-      'Gemini API'
-    )
-    await expect(protocol.locator('option[value="openai-completions"]')).toBeEnabled()
-    await expect(protocol.locator('option[value="anthropic-messages"]')).toBeEnabled()
+    const form = await openCustomProviderForm(page)
+    const protocol = form.getByRole('combobox', { name: '协议', exact: true })
+    await protocol.click()
+    const protocolList = form.getByRole('listbox', { name: '协议', exact: true })
+    await expect(protocolList.getByRole('option')).toHaveCount(4)
+    await expect(protocolList).toContainText('Gemini API')
+    await expect(protocolList).toContainText('OpenAI Chat Completions')
+    await expect(protocolList).toContainText('Anthropic Messages')
+    await page.keyboard.press('Escape')
+    await expect(protocolList).toHaveCount(0)
 
     // Esc 停止：保留已输出内容、标「未完成」，不再补 error / done。
     stub.setScript({ kind: 'hang', thinking: ['再想。'], text: ['先写到这里'] })

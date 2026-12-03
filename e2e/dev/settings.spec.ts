@@ -12,7 +12,12 @@ import {
   openAddConnectionDetails,
   openManageModels,
   openMoreMenu,
-  openProviderDetails
+  openProviderAdd,
+  openProviderDetails,
+  openSettingsSection,
+  pickBuiltinProvider,
+  setProviderActive,
+  settingsTabs
 } from '../fixtures/settings-panel'
 
 const stubs: SseStub[] = []
@@ -31,7 +36,7 @@ async function createStub(script: StubScript): Promise<SseStub> {
 const noEnvironmentConfig = { DEEPSEEK_API_KEY: '' }
 
 function settingsNav(page: Page) {
-  return page.getByRole('complementary', { name: '设置分区' })
+  return settingsTabs(page)
 }
 
 async function openSettings(page: Page): Promise<void> {
@@ -107,9 +112,9 @@ test.describe('设置与密钥', () => {
     const { page } = handle
     await openSettings(page)
 
-    // 五个分区还在。
+    // 五个分区还在，但已经是顶部分段胶囊，不再是二级左侧栏。
     for (const label of ['模型服务', '阅读', '外观', '数据', '关于']) {
-      await expect(settingsNav(page).getByRole('button', { name: label })).toBeVisible()
+      await expect(settingsNav(page).getByRole('tab', { name: label, exact: true })).toBeVisible()
     }
 
     const cards = page.locator('.profile-card')
@@ -128,14 +133,15 @@ test.describe('设置与密钥', () => {
     await expect(first).toContainText('目录未提供容量')
 
     const second = cards.filter({ hasText: 'Backup API' })
-    await expect(second).not.toContainText('使用中')
+    await expect(second.locator('.profile-chip.is-current')).toHaveCount(0)
     await expect(second).toContainText('未验证')
     await openProviderDetails(second)
     await expect(second).toContainText('backup-api')
     await expect(second).toContainText('deepseek-v4-pro')
 
     // 可操作：内置目录添加、默认模型选择、切换、删除都在，但没有地址/模型编辑与测试连接。
-    await expect(page.getByLabel('内置提供商')).toBeVisible()
+    await openProviderAdd(page)
+    await expect(page.getByRole('group', { name: '内置提供商' })).toBeVisible()
     await expect(page.getByLabel('API 密钥')).toBeVisible()
     await expect(page.getByRole('button', { name: '保存提供商' })).toBeVisible()
     await openManageModels(second)
@@ -144,10 +150,9 @@ test.describe('设置与密钥', () => {
     await expect(page.getByLabel('名称')).toHaveCount(0)
 
     // 切换使用中只写选择；卡片上的「使用中」跟着走。
-    await openMoreMenu(second)
-    await second.getByRole('button', { name: '设为使用中', exact: true }).click()
+    await setProviderActive(second)
     await expect(second).toContainText('使用中')
-    await expect(first).not.toContainText('使用中')
+    await expect(first.locator('.profile-chip.is-current')).toHaveCount(0)
 
     // 删除使用中的迁移 provider：先明确警告，删完留下「没有使用中」的提示。
     await openMoreMenu(second)
@@ -204,7 +209,7 @@ test.describe('设置与密钥', () => {
       catalogId: 'deepseek' | 'kimi' | 'glm',
       apiKey: string
     ): Promise<void> {
-      await page.getByLabel('内置提供商').selectOption(catalogId)
+      await pickBuiltinProvider(page, catalogId)
       await page.getByLabel('API 密钥').fill(apiKey)
       await page.getByRole('button', { name: '保存提供商' }).click()
       await expect(page.getByRole('status')).toContainText('已保存')
@@ -212,7 +217,7 @@ test.describe('设置与密钥', () => {
     }
 
     // 目录详情：默认折叠，展开后才看到端点、协议、模型与 Provider ID 规则。
-    await page.getByLabel('内置提供商').selectOption('deepseek')
+    await pickBuiltinProvider(page, 'deepseek')
     await openAddConnectionDetails(page)
     const preview = page.locator('.builtin-preview')
     await expect(preview).toContainText('https://api.deepseek.com')
@@ -221,10 +226,21 @@ test.describe('设置与密钥', () => {
     await expect(preview).toContainText('deepseek-v4-pro')
     await expect(preview).toContainText('保存后分配')
 
+    // 9 家官方单色图标离线内联：3×3 网格里每家一个 currentColor SVG，零外链。
+    const providerGrid = page.getByRole('group', { name: '内置提供商' })
+    await expect(providerGrid.locator('[data-builtin-provider]')).toHaveCount(9)
+    await expect(providerGrid.locator('[data-builtin-provider] svg')).toHaveCount(9)
+    await expect(providerGrid.locator('svg').first()).toHaveAttribute('fill', 'currentColor')
+    await expect(providerGrid.locator('img, image')).toHaveCount(0)
+
     await addProvider('deepseek', 'sk-e2e-deepseek-1111')
     const firstDeepSeek = page.locator('[data-provider-key="deepseek"]')
     await expect(firstDeepSeek).toContainText('DeepSeek')
     await expect(firstDeepSeek).toContainText('未验证')
+    // 卡片按目录身份取同一个官方图标。
+    await expect(
+      firstDeepSeek.locator('[data-provider-icon="deepseek"] svg')
+    ).toHaveCount(1)
     // 库里原本没有使用中的提供商：保存即自动接上，不用再点切换。
     await expect(firstDeepSeek).toContainText('使用中')
     await openProviderDetails(firstDeepSeek)
@@ -265,7 +281,7 @@ test.describe('设置与密钥', () => {
     await addProvider('deepseek', 'sk-e2e-deepseek-2222')
     const secondDeepSeek = page.locator('[data-provider-key="deepseek-2"]')
     await expect(secondDeepSeek).toContainText('DeepSeek 2')
-    await expect(secondDeepSeek).not.toContainText('使用中')
+    await expect(secondDeepSeek.locator('.profile-chip.is-current')).toHaveCount(0)
     await openProviderDetails(secondDeepSeek)
     await expect(secondDeepSeek).toContainText('sk-·············2222')
     await expect(secondDeepSeek).toContainText('内置目录 · deepseek')
@@ -280,7 +296,7 @@ test.describe('设置与密钥', () => {
     await expect(kimi).toContainText('上下文 262,144 · 输出 262,144 · 支持思考')
     await expect(kimi.getByRole('radio', { name: /kimi-k2.6/ })).toBeChecked()
 
-    await page.getByLabel('内置提供商').selectOption('glm')
+    await pickBuiltinProvider(page, 'glm')
     await expect(preview).toContainText('https://open.bigmodel.cn/api/paas/v4')
     await expect(preview).toContainText('智谱 GLM')
     await addProvider('glm', 'sk-e2e-glm-4444')
@@ -392,7 +408,7 @@ test.describe('设置与密钥', () => {
     }
     const { page } = await launch({ env: noEnvironmentConfig })
     await openSettings(page)
-    await settingsNav(page).getByRole('button', { name: '关于' }).click()
+    await openSettingsSection(page, '关于')
 
     const about = page.getByRole('region', { name: '关于' })
     await expect(about).toContainText(`版本 ${version}`)
@@ -403,7 +419,7 @@ test.describe('设置与密钥', () => {
   test('主题浅色 / 深色 / 跟随系统立即生效，刷新后仍是选过的那档', async ({ launch }) => {
     const { page } = await launch({ env: noEnvironmentConfig })
     await openSettings(page)
-    await settingsNav(page).getByRole('button', { name: '外观' }).click()
+    await openSettingsSection(page, '外观')
     await expect(page.getByRole('region', { name: '外观' })).not.toContainText(/token|#[0-9A-Fa-f]{6}/)
 
     const theme = page.getByRole('group', { name: '主题' })
@@ -421,7 +437,7 @@ test.describe('设置与密钥', () => {
     await expect(page.getByRole('heading', { name: '设置', level: 1 })).toBeVisible()
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
 
-    await settingsNav(page).getByRole('button', { name: '外观' }).click()
+    await openSettingsSection(page, '外观')
     await theme.getByRole('button', { name: '跟随系统' }).click()
     await expect(theme.getByRole('button', { name: '跟随系统' })).toHaveAttribute(
       'aria-pressed',
@@ -479,7 +495,7 @@ test.describe('设置与密钥', () => {
 
     // 设置页把全局默认改成 16。
     await openSettings(page)
-    await settingsNav(page).getByRole('button', { name: '阅读' }).click()
+    await openSettingsSection(page, '阅读')
     await page.getByRole('group', { name: '默认字号' }).getByRole('button', { name: '16' }).click()
     await expect(page.getByRole('status')).toContainText('已保存为全局默认')
     await expect(page.locator('.settings-summary')).toHaveText(

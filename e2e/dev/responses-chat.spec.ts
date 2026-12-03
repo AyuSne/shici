@@ -9,8 +9,10 @@ import { expect, test } from '../fixtures/app'
 import { ask, openChat, openSettings } from '../fixtures/chat'
 import {
   openAddConnectionDetails,
+  openCustomProviderForm,
   openManageModels,
-  openProviderDetails
+  openProviderDetails,
+  pickBuiltinProvider
 } from '../fixtures/settings-panel'
 
 /**
@@ -57,17 +59,17 @@ test.describe('OpenAI Responses 协议', () => {
     await openSettings(page)
 
     // 自定义入口的协议下拉里，OpenAI Responses 已开放、不再标「后续版本」。
-    await page.getByRole('button', { name: '自定义 API', exact: true }).click()
-    const customForm = page.locator('[data-custom-provider-form="true"]')
-    const protocol = customForm.getByLabel('协议')
-    const responsesOption = protocol.locator('option[value="openai-responses"]')
-    await expect(responsesOption).toBeEnabled()
-    await expect(responsesOption).toContainText('OpenAI Responses')
-    await expect(responsesOption).not.toContainText('后续版本')
-    await page.getByRole('button', { name: '内置提供商', exact: true }).click()
+    const customForm = await openCustomProviderForm(page)
+    const protocol = customForm.getByRole('combobox', { name: '协议', exact: true })
+    await protocol.click()
+    const protocolList = customForm.getByRole('listbox', { name: '协议', exact: true })
+    await expect(protocolList.getByRole('option')).toHaveCount(4)
+    await expect(protocolList.getByRole('option', { name: 'OpenAI Responses', exact: true })).toBeVisible()
+    await expect(protocolList).not.toContainText('后续版本')
+    await page.keyboard.press('Escape')
 
     // 内置目录新增 OpenAI：折叠详情自动带出官方地址与 Responses 模型目录。
-    await page.getByLabel('内置提供商').selectOption('openai')
+    await pickBuiltinProvider(page, 'openai')
     await openAddConnectionDetails(page)
     const preview = page.locator('.builtin-preview')
     await expect(preview).toContainText('https://api.openai.com/v1')
@@ -95,7 +97,7 @@ test.describe('OpenAI Responses 协议', () => {
     expect(await page.locator('body').innerText()).not.toContain('sk-e2e-openai-0001')
 
     // 内置目录新增 xAI：同样是 OpenAI Responses，带自己的端点与模型。
-    await page.getByLabel('内置提供商').selectOption('xai')
+    await pickBuiltinProvider(page, 'xai')
     await expect(preview).toContainText('https://api.x.ai/v1')
     await expect(preview).toContainText('grok-4.3')
     await page.getByLabel('API 密钥').fill('sk-e2e-xai-0002')
@@ -197,11 +199,14 @@ test.describe('OpenAI Responses 协议', () => {
     const { page } = handle
     await openSettings(page)
 
-    await page.getByRole('button', { name: '自定义 API', exact: true }).click()
-    const form = page.locator('[data-custom-provider-form="true"]')
-    const protocol = form.getByLabel('协议')
-    await protocol.selectOption('openai-responses')
-    await expect(protocol).toHaveValue('openai-responses')
+    const form = await openCustomProviderForm(page)
+    const protocol = form.getByRole('combobox', { name: '协议', exact: true })
+    await protocol.click()
+    await form
+      .getByRole('listbox', { name: '协议', exact: true })
+      .getByRole('option', { name: 'OpenAI Responses', exact: true })
+      .click()
+    await expect(protocol).toContainText('OpenAI Responses')
 
     await form.getByLabel('Provider ID').fill('responses-relay')
     await form.getByLabel('显示名').fill('Responses 中转')

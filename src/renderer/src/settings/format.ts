@@ -1,4 +1,5 @@
 import { isAggregateModelProvider } from '../../../shared/model-directory'
+import type { BuiltinProviderId } from '../../../shared/model-builtin'
 import { MODEL_PROTOCOL_LABELS } from '../../../shared/model-protocols'
 import type {
   ModelProviderModelSummary,
@@ -333,6 +334,26 @@ export function formatMoment(iso: string): string {
 
 export function themeText(theme: ThemePreference): string {
   return theme === 'dark' ? '深色' : theme === 'system' ? '跟随系统' : '浅色'
+}
+
+/**
+ * 厂商网格里显示名下面那行小字：一句话说清这家是谁（厂商本名或入口性质）。
+ * 只用于识别，不承载任何状态；增减内置厂商时与图标契约一起被测试盯住。
+ */
+const BUILTIN_PROVIDER_TAGLINES: Record<BuiltinProviderId, string> = {
+  deepseek: '深度求索',
+  kimi: '月之暗面',
+  glm: '智谱 BigModel',
+  anthropic: 'Claude 系列',
+  minimax: '海螺模型',
+  openai: 'GPT / o 系列',
+  xai: 'Grok 系列',
+  gemini: 'Gemini 系列',
+  'opencode-go': '聚合入口'
+}
+
+export function builtinProviderTagline(id: BuiltinProviderId): string {
+  return BUILTIN_PROVIDER_TAGLINES[id]
 }
 
 /** 备份体积：字节不带小数，到了 KB / MB 留一位。 */

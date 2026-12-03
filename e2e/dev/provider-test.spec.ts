@@ -139,7 +139,7 @@ test.describe('保存与测试连接分离', () => {
     // 最近一次失败与 request id 都收在连接详情里，不污染日常界面。
     await openProviderDetails(card)
     await expect(card.locator('.profile-check')).toContainText('密钥无效')
-    const checkDiagnostic = card.locator('details.profile-details details.profile-diagnostic')
+    const checkDiagnostic = card.locator('.profile-details details.profile-diagnostic')
     await checkDiagnostic.locator('summary').click()
     await expect(checkDiagnostic).toContainText('请求 ID req-e2e-401')
 
@@ -220,7 +220,7 @@ test.describe('真实对话与验证状态', () => {
     await expect(card.locator('.profile-check')).toContainText('最近一次失败')
     await expect(card.locator('.profile-check')).toContainText('服务繁忙')
     const lastFailureDiagnostic = card.locator(
-      'details.profile-details details.profile-diagnostic'
+      '.profile-details details.profile-diagnostic'
     )
     await lastFailureDiagnostic.locator('summary').click()
     await expect(lastFailureDiagnostic).toContainText('请求 ID req-e2e-500')

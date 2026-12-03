@@ -42,8 +42,8 @@ async function openReadingSettings(page: Page): Promise<void> {
     .click()
   await expect(page.getByRole('heading', { name: '设置', level: 1 })).toBeVisible()
   await page
-    .getByRole('complementary', { name: '设置分区' })
-    .getByRole('button', { name: '阅读' })
+    .getByRole('tablist', { name: '设置分区' })
+    .getByRole('tab', { name: '阅读' })
     .click()
   await expect(page.getByRole('heading', { name: '阅读' })).toBeVisible()
 }

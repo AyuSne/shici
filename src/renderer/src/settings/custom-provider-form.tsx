@@ -10,6 +10,7 @@ import {
   type ProviderCredentialDraft
 } from '../../../shared/provider-credentials'
 import { createCustomProvider } from '../api'
+import { CustomSelect } from '../components/custom-select'
 import { failureText } from '../errors'
 import {
   CredentialEditor,
@@ -47,6 +48,8 @@ const NO_ERRORS: FieldErrors = {
 type CustomProviderFormProps = {
   existingProviderKeys: readonly string[]
   refresh: () => Promise<void>
+  /** 保存成功后的收口动作：设置页据此把「添加服务」区收回拉帘。 */
+  onSaved?: () => void
 }
 
 /**
@@ -58,7 +61,8 @@ type CustomProviderFormProps = {
  */
 export function CustomProviderForm({
   existingProviderKeys,
-  refresh
+  refresh,
+  onSaved
 }: CustomProviderFormProps) {
   const [providerId, setProviderId] = useState('')
   const [displayName, setDisplayName] = useState('')
@@ -161,6 +165,7 @@ export function CustomProviderForm({
         providerId: result.providerId,
         displayName: savedName
       })
+      onSaved?.()
     } catch (error) {
       setFormError(failureText(error, '自定义提供商没有保存成功，再试一次。'))
     } finally {
@@ -222,21 +227,19 @@ export function CustomProviderForm({
         </p>
       )}
 
-      <label className="settings-field">
+      <div className="settings-field">
         <span>协议</span>
-        <select
-          aria-label="协议"
+        <CustomSelect<ProviderProtocol>
+          label="协议"
+          options={MODEL_PROTOCOLS.map((value) => ({
+            value,
+            label: MODEL_PROTOCOL_LABELS[value]
+          }))}
           value={protocol}
           disabled={busy}
-          onChange={(event) => setProtocol(event.target.value as ProviderProtocol)}
-        >
-          {MODEL_PROTOCOLS.map((value) => (
-            <option key={value} value={value}>
-              {MODEL_PROTOCOL_LABELS[value]}
-            </option>
-          ))}
-        </select>
-      </label>
+          onChange={setProtocol}
+        />
+      </div>
       <p className="field-hint">
         当前可用协议：{openCustomProtocolsText()}。
       </p>

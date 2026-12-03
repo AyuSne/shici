@@ -7,6 +7,12 @@ import {
   seedLegacyModelProfiles,
   seedModelProvider
 } from '../fixtures/database'
+import {
+  openCredentialEditor,
+  openCustomProviderForm,
+  openMoreMenu,
+  pickBuiltinProvider
+} from '../fixtures/settings-panel'
 
 /**
  * #68 密钥来源三态：本机 / 环境变量 / 缺失。
@@ -99,7 +105,7 @@ test.describe('密钥来源三态与凭据编辑', () => {
     await openSettings(page)
 
     // 可选「使用环境变量」：不需要填密钥，变量名从目录默认值带出、可改。
-    await page.getByLabel('内置提供商').selectOption('deepseek')
+    await pickBuiltinProvider(page, 'deepseek')
     await page.getByRole('radio', { name: '使用环境变量' }).check()
     await expect(page.getByLabel('API 密钥')).toHaveCount(0)
     const envVarInput = page.getByLabel('环境变量名')
@@ -180,7 +186,8 @@ test.describe('密钥来源三态与凭据编辑', () => {
     const card = page.locator('[data-provider-key="broken-provider"]')
     await expect(card).toContainText('本机 · 解不开')
     await expect(card).toContainText('发送不会自动改用环境变量')
-    await expect(card.getByRole('button', { name: '编辑凭据' })).toBeVisible()
+    await openMoreMenu(card)
+    await expect(card.getByRole('button', { name: '编辑凭据', exact: true })).toBeVisible()
 
     await openChat(page)
     await sendMessage(page, '坏密文')
@@ -191,7 +198,7 @@ test.describe('密钥来源三态与凭据编辑', () => {
 
     // 编辑凭据重填一个新密钥；历史线程保留，随后能正常发送。
     await openSettings(page)
-    await card.getByRole('button', { name: '编辑凭据' }).click()
+    await openCredentialEditor(card)
     await expect(card.getByLabel('API 密钥')).toHaveAttribute(
       'placeholder',
       '本机密钥解不开，请重新填写'
@@ -226,7 +233,7 @@ test.describe('密钥来源三态与凭据编辑', () => {
     await openSettings(page)
 
     // 先用「保存在本机」存一把合成密钥。
-    await page.getByLabel('内置提供商').selectOption('deepseek')
+    await pickBuiltinProvider(page, 'deepseek')
     await page.getByLabel('API 密钥').fill('sk-e2e-stored-1234')
     await page.getByRole('button', { name: '保存提供商' }).click()
     await expect(page.getByRole('status')).toContainText('已保存')
@@ -241,7 +248,7 @@ test.describe('密钥来源三态与凭据编辑', () => {
     })
 
     // 切到环境变量：保存先弹确认；取消就保持原配置。
-    await card.getByRole('button', { name: '编辑凭据' }).click()
+    await openCredentialEditor(card)
     await card.getByRole('radio', { name: '使用环境变量' }).check()
     await card.getByLabel('环境变量名').fill('E2E_SWITCH_KEY')
     await card.getByRole('button', { name: '保存凭据' }).click()
@@ -257,7 +264,7 @@ test.describe('密钥来源三态与凭据编辑', () => {
     })
 
     // 再切一次并确认：密文被清空，改成读环境变量。
-    await card.getByRole('button', { name: '编辑凭据' }).click()
+    await openCredentialEditor(card)
     await card.getByRole('radio', { name: '使用环境变量' }).check()
     await card.getByLabel('环境变量名').fill('E2E_SWITCH_KEY')
     await card.getByRole('button', { name: '保存凭据' }).click()
@@ -310,7 +317,7 @@ test.describe('密钥来源三态与凭据编辑', () => {
     await expect(card).toContainText('发送不会自动改用环境变量')
 
     // 迁移来的 custom 与内置走同一个凭据编辑器：先确认清除坏密文，再改用环境变量。
-    await card.getByRole('button', { name: '编辑凭据' }).click()
+    await openCredentialEditor(card)
     await card.getByRole('radio', { name: '使用环境变量' }).check()
     await card.getByLabel('环境变量名').fill('E2E_MIGRATED_KEY')
     await card.getByRole('button', { name: '保存凭据' }).click()
@@ -336,7 +343,7 @@ test.describe('密钥来源三态与凭据编辑', () => {
     const { page } = handle
     await openSettings(page)
 
-    await page.getByLabel('内置提供商').selectOption('deepseek')
+    await pickBuiltinProvider(page, 'deepseek')
     await page.getByLabel('API 密钥').fill('sk-e2e-pending-7777')
     await page.getByRole('button', { name: '保存提供商' }).click()
     await expect(page.getByRole('status')).toContainText('已保存')
@@ -351,7 +358,7 @@ test.describe('密钥来源三态与凭据编辑', () => {
 
     // 切到环境变量先出确认；此时改回「保存在本机」，确认必须作废，
     // 再保存不能拿过期的 authMode=env 去清掉唯一的本机密钥。
-    await card.getByRole('button', { name: '编辑凭据' }).click()
+    await openCredentialEditor(card)
     await card.getByRole('radio', { name: '使用环境变量' }).check()
     await card.getByLabel('环境变量名').fill('E2E_PENDING_SWITCH')
     await card.getByRole('button', { name: '保存凭据' }).click()
@@ -366,7 +373,7 @@ test.describe('密钥来源三态与凭据编辑', () => {
     })
 
     // 清除密钥的确认同样锁住当时草稿：改一个字段就作废，保存仍是「保留原密文」。
-    await card.getByRole('button', { name: '编辑凭据' }).click()
+    await openCredentialEditor(card)
     await card.getByRole('button', { name: '清除已存密钥' }).click()
     const clearConfirm = card.locator('.profile-confirm')
     await expect(clearConfirm).toContainText('清除本机密钥后')
@@ -380,7 +387,7 @@ test.describe('密钥来源三态与凭据编辑', () => {
     })
 
     // 真正确认清除后才落库；之后发送在本地就报缺失，stub 一个请求也收不到。
-    await card.getByRole('button', { name: '编辑凭据' }).click()
+    await openCredentialEditor(card)
     await card.getByRole('button', { name: '清除已存密钥' }).click()
     await card
       .locator('.profile-confirm')
@@ -412,7 +419,7 @@ test.describe('密钥来源三态与凭据编辑', () => {
     const { page } = handle
     await openSettings(page)
 
-    await page.getByRole('button', { name: '自定义 API', exact: true }).click()
+    await openCustomProviderForm(page)
     const form = page.locator('[data-custom-provider-form="true"]')
     await expect(form).toBeVisible()
     await form.getByLabel('Provider ID').fill('my-relay')
@@ -443,7 +450,7 @@ test.describe('密钥来源三态与凭据编辑', () => {
 
     // 再从环境变量改回本机：写一把新密钥，密文重新落库。
     await openSettings(page)
-    await card.getByRole('button', { name: '编辑凭据' }).click()
+    await openCredentialEditor(card)
     await card.getByRole('radio', { name: '保存在本机' }).check()
     await card.getByLabel('API 密钥').fill('sk-custom-stored-5555')
     await card.getByRole('button', { name: '保存凭据' }).click()

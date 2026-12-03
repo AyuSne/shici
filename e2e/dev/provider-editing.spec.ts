@@ -4,6 +4,7 @@ import { startSseStub, type SseStub, type StubScript } from '../../src/testing/s
 import { expect, test } from '../fixtures/app'
 import { seedBuiltinProvider } from '../fixtures/database'
 import {
+  openCustomProviderForm,
   openManageModels,
   openProviderDetails,
   openProviderEditor
@@ -65,25 +66,19 @@ test.describe('自定义 provider 与模型目录', () => {
     const { page } = handle
     await openSettings(page)
 
-    // 新增入口在「内置提供商 / 自定义 API」之间切换；协议选项来自共享协议表。
-    await page.getByRole('button', { name: '自定义 API' }).click()
-    const form = page.locator('[data-custom-provider-form="true"]')
-    await expect(form).toBeVisible()
-    const protocol = form.getByLabel('协议')
-    await expect(protocol.locator('option')).toHaveCount(4)
+    // 新增入口是 3×3 官方图标网格 + 独立的自定义 API 行；协议选项来自共享协议表。
+    const form = await openCustomProviderForm(page)
+    const protocol = form.getByRole('combobox', { name: '协议', exact: true })
+    await protocol.click()
+    const protocolList = form.getByRole('listbox', { name: '协议', exact: true })
     // 四种协议在本批次都已开放：下拉里没有「后续版本」占位。
-    for (const value of [
-      'openai-completions',
-      'openai-responses',
-      'anthropic-messages',
-      'google-generative-ai'
-    ]) {
-      await expect(protocol.locator(`option[value="${value}"]`)).toBeEnabled()
-      await expect(protocol.locator(`option[value="${value}"]`)).not.toContainText('后续版本')
-    }
-    await expect(protocol.locator('option[value="anthropic-messages"]')).toContainText(
-      'Anthropic Messages'
-    )
+    await expect(protocolList.getByRole('option')).toHaveCount(4)
+    await expect(protocolList).not.toContainText('后续版本')
+    await expect(
+      protocolList.getByRole('option', { name: 'Anthropic Messages', exact: true })
+    ).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(protocolList).toHaveCount(0)
 
     // 非法 Provider ID 与重复 ID 都给出字段错误，且不写半条配置。
     await form.getByLabel('Provider ID').fill('Bad_Relay')
@@ -117,6 +112,8 @@ test.describe('自定义 provider 与模型目录', () => {
 
     const relay = page.locator('[data-provider-key="my-relay"]')
     await expect(relay).toContainText('我的中转')
+    // 自定义服务用通用接口图标，不冒充任何厂商的官方标识。
+    await expect(relay.locator('[data-provider-icon="custom"] svg')).toHaveCount(1)
     await openProviderDetails(relay)
     await expect(relay).toContainText('自定义')
     await openManageModels(relay)

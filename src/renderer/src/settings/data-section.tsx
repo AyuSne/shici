@@ -10,6 +10,7 @@ import {
   restoreBackup
 } from '../api'
 import { failureText } from '../errors'
+import { CustomSelect } from '../components/custom-select'
 import {
   backupSummaryText,
   fileNameOf,
@@ -271,21 +272,20 @@ export function DataSection({
           <p className="settings-empty">还没有对话。</p>
         ) : (
           <>
-            <label className="settings-field">
+            <div className="settings-field">
               <span>对话</span>
-              <select
-                value={threadId}
-                onChange={(event) => setThreadId(event.target.value)}
+              <CustomSelect<string>
+                label="对话"
+                options={threads.map((thread) => ({
+                  value: thread.id,
+                  label: `${thread.title} · ${thread.turnCount} 轮`
+                }))}
+                value={threadId === '' ? null : threadId}
+                placeholder="选择一段对话"
                 disabled={busy !== null}
-              >
-                <option value="">选择一段对话</option>
-                {threads.map((thread) => (
-                  <option key={thread.id} value={thread.id}>
-                    {thread.title} · {thread.turnCount} 轮
-                  </option>
-                ))}
-              </select>
-            </label>
+                onChange={setThreadId}
+              />
+            </div>
             <div className="settings-actions">
               <button
                 type="button"

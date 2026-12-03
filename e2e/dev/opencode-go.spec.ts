@@ -14,7 +14,8 @@ import {
   openManageModels,
   openMoreMenu,
   openProviderDetails,
-  openProviderEditor
+  openProviderEditor,
+  pickBuiltinProvider
 } from '../fixtures/settings-panel'
 
 /**
@@ -47,7 +48,7 @@ test.describe('OpenCode GO 聚合入口', () => {
     await openSettings(page)
 
     // 1. 内置入口：聚合协议、无统一地址、32 个模型都来自生成目录。
-    await page.getByLabel('内置提供商').selectOption('opencode-go')
+    await pickBuiltinProvider(page, 'opencode-go')
     await openAddConnectionDetails(page)
     const preview = page.locator('.builtin-preview')
     await expect(preview).toContainText('各模型分别提供')
@@ -95,9 +96,9 @@ test.describe('OpenCode GO 聚合入口', () => {
       'draggable',
       'true'
     )
-    // 只读的是模型目录，不是 provider 本身：显示名与凭据仍可改。
-    await expect(card.getByRole('button', { name: '编辑凭据' })).toBeEnabled()
+    // 只读的是模型目录，不是 provider 本身：显示名与凭据仍可改（都收在 ··· 里）。
     await openMoreMenu(card)
+    await expect(card.getByRole('button', { name: '编辑凭据', exact: true })).toBeEnabled()
     await expect(card.getByRole('button', { name: /^编辑提供商/ })).toBeEnabled()
 
     // 4. 搜索：按模型 ID 与显示名都能找到；清空后 32 行全回来。

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type {
   ModelProviderSummary,
   ProviderAuthMode
@@ -17,10 +17,15 @@ import {
   testProviderConnection,
   updateProviderCredential
 } from '../api'
+import { CustomSelect } from '../components/custom-select'
+import { ProviderIcon, providerIconIdFor } from '../components/provider-icons'
+import { SmoothCurtain } from '../components/motion/SmoothCurtain'
+import { StatefulButton } from '../components/motion/StatefulButton'
 import { failureText } from '../errors'
 import { ProviderCredentialEditor } from './credential-editor'
 import { CustomProviderForm } from './custom-provider-form'
 import {
+  builtinProviderTagline,
   checkText,
   credentialIssueText,
   credentialRepairs,
@@ -57,6 +62,9 @@ const REPAIR_LABEL: Record<ProviderRepairKind, string> = {
   'retry-test': '再测一次'
 }
 
+/** 「测试连接」成功后绿勾停留多久再回到可再点的空闲态。 */
+const TEST_SUCCESS_MS = 2200
+
 /**
  * 请求 ID 这类诊断字符只放在折叠小字里，并提供一键复制；
  * 不进入面向所有学习者的主文案。
@@ -87,12 +95,16 @@ function DiagnosticRequestId({ requestId }: { requestId: string }) {
 }
 
 /**
- * 模型服务：内置目录（由 `listBuiltinProviderSetups()` 决定当前开放哪些）
- * 与自定义 API 两条添加路径。
+ * 模型服务：两层结构。
  *
- * 日常界面只保留「选提供商 + 填密钥 + 保存」和每张卡片的精炼状态；
- * 接口地址、协议、目录预览、Provider ID 规则与完整模型目录编辑器默认折叠，
- * 失败与凭据异常则就地给出自然原因和可直接点的修复动作。
+ * 1. 已配置的服务是一排精炼卡片：官方单色图标、显示名、自绘默认模型下拉、
+ *    验证徽章、原地变形的「测试连接」与「使用中」切换；接口地址、协议、
+ *    环境变量、重试策略收进平滑拉帘，「编辑连接 / 删除」收进 `···`。
+ * 2. 添加服务是 3×3 官方单色厂商网格 + 独立的「自定义 API 接口」入口行：
+ *    空库时默认展开，已有服务时由「+ 添加模型服务」拉起，填密钥一步保存。
+ *
+ * 多套并存、模型目录编辑与排序、获取可用模型、环境变量、重试策略与
+ * 失败就地修复都完整保留，只是默认不摊在眼皮底下。
  */
 export function ModelSection({ overview, onChange, notify }: ModelSectionProps) {
   const setups = listBuiltinProviderSetups()
@@ -106,14 +118,21 @@ export function ModelSection({ overview, onChange, notify }: ModelSectionProps) 
   const [formError, setFormError] = useState<string | null>(null)
   const [confirmDelete, setConfirmDelete] = useState<string | null>(null)
   const [addMode, setAddMode] = useState<'builtin' | 'custom'>('builtin')
+  // 空库时直接摊开添加区；一旦已有服务，就由「+ 添加模型服务」按需拉起。
+  const [addOpen, setAddOpen] = useState(overview.providers.length === 0)
   const [editingProviderId, setEditingProviderId] = useState<string | null>(null)
   const [manageModelsId, setManageModelsId] = useState<string | null>(null)
   const [moreMenuId, setMoreMenuId] = useState<string | null>(null)
+  const [detailsOpen, setDetailsOpen] = useState<ReadonlySet<string>>(() => new Set())
+  const [addDetailsOpen, setAddDetailsOpen] = useState(false)
   const [credentialEditing, setCredentialEditing] = useState<{
     providerId: string
     authMode: ProviderAuthMode
   } | null>(null)
   const [credentialError, setCredentialError] = useState<string | null>(null)
+  /** 刚通过「测试连接」的那张卡：按钮原地变绿勾，短暂停留后回到空闲。 */
+  const [testPassedId, setTestPassedId] = useState<string | null>(null)
+  const testResetTimer = useRef<number | null>(null)
   /** 最近一次「测试连接」失败：只留在对应卡片上，直到重测或改配置。 */
   const [testFailure, setTestFailure] = useState<{
     providerId: string
@@ -124,6 +143,33 @@ export function ModelSection({ overview, onChange, notify }: ModelSectionProps) 
   const builtinNames = setups.map((candidate) => candidate.displayName).join('、')
   const noActiveProvider =
     overview.providers.length > 0 && overview.activeProviderId === null
+
+  useEffect(
+    () => () => {
+      if (testResetTimer.current !== null) {
+        window.clearTimeout(testResetTimer.current)
+      }
+    },
+    []
+  )
+
+  // 服务被删到一套不剩时，添加区必须重新摊开：否则空态写着「下面选一家」却无处可选。
+  useEffect(() => {
+    if (overview.providers.length === 0) {
+      setAddOpen(true)
+    }
+  }, [overview.providers.length])
+
+  function markTestPassed(providerId: string): void {
+    if (testResetTimer.current !== null) {
+      window.clearTimeout(testResetTimer.current)
+    }
+    setTestPassedId(providerId)
+    testResetTimer.current = window.setTimeout(() => {
+      testResetTimer.current = null
+      setTestPassedId((current) => (current === providerId ? null : current))
+    }, TEST_SUCCESS_MS)
+  }
 
   async function refresh(): Promise<void> {
     onChange(await loadSettingsOverview())
@@ -139,6 +185,13 @@ export function ModelSection({ overview, onChange, notify }: ModelSectionProps) 
     } finally {
       setBusy(null)
     }
+  }
+
+  function chooseBuiltin(id: BuiltinProviderId): void {
+    setAddMode('builtin')
+    setCatalogId(id)
+    const nextSetup = setups.find((candidate) => candidate.id === id)
+    setAddEnvVar(nextSetup?.envVar ?? '')
   }
 
   function onAdd(): Promise<void> {
@@ -169,6 +222,7 @@ export function ModelSection({ overview, onChange, notify }: ModelSectionProps) 
         return
       }
       setApiKey('')
+      setAddOpen(false)
       const next = await loadSettingsOverview()
       onChange(next)
       const saved = next.providers.find((provider) => provider.id === result.providerId)
@@ -184,6 +238,7 @@ export function ModelSection({ overview, onChange, notify }: ModelSectionProps) 
             setTestFailure((current) =>
               current?.providerId === result.providerId ? null : current
             )
+            markTestPassed(result.providerId)
             return
           }
           setTestFailure({ providerId: result.providerId, result: tested })
@@ -213,6 +268,9 @@ export function ModelSection({ overview, onChange, notify }: ModelSectionProps) 
       if (testFailure?.providerId === provider.id) {
         setTestFailure(null)
       }
+      if (testPassedId === provider.id) {
+        setTestPassedId(null)
+      }
       if (result.status !== 'deleted') {
         setFormError('这套提供商已经不在了。')
         return
@@ -235,6 +293,9 @@ export function ModelSection({ overview, onChange, notify }: ModelSectionProps) 
       if (testFailure?.providerId === provider.id) {
         setTestFailure(null)
       }
+      if (testPassedId === provider.id) {
+        setTestPassedId(null)
+      }
       const result = await testProviderConnection({ providerId: provider.id })
       if (result.status === 'missing') {
         setFormError('这套提供商已经不在了，刷新后再试。')
@@ -243,6 +304,7 @@ export function ModelSection({ overview, onChange, notify }: ModelSectionProps) 
       }
       await refresh()
       if (result.status === 'verified') {
+        markTestPassed(provider.id)
         notify(providerTestVerifiedText(result))
         return
       }
@@ -288,6 +350,18 @@ export function ModelSection({ overview, onChange, notify }: ModelSectionProps) 
   function cancelCredentialEdit(): void {
     setCredentialEditing(null)
     setCredentialError(null)
+  }
+
+  function toggleDetails(providerId: string): void {
+    setDetailsOpen((current) => {
+      const next = new Set(current)
+      if (next.has(providerId)) {
+        next.delete(providerId)
+      } else {
+        next.add(providerId)
+      }
+      return next
+    })
   }
 
   /** 失败/凭据异常旁的按钮都落到真实可改的地方，不只给一句路径。 */
@@ -350,7 +424,7 @@ export function ModelSection({ overview, onChange, notify }: ModelSectionProps) 
 
       {overview.providers.length === 0 ? (
         <p className="settings-empty">
-          还没有模型提供商。选一家内置的服务，填上密钥就能开始；也可以自定义一套。
+          还没有模型提供商。下面选一家内置的服务，填上密钥就能开始；也可以自定义一套。
         </p>
       ) : (
         <>
@@ -359,12 +433,20 @@ export function ModelSection({ overview, onChange, notify }: ModelSectionProps) 
               现在没有使用中的提供商，请选择一套。
             </p>
           ) : null}
+          {/* 已配置的服务：卡片日常态只露图标、显示名、默认模型、验证状态与三个动作。 */}
           <ul className="profile-list">
             {overview.providers.map((provider) => {
               const issue = credentialIssueText(provider)
               const failure = testFailure?.providerId === provider.id ? testFailure : null
               const requestId = failure === null ? null : providerTestRequestId(failure.result)
               const defaultRowId = provider.defaultModelRowId ?? provider.models[0]?.id ?? ''
+              const detailsVisible = detailsOpen.has(provider.id)
+              const testState =
+                busy === `test-${provider.id}`
+                  ? 'loading'
+                  : testPassedId === provider.id
+                    ? 'success'
+                    : 'idle'
               return (
                 <li
                   key={provider.id}
@@ -372,10 +454,25 @@ export function ModelSection({ overview, onChange, notify }: ModelSectionProps) 
                   data-provider-key={provider.providerKey}
                 >
                   <div className="profile-head">
+                    <span
+                      className="profile-icon-box"
+                      data-provider-icon={providerIconIdFor(provider)}
+                    >
+                      <ProviderIcon id={providerIconIdFor(provider)} size={17} />
+                    </span>
                     <b className="profile-name">{provider.displayName}</b>
                     {provider.active ? (
                       <span className="profile-chip is-current">使用中</span>
-                    ) : null}
+                    ) : (
+                      <button
+                        type="button"
+                        className="profile-switch"
+                        disabled={busy !== null}
+                        onClick={() => void onActivate(provider)}
+                      >
+                        设为使用中
+                      </button>
+                    )}
                     <span
                       className={
                         provider.verification === 'verified'
@@ -390,35 +487,57 @@ export function ModelSection({ overview, onChange, notify }: ModelSectionProps) 
                       {provider.models.length === 0 ? (
                         <span className="settings-hint">还没有模型</span>
                       ) : (
-                        <label className="profile-default-model">
+                        <div className="profile-default-model">
                           <span>默认模型</span>
-                          <select
-                            aria-label={`默认模型 ${provider.displayName}`}
+                          <CustomSelect<string>
+                            label={`默认模型 ${provider.displayName}`}
+                            options={provider.models.map((model) => ({
+                              value: model.id,
+                              label: model.modelId
+                            }))}
                             value={defaultRowId}
                             disabled={busy !== null}
-                            onChange={(event) =>
-                              void onDefaultModel(provider, event.target.value)
-                            }
-                          >
-                            {provider.models.map((model) => (
-                              <option key={model.id} value={model.id}>
-                                {model.modelId}
-                              </option>
-                            ))}
-                          </select>
-                        </label>
+                            onChange={(modelRowId) => void onDefaultModel(provider, modelRowId)}
+                          />
+                        </div>
                       )}
 
                       <div className="profile-actions">
-                      <button
-                        type="button"
-                        className="link-button"
-                        aria-label={`测试连接 ${provider.displayName}`}
-                        disabled={busy !== null || provider.models.length === 0}
-                        onClick={() => void onTest(provider)}
-                      >
-                        {busy === `test-${provider.id}` ? '测试中…' : '测试连接'}
-                      </button>
+                        <StatefulButton
+                          size="sm"
+                          variant="ghost"
+                          className="profile-test-button"
+                          state={testState}
+                          loadingLabel="测试中…"
+                          successLabel="连接通过"
+                          aria-label={`测试连接 ${provider.displayName}`}
+                          disabled={busy !== null || provider.models.length === 0}
+                          onClick={() => void onTest(provider)}
+                        >
+                          测试连接
+                        </StatefulButton>
+                        <button
+                          type="button"
+                          className="link-button profile-more-toggle"
+                          aria-label={`更多 ${provider.displayName}`}
+                          aria-expanded={moreMenuId === provider.id}
+                          onClick={() => {
+                            setManageModelsId(null)
+                            setMoreMenuId(moreMenuId === provider.id ? null : provider.id)
+                          }}
+                        >
+                          <span aria-hidden="true">···</span>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+
+                  {moreMenuId === provider.id ? (
+                    <div
+                      className="profile-more"
+                      role="group"
+                      aria-label={`更多操作 ${provider.displayName}`}
+                    >
                       <button
                         type="button"
                         className="link-button"
@@ -441,38 +560,6 @@ export function ModelSection({ overview, onChange, notify }: ModelSectionProps) 
                       >
                         管理模型
                       </button>
-                      <button
-                        type="button"
-                        className="link-button"
-                        aria-label={`更多 ${provider.displayName}`}
-                        aria-expanded={moreMenuId === provider.id}
-                        onClick={() => {
-                          setManageModelsId(null)
-                          setMoreMenuId(moreMenuId === provider.id ? null : provider.id)
-                        }}
-                      >
-                        更多
-                      </button>
-                      </div>
-                    </div>
-                  </div>
-
-                  {moreMenuId === provider.id ? (
-                    <div
-                      className="profile-more"
-                      role="group"
-                      aria-label={`更多操作 ${provider.displayName}`}
-                    >
-                      {provider.active ? null : (
-                        <button
-                          type="button"
-                          className="link-button"
-                          disabled={busy !== null}
-                          onClick={() => void onActivate(provider)}
-                        >
-                          设为使用中
-                        </button>
-                      )}
                       <button
                         type="button"
                         className="link-button"
@@ -580,63 +667,72 @@ export function ModelSection({ overview, onChange, notify }: ModelSectionProps) 
                     />
                   ) : null}
 
-                  <details className="profile-details">
-                    <summary>连接详情</summary>
-                    <dl className="profile-facts">
-                      <div>
-                        <dt>Provider ID</dt>
-                        <dd>
-                          <code>{provider.providerKey}</code>
-                        </dd>
-                      </div>
-                      <div>
-                        <dt>来源</dt>
-                        <dd>{providerSourceText(provider)}</dd>
-                      </div>
-                      <div>
-                        <dt>协议</dt>
-                        <dd>{providerProtocolText(provider)}</dd>
-                      </div>
-                      <div>
-                        <dt>接口地址</dt>
-                        <dd>
-                          <code>{providerBaseUrlText(provider)}</code>
-                        </dd>
-                      </div>
-                      <div>
-                        <dt>模型</dt>
-                        <dd>
-                          <code>{providerModelsText(provider)}</code>
-                        </dd>
-                      </div>
-                      <div>
-                        <dt>重试策略</dt>
-                        <dd>{retryPolicyText(provider.retryPolicy)}</dd>
-                      </div>
-                      <div>
-                        <dt>密钥</dt>
-                        <dd>
-                          <code>{keyStateText(provider)}</code>
-                        </dd>
-                      </div>
-                      {provider.envVar === null ? null : (
+                  <div className="profile-details">
+                    <button
+                      type="button"
+                      className="profile-details-toggle"
+                      aria-expanded={detailsVisible}
+                      onClick={() => toggleDetails(provider.id)}
+                    >
+                      {detailsVisible ? '收起连接详情' : '连接详情'}
+                    </button>
+                    <SmoothCurtain open={detailsVisible}>
+                      <dl className="profile-facts">
                         <div>
-                          <dt>环境变量</dt>
+                          <dt>Provider ID</dt>
                           <dd>
-                            <code>{provider.envVar}</code>
+                            <code>{provider.providerKey}</code>
                           </dd>
                         </div>
+                        <div>
+                          <dt>来源</dt>
+                          <dd>{providerSourceText(provider)}</dd>
+                        </div>
+                        <div>
+                          <dt>协议</dt>
+                          <dd>{providerProtocolText(provider)}</dd>
+                        </div>
+                        <div>
+                          <dt>接口地址</dt>
+                          <dd>
+                            <code>{providerBaseUrlText(provider)}</code>
+                          </dd>
+                        </div>
+                        <div>
+                          <dt>模型</dt>
+                          <dd>
+                            <code>{providerModelsText(provider)}</code>
+                          </dd>
+                        </div>
+                        <div>
+                          <dt>重试策略</dt>
+                          <dd>{retryPolicyText(provider.retryPolicy)}</dd>
+                        </div>
+                        <div>
+                          <dt>密钥</dt>
+                          <dd>
+                            <code>{keyStateText(provider)}</code>
+                          </dd>
+                        </div>
+                        {provider.envVar === null ? null : (
+                          <div>
+                            <dt>环境变量</dt>
+                            <dd>
+                              <code>{provider.envVar}</code>
+                            </dd>
+                          </div>
+                        )}
+                      </dl>
+
+                      <p className="profile-check">{checkText(provider)}</p>
+
+                      {provider.lastErrorRequestId === null ||
+                      provider.lastErrorRequestId === undefined ||
+                      provider.lastErrorRequestId.trim() === '' ? null : (
+                        <DiagnosticRequestId requestId={provider.lastErrorRequestId} />
                       )}
-                    </dl>
-
-                    <p className="profile-check">{checkText(provider)}</p>
-
-                    {provider.lastErrorRequestId === null ||
-                    provider.lastErrorRequestId === undefined ||
-                    provider.lastErrorRequestId.trim() === '' ? null : (
-                      <DiagnosticRequestId requestId={provider.lastErrorRequestId} />
-                    )}
-                  </details>
+                    </SmoothCurtain>
+                  </div>
 
                   {confirmDelete === provider.id ? (
                     <div className="profile-confirm">
@@ -670,191 +766,247 @@ export function ModelSection({ overview, onChange, notify }: ModelSectionProps) 
         </>
       )}
 
-      <div className="profile-form">
-        <h3>添加模型提供商</h3>
-        <p className="settings-desc">
-          内置服务会自动带好地址与模型，你只需要选提供商、填密钥；自定义 API 也可以自己填。
-        </p>
-
-        <div className="settings-segments" role="group" aria-label="添加方式">
+      {/* 添加服务：3×3 官方单色图标网格 + 独立的「自定义 API」入口行。 */}
+      <div className="provider-add">
+        {overview.providers.length === 0 ? null : (
           <button
             type="button"
-            className="settings-segment"
-            aria-pressed={addMode === 'builtin'}
-            onClick={() => setAddMode('builtin')}
+            className="provider-add-toggle"
+            aria-expanded={addOpen}
+            onClick={() => setAddOpen((current) => !current)}
           >
-            内置提供商
-          </button>
-          <button
-            type="button"
-            className="settings-segment"
-            aria-pressed={addMode === 'custom'}
-            onClick={() => setAddMode('custom')}
-          >
-            自定义 API
-          </button>
-        </div>
-
-        {addMode === 'builtin' ? (
-          <div className="builtin-provider-form" data-add-mode="builtin">
-            <label className="settings-field">
-              <span>内置提供商</span>
-              <select
-                aria-label="内置提供商"
-                value={catalogId}
-                disabled={busy !== null}
-                onChange={(event) => {
-                  const next = event.target.value as BuiltinProviderId
-                  setCatalogId(next)
-                  const nextSetup = setups.find((candidate) => candidate.id === next)
-                  setAddEnvVar(nextSetup?.envVar ?? '')
-                }}
-              >
-                {setups.map((candidate) => (
-                  <option key={candidate.id} value={candidate.id}>
-                    {candidate.displayName}
-                  </option>
-                ))}
-              </select>
-            </label>
-
-            <fieldset className="credential-mode">
-              <legend className="settings-field-label">密钥来源</legend>
-              <label className="model-option">
-                <input
-                  type="radio"
-                  name="add-auth-mode"
-                  value="stored"
-                  checked={addAuthMode === 'stored'}
-                  disabled={busy !== null}
-                  onChange={() => setAddAuthMode('stored')}
-                />
-                <span>保存在本机</span>
-              </label>
-              <label className="model-option">
-                <input
-                  type="radio"
-                  name="add-auth-mode"
-                  value="env"
-                  checked={addAuthMode === 'env'}
-                  disabled={busy !== null}
-                  onChange={() => setAddAuthMode('env')}
-                />
-                <span>使用环境变量</span>
-              </label>
-            </fieldset>
-
-            {addAuthMode === 'env' ? (
-              <>
-                <label className="settings-field">
-                  <span>环境变量名</span>
-                  <input
-                    type="text"
-                    aria-label="环境变量名"
-                    autoComplete="off"
-                    spellCheck={false}
-                    value={addEnvVar}
-                    placeholder={setup?.envVar ?? 'MY_PROVIDER_KEY'}
-                    disabled={busy !== null}
-                    onChange={(event) => setAddEnvVar(event.target.value)}
-                  />
-                </label>
-                <p className="field-hint">
-                  {`使用环境变量 ${
-                    addEnvVar.trim() === '' ? (setup?.envVar ?? '') : addEnvVar.trim()
-                  }，本机不会保存密钥。`}
-                </p>
-              </>
+            {addOpen ? (
+              '收起添加服务'
             ) : (
-              <label className="settings-field">
-                <span>API 密钥</span>
-                <input
-                  type="password"
-                  aria-label="API 密钥"
-                  autoComplete="off"
-                  spellCheck={false}
-                  value={apiKey}
-                  disabled={busy !== null}
-                  onChange={(event) => setApiKey(event.target.value)}
-                />
-              </label>
+              <>
+                <span className="provider-add-plus" aria-hidden="true">
+                  +
+                </span>
+                添加模型服务
+              </>
             )}
+          </button>
+        )}
 
-            {setup === undefined ? null : (
-              <details className="add-connection-details">
-                <summary>查看连接详情</summary>
-                <dl className="profile-facts builtin-preview">
-                  <div>
-                    <dt>显示名</dt>
-                    <dd>{setup.displayName}</dd>
-                  </div>
-                  <div>
-                    <dt>接口地址</dt>
-                    <dd>
-                      <code>
-                        {providerBaseUrlText({
-                          baseUrl: setup.baseUrl,
-                          catalogProviderId: setup.id
-                        })}
-                      </code>
-                    </dd>
-                  </div>
-                  <div>
-                    <dt>协议</dt>
-                    <dd>
+        <SmoothCurtain open={addOpen}>
+          <div className="provider-add-body">
+            <h3 className="provider-add-title">添加模型服务</h3>
+
+            <div className="provider-grid" role="group" aria-label="内置提供商">
+              {setups.map((candidate) => {
+                const selected = addMode === 'builtin' && catalogId === candidate.id
+                return (
+                  <button
+                    key={candidate.id}
+                    type="button"
+                    className="provider-tile"
+                    data-builtin-provider={candidate.id}
+                    aria-pressed={selected}
+                    disabled={busy !== null}
+                    onClick={() => chooseBuiltin(candidate.id)}
+                  >
+                    <span className="provider-icon-box">
+                      <ProviderIcon id={candidate.id} />
+                    </span>
+                    <span className="provider-tile-text">
+                      <span className="provider-name">{candidate.displayName}</span>
+                      <span className="provider-sub">
+                        {builtinProviderTagline(candidate.id)}
+                      </span>
+                    </span>
+                  </button>
+                )
+              })}
+            </div>
+
+            <button
+              type="button"
+              className="custom-provider-bar"
+              aria-pressed={addMode === 'custom'}
+              disabled={busy !== null}
+              onClick={() => setAddMode('custom')}
+            >
+              <span className="custom-provider-bar-main">
+                <span className="provider-icon-box">
+                  <ProviderIcon id="custom" />
+                </span>
+                <span className="provider-name">自定义 API 接口</span>
+                <span className="provider-sub">
+                  支持 OpenAI Chat / Responses、Anthropic、Gemini 协议
+                </span>
+              </span>
+              <span className="custom-provider-bar-hint">
+                {addMode === 'custom' ? '已选中' : '配置 →'}
+              </span>
+            </button>
+
+            {addMode === 'builtin' ? (
+              <div className="builtin-provider-form" data-add-mode="builtin">
+                {setup === undefined ? null : (
+                  <p className="builtin-provider-summary">
+                    <b>{setup.displayName}</b>
+                    <span>
                       {providerProtocolText({
                         protocol: setup.protocol,
                         catalogProviderId: setup.id
                       })}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt>模型目录</dt>
-                    <dd>
-                      <code>
-                        {isAggregateModelProvider({ catalogProviderId: setup.id })
-                          ? `${setup.models.length} 个模型，各自带协议与地址`
-                          : setup.models.map((model) => model.id).join('、')}
-                      </code>
-                    </dd>
-                  </div>
-                  <div>
-                    <dt>Provider ID</dt>
-                    <dd>
-                      <code>
-                        保存后分配：{setup.id}、{setup.id}-2 …（唯一且不可改）
-                      </code>
-                    </dd>
-                  </div>
-                </dl>
-              </details>
-            )}
+                      {' · '}
+                      {providerBaseUrlText({
+                        baseUrl: setup.baseUrl,
+                        catalogProviderId: setup.id
+                      })}
+                    </span>
+                  </p>
+                )}
 
-            {formError === null ? null : (
-              <p className="field-error" role="alert">
-                {formError}
-              </p>
-            )}
+                <fieldset className="credential-mode">
+                  <legend className="settings-field-label">密钥来源</legend>
+                  <label className="model-option">
+                    <input
+                      type="radio"
+                      name="add-auth-mode"
+                      value="stored"
+                      checked={addAuthMode === 'stored'}
+                      disabled={busy !== null}
+                      onChange={() => setAddAuthMode('stored')}
+                    />
+                    <span>保存在本机</span>
+                  </label>
+                  <label className="model-option">
+                    <input
+                      type="radio"
+                      name="add-auth-mode"
+                      value="env"
+                      checked={addAuthMode === 'env'}
+                      disabled={busy !== null}
+                      onChange={() => setAddAuthMode('env')}
+                    />
+                    <span>使用环境变量</span>
+                  </label>
+                </fieldset>
 
-            <div className="settings-actions">
-              <button
-                type="button"
-                className="button"
-                disabled={busy !== null}
-                onClick={() => void onAdd()}
-              >
-                保存提供商
-              </button>
-            </div>
+                {addAuthMode === 'env' ? (
+                  <>
+                    <label className="settings-field">
+                      <span>环境变量名</span>
+                      <input
+                        type="text"
+                        aria-label="环境变量名"
+                        autoComplete="off"
+                        spellCheck={false}
+                        value={addEnvVar}
+                        placeholder={setup?.envVar ?? 'MY_PROVIDER_KEY'}
+                        disabled={busy !== null}
+                        onChange={(event) => setAddEnvVar(event.target.value)}
+                      />
+                    </label>
+                    <p className="field-hint">
+                      {`使用环境变量 ${
+                        addEnvVar.trim() === '' ? (setup?.envVar ?? '') : addEnvVar.trim()
+                      }，本机不会保存密钥。`}
+                    </p>
+                  </>
+                ) : (
+                  <label className="settings-field">
+                    <span>API 密钥</span>
+                    <input
+                      type="password"
+                      aria-label="API 密钥"
+                      autoComplete="off"
+                      spellCheck={false}
+                      value={apiKey}
+                      disabled={busy !== null}
+                      onChange={(event) => setApiKey(event.target.value)}
+                    />
+                  </label>
+                )}
+
+                {setup === undefined ? null : (
+                  <div className="add-connection-details">
+                    <button
+                      type="button"
+                      className="add-connection-details-toggle"
+                      aria-expanded={addDetailsOpen}
+                      onClick={() => setAddDetailsOpen((current) => !current)}
+                    >
+                      {addDetailsOpen ? '收起连接详情' : '查看连接详情'}
+                    </button>
+                    <SmoothCurtain open={addDetailsOpen}>
+                      <dl className="profile-facts builtin-preview">
+                        <div>
+                          <dt>显示名</dt>
+                          <dd>{setup.displayName}</dd>
+                        </div>
+                        <div>
+                          <dt>接口地址</dt>
+                          <dd>
+                            <code>
+                              {providerBaseUrlText({
+                                baseUrl: setup.baseUrl,
+                                catalogProviderId: setup.id
+                              })}
+                            </code>
+                          </dd>
+                        </div>
+                        <div>
+                          <dt>协议</dt>
+                          <dd>
+                            {providerProtocolText({
+                              protocol: setup.protocol,
+                              catalogProviderId: setup.id
+                            })}
+                          </dd>
+                        </div>
+                        <div>
+                          <dt>模型目录</dt>
+                          <dd>
+                            <code>
+                              {isAggregateModelProvider({ catalogProviderId: setup.id })
+                                ? `${setup.models.length} 个模型，各自带协议与地址`
+                                : setup.models.map((model) => model.id).join('、')}
+                            </code>
+                          </dd>
+                        </div>
+                        <div>
+                          <dt>Provider ID</dt>
+                          <dd>
+                            <code>
+                              保存后分配：{setup.id}、{setup.id}-2 …（唯一且不可改）
+                            </code>
+                          </dd>
+                        </div>
+                      </dl>
+                    </SmoothCurtain>
+                  </div>
+                )}
+
+                {formError === null ? null : (
+                  <p className="field-error" role="alert">
+                    {formError}
+                  </p>
+                )}
+
+                <div className="settings-actions">
+                  <StatefulButton
+                    variant="primary"
+                    disabled={busy !== null}
+                    onClick={() => void onAdd()}
+                  >
+                    保存提供商
+                  </StatefulButton>
+                </div>
+              </div>
+            ) : (
+              <CustomProviderForm
+                existingProviderKeys={overview.providers.map(
+                  (provider) => provider.providerKey
+                )}
+                refresh={refresh}
+                onSaved={() => setAddOpen(false)}
+              />
+            )}
           </div>
-        ) : (
-          <CustomProviderForm
-            existingProviderKeys={overview.providers.map(
-              (provider) => provider.providerKey
-            )}
-            refresh={refresh}
-          />
-        )}
+        </SmoothCurtain>
       </div>
     </section>
   )

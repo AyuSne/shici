@@ -24,7 +24,9 @@ const ignore = [
 ]
 
 // 词典是 SQLite 文件，native 驱动读不了 asar 内的路径，放进 resources/dictionary。
-const extraResource = [join(root, 'assets', 'dictionary')]
+// licenses 是随包必须带上的许可正文（Source Serif 4 的 OFL 与厂商图标 MIT），
+// 一起复制到 resources/licenses；装好的机器上找不到仓库时也能翻到。
+const extraResource = [join(root, 'assets', 'dictionary'), join(root, 'licenses')]
 
 const packagedPaths = await packager({
   dir: root,

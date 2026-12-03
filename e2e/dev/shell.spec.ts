@@ -117,8 +117,8 @@ async function saveTheme(
 ): Promise<void> {
   await page.getByRole('navigation', { name: '全局导航' }).getByRole('button', { name: '设置' }).click()
   await page
-    .getByRole('complementary', { name: '设置分区' })
-    .getByRole('button', { name: '外观' })
+    .getByRole('tablist', { name: '设置分区' })
+    .getByRole('tab', { name: '外观' })
     .click()
   await page.getByRole('group', { name: '主题' }).getByRole('button', { name: theme }).click()
 }
@@ -319,8 +319,8 @@ test('侧栏折叠偏好随整库备份 / 恢复往返，不升 schema 版本', 
     await stubSaveDialog(electronApp, backupFile)
     await nav(page).getByRole('button', { name: '设置' }).click()
     await page
-      .getByRole('complementary', { name: '设置分区' })
-      .getByRole('button', { name: '数据', exact: true })
+      .getByRole('tablist', { name: '设置分区' })
+      .getByRole('tab', { name: '数据', exact: true })
       .click()
     await page.getByRole('button', { name: '立即备份' }).click()
     await expect(page.locator('.toast')).toContainText('已备份到 shell-backup.db')

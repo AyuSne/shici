@@ -20,9 +20,12 @@ files:
   - package.json
 
 # 词典是 SQLite，native 驱动读不了 asar 内的路径，放到 resources/dictionary。
+# licenses 是随包分发的许可正文（字体 OFL 与厂商图标 MIT）。
 extraResources:
   - from: assets/dictionary
     to: dictionary
+  - from: licenses
+    to: licenses
 
 win:
   icon: build/icon.ico

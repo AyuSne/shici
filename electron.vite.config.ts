@@ -103,19 +103,21 @@ function iconAssets(): Plugin {
 }
 
 /**
- * Source Serif 4（OFL 1.1）许可全文随渲染产物放进 out/renderer/assets，随 app.asar 分发。
+ * 随包许可正文：Source Serif 4 的 OFL 与厂商图标 MIT 都放在仓库根 licenses/，
+ * 构建时复制进 out/renderer/assets（随 app.asar 分发）；打包器还会把同一目录
+ * 复制到 resources/licenses，装好的机器上两条路径都能翻到。
  */
-function fontLicenseAsset(): Plugin {
+function licenseAssets(): Plugin {
   return {
-    name: 'app-font-license-asset',
+    name: 'app-license-assets',
     writeBundle() {
-      const source = resolve(
-        process.cwd(),
-        'src/renderer/src/assets/fonts/LICENSE-SOURCE-SERIF-4.md'
-      )
+      const source = resolve(process.cwd(), 'licenses')
       const target = resolve(process.cwd(), 'out/renderer/assets')
       mkdirSync(target, { recursive: true })
-      cpSync(source, join(target, 'LICENSE-SOURCE-SERIF-4.md'))
+      for (const file of readdirSync(source)) {
+        if (!file.endsWith('.md')) continue
+        cpSync(join(source, file), join(target, file))
+      }
     }
   }
 }
@@ -137,6 +139,6 @@ export default defineConfig({
     plugins: [externalizeDepsPlugin()]
   },
   renderer: {
-    plugins: [react(), contentSecurityPolicy(), fontLicenseAsset()]
+    plugins: [react(), contentSecurityPolicy(), licenseAssets()]
   }
 })

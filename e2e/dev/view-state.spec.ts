@@ -266,14 +266,14 @@ test('设置页切走再回来仍停在外观分区', async ({ launch }) => {
   const { page } = await launch({ env: { CORPUS_DIRECTORY: corpusDirectory } })
   const nav = page.getByRole('navigation', { name: '全局导航' })
   await nav.getByRole('button', { name: '设置' }).click()
-  await page.getByRole('complementary', { name: '设置分区' })
-    .getByRole('button', { name: '外观' }).click()
+  await page.getByRole('tablist', { name: '设置分区' })
+    .getByRole('tab', { name: '外观' }).click()
   await expect(page.getByRole('heading', { name: '外观' })).toBeVisible()
   await nav.getByRole('button', { name: '首页' }).click()
   await nav.getByRole('button', { name: '设置' }).click()
   await expect(page.getByRole('heading', { name: '外观' })).toBeVisible()
-  await expect(page.getByRole('complementary', { name: '设置分区' })
-    .getByRole('button', { name: '外观' })).toHaveAttribute('aria-current', 'location')
+  await expect(page.getByRole('tablist', { name: '设置分区' })
+    .getByRole('tab', { name: '外观' })).toHaveAttribute('aria-selected', 'true')
 })
 
 test('不同线程各自保留对话滚动位置与思维链展开状态', async ({ launch, userDataDirectory }) => {

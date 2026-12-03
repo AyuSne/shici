@@ -10,7 +10,11 @@ import {
   seedBuiltinProvider,
   seedModelProvider
 } from '../fixtures/database'
-import { openManageModels, openMoreMenu } from '../fixtures/settings-panel'
+import {
+  openCustomProviderForm,
+  openManageModels,
+  openMoreMenu
+} from '../fixtures/settings-panel'
 
 /**
  * #64 获取可用模型：全部请求打到本机 stub，不联网、不读真实 .env。
@@ -165,7 +169,7 @@ test.describe('获取可用模型', () => {
     const { page } = handle
     await openSettings(page)
 
-    await page.getByRole('button', { name: '自定义 API', exact: true }).click()
+    await openCustomProviderForm(page)
     const form = page.locator('[data-custom-provider-form="true"]')
     await form.getByLabel('Provider ID').fill('my-relay')
     await form.getByLabel('显示名').fill('我的中转')
@@ -302,7 +306,7 @@ test.describe('获取可用模型', () => {
     await openSettings(page)
 
     // 先用本机保存的合成密钥建一套 provider；baseUrl 先指向不会被请求的地址。
-    await page.getByRole('button', { name: '自定义 API', exact: true }).click()
+    await openCustomProviderForm(page)
     const form = page.locator('[data-custom-provider-form="true"]')
     await form.getByLabel('Provider ID').fill('existing-relay')
     await form.getByLabel('显示名').fill('已有中转')

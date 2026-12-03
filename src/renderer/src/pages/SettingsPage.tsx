@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import type { SettingsOverview } from '../../../shared/settings'
 import { loadSettingsOverview } from '../api'
 import { setChatModel } from '../chat/store'
 import { ErrorBlock } from '../components/error-block'
+import { SlidingIndicator } from '../components/motion/SlidingIndicator'
 import { showToast } from '../components/toast-store'
 import { failureText } from '../errors'
 import { AboutSection } from '../settings/about-section'
@@ -22,12 +23,20 @@ const SECTIONS = [
 
 type SectionId = (typeof SECTIONS)[number]['id']
 
-/** 设置页：左导航五分区，右侧单列表单；每处改动都直接写本机。 */
+const SECTION_IDS: readonly SectionId[] = SECTIONS.map((item) => item.id)
+
+/**
+ * 设置页：顶部 FLIP 滑动分段胶囊（模型服务 / 阅读 / 外观 / 数据 / 关于）+ 舒展单列画布。
+ *
+ * 这里不再有与全局左栏重复的二级导航：分区切换只换画布内容，宽度全留给表单。
+ * 分段是真正的 tablist：← / → / Home / End 可切换，选中项只有一个 Tab 停靠点。
+ */
 export function SettingsPage() {
   const [section, setSection] = useState<SectionId>(settingsViewSection)
   const [overview, setOverview] = useState<SettingsOverview | null>(null)
   const [loadError, setLoadError] = useState<string | null>(null)
   const [reloadToken, setReloadToken] = useState(0)
+  const tabsRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     let active = true
@@ -48,9 +57,66 @@ export function SettingsPage() {
     }
   }, [reloadToken])
 
+  function chooseSection(next: SectionId): void {
+    setSection(next)
+    updateSettingsViewSection(next)
+  }
+
+  /** 分段的键盘导览：与 ARIA tabs 的惯例一致，方向键在分区之间循环。 */
+  function onTabsKeyDown(event: KeyboardEvent<HTMLDivElement>): void {
+    const index = SECTION_IDS.indexOf(section)
+    const last = SECTIONS.length - 1
+    let nextIndex: number
+    if (event.key === 'ArrowRight') {
+      nextIndex = index === last ? 0 : index + 1
+    } else if (event.key === 'ArrowLeft') {
+      nextIndex = index === 0 ? last : index - 1
+    } else if (event.key === 'Home') {
+      nextIndex = 0
+    } else if (event.key === 'End') {
+      nextIndex = last
+    } else {
+      return
+    }
+    const target = SECTIONS[nextIndex]
+    if (target === undefined) return
+    event.preventDefault()
+    chooseSection(target.id)
+    tabsRef.current
+      ?.querySelector<HTMLElement>(`[data-settings-section="${target.id}"]`)
+      ?.focus()
+  }
+
   function applyOverview(next: SettingsOverview): void {
     setOverview(next)
     setChatModel(next.activeModel)
+  }
+
+  const notify = (message: string): void => {
+    showToast({ message })
+  }
+
+  /** 分区内容：每块各自读 `overview`，读到之前先给一行等待提示。 */
+  function renderSection(): ReactNode {
+    if (overview === null) {
+      return <p className="empty-line">正在读取设置…</p>
+    }
+    switch (section) {
+      case 'model':
+        return <ModelSection overview={overview} onChange={applyOverview} notify={notify} />
+      case 'reading':
+        return (
+          <ReadingDefaultsSection overview={overview} onChange={applyOverview} notify={notify} />
+        )
+      case 'appearance':
+        return <AppearanceSection overview={overview} onChange={applyOverview} notify={notify} />
+      case 'data':
+        return <DataSection overview={overview} onChange={applyOverview} notify={notify} />
+      case 'about':
+        return <AboutSection overview={overview} />
+    }
+    // 新增分区却忘了给它内容时，这里编译报错。
+    return section satisfies never
   }
 
   if (loadError !== null) {
@@ -70,59 +136,55 @@ export function SettingsPage() {
 
   return (
     <div className="settings">
-      <aside className="settings-nav" aria-label="设置分区">
-        {SECTIONS.map((item) => (
-          <button
-            key={item.id}
-            type="button"
-            className="settings-nav-item"
-            aria-current={section === item.id ? 'location' : undefined}
-            onClick={() => {
-              setSection(item.id)
-              updateSettingsViewSection(item.id)
-            }}
-          >
-            {item.label}
-          </button>
-        ))}
-      </aside>
-
       <div className="settings-main">
         <div className="settings-inner">
           <header className="settings-head">
-            <h1 className="page-title">设置</h1>
-            <span className="settings-head-note">设置随本机保存</span>
+            <div className="settings-head-title">
+              <p className="settings-eyebrow">偏好与服务</p>
+              <h1 className="page-title">设置</h1>
+            </div>
+            <div
+              className="settings-tabs"
+              role="tablist"
+              aria-label="设置分区"
+              ref={tabsRef}
+              onKeyDown={onTabsKeyDown}
+            >
+              <SlidingIndicator
+                axis="x"
+                activeKey={section}
+                containerRef={tabsRef}
+                activeSelector='[role="tab"][aria-selected="true"]'
+              />
+              {SECTIONS.map((item) => (
+                <button
+                  key={item.id}
+                  id={`settings-tab-${item.id}`}
+                  type="button"
+                  role="tab"
+                  className="settings-tab"
+                  data-settings-section={item.id}
+                  aria-selected={section === item.id}
+                  aria-controls="settings-tabpanel"
+                  tabIndex={section === item.id ? 0 : -1}
+                  onClick={() => chooseSection(item.id)}
+                >
+                  {item.label}
+                </button>
+              ))}
+            </div>
           </header>
 
-          {overview === null ? (
-            <p className="empty-line">正在读取设置…</p>
-          ) : section === 'model' ? (
-            <ModelSection
-              overview={overview}
-              onChange={applyOverview}
-              notify={(message) => showToast({ message })}
-            />
-          ) : section === 'reading' ? (
-            <ReadingDefaultsSection
-              overview={overview}
-              onChange={applyOverview}
-              notify={(message) => showToast({ message })}
-            />
-          ) : section === 'appearance' ? (
-            <AppearanceSection
-              overview={overview}
-              onChange={applyOverview}
-              notify={(message) => showToast({ message })}
-            />
-          ) : section === 'data' ? (
-            <DataSection
-              overview={overview}
-              onChange={applyOverview}
-              notify={(message) => showToast({ message })}
-            />
-          ) : (
-            <AboutSection overview={overview} />
-          )}
+          <div
+            id="settings-tabpanel"
+            className="settings-panel"
+            role="tabpanel"
+            aria-labelledby={`settings-tab-${section}`}
+          >
+            {renderSection()}
+          </div>
+
+          <p className="settings-foot-note">设置随本机保存；密钥不进备份。</p>
         </div>
       </div>
     </div>

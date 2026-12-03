@@ -88,6 +88,16 @@
   /* 顶部纯底盘拖动条与原生窗口覆盖控制区共用高度 */
   --titlebar-height: 32px;
 
+  /* 设置页主题预览常量：固定展示两套主题各自的纸面/面板/强调色，不随当前主题切换 */
+  --preview-paper-light: #faf9f5;
+  --preview-paper-dark: #17171a;
+  --preview-panel-light: #ffffff;
+  --preview-panel-dark: #202024;
+  --preview-accent-light: #955612;
+  --preview-accent-dark: #e2aa4e;
+  --preview-edge-light: rgba(27, 26, 23, 0.14);
+  --preview-edge-dark: rgba(246, 241, 231, 0.18);
+
   color-scheme: light;
 }
 

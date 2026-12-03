@@ -102,13 +102,13 @@ for (const theme of ['light', 'dark'] as const) {
       '.profile-head',
       '.profile-controls',
       '.profile-default-model',
-      '.profile-default-model select',
+      '.profile-default-model .custom-select-btn',
       '.profile-actions',
       '.profile-issue',
       '.profile-test-failure',
       '.profile-repair-actions',
       '.profile-details',
-      '.profile-details summary',
+      '.profile-details-toggle',
       '.profile-details .profile-facts',
       '.model-editor',
       '.model-picker',
@@ -132,7 +132,7 @@ for (const theme of ['light', 'dark'] as const) {
         { label: '卡片名称', selector: '.profile-card .profile-name' },
         { label: '验证状态', selector: '.profile-card .profile-chip' },
         { label: '默认模型标签', selector: '.profile-default-model > span' },
-        { label: '默认模型下拉', selector: '.profile-default-model select' },
+        { label: '默认模型下拉', selector: '.profile-default-model .custom-select-btn' },
         { label: '卡片主要动作', selector: '.profile-card .profile-actions .link-button' },
         { label: '凭据异常原因', selector: '[data-credential-issue] .profile-issue-reason' },
         { label: '就地修复按钮', selector: '[data-credential-issue] .button' },
@@ -149,10 +149,10 @@ for (const theme of ['light', 'dark'] as const) {
           selector: '.model-row-actions .link-button:not(:disabled)'
         },
         { label: '添加模型说明', selector: '.model-add-form .field-hint' },
-        { label: '连接详情摘要', selector: '.profile-details summary' },
+        { label: '连接详情开关', selector: '.profile-details-toggle' },
         { label: '连接详情字段名', selector: '.profile-details .profile-facts dt' },
         { label: '连接详情字段值', selector: '.profile-details .profile-facts dd' },
-        { label: '新增表单连接详情摘要', selector: '.add-connection-details summary' },
+        { label: '新增表单连接详情开关', selector: '.add-connection-details-toggle' },
         { label: '新增表单连接详情值', selector: '.builtin-preview dd' }
       ])
 

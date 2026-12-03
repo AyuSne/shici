@@ -275,24 +275,15 @@ async function walkPages(handle: AppHandle, breakpoint: number): Promise<void> {
   await page.getByRole('button', { name: '关闭钉板' }).click()
   await expect(page.locator('.pin-board-open')).toHaveCount(0)
 
-  // 设置：1000 以下导航收窄到 168；900 以下改为顶部横排。
+  // 设置：顶部滑动分段 + 舒展单列画布，不再有二级左侧栏。
   await nav(page, '设置')
   await expect(page.getByRole('heading', { name: '设置', level: 1 })).toBeVisible()
   await expectNoHorizontalOverflow(page)
   const tracks = await gridTracks(page, '.settings')
-  if (actualWidth <= 900) {
-    expect(tracks).toHaveLength(1)
-    const direction = await page
-      .locator('.settings-nav')
-      .evaluate((element) => getComputedStyle(element).flexDirection)
-    expect(direction).toBe('row')
-  } else {
-    expect(tracks).toHaveLength(2)
-    expect(Math.round(Number.parseFloat(tracks[0] ?? '0'))).toBe(
-      actualWidth <= 1000 ? 168 : 216
-    )
-  }
+  expect(tracks).toHaveLength(1)
+  await expect(page.getByRole('tablist', { name: '设置分区' })).toBeVisible()
   await expectInsideViewport(page, '.settings-head')
+  await expectInsideViewport(page, '.settings-tabs')
 }
 
 test.describe('收官验收 · 断点', () => {
@@ -353,9 +344,10 @@ test.describe('收官验收 · 断点', () => {
     await expectNoHorizontalOverflow(page)
 
     await nav(page, '设置')
+    // 设置页是单栏：宽度全留给画布，分区切换在顶部分段胶囊里。
     const tracks = await gridTracks(page, '.settings')
-    expect(tracks).toHaveLength(2)
-    expect(Math.round(Number.parseFloat(tracks[0] ?? '0'))).toBe(216)
+    expect(tracks).toHaveLength(1)
+    await expect(page.getByRole('tablist', { name: '设置分区' })).toBeVisible()
     await expectNoHorizontalOverflow(page)
   })
 })

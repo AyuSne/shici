@@ -247,7 +247,7 @@ test.describe('收官验收 · 错误态', () => {
     await restoreHandler(electronApp, 'settings:overview', overview)
     await settingsError.getByRole('button', { name: '再试一次' }).click()
     await expect(page.getByRole('heading', { name: '设置', level: 1 })).toBeVisible()
-    await expect(page.getByRole('complementary', { name: '设置分区' })).toBeVisible()
+    await expect(page.getByRole('tablist', { name: '设置分区' })).toBeVisible()
     await expect(page.locator('.error-block')).toHaveCount(0)
 
     // 对话：对话列表打不开时也是同一套文案 + 动作。
