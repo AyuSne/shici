@@ -38,19 +38,39 @@ export function SmoothCurtain({
       return
     }
     if (open) {
+      if (prefersReducedMotion()) {
+        setMounted(true)
+        setAnimatedOpen(true)
+        return
+      }
       if (!mounted) {
         setMounted(true)
         return
       }
       if (animatedOpen) return
-      const frame = requestAnimationFrame(() => setAnimatedOpen(true))
-      return () => cancelAnimationFrame(frame)
+      let innerFrame: number | null = null
+      const outerFrame = requestAnimationFrame(() => {
+        innerFrame = requestAnimationFrame(() => setAnimatedOpen(true))
+      })
+      return () => {
+        cancelAnimationFrame(outerFrame)
+        if (innerFrame !== null) cancelAnimationFrame(innerFrame)
+      }
+    }
+    if (!mounted) {
+      if (animatedOpen) setAnimatedOpen(false)
+      return
     }
     setAnimatedOpen(false)
+    if (prefersReducedMotion()) {
+      setMounted(false)
+      collapsed.current?.()
+      return
+    }
     const timer = window.setTimeout(() => {
       setMounted(false)
       collapsed.current?.()
-    }, prefersReducedMotion() ? 0 : COLLAPSE_MS)
+    }, COLLAPSE_MS)
     return () => window.clearTimeout(timer)
   }, [open, unmountClosed, mounted, animatedOpen])
 

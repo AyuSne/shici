@@ -215,16 +215,19 @@ for (const theme of ['light', 'dark'] as const) {
       expect(layout.drawer.bottom).toBeLessThanOrEqual(layout.viewport.height + 1)
       await expect(page.locator('.reading-drawer').getByRole('button', { name: '收回轻问' })).toBeVisible()
 
-      // 让位以「阅读舞台」宽度为准：舞台够宽时正文整体左移、不与抽屉相交；
-      // 舞台不够宽时抽屉按覆盖层滑入，正文不动。
+      // 让位以「阅读舞台」宽度为准：舞台够宽时内层 .reading-sheet 左移，
+      // 滚动容器 .reading-scroll 本身不动（滚动条留在最右边缘，不滑到抽屉下方）。
       const stage = await page.locator('.reading-stage').evaluate((element) => {
         const box = element.getBoundingClientRect()
         const scroller = document.querySelector<HTMLElement>('.reading-scroll')!
+        const sheet = document.querySelector<HTMLElement>('.reading-sheet')!
         return {
           width: box.width,
-          translated: getComputedStyle(scroller).transform !== 'none'
+          scrollerTranslated: getComputedStyle(scroller).transform !== 'none',
+          translated: getComputedStyle(sheet).transform !== 'none'
         }
       })
+      expect(stage.scrollerTranslated).toBe(false)
       expect(layout.scrollPaddingRight).toBe('0px')
       if (stage.width >= 1050) {
         expect(stage.translated).toBe(true)

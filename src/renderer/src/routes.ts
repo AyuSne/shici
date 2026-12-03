@@ -172,7 +172,7 @@ export function parseView(hash: string): View {
     }
     const sentence = params.get('sentence')
     const entrySentenceId = sentence === null ? null : decodeSegment(sentence)
-    const searchTarget = readingWords ? null : parseSearchTarget(params.get('search'))
+    const searchTarget = parseSearchTarget(params.get('search'))
     const searchQuery =
       searchTarget === null ? null : decodeSegment(params.get('q') ?? '')
     return {
@@ -253,7 +253,7 @@ export function routeHash(route: Route, options: RouteHashOptions = {}): string 
         params.push('reselect=1')
       }
     }
-    if (options.articleId && !words && options.searchParagraphId) {
+    if (options.articleId && options.searchParagraphId) {
       const target =
         options.searchSentenceOrdinal === null || options.searchSentenceOrdinal === undefined
           ? options.searchParagraphId

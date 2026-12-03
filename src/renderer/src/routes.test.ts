@@ -147,10 +147,26 @@ describe('parseView', () => {
       view('reading', { articleId: 'a', searchParagraphId: '2' })
     )
     expect(parseView('#/reading/a?search=%3A1')).toEqual(view('reading', { articleId: 'a' }))
-    // 没有文章就没有可定位的正文；本篇选词子视图不带正文定位。
+    // 没有文章就没有可定位的正文；本篇选词子视图把搜索定位带走，回到阅读后仍接得上回跳条与高亮。
     expect(parseView('#/reading?search=1%3A0&q=zebra')).toEqual(view('reading'))
-    expect(parseView('#/reading/a/words?search=1%3A0&q=zebra')).toEqual(
-      view('reading', { articleId: 'a', readingWords: true })
+    const wordsHash = routeHash('reading', {
+      articleId: 'a',
+      words: true,
+      readingFrom: 'search',
+      searchParagraphId: '1',
+      searchSentenceOrdinal: 0,
+      searchQuery: 'zebra'
+    })
+    expect(wordsHash).toBe('#/reading/a/words?search=1%3A0&q=zebra&from=search')
+    expect(parseView(wordsHash)).toEqual(
+      view('reading', {
+        articleId: 'a',
+        readingWords: true,
+        readingFrom: 'search',
+        searchParagraphId: '1',
+        searchSentenceOrdinal: 0,
+        searchQuery: 'zebra'
+      })
     )
   })
 

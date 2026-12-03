@@ -136,6 +136,14 @@ test('窄窗钉板覆盖而不挤压正文，空态一行并可用关闭按钮�
   const answerColumn = page.locator('.chat-column')
   const composer = page.getByRole('textbox', { name: '输入问题' })
   await composer.fill('暂不发送的提问')
+  // 等对话页入场动画落稳后再记基准坐标，避免量到 220ms stage-in 途中的位移。
+  await page.evaluate(() =>
+    Promise.all(
+      Array.from(document.querySelectorAll('.stage-enter'))
+        .flatMap((el) => el.getAnimations())
+        .map((animation) => animation.finished.catch(() => undefined))
+    )
+  )
   const originalColumn = await answerColumn.boundingBox()
   if (originalColumn === null) throw new Error('找不到正文列')
   const handle = page.getByRole('button', { name: /^钉板 / })

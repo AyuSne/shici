@@ -4,6 +4,7 @@ import { loadSettingsOverview } from '../api'
 import { setChatModel } from '../chat/store'
 import { ErrorBlock } from '../components/error-block'
 import { SlidingIndicator } from '../components/motion/SlidingIndicator'
+import { useDelayedLoading } from '../components/motion/use-delayed-loading'
 import { showToast } from '../components/toast-store'
 import { failureText } from '../errors'
 import { AboutSection } from '../settings/about-section'
@@ -33,10 +34,12 @@ const SECTION_IDS: readonly SectionId[] = SECTIONS.map((item) => item.id)
  */
 export function SettingsPage() {
   const [section, setSection] = useState<SectionId>(settingsViewSection)
+  const [sectionSwitchCount, setSectionSwitchCount] = useState(0)
   const [overview, setOverview] = useState<SettingsOverview | null>(null)
   const [loadError, setLoadError] = useState<string | null>(null)
   const [reloadToken, setReloadToken] = useState(0)
   const tabsRef = useRef<HTMLDivElement>(null)
+  const showLoading = useDelayedLoading(overview === null && loadError === null)
 
   useEffect(() => {
     let active = true
@@ -58,6 +61,7 @@ export function SettingsPage() {
   }, [reloadToken])
 
   function chooseSection(next: SectionId): void {
+    if (next !== section) setSectionSwitchCount((count) => count + 1)
     setSection(next)
     updateSettingsViewSection(next)
   }
@@ -123,7 +127,7 @@ export function SettingsPage() {
     return (
       <div className="settings">
         <div className="settings-main">
-          <div className="settings-inner">
+          <div className="settings-inner stage-enter">
             <ErrorBlock
               message={loadError}
               onAction={() => setReloadToken((token) => token + 1)}
@@ -134,10 +138,24 @@ export function SettingsPage() {
     )
   }
 
+  if (overview === null) {
+    return showLoading ? (
+      <div className="settings">
+        <div className="settings-main">
+          <div className="settings-inner">
+            <p className="empty-line" aria-busy="true">
+              正在读取设置…
+            </p>
+          </div>
+        </div>
+      </div>
+    ) : null
+  }
+
   return (
     <div className="settings">
       <div className="settings-main">
-        <div className="settings-inner">
+        <div className="settings-inner stage-enter">
           <header className="settings-head">
             <div className="settings-head-title">
               <p className="settings-eyebrow">偏好与服务</p>
@@ -181,7 +199,9 @@ export function SettingsPage() {
             role="tabpanel"
             aria-labelledby={`settings-tab-${section}`}
           >
-            {renderSection()}
+            <div key={section} className={sectionSwitchCount > 0 ? 'stage-enter' : undefined}>
+              {renderSection()}
+            </div>
           </div>
 
           <p className="settings-foot-note">设置随本机保存；密钥不进备份。</p>

@@ -120,13 +120,6 @@ test('全局滚动条是 6px 级别的暖色细条，词条页不再并排两条
   })
   await expect.poll(() => page.evaluate(() => window.innerHeight)).toBeLessThanOrEqual(642)
 
-  const scrollbar = await page.evaluate(() => {
-    const style = getComputedStyle(document.documentElement)
-    return { width: style.scrollbarWidth, color: style.scrollbarColor }
-  })
-  expect(scrollbar.width).toBe('thin')
-  expect(scrollbar.color).not.toBe('auto')
-
   await nav(page).getByRole('button', { name: '词条' }).click()
   await page.locator('.entries-row').filter({ hasText: 'Employers' }).click()
   await expect(page.getByRole('heading', { name: 'Employers', level: 2 })).toBeVisible()
@@ -138,17 +131,20 @@ test('全局滚动条是 6px 级别的暖色细条，词条页不再并排两条
     return {
       rowsVisible: getComputedStyle(rows).scrollbarWidth,
       rowsScrollable: rows.scrollHeight > rows.clientHeight + 1,
-      mainVisible: getComputedStyle(main).scrollbarWidth,
-      mainScrollable: main.scrollHeight > main.clientHeight + 1
+      rowsScrollbarWidth: rows.offsetWidth - rows.clientWidth,
+      mainScrollable: main.scrollHeight > main.clientHeight + 1,
+      mainScrollbarWidth: main.offsetWidth - main.clientWidth
     }
   })
   // 左栏仍可独立滚动（位置会被记住），但它的滚动条藏起来：
-  // 页面上只看见 <main> 这一条细滚动条，不再两条并排。
+  // 页面上只看见 <main> 这一条 6px 细滚动条（::-webkit-scrollbar，无 Windows 箭头），不再两条并排。
   expect(scrollbars).not.toBeNull()
   expect(scrollbars!.rowsScrollable).toBe(true)
   expect(scrollbars!.rowsVisible).toBe('none')
+  expect(scrollbars!.rowsScrollbarWidth).toBe(0)
   expect(scrollbars!.mainScrollable).toBe(true)
-  expect(scrollbars!.mainVisible).toBe('thin')
+  expect(scrollbars!.mainScrollbarWidth).toBeGreaterThan(0)
+  expect(scrollbars!.mainScrollbarWidth).toBeLessThanOrEqual(8)
 })
 
 test('主按钮悬停与按压都有清晰反馈，不缩放不弹跳', async ({ launch }) => {

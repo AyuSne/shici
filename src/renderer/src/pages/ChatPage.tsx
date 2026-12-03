@@ -48,6 +48,8 @@ import { PinTargetDialog } from '../chat/pin-target-dialog'
 import { LearningInstructionPanel } from '../instructions/learning-instructions'
 import { ErrorBlock } from '../components/error-block'
 import { SmoothCurtain } from '../components/motion/SmoothCurtain'
+import { SymmetricOverlay } from '../components/motion/SymmetricOverlay'
+import { useDelayedLoading } from '../components/motion/use-delayed-loading'
 import {
   liveAnswerText,
   liveAnswerThinking,
@@ -168,6 +170,7 @@ export function ChatPage({
   /** 选区收掉后保留最后一帧锚点，胶囊才能对称收回而不是瞬间消失。 */
   const [capsuleAnchor, setCapsuleAnchor] = useState<PinSelection | null>(null)
   const [pinDialog, setPinDialog] = useState<PinDialogState | null>(null)
+  const [renderedPinDialog, setRenderedPinDialog] = useState<PinDialogState | null>(null)
   const [dialogBusy, setDialogBusy] = useState(false)
   const [busyPinId, setBusyPinId] = useState<string | null>(null)
   /** 正在存成文章的那一版回答；同一时间只允许一个保存动作。 */
@@ -177,12 +180,24 @@ export function ChatPage({
   const [mainLinkError, setMainLinkError] = useState<string | null>(null)
   /** 源对话已删的快照要再点一次才丢弃。 */
   const [confirmDiscardId, setConfirmDiscardId] = useState<string | null>(null)
+  const [entered, setEntered] = useState(false)
   const scrollRef = useRef<HTMLDivElement>(null)
   const restoredScroll = useRef(false)
   const skipAutoScroll = useRef(false)
   const inputRef = useRef<HTMLTextAreaElement>(null)
   const boardRequest = useRef(0)
   const sourceDone = useRef<string | null>(null)
+
+  const initialReady =
+    threadId === null || store.current?.id === threadId || store.error !== null
+  useEffect(() => {
+    if (initialReady && !entered) setEntered(true)
+  }, [initialReady, entered])
+  const ready = entered || initialReady
+  const showInitialLoading = useDelayedLoading(!ready)
+  const showThreadLoading = useDelayedLoading(
+    store.loading && (store.current === null || store.current.id !== viewThreadId)
+  )
 
   function setDraft(value: string): void {
     updateThreadViewState(viewThreadId, { draft: value })
@@ -208,10 +223,10 @@ export function ChatPage({
       remember()
       node.removeEventListener('scroll', remember)
     }
-  }, [viewThreadId])
+  }, [viewThreadId, ready])
 
   useLayoutEffect(() => {
-    if (restoredScroll.current || store.loading || store.currentId !== viewThreadId) return
+    if (!ready || restoredScroll.current || store.loading || store.currentId !== viewThreadId) return
     if (viewThreadId !== null && store.current?.id !== viewThreadId) return
     const node = scrollRef.current
     if (!node) return
@@ -219,7 +234,7 @@ export function ChatPage({
     if (saved !== null) node.scrollTop = saved
     skipAutoScroll.current = saved !== null
     restoredScroll.current = true
-  }, [viewThreadId, store.currentId, store.current, store.loading])
+  }, [viewThreadId, store.currentId, store.current, store.loading, ready])
 
   const generation = store.session.generation
   const liveHere = generation !== null && generation.threadId === store.currentId
@@ -305,6 +320,10 @@ export function ChatPage({
   useEffect(() => {
     if (selection !== null) setCapsuleAnchor(selection)
   }, [selection])
+
+  useEffect(() => {
+    if (pinDialog !== null) setRenderedPinDialog(pinDialog)
+  }, [pinDialog])
 
   useEffect(() => {
     if (selection === null) {
@@ -950,6 +969,22 @@ export function ChatPage({
   /** 选区收掉后仍留一帧锚点：胶囊在退场动画里原路收回，而不是瞬间消失。 */
   const capsuleSelection = selection ?? capsuleAnchor
 
+  if (!ready) {
+    return showInitialLoading ? (
+      <div className="chat-page">
+        <div className="chat-main stage-enter">
+          <div className="chat-scroll">
+            <div className="chat-column">
+              <p className="empty-line" aria-busy="true">
+                正在打开这条对话…
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    ) : null
+  }
+
   return (
     <div className="chat-page" data-rail-collapsed={railCollapsed ? 'true' : 'false'}>
       <aside
@@ -1031,7 +1066,7 @@ export function ChatPage({
         )}
       </aside>
 
-      <div className="chat-main">
+      <div className="chat-main stage-enter">
         <header className="chat-header">
           <div className="chat-header-inner">
             <button
@@ -1143,7 +1178,9 @@ export function ChatPage({
         >
           <div className="chat-column">
             {store.loading && current === null ? (
-              <p className="empty-line">正在打开这条对话…</p>
+              showThreadLoading ? (
+                <p className="empty-line">正在打开这条对话…</p>
+              ) : null
             ) : current === null || current.turns.length === 0 ? (
               <div className="chat-empty">
                 <h2 className="chat-empty-title">
@@ -1369,26 +1406,30 @@ export function ChatPage({
         />
       )}
 
-      {pinDialog === null ? null : (
-        <div
-          className="pin-dialog-scrim"
-          onClick={(event) => {
-            if (event.target === event.currentTarget) {
-              setPinDialog(null)
-            }
-          }}
-        >
+      <SymmetricOverlay
+        open={pinDialog !== null}
+        variant="scrim"
+        className="pin-dialog-scrim"
+        exitDurationMs={220}
+        onExitComplete={() => setRenderedPinDialog(null)}
+        onClick={(event) => {
+          if (event.target === event.currentTarget) {
+            setPinDialog(null)
+          }
+        }}
+      >
+        {(pinDialog ?? renderedPinDialog) === null ? null : (
           <PinTargetDialog
-            key={`${pinDialog.action}-${pinDialog.pin?.id ?? 'new'}`}
-            title={pinDialog.title}
-            confirmLabel={pinDialog.confirmLabel}
-            initial={pinDialog.initial}
+            key={`${(pinDialog ?? renderedPinDialog)!.action}-${(pinDialog ?? renderedPinDialog)!.pin?.id ?? 'new'}`}
+            title={(pinDialog ?? renderedPinDialog)!.title}
+            confirmLabel={(pinDialog ?? renderedPinDialog)!.confirmLabel}
+            initial={(pinDialog ?? renderedPinDialog)!.initial}
             busy={dialogBusy}
             onCancel={() => setPinDialog(null)}
             onConfirm={(target) => void confirmPinDialog(target)}
           />
-        </div>
-      )}
+        )}
+      </SymmetricOverlay>
     </div>
   )
 }

@@ -84,6 +84,14 @@ test.describe('悬停一瞥', () => {
     await openArticle(page, articleTitle)
 
     const paragraph = page.locator('.reading-paragraph').first()
+    // 等页面入场动画落稳后再记基准坐标，避免量到 220ms stage-in 途中的位移。
+    await page.evaluate(() =>
+      Promise.all(
+        Array.from(document.querySelectorAll('.stage-enter'))
+          .flatMap((el) => el.getAnimations())
+          .map((animation) => animation.finished.catch(() => undefined))
+      )
+    )
     const boxBefore = await paragraph.boundingBox()
     const scrollBefore = await page
       .locator('.reading-scroll')

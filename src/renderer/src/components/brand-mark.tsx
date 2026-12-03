@@ -7,8 +7,8 @@ export function BrandMark() {
     <svg
       className="brand-mark"
       viewBox="0 0 24 24"
-      width="18"
-      height="18"
+      width="26"
+      height="26"
       aria-hidden="true"
       focusable="false"
     >

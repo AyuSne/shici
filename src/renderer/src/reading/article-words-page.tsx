@@ -4,6 +4,7 @@ import type { EntrySummary } from '../../../shared/entries'
 import { createLearningNote, loadArticleWords, uncompleteArticleReading } from '../api'
 import { getChatStore, openArticlePackThread } from '../chat/store'
 import { ErrorBlock } from '../components/error-block'
+import { useDelayedLoading } from '../components/motion/use-delayed-loading'
 import { showToast } from '../components/toast-store'
 import { failureText } from '../errors'
 import { useLaterMark } from '../later/use-later-mark'
@@ -29,12 +30,18 @@ import { articleWordsSummaryText, paragraphWordsCountText, paragraphWordsLabel }
 export function ArticleWordsPage({
   articleId,
   entrySentenceId,
-  readingFrom
+  readingFrom,
+  searchParagraphId,
+  searchSentenceOrdinal,
+  searchQuery
 }: {
   articleId: string | null
   /** 阅读页当初定位到的那条原句；「回到阅读」把它带回去，回跳条才接得上。 */
   entrySentenceId: string | null
   readingFrom: ReadingSource | null
+  searchParagraphId: string | null
+  searchSentenceOrdinal: number | null
+  searchQuery: string | null
 }) {
   const [view, setView] = useState<ArticleWordsView | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -351,6 +358,8 @@ export function ArticleWordsPage({
   }
 
   const completed = view?.article.progress.state === 'completed'
+  const ready = articleId === null || error !== null || view !== null
+  const showLoading = useDelayedLoading(!ready)
 
   /**
    * 留在统一外壳里的整理工作台：顶栏只保留显式的「回到阅读」，不再有返回箭头；
@@ -362,11 +371,32 @@ export function ArticleWordsPage({
       navigate('library')
       return
     }
-    navigate('reading', { articleId, entrySentenceId, readingFrom })
+    navigate('reading', {
+      articleId,
+      entrySentenceId,
+      readingFrom,
+      searchParagraphId,
+      searchSentenceOrdinal,
+      searchQuery
+    })
+  }
+
+  if (!ready) {
+    return showLoading ? (
+      <div className="reading reading-words" data-article-words="true">
+        <div className="reading-scroll">
+          <div className="reading-sheet article-words-sheet">
+            <p className="empty-line" aria-busy="true">
+              正在读本篇选词…
+            </p>
+          </div>
+        </div>
+      </div>
+    ) : null
   }
 
   return (
-    <div className="reading reading-words" data-article-words="true">
+    <div className="reading reading-words stage-enter" data-article-words="true">
       <header className="reading-bar">
         <div className="reading-bar-text">
           <h1 className="reading-bar-title">{view?.article.title ?? '本篇选词'}</h1>

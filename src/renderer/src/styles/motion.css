@@ -107,7 +107,24 @@
   pointer-events: none;
   transition:
     transform var(--dur-smooth) var(--ease-fluid),
-    opacity var(--dur-smooth) var(--ease-fluid);
+    opacity var(--dur-fast) var(--ease-fluid);
+}
+
+/* 主视图入场：与最佳融合原型一致的轻盈上浮淡入（220ms --ease-fluid）。
+ * 用 backwards 而非 both，播完后 transform 彻底回到 none，不劫持内部 position: fixed 浮层。 */
+@keyframes stage-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.stage-enter {
+  animation: stage-in 220ms var(--ease-fluid) backwards;
 }
 
 /* ---------- 4. SmoothCurtain（grid-template-rows 平滑拉帘） ---------- */
@@ -243,6 +260,12 @@
   stroke-dasharray: 24;
   stroke-dashoffset: 24;
   animation: motion-draw-check var(--dur-smooth) var(--ease-fluid) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .motion-check-draw {
+    stroke-dashoffset: 0;
+  }
 }
 
 @keyframes motion-spin {

@@ -285,6 +285,8 @@ test('抽屉内可停止并保留部分结果；只 AI 正文可钉到对应词�
   )
   await dialog.getByRole('button', { name: '钉住', exact: true }).click()
   await expect(page.getByRole('status')).toContainText('已钉到词条 approach')
+  // 新钉住触发琥珀竖线绘制动画（.is-fresh-pin）。
+  await expect(drawer(page).locator('.assistant-text .is-fresh-pin')).toHaveCount(1)
 
   // 到对话页确认这条钉住确实在当前对话里。
   await drawer(page).getByRole('button', { name: '在对话页展开' }).click()

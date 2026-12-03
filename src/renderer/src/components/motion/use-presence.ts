@@ -35,23 +35,30 @@ export function usePresence(
     setPhase((current) => nextPresencePhase(current, open ? 'open' : 'close', reduced))
   }, [open])
 
-  // entering -> open：强刷首帧布局后下一帧切入，确保首次挂载必播过渡。
+  // entering -> open：双帧 rAF 确保浏览器先提交首帧初始态（opacity:0 / 位移），
+  // 再在下一帧切到 open 触发真实过渡，避免单帧合并导致浮层/抽屉直接闪现。
   useEffect(() => {
     if (phase !== 'entering') return
     void elementRef.current?.offsetWidth
     let cancelled = false
-    const frame = requestAnimationFrame(() => {
-      if (!cancelled) {
-        setPhase((current) => nextPresencePhase(current, 'entered', prefersReducedMotion()))
-      }
+    let innerFrame: number | null = null
+    const outerFrame = requestAnimationFrame(() => {
+      if (cancelled) return
+      innerFrame = requestAnimationFrame(() => {
+        if (!cancelled) {
+          setPhase((current) => nextPresencePhase(current, 'entered', prefersReducedMotion()))
+        }
+      })
     })
     return () => {
       cancelled = true
-      cancelAnimationFrame(frame)
+      cancelAnimationFrame(outerFrame)
+      if (innerFrame !== null) cancelAnimationFrame(innerFrame)
     }
   }, [phase, elementRef])
 
-  // exiting -> closed：等自身 transitionend，或兜底定时器触发后卸载。
+  // exiting -> closed：若元素同时过渡 opacity 与 transform，等较长的 transform 播完
+  // 再卸载（避免短 opacity 在 170ms 提前打断 240/320ms 的退场滑出）；超时兜底。
   useEffect(() => {
     if (phase !== 'exiting') return
     if (prefersReducedMotion()) {
@@ -59,10 +66,16 @@ export function usePresence(
       return
     }
     const node = elementRef.current
+    const waitsTransform =
+      node !== null &&
+      typeof getComputedStyle === 'function' &&
+      getComputedStyle(node)
+        .transitionProperty.split(',')
+        .some((property) => property.trim() === 'transform')
     const onTransitionEnd = (event: TransitionEvent): void => {
-      if (event.target === node) {
-        finishExit()
-      }
+      if (event.target !== node) return
+      if (waitsTransform && event.propertyName !== 'transform') return
+      finishExit()
     }
     node?.addEventListener('transitionend', onTransitionEnd)
     const timer = setTimeout(finishExit, exitDurationMs)

@@ -269,12 +269,13 @@ test('1280px 打开钉板时左栏一键折叠/展开，正文不被挤窄', asy
 
   await page.getByRole('button', { name: /^钉板 / }).click()
   await expect(page.getByRole('complementary', { name: '钉板' })).toBeVisible()
-  // 钉板是 44 → 336 的宽度过渡，等它铺开再量，否则量到的是半路宽度。
+  // 钉板抽屉以纯合成层浮空展开（336px），不挤压主对话列宽度；收起左栏仍能腾出 > 200px。
   await expect
-    .poll(async () => Math.round((await page.locator('.pin-board').boundingBox())?.width ?? 0))
+    .poll(async () => Math.round((await page.locator('.pin-board-open').boundingBox())?.width ?? 0))
     .toBe(336)
-  const squeezed = (await page.locator('.chat-main').boundingBox())!.width
-  expect(squeezed).toBeLessThan(openWidth)
+  expect(Math.round((await page.locator('.chat-main').boundingBox())!.width)).toBe(
+    Math.round(openWidth)
+  )
 
   await toggle.click()
   await expect(page.locator('.chat-page')).toHaveAttribute('data-rail-collapsed', 'true')
@@ -285,7 +286,7 @@ test('1280px 打开钉板时左栏一键折叠/展开，正文不被挤窄', asy
     .toBe(0)
   await expect
     .poll(async () => (await page.locator('.chat-main').boundingBox())?.width ?? 0)
-    .toBeGreaterThan(squeezed + 200)
+    .toBeGreaterThan(openWidth + 200)
   expect((await page.locator('.chat-main').boundingBox())!.width).toBeGreaterThanOrEqual(680)
   const overflow = await page.evaluate(() => ({
     document: document.documentElement.scrollWidth,

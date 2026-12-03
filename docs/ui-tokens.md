@@ -1,8 +1,6 @@
 # 界面 token 表
 
-更新日期：2026-12-03。（最佳融合版）
-
-更新日期：2026-12-02。实现直接照抄本表；视觉与交互基准为 `docs/prototypes/shici-final-blend-prototype.html`（`5da89e2`），并按 WCAG ≥ 4.5:1 校准。
+更新日期：2026-12-03（最佳融合版）。实现直接照抄本表；视觉与交互基准为 `docs/prototypes/shici-final-blend-prototype.html`（`5da89e2`），并按 WCAG ≥ 4.5:1 校准。
 
 ## 1. 颜色
 
@@ -145,5 +143,5 @@
 
 - 两条统一曲线：`--ease-fluid: cubic-bezier(0.22, 1, 0.36, 1)`、`--ease-spring: cubic-bezier(0.24, 1.14, 0.36, 1)`。
 - 四档统一节奏：`--dur-micro: 120ms`、`--dur-fast: 170ms`、`--dur-normal: 240ms`、`--dur-smooth: 320ms`。
-- 6 个统一原语：`SlidingIndicator`（FLIP 共享元素滑块）、`SymmetricOverlay`（挂载/退场对称浮层）、`SlideDrawer`（纯 `transform + opacity` 可打断右侧抽屉）、`SmoothCurtain`（`grid-template-rows: 0fr ↔ 1fr` 平滑拉帘）、`StatefulButton`（按压微缩 `0.975` 与原地加载/对勾反馈）、`SymmetricToast`（顶部居中对称进退场 + 5 秒倒计时与撤销）。
+- 6 个统一原语：`SlidingIndicator`（FLIP 共享元素弹簧滑块）、`SymmetricOverlay`（挂载/退场对称浮层）、`SlideDrawer`（纯 `transform + opacity` 可打断右侧抽屉）、`SmoothCurtain`（`grid-template-rows: 0fr ↔ 1fr` 平滑拉帘）、`StatefulButton`（按压微缩 `0.975` 与原地加载/对勾反馈）、`SymmetricToast`（顶部居中对称进退场 + 5 秒倒计时与撤销）；另设 `.stage-enter` 页面上浮淡入（`220ms --ease-fluid backwards`，内容就绪后触发并避开 `position: fixed` 浮层）。
 - 严格遵守 `@media (prefers-reduced-motion: reduce)` 全站动效归零（含 JS 退场延时）。

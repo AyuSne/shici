@@ -4,6 +4,7 @@ import type { HomeLaterEntry, HomeSummary } from '../../../shared/library'
 import { loadHomeSummary } from '../api'
 import { ErrorBlock } from '../components/error-block'
 import { SmoothCurtain } from '../components/motion/SmoothCurtain'
+import { useDelayedLoading } from '../components/motion/use-delayed-loading'
 import { showToast } from '../components/toast-store'
 import { dictionaryGlanceOf, type DictionaryGlance } from '../dictionary/presentation'
 import { lookupDictionaryOrUnavailable } from '../dictionary/lookup'
@@ -48,6 +49,7 @@ export function HomePage() {
   const [removal, setRemoval] = useState<LaterRemovalState>(NO_REMOVALS)
   const [glances, setGlances] = useState<Record<string, DictionaryGlance | null>>({})
   const later = useLaterMark()
+  const showLoading = useDelayedLoading(summary === null && error === null)
 
   useEffect(() => {
     let active = true
@@ -169,8 +171,18 @@ export function HomePage() {
     )
   }
 
+  if (summary === null && error === null) {
+    return showLoading ? (
+      <div className="page home">
+        <p className="empty-line" aria-busy="true">
+          正在读取首页…
+        </p>
+      </div>
+    ) : null
+  }
+
   return (
-    <div className="page home">
+    <div className="page home stage-enter">
       <header className="home-header">
         <div>
           <p className="eyebrow">首页</p>

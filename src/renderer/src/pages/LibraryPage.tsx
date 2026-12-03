@@ -15,6 +15,7 @@ import {
 import { failureText } from '../errors'
 import { ErrorBlock } from '../components/error-block'
 import { SmoothCurtain } from '../components/motion/SmoothCurtain'
+import { useDelayedLoading } from '../components/motion/use-delayed-loading'
 import { showToast } from '../components/toast-store'
 import { getChatStore, openThreadForMain } from '../chat/store'
 import { LibraryArticleActions } from '../library/article-actions'
@@ -49,8 +50,19 @@ export function LibraryPage({
   const [reimporting, setReimporting] = useState(false)
   const [importMessage, setImportMessage] = useState<string | null>(null)
   const [hint, setHint] = useState<string | null>(null)
+  const [entered, setEntered] = useState(false)
+  const [detailSwitchCount, setDetailSwitchCount] = useState(0)
   const rootRef = useRef<HTMLDivElement>(null)
   const restoredScroll = useRef(false)
+
+  const initialReady =
+    loadError !== null ||
+    (listing !== null && (selectedId === null || detail !== null))
+  useEffect(() => {
+    if (initialReady && !entered) setEntered(true)
+  }, [initialReady, entered])
+  const ready = entered || initialReady
+  const showLoading = useDelayedLoading(!ready)
 
   useLayoutEffect(() => {
     const node = rootRef.current?.closest('main')
@@ -63,16 +75,16 @@ export function LibraryPage({
       remember()
       node.removeEventListener('scroll', remember)
     }
-  }, [])
+  }, [ready])
 
   useLayoutEffect(() => {
-    if (restoredScroll.current || listing === null) return
+    if (!ready || restoredScroll.current || listing === null) return
     if (query.trim() !== '' && found?.query !== query.trim()) return
     const node = rootRef.current?.closest('main')
     if (!node) return
     node.scrollTop = libraryViewState().scrollTop
     restoredScroll.current = true
-  }, [found, listing, query])
+  }, [found, listing, query, ready])
 
   useEffect(() => {
     let active = true
@@ -192,6 +204,7 @@ export function LibraryPage({
   }
 
   function select(articleId: string): void {
+    if (articleId !== selectedId) setDetailSwitchCount((count) => count + 1)
     setSelectedId(articleId)
     replaceRoute('library', { articleId })
   }
@@ -269,8 +282,18 @@ export function LibraryPage({
     listing?.articleCount ??
     corpusImport.imported + corpusImport.updated + corpusImport.skipped
 
+  if (!ready) {
+    return showLoading ? (
+      <div className="page page-wide library">
+        <p className="empty-line" aria-busy="true">
+          正在读取本机资料库…
+        </p>
+      </div>
+    ) : null
+  }
+
   return (
-    <div ref={rootRef} className="page page-wide library">
+    <div ref={rootRef} className="page page-wide library stage-enter">
       <header className="library-head">
         <div>
           <h1 className="page-title">文章库</h1>
@@ -347,7 +370,7 @@ export function LibraryPage({
                     <h2 className="library-session-head">
                       <button type="button" className="library-group-toggle" aria-expanded={expanded}
                         onClick={() => toggleSession(session.id)}>
-                        <span className="library-chevron" aria-hidden="true">▸</span> {session.label}
+                        <svg className="library-chevron" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg> {session.label}
                         <span className="library-session-count">{session.sets.reduce((n, set) => n + set.articles.length, 0)} 篇</span>
                       </button>
                     </h2>
@@ -359,7 +382,7 @@ export function LibraryPage({
                           <h3 className="library-set-head">
                             <button type="button" className="library-group-toggle" aria-expanded={setExpanded}
                               onClick={() => toggleSet(key)}>
-                              <span className="library-chevron" aria-hidden="true">▸</span> {set.label}
+                              <svg className="library-chevron" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg> {set.label}
                               <span className="library-session-count">{set.articles.length} 篇</span>
                             </button>
                           </h3>
@@ -376,7 +399,7 @@ export function LibraryPage({
                 <h2 className="library-ai-head">
                   <button type="button" className="library-group-toggle" aria-expanded={expansion.aiExpanded}
                     onClick={() => updateExpansion({ aiExpanded: !expansion.aiExpanded })}>
-                    <span className="library-chevron" aria-hidden="true">▸</span> AI 生成
+                    <svg className="library-chevron" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg> AI 生成
                     <span className="library-session-count">{listing.aiArticles.length} 篇</span>
                   </button>
                 </h2>
@@ -397,7 +420,7 @@ export function LibraryPage({
           {detail === null ? (
             <p className="empty-line">在左边选一篇。</p>
           ) : (
-            <>
+            <div key={detail.id} className={detailSwitchCount > 0 ? 'stage-enter' : undefined}>
               <p className="eyebrow">{detail.sourceType === 'ai' ? '生成文章' : '这篇'}</p>
               <h2 className="library-detail-title">{detail.title}</h2>
               <dl className="library-meta">
@@ -486,7 +509,7 @@ export function LibraryPage({
                 onDeleted={articleDeleted}
                 onError={(message) => setLoadError(message)}
               />
-            </>
+            </div>
           )}
         </aside>
       </div>

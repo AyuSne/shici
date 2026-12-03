@@ -22,6 +22,7 @@
   --blue: #2a5ca5;
   --danger: #b83d27;
   --success: #21734c;
+  --success-soft: rgba(33, 115, 76, 0.14);
 
   /* 边线、顶边高光与投影 */
   --hair: rgba(26, 25, 22, 0.075);
@@ -119,6 +120,7 @@
   --blue: #7fa9ec;
   --danger: #e6826b;
   --success: #5ac490;
+  --success-soft: rgba(90, 196, 144, 0.18);
 
   --hair: rgba(255, 250, 240, 0.075);
   --hair-soft: rgba(255, 250, 240, 0.12);

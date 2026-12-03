@@ -267,6 +267,9 @@ export function App() {
                   articleId={view.articleId}
                   entrySentenceId={view.entrySentenceId}
                   readingFrom={view.readingFrom}
+                  searchParagraphId={view.searchParagraphId}
+                  searchSentenceOrdinal={view.searchSentenceOrdinal}
+                  searchQuery={view.searchQuery}
                 />
               ) : (
                 <ReadingPage

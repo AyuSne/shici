@@ -175,7 +175,25 @@ test('专注模式隐藏侧栏并把顶边切成画布色，Esc 逐层退出、�
     )
     .toMatchObject({ color: '#FAF9F5' })
 
-  // Esc 退出专注模式，人仍留在阅读页；顶边回到 L 型底盘色。
+  // 专注模式 + 轻问抽屉 + 排版浮层三层同开：Esc 严格逐层关闭，一次绝不击穿两层。
+  await page.getByRole('button', { name: '问模型' }).click()
+  await expect(page.locator('[data-question-drawer="true"]')).toBeVisible()
+  await page.getByRole('button', { name: '排版' }).click()
+  const settingsRegion = page.getByRole('region', { name: '阅读排版' })
+  await expect(settingsRegion).toBeVisible()
+
+  // 第 1 次 Esc：只关排版浮层，轻问抽屉与专注模式都还在。
+  await page.keyboard.press('Escape')
+  await expect(settingsRegion).toHaveCount(0)
+  await expect(page.locator('[data-question-drawer="true"]')).toBeVisible()
+  await expect(shell).toHaveAttribute('data-sidebar-width', '0')
+
+  // 第 2 次 Esc：只关轻问抽屉，专注模式还在。
+  await page.keyboard.press('Escape')
+  await expect(page.locator('[data-question-drawer="true"]')).toHaveCount(0)
+  await expect(shell).toHaveAttribute('data-sidebar-width', '0')
+
+  // 第 3 次 Esc：退出专注模式，人仍留在阅读页；顶边回到 L 型底盘色。
   await page.keyboard.press('Escape')
   await expect(shell).toHaveAttribute('data-sidebar-width', '222')
   await expect(page.locator('[data-reading-page="true"]')).toBeVisible()

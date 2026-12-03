@@ -20,14 +20,19 @@
 
 .library-search input {
   width: 260px;
-  padding: 8px 12px;
-  border: 1px solid var(--rule);
-  border-radius: 8px;
-  background: var(--panel);
+  height: 36px;
+  padding: 0 13px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--bg-subtle);
+  box-shadow: inset 0 0 0 1px var(--hair);
   color: var(--ink);
   font: inherit;
   font-size: 13px;
   line-height: 18px;
+  transition:
+    background var(--dur-fast) var(--ease-fluid),
+    box-shadow var(--dur-fast) var(--ease-fluid);
 }
 
 .library-search input::placeholder {
@@ -35,12 +40,16 @@
 }
 
 .library-search input:hover {
-  border-color: var(--rule-hover);
+  background: color-mix(in srgb, var(--bg-subtle) 84%, var(--bg-elevated));
 }
 
+.library-search input:focus,
 .library-search input:focus-visible {
-  outline: 2px solid var(--amber);
-  outline-offset: 2px;
+  background: var(--bg-elevated);
+  box-shadow:
+    inset 0 0 0 1.5px var(--accent),
+    0 0 0 3px var(--accent-soft);
+  outline: none;
 }
 
 .library-warning {
@@ -185,13 +194,14 @@
     "meta progress";
   gap: 4px 12px;
   width: 100%;
-  padding: 12px;
-  border-radius: var(--r-sm);
+  padding: 11px 14px;
+  border-radius: 12px;
   background: transparent;
   text-align: left;
   transition:
     background var(--dur-fast) var(--ease-fluid),
-    box-shadow var(--dur-normal) var(--ease-fluid);
+    box-shadow var(--dur-fast) var(--ease-fluid),
+    transform var(--dur-micro) var(--ease-fluid);
 }
 
 .library-row:hover {
@@ -200,7 +210,7 @@
 
 .library-row[aria-current="true"] {
   background: var(--bg-elevated);
-  box-shadow: var(--shadow-sm), var(--highlight-top);
+  box-shadow: var(--shadow-xs), var(--highlight-top);
 }
 
 .library-row-name {
@@ -255,10 +265,10 @@
 .library-detail {
   position: sticky;
   top: 0;
-  padding: 16px;
-  border-radius: var(--r-lg);
+  padding: 20px;
+  border-radius: 15px;
   background: var(--bg-elevated);
-  box-shadow: var(--shadow-sm), var(--highlight-top);
+  box-shadow: var(--shadow-xs), var(--highlight-top);
 }
 
 .library-detail-title {
@@ -407,8 +417,8 @@
 .home-continue {
   position: relative;
   min-width: 0;
-  padding: 24px 24px 20px;
-  border-radius: var(--r-lg);
+  padding: 26px 28px 24px;
+  border-radius: 18px;
   background: var(--bg-elevated);
   box-shadow: var(--shadow-sm), var(--highlight-top);
   overflow: hidden;
@@ -418,8 +428,8 @@
 .home-continue::before {
   content: "";
   position: absolute;
-  top: 16px;
-  bottom: 16px;
+  top: 22px;
+  bottom: 22px;
   left: 0;
   width: 3px;
   border-radius: 0 3px 3px 0;
@@ -533,12 +543,13 @@
 }
 
 .home-sentence {
-  margin-bottom: 16px;
-  padding-left: 12px;
-  border-left: 2px solid var(--line-pin);
+  margin: 12px 0 16px;
+  padding: 15px 18px;
+  border-radius: 12px;
+  background: var(--bg-subtle);
   font-family: var(--font-serif);
-  font-size: 16px;
-  line-height: 24px;
+  font-size: 17px;
+  line-height: 1.68;
 }
 
 /* 续读原句里真实收下的表达：沿用已收集的琥珀色与虚线下划线，不做整段底色。 */
@@ -566,11 +577,11 @@
 
 .library-group-toggle {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: 8px;
   width: 100%;
   border: 0;
-  padding: 8px 0;
+  padding: 8px 4px;
   background: transparent;
   color: inherit;
   font: inherit;
@@ -581,11 +592,10 @@
 .library-group-toggle:hover { color: var(--ink); }
 .library-group-toggle:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
 .library-chevron {
-  display: inline-block;
+  display: block;
+  flex: none;
   color: var(--ink-2);
-  font-size: 10px;
-  line-height: 1;
-  transition: transform var(--dur-normal) var(--ease-fluid);
+  transition: transform 220ms var(--ease-fluid);
 }
 .library-group-toggle[aria-expanded="true"] .library-chevron { transform: rotate(90deg); }
 .library-set { margin: 0 0 12px 16px; }

@@ -9,6 +9,7 @@ import {
 import { getChatStore, openGroupThread, openThreadForMain } from '../chat/store'
 import { ErrorBlock } from '../components/error-block'
 import { Icon } from '../components/icons'
+import { useDelayedLoading } from '../components/motion/use-delayed-loading'
 import { showToast } from '../components/toast-store'
 import { isDictionarySettled, useDictionaryLookup } from '../dictionary/lookup'
 import { dictionaryGlanceOf } from '../dictionary/presentation'
@@ -79,7 +80,18 @@ export function EntriesPage({
   const [selectedEntryIds, setSelectedEntryIds] = useState<readonly string[]>([])
   const [selectionHint, setSelectionHint] = useState<string | null>(null)
   const [startingGroup, setStartingGroup] = useState(false)
+  const [entered, setEntered] = useState(false)
+  const [entrySwitchCount, setEntrySwitchCount] = useState(0)
   const later = useLaterMark()
+
+  const initialReady =
+    listError !== null ||
+    (listing !== null && (selectedId === null || page !== null || pageError !== null))
+  useEffect(() => {
+    if (initialReady && !entered) setEntered(true)
+  }, [initialReady, entered])
+  const ready = entered || initialReady
+  const showLoading = useDelayedLoading(!ready)
 
   const listRequest = useRef(0)
   const pageRequest = useRef(0)
@@ -126,7 +138,7 @@ export function EntriesPage({
     })
     observer.observe(node)
     return () => observer.disconnect()
-  }, [])
+  }, [ready])
 
   const toggleRail = useCallback((): void => {
     setRailOpen((open) => !open)
@@ -147,10 +159,10 @@ export function EntriesPage({
       remember()
       node.removeEventListener('scroll', remember)
     }
-  }, [selectedId])
+  }, [selectedId, ready])
 
   useLayoutEffect(() => {
-    if (restoredScroll.current) return
+    if (!ready || restoredScroll.current) return
     if (selectedId !== null && (page?.entry.id !== selectedId || !dictionarySettled)) return
     // 带原句的跳转应定位该句，不能让稍后返回的列表再覆盖这个位置。
     if (selectedId === entryId && entrySentenceId !== null) {
@@ -162,7 +174,7 @@ export function EntriesPage({
     if (!node) return
     node.scrollTop = entryScrollTop(selectedId)
     restoredScroll.current = true
-  }, [dictionarySettled, entryId, entrySentenceId, listing, page, selectedId])
+  }, [dictionarySettled, entryId, entrySentenceId, listing, page, selectedId, ready])
 
   // 从全局搜索点学习内容命中：右栏（窄屏是覆盖抽屉）自动打开并定位到那一条。
   // 同一条结果再点一次也带新的 focusRevision：收起后要重新打开，不能因为 hash 没变就失效。
@@ -244,6 +256,7 @@ export function EntriesPage({
   useEffect(() => {
     if (previousEntryIdRef.current === entryId) return
     previousEntryIdRef.current = entryId
+    setEntrySwitchCount((count) => count + 1)
     if (noteId === null) {
       setRailOpen((open) => nextRailOpenOnEntrySelect(open, layoutRef.current))
     }
@@ -523,6 +536,16 @@ export function EntriesPage({
 
   const overlay = layout === 'drawer' && railOpen && page !== null
 
+  if (!ready) {
+    return showLoading ? (
+      <div className="entries-page">
+        <p className="empty-line" aria-busy="true">
+          正在读取词条…
+        </p>
+      </div>
+    ) : null
+  }
+
   return (
     <div
       ref={rootRef}
@@ -557,13 +580,13 @@ export function EntriesPage({
         onClearSelection={clearSelection}
       />
 
-      <section className="entries-main" aria-label="词条内容">
+      <section className="entries-main stage-enter" aria-label="词条内容">
         {listError === null ? null : (
           <ErrorBlock message={listError} onAction={() => refresh()} />
         )}
 
         {page !== null ? (
-          <>
+          <div key={page.entry.id} className={entrySwitchCount > 0 ? 'stage-enter' : undefined}>
             <header className="entries-main-head">
               <div className="entries-main-title">
                 <p className="eyebrow">词条</p>
@@ -682,7 +705,7 @@ export function EntriesPage({
                 </div>
               </div>
             )}
-          </>
+          </div>
         ) : pageError !== null ? (
           <ErrorBlock message={pageError} onAction={() => refresh()} />
         ) : listing !== null && listing.total === 0 ? (

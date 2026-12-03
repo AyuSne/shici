@@ -177,11 +177,12 @@
   display: grid;
   place-items: center;
   padding: 24px;
-  background: rgba(26, 26, 23, 0.2);
+  background: rgba(18, 16, 12, 0.28);
+  backdrop-filter: blur(6px);
 }
 
 [data-theme="dark"] .pin-dialog-scrim {
-  background: rgba(0, 0, 0, 0.45);
+  background: rgba(0, 0, 0, 0.5);
 }
 
 .pin-dialog {
@@ -189,15 +190,11 @@
   flex-direction: column;
   gap: 12px;
   width: min(420px, 100%);
-  padding: 16px;
-  border: 1px solid var(--rule);
-  border-radius: 14px;
-  background: var(--panel);
-  box-shadow: 0 20px 50px rgba(40, 32, 20, 0.18);
-}
-
-[data-theme="dark"] .pin-dialog {
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+  padding: 18px 20px;
+  border-radius: 18px;
+  background: var(--bg-popover);
+  backdrop-filter: blur(24px);
+  box-shadow: var(--shadow-lg), var(--highlight-top);
 }
 
 .pin-dialog-title {
@@ -307,11 +304,13 @@
 /* ---------- 钉板 ---------- */
 
 /*
- * 钉板是右侧第三条栏：收起时只占 44px 磁吸拉手，点开占 336px 把正文往左推。
- * 抽屉本体是绝对定位的 336px 合成层，宽度与位移一起过渡，滑到一半再点也能打断。
+ * 钉板是右侧 44px 磁吸拉手 + 纯合成层浮空抽屉（对齐最佳融合原型）：
+ * 展开时外层列宽固定 44px 不变，抽屉以纯 transform + opacity 滑出，
+ * 对话消息流零重排、60fps 丝滑且随时可打断。
  */
 .pin-board {
   position: relative;
+  z-index: 35;
   grid-column: 3;
   flex: none;
   width: 44px;
@@ -319,14 +318,6 @@
   min-height: 0;
   border-left: 1px solid var(--hair);
   background: color-mix(in srgb, var(--bg-subtle) 45%, var(--bg-canvas));
-  transition:
-    width var(--dur-smooth) var(--ease-fluid),
-    border-color var(--dur-fast) var(--ease-fluid);
-}
-
-.pin-board[data-open='true'] {
-  width: 336px;
-  border-left-color: transparent;
 }
 
 .pin-board-handle {
@@ -385,14 +376,15 @@
 
 .pin-board-open {
   position: absolute;
-  top: 0;
-  right: 0;
-  bottom: 0;
+  top: 14px;
+  right: 14px;
+  bottom: 14px;
+  z-index: 45;
   display: flex;
   flex-direction: column;
   width: 336px;
-  max-width: 100vw;
-  border-radius: var(--r-lg) 0 0 var(--r-lg);
+  max-width: calc(100vw - 32px);
+  border-radius: 18px;
   background: var(--bg-popover);
   backdrop-filter: blur(22px);
   box-shadow: var(--shadow-lg), var(--highlight-top);
@@ -626,7 +618,7 @@
   /* 窄窗钉板改成覆盖层：不占网格列，正文列宽不变。 */
   .pin-board {
     position: fixed;
-    top: 0;
+    top: 32px;
     right: 0;
     bottom: 0;
     z-index: 45;
@@ -634,12 +626,11 @@
     border-left-color: transparent;
   }
 
-  .pin-board[data-open='true'] {
-    width: 336px;
-  }
-
   .pin-board-open {
-    border-radius: 0;
+    top: 12px;
+    right: 12px;
+    bottom: 12px;
+    border-radius: 18px;
   }
 
   /*

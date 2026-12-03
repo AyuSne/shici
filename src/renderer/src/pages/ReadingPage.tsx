@@ -38,6 +38,8 @@ import { failureText } from '../errors'
 import { showToast, toastStore } from '../components/toast-store'
 import { Icon } from '../components/icons'
 import { SlideDrawer } from '../components/motion/SlideDrawer'
+import { SymmetricOverlay } from '../components/motion/SymmetricOverlay'
+import { useDelayedLoading } from '../components/motion/use-delayed-loading'
 import { escapeLayerFor } from '../shell/focus-mode'
 import { useLaterMark } from '../later/use-later-mark'
 import { readingPointText } from '../library/format'
@@ -444,8 +446,10 @@ export function ReadingPage({
   // 不再把人踢回文章库或首页——离开阅读走左侧全局栏。
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent): void => {
-      if (event.key !== 'Escape' || event.isComposing) return
+      if (event.defaultPrevented || event.key !== 'Escape' || event.isComposing) return
       if (drawerOpening) {
+        event.preventDefault()
+        event.stopImmediatePropagation()
         closeQuestionDrawer()
         return
       }
@@ -455,6 +459,8 @@ export function ReadingPage({
         focusMode
       })
       if (layer === 'overlay') {
+        event.preventDefault()
+        event.stopImmediatePropagation()
         if (excerpt !== null) {
           setExcerpt(null)
           window.getSelection()?.removeAllRanges()
@@ -472,6 +478,7 @@ export function ReadingPage({
       }
       if (layer === 'focus-mode') {
         event.preventDefault()
+        event.stopImmediatePropagation()
         onToggleFocusMode()
       }
       // drawer：让抽屉自己的监听器收；none：停在阅读页。
@@ -1178,6 +1185,9 @@ export function ReadingPage({
       articleId: forArticleId,
       words: true,
       entrySentenceId,
+      searchParagraphId,
+      searchSentenceOrdinal,
+      searchQuery,
       readingFrom,
       wordsFrom: 'reader'
     })
@@ -1370,15 +1380,35 @@ export function ReadingPage({
     .filter(Boolean)
     .join(' ')
 
-  const glanceLookup = glance?.dictionary.lookup ?? null
+  const [renderedPanel, setRenderedPanel] = useState<PanelState | null>(null)
+  const [renderedGlance, setRenderedGlance] = useState<GlanceState | null>(null)
+  const [renderedExcerpt, setRenderedExcerpt] = useState<(ReadingExcerpt & { rect: DOMRect }) | null>(null)
+
+  useEffect(() => {
+    if (panel !== null) setRenderedPanel(panel)
+  }, [panel])
+
+  useEffect(() => {
+    if (glance !== null) setRenderedGlance(glance)
+  }, [glance])
+
+  useEffect(() => {
+    if (excerpt !== null) setRenderedExcerpt(excerpt)
+  }, [excerpt])
+
+  const activePanel = panel ?? renderedPanel
+  const activeGlance = glance ?? renderedGlance
+  const activeExcerpt = excerpt ?? renderedExcerpt
+
+  const glanceLookup = activeGlance?.dictionary.lookup ?? null
   const glancePhonetic =
     glanceLookup?.status === 'found' ? phoneticText(glanceLookup.entry.phonetic) : ''
   const glanceBody =
-    glance === null
+    activeGlance === null
       ? ''
-      : glance.mark.glance.pinnedNote !== null
-        ? glance.mark.glance.pinnedNote.excerpt
-        : glance.dictionary.loading || glanceLookup === null
+      : activeGlance.mark.glance.pinnedNote !== null
+        ? activeGlance.mark.glance.pinnedNote.excerpt
+        : activeGlance.dictionary.loading || glanceLookup === null
           ? '正在查词典…'
           : glanceLookup.status !== 'found'
             ? statusText(glanceLookup)
@@ -1388,8 +1418,22 @@ export function ReadingPage({
                   glanceLookup.entry.senses[0]!.text
                 }`.trim()
 
+  const ready = articleId === null || loadError !== null || view !== null
+  const showLoading = useDelayedLoading(!ready)
+
+  if (!ready) {
+    return showLoading ? (
+      <div className="reading" data-reading-page="true">
+        <div className="reading-empty" aria-busy="true">
+          <p className="reading-empty-line">正在打开文章…</p>
+        </div>
+      </div>
+    ) : null
+  }
+
   return (
     <div
+      key={view?.article.id ?? (articleId === null ? 'empty' : 'error')}
       className="reading"
       data-annotations={settings?.annotationsVisible === false ? 'hidden' : 'visible'}
       data-reading-page="true"
@@ -1414,7 +1458,7 @@ export function ReadingPage({
         />
       </div>
 
-      <header className="reading-bar">
+      <header className="reading-bar stage-enter">
         <div className="reading-bar-text">
           <h1 className="reading-bar-title">{view?.article.title ?? '阅读'}</h1>
           {view === null ? null : (
@@ -1572,7 +1616,7 @@ export function ReadingPage({
       )}
 
       {articleId === null ? (
-        <div className="reading-empty">
+        <div className="reading-empty stage-enter">
           <p className="eyebrow">还没有打开文章</p>
           <h2 className="reading-empty-title">先挑一篇</h2>
           <p className="reading-empty-line">文章按场次收在文章库里，打开就能接着上次读。</p>
@@ -1585,7 +1629,7 @@ export function ReadingPage({
           </button>
         </div>
       ) : loadError !== null ? (
-        <div className="reading-empty" role="alert">
+        <div className="reading-empty stage-enter" role="alert">
           <p className="eyebrow">打不开这篇</p>
           <h2 className="reading-empty-title">{loadError}</h2>
           <button
@@ -1606,7 +1650,7 @@ export function ReadingPage({
           data-drawer={drawerOpen || drawerOpening ? 'true' : 'false'}
         >
           <div className="reading-scroll" ref={scrollRef} onScroll={clearGlance}>
-            <div className="reading-sheet">
+            <div className="reading-sheet stage-enter">
               {writeError === null ? null : (
                 <ErrorBlock
                   className="reading-write-error"
@@ -1680,6 +1724,7 @@ export function ReadingPage({
           {/* 轻问抽屉是纯合成层滑入：只动 transform / opacity，随时可打断。 */}
           <SlideDrawer open={drawerOpen} className="reading-drawer-shell" exitDurationMs={320}>
             <QuestionDrawer
+              allowCloseOnEscape={excerpt === null && !settingsOpen && panel === null}
               onClose={closeQuestionDrawer}
               onExpand={(threadId) => {
                 setDrawerOpen(false)
@@ -1690,77 +1735,110 @@ export function ReadingPage({
         </div>
       )}
 
-      {excerpt !== null && view !== null ? (
-        <div className="reading-excerpt-toolbar" role="toolbar" aria-label="摘录操作" style={{ left: Math.max(110, Math.min(window.innerWidth - 110, excerpt.rect.left + excerpt.rect.width / 2)), top: Math.max(8, excerpt.rect.top - 48) }}>
-          <button type="button" disabled={drawerOpening} onClick={() => {
-            void openQuestionDrawer({
-              main: { kind: 'article', articleId: view.article.id },
-              contextItem: {
-                id: `excerpt:${crypto.randomUUID()}`,
-                kind: 'excerpt',
-                label: '摘录',
-                text: excerpt.text,
-                source: `${view.article.title} · ${excerpt.source}`
+      <SymmetricOverlay
+        open={excerpt !== null && view !== null}
+        className="reading-excerpt-shell"
+        exitDurationMs={200}
+        onExitComplete={() => setRenderedExcerpt(null)}
+        style={
+          activeExcerpt === null
+            ? undefined
+            : {
+                left: Math.max(
+                  110,
+                  Math.min(window.innerWidth - 110, activeExcerpt.rect.left + activeExcerpt.rect.width / 2)
+                ),
+                top: Math.max(8, activeExcerpt.rect.top - 48)
               }
-            })
-          }}>问模型</button>
-          <button type="button" onClick={() => { void navigator.clipboard.writeText(excerpt.text).then(() => { setHint('已复制'); setExcerpt(null); window.getSelection()?.removeAllRanges() }, () => setCollectError('复制失败，请再试一次。')) }}>复制</button>
-        </div>
-      ) : null}
-
-      {glance === null ? null : (
-        <div
-          className="reading-glance"
-          role="tooltip"
-          style={{
-            left: Math.max(
-              12,
-              Math.min(glance.rect.left, Math.max(12, window.innerWidth - 300))
-            ),
-            top: Math.min(glance.rect.bottom + 8, window.innerHeight - 120)
-          }}
-        >
-          <p className="reading-glance-head">
-            <span className="reading-glance-word">{glance.mark.entryMainForm}</span>
-            {glancePhonetic === '' ? null : (
-              <span className="reading-glance-phonetic">{glancePhonetic}</span>
-            )}
-          </p>
-          <p className="reading-glance-body">{glanceBody}</p>
-        </div>
-      )}
-
-      {panel === null ? null : panel.kind === 'collected' ? (
-        <CollectedPanelView
-          panel={panel}
-          panelRef={panelRef}
-          onOpenEntry={() => navigate('entries', { entryId: panel.entryId })}
-          onClose={closePanel}
-        />
-      ) : (
-        <EntryPanelView
-          panel={panel}
-          panelRef={panelRef}
-          onClose={closePanel}
-          onOpenEntry={() => navigate('entries', { entryId: panel.entryId })}
-          onAsk={() => {
-            if (panel.entrySentenceId !== null) {
+        }
+      >
+        {activeExcerpt !== null && view !== null ? (
+          <div className="reading-excerpt-toolbar" role="toolbar" aria-label="摘录操作">
+            <button type="button" disabled={drawerOpening} onClick={() => {
               void openQuestionDrawer({
-                main: { kind: 'sentence', entrySentenceId: panel.entrySentenceId },
-                ensureSentenceContext: true
+                main: { kind: 'article', articleId: view.article.id },
+                contextItem: {
+                  id: `excerpt:${crypto.randomUUID()}`,
+                  kind: 'excerpt',
+                  label: '摘录',
+                  text: activeExcerpt.text,
+                  source: `${view.article.title} · ${activeExcerpt.source}`
+                }
               })
+            }}>问模型</button>
+            <button type="button" onClick={() => { void navigator.clipboard.writeText(activeExcerpt.text).then(() => { setHint('已复制'); setExcerpt(null); window.getSelection()?.removeAllRanges() }, () => setCollectError('复制失败，请再试一次。')) }}>复制</button>
+          </div>
+        ) : null}
+      </SymmetricOverlay>
+
+      <SymmetricOverlay
+        open={glance !== null}
+        className="reading-glance-shell"
+        exitDurationMs={180}
+        onExitComplete={() => setRenderedGlance(null)}
+        style={
+          activeGlance === null
+            ? undefined
+            : {
+                left: Math.max(
+                  12,
+                  Math.min(activeGlance.rect.left, Math.max(12, window.innerWidth - 300))
+                ),
+                top: Math.min(activeGlance.rect.bottom + 8, window.innerHeight - 120)
+              }
+        }
+      >
+        {activeGlance === null ? null : (
+          <div className="reading-glance" role="tooltip">
+            <p className="reading-glance-head">
+              <span className="reading-glance-word">{activeGlance.mark.entryMainForm}</span>
+              {glancePhonetic === '' ? null : (
+                <span className="reading-glance-phonetic">{glancePhonetic}</span>
+              )}
+            </p>
+            <p className="reading-glance-body">{glanceBody}</p>
+          </div>
+        )}
+      </SymmetricOverlay>
+
+      <SymmetricOverlay
+        open={panel !== null}
+        className="reading-panel-shell"
+        exitDurationMs={220}
+        onExitComplete={() => setRenderedPanel(null)}
+      >
+        {activePanel === null ? null : activePanel.kind === 'collected' ? (
+          <CollectedPanelView
+            panel={activePanel}
+            panelRef={panelRef}
+            onOpenEntry={() => navigate('entries', { entryId: activePanel.entryId })}
+            onClose={closePanel}
+          />
+        ) : (
+          <EntryPanelView
+            panel={activePanel}
+            panelRef={panelRef}
+            onClose={closePanel}
+            onOpenEntry={() => navigate('entries', { entryId: activePanel.entryId })}
+            onAsk={() => {
+              if (activePanel.entrySentenceId !== null) {
+                void openQuestionDrawer({
+                  main: { kind: 'sentence', entrySentenceId: activePanel.entrySentenceId },
+                  ensureSentenceContext: true
+                })
+              }
+            }}
+            openingThread={drawerOpening}
+            laterBusy={activePanel.kind === 'entry' && later.busyEntryId === activePanel.entryId}
+            onToggleLater={togglePanelLater}
+            onDelete={requestDeleteSentence}
+            onConfirmDeleteLast={confirmDeleteLast}
+            onCancelConfirm={() =>
+              updateEntryPanel((current) => ({ ...current, confirmingDelete: false }))
             }
-          }}
-          openingThread={drawerOpening}
-          laterBusy={panel.kind === 'entry' && later.busyEntryId === panel.entryId}
-          onToggleLater={togglePanelLater}
-          onDelete={requestDeleteSentence}
-          onConfirmDeleteLast={confirmDeleteLast}
-          onCancelConfirm={() =>
-            updateEntryPanel((current) => ({ ...current, confirmingDelete: false }))
-          }
-        />
-      )}
+          />
+        )}
+      </SymmetricOverlay>
     </div>
   )
 }

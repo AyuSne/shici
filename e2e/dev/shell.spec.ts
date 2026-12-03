@@ -136,13 +136,54 @@ test.describe('A+B 可折叠侧栏', () => {
     await expect(nav(page)).toBeVisible()
     await waitForWidth(page, 222)
 
-    // FLIP 白底胶囊跟随当前激活项；切换页面会移动 translateY。
+    // FLIP 白底胶囊跟随当前激活项；切换页面必须触发真实 transform 弹簧过渡而非 0ms 瞬移。
     const pill = nav(page).locator('.nav-pill-bg')
     await expect(pill).toHaveCSS('opacity', '1')
     const pillY = () => pill.evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).m42)
     const homeY = await pillY()
-    await nav(page).getByRole('button', { name: '文章库', exact: true }).click()
-    await expect.poll(pillY).toBeGreaterThan(homeY + 40)
+    // 挂上帧采样器验证胶囊经过了平滑的中间帧，而不是被 transition:none 瞬间掐死。
+    const slideTracePromise = page.evaluate(
+      (startY) =>
+        new Promise<{ hasTransformTransition: boolean; intermediateCount: number; endY: number }>(
+          (resolve) => {
+            const el = document.querySelector<HTMLElement>('.nav-pill-bg')
+            if (!el) {
+              resolve({ hasTransformTransition: false, intermediateCount: 0, endY: startY })
+              return
+            }
+            const ys: number[] = []
+            let hasTransformTransition = false
+            const t0 = performance.now()
+            const sample = (): void => {
+              const y = new DOMMatrix(getComputedStyle(el).transform).m42
+              ys.push(y)
+              if (
+                el
+                  .getAnimations()
+                  .some((a) => 'transitionProperty' in a && a.transitionProperty === 'transform')
+              ) {
+                hasTransformTransition = true
+              }
+              if (performance.now() - t0 < 360) {
+                requestAnimationFrame(sample)
+              } else {
+                const endY = ys[ys.length - 1] ?? startY
+                const intermediateCount = ys.filter(
+                  (v) => Math.abs(v - startY) > 1 && Math.abs(v - endY) > 1
+                ).length
+                resolve({ hasTransformTransition, intermediateCount, endY })
+              }
+            }
+            requestAnimationFrame(sample)
+          }
+        ),
+      homeY
+    )
+    await nav(page).getByRole('button', { name: '设置', exact: true }).click()
+    const slideTrace = await slideTracePromise
+    expect(slideTrace.endY).toBeGreaterThan(homeY + 100)
+    expect(slideTrace.hasTransformTransition).toBe(true)
+    expect(slideTrace.intermediateCount).toBeGreaterThanOrEqual(2)
     await nav(page).getByRole('button', { name: '首页', exact: true }).click()
     await expect.poll(pillY).toBe(homeY)
 

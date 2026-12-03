@@ -164,7 +164,7 @@ export function PinTargetDialog({
   }
 
   return (
-    <div className="pin-dialog" role="dialog" aria-label={title} onKeyDown={onKeyDown}>
+    <div className="pin-dialog motion-scrim-box" role="dialog" aria-label={title} onKeyDown={onKeyDown}>
       <h4 className="pin-dialog-title">{title}</h4>
       <div className="pin-targets" role="group" aria-label="落点">
         <button

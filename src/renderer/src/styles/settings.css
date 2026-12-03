@@ -1028,23 +1028,32 @@
 
 .settings-field input {
   width: 100%;
-  padding: 8px 12px;
-  border: 1px solid var(--rule);
-  border-radius: 8px;
-  background: var(--panel);
+  height: 40px;
+  padding: 0 13px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--bg-subtle);
+  box-shadow: inset 0 0 0 1px var(--hair);
   color: var(--ink);
   font: inherit;
-  font-size: 13px;
+  font-size: 13.5px;
   line-height: 18px;
+  transition:
+    background var(--dur-fast) var(--ease-fluid),
+    box-shadow var(--dur-fast) var(--ease-fluid);
 }
 
 .settings-field input:hover {
-  border-color: var(--rule-hover);
+  background: color-mix(in srgb, var(--bg-subtle) 84%, var(--bg-elevated));
 }
 
+.settings-field input:focus,
 .settings-field input:focus-visible {
-  outline: 2px solid var(--amber);
-  outline-offset: 2px;
+  background: var(--bg-elevated);
+  box-shadow:
+    inset 0 0 0 1.5px var(--accent),
+    0 0 0 3px var(--accent-soft);
+  outline: none;
 }
 
 /* 表单里的自绘下拉撑满一列，和输入框同高。 */

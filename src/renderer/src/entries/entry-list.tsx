@@ -77,7 +77,7 @@ export function EntryList({
   }, [])
 
   return (
-    <aside className="entries-list" aria-label="词条列表">
+    <aside className="entries-list stage-enter" aria-label="词条列表">
       <header className="entries-list-head">
         <h1 className="page-title">词条</h1>
         <span className="entries-total">{listing === null ? '…' : listing.total}</span>
