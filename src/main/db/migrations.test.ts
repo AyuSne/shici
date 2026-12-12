@@ -145,7 +145,7 @@ describe('migrate', () => {
     expect(outcome.from).toBe(8)
     // 后缀按实际排在 position→ordinal 之后的迁移逐条写出来，不靠「迁到最新」一句带过：
     // 10 是稍后看表，11 是完成时间列，12 是学习指令表，13 是生成文章来源，14 是模型提供商。
-    expect(outcome.applied).toEqual([9, 10, 11, 12, 13, 14])
+    expect(outcome.applied).toEqual([9, 10, 11, 12, 13, 14, 15])
     const columns = (database.pragma('table_info(article)') as { name: string }[]).map(
       (column) => column.name
     )
@@ -197,7 +197,7 @@ describe('migrate', () => {
 
     expect(outcome.from).toBe(9)
     // 10 先建稍后看表，11 再给文章补完成时间，12 最后建学习指令表；三笔都只增不改。
-    expect(outcome.applied).toEqual([10, 11, 12, 13, 14])
+    expect(outcome.applied).toEqual([10, 11, 12, 13, 14, 15])
     // 稍后看表跟着建起来，已有的词条数据不受影响。
     expect(
       database
@@ -248,7 +248,7 @@ describe('migrate', () => {
 
     const outcome = migrate(database)
 
-    expect(outcome.applied).toEqual([10, 11, 12, 13, 14])
+    expect(outcome.applied).toEqual([10, 11, 12, 13, 14, 15])
     expect(readSchemaVersion(database)).toBe(LATEST_SCHEMA_VERSION)
     expect(
       (database.pragma('table_info(article)') as { name: string }[]).map((column) => column.name)
@@ -301,7 +301,7 @@ describe('migrate', () => {
     const outcome = migrate(database)
 
     expect(outcome.from).toBe(11)
-    expect(outcome.applied).toEqual([12, 13, 14])
+    expect(outcome.applied).toEqual([12, 13, 14, 15])
     expect(readSchemaVersion(database)).toBe(LATEST_SCHEMA_VERSION)
     expect(
       database
@@ -377,7 +377,7 @@ describe('migrate', () => {
     const outcome = migrate(database)
 
     expect(outcome.from).toBe(12)
-    expect(outcome.applied).toEqual([13, 14])
+    expect(outcome.applied).toEqual([13, 14, 15])
     expect(readSchemaVersion(database)).toBe(LATEST_SCHEMA_VERSION)
     const columns = (database.pragma('table_info(article)') as { name: string }[]).map(
       (column) => column.name
@@ -497,7 +497,7 @@ describe('migrate', () => {
     const outcome = migrate(database)
 
     expect(outcome.from).toBe(13)
-    expect(outcome.applied).toEqual([14])
+    expect(outcome.applied).toEqual([14, 15])
     expect(readSchemaVersion(database)).toBe(LATEST_SCHEMA_VERSION)
 
     const providers = database
@@ -723,7 +723,7 @@ describe('migrate', () => {
     const outcome = migrate(database)
 
     expect(outcome.from).toBe(11)
-    expect(outcome.applied).toEqual([12, 13, 14])
+    expect(outcome.applied).toEqual([12, 13, 14, 15])
     expect(readSchemaVersion(database)).toBe(LATEST_SCHEMA_VERSION)
     expect(
       (database.pragma('table_info(article)') as { name: string }[]).map((column) => column.name)
@@ -741,5 +741,150 @@ describe('migrate', () => {
       entry_id: 'entry-11'
     })
     expect(migrate(database).applied).toEqual([])
+  })
+
+  it('从 v0.4.0（schema 14）升级到 15：回填整卷与单元，保留全部用户资料且可幂等重跑', () => {
+    migrate(database, {
+      migrations: migrations.filter((migration) => migration.version <= 14)
+    })
+    // 模拟 v0.4.0 中的真题篇目（含改名、进度、完成状态）、AI 生成文章与全部学习记录
+    database
+      .prepare(
+        `INSERT INTO article (
+           id, title, kind, kind_label, session_key, session_label, set_label,
+           exam_year, exam_month, exam_set, word_count, body_text, source_pdf,
+           source_sha256, page_start, page_end, ordinal, last_opened_at,
+           last_paragraph_id, last_sentence_index, completed_at
+         ) VALUES
+           ('cet6-2026-06-s1-b', '我的自定义篇名', 'long_match', '长篇匹配',
+            '2026-06', '2026年6月', '第1套', 2026, 6, 1, 10, 'Alpha sentence.', 'p.pdf',
+            'a1', 5, 7, 0, '2026-12-01T10:00:00.000Z', 'A', 0, NULL),
+           ('cet6-2026-06-s1-c1', '2026年6月 · 第1套 · 仔细阅读 Passage One', 'careful_reading',
+            '仔细阅读 Passage One', '2026-06', '2026年6月', '第1套', 2026, 6, 1, 8,
+            'Beta sentence.', 'p.pdf', 'a1', 7, 8, 1, '2026-12-01T11:00:00.000Z', '1', 0,
+            '2026-12-01T11:30:00.000Z')`
+      )
+      .run()
+    database
+      .prepare(
+        `INSERT INTO article (
+           id, title, kind, kind_label, session_key, session_label, set_label,
+           exam_year, exam_month, exam_set, word_count, body_text, source_pdf,
+           source_sha256, ordinal, source_type
+         ) VALUES (
+           'gen-1', 'AI 生成篇', 'careful_reading', 'AI 生成', '', '', '',
+           0, 0, 0, 6, 'Generated body.', '', '', 99, 'ai'
+         )`
+      )
+      .run()
+    database
+      .prepare(
+        `INSERT INTO paragraph (article_id, id, ordinal, text) VALUES
+           ('cet6-2026-06-s1-b', 'A', 0, 'Alpha sentence.'),
+           ('cet6-2026-06-s1-c1', '1', 0, 'Beta sentence.')`
+      )
+      .run()
+    database
+      .prepare(
+        `INSERT INTO sentence (article_id, paragraph_id, ordinal, text, char_start, char_end) VALUES
+           ('cet6-2026-06-s1-b', 'A', 0, 'Alpha sentence.', 0, 15),
+           ('cet6-2026-06-s1-c1', '1', 0, 'Beta sentence.', 0, 14)`
+      )
+      .run()
+    database
+      .prepare(
+        `INSERT INTO article_reading_setting (article_id, font_size, line_height_tenths, annotations_visible, weak_highlight)
+         VALUES ('cet6-2026-06-s1-b', 22, 20, 0, 1)`
+      )
+      .run()
+    database
+      .prepare(
+        `INSERT INTO word_entry (id, main_form, normalized_key, created_at, last_collected_at)
+         VALUES ('we-1', 'alpha', 'alpha', '2026-12-01T10:00:00.000Z', '2026-12-01T10:00:00.000Z')`
+      )
+      .run()
+    database
+      .prepare(
+        `INSERT INTO entry_sentence (id, entry_id, article_id, paragraph_id, sentence_ordinal, surface, char_start, char_end, collected_at)
+         VALUES ('es-1', 'we-1', 'cet6-2026-06-s1-b', 'A', 0, 'Alpha', 0, 5, '2026-12-01T10:00:00.000Z')`
+      )
+      .run()
+    database
+      .prepare(`INSERT INTO entry_later (entry_id, marked_at) VALUES ('we-1', '2026-12-01T10:05:00.000Z')`)
+      .run()
+    database
+      .prepare(
+        `INSERT INTO learning_note (id, entry_id, body, pinned, created_at, updated_at)
+         VALUES ('ln-1', 'we-1', '学习内容正文', 1, '2026-12-01T10:06:00.000Z', '2026-12-01T10:06:00.000Z')`
+      )
+      .run()
+    database
+      .prepare(
+        `INSERT INTO thread (id, title, main_kind, main_id, created_at, updated_at)
+         VALUES ('th-1', '关于 Alpha', 'entry', 'we-1', '2026-12-01T10:07:00.000Z', '2026-12-01T10:07:00.000Z')`
+      )
+      .run()
+    database
+      .prepare(
+        `INSERT INTO pin (id, thread_id, thread_title, answer_id, turn_index, model, captured_text, char_start, char_end, target_kind, target_id, created_at)
+         VALUES ('pin-1', 'th-1', '关于 Alpha', 'ans-1', 1, 'm', '摘录', 0, 2, 'article', 'cet6-2026-06-s1-b', '2026-12-01T10:08:00.000Z')`
+      )
+      .run()
+
+    const outcome = migrate(database)
+    expect(outcome).toEqual({ from: 14, to: 15, applied: [15] })
+
+    // 整卷与单元按考试/场次/套次归位，AI 文章不进 exam_paper / paper_unit
+    const papers = database.prepare('SELECT id, exam_type, exam_label, title FROM exam_paper').all()
+    expect(papers).toEqual([
+      {
+        id: 'cet6-2026-06-s1',
+        exam_type: 'cet6',
+        exam_label: '六级',
+        title: '六级 · 2026年6月 · 第1套'
+      }
+    ])
+    const units = database
+      .prepare('SELECT id, paper_id, unit_kind, ordinal, article_id FROM paper_unit ORDER BY ordinal')
+      .all()
+    expect(units).toEqual([
+      {
+        id: 'cet6-2026-06-s1-b',
+        paper_id: 'cet6-2026-06-s1',
+        unit_kind: 'long_match',
+        ordinal: 0,
+        article_id: 'cet6-2026-06-s1-b'
+      },
+      {
+        id: 'cet6-2026-06-s1-c1',
+        paper_id: 'cet6-2026-06-s1',
+        unit_kind: 'careful_reading',
+        ordinal: 1,
+        article_id: 'cet6-2026-06-s1-c1'
+      }
+    ])
+
+    // 所有原有学习资料保留无损
+    expect(
+      database
+        .prepare('SELECT title, last_paragraph_id, completed_at FROM article WHERE id = ?')
+        .get('cet6-2026-06-s1-b')
+    ).toEqual({ title: '我的自定义篇名', last_paragraph_id: 'A', completed_at: null })
+    expect(
+      database.prepare('SELECT completed_at FROM article WHERE id = ?').get('cet6-2026-06-s1-c1')
+    ).toEqual({ completed_at: '2026-12-01T11:30:00.000Z' })
+    expect(database.prepare('SELECT COUNT(*) AS n FROM entry_sentence').get()).toEqual({ n: 1 })
+    expect(database.prepare('SELECT COUNT(*) AS n FROM entry_later').get()).toEqual({ n: 1 })
+    expect(database.prepare('SELECT COUNT(*) AS n FROM learning_note').get()).toEqual({ n: 1 })
+    expect(database.prepare('SELECT COUNT(*) AS n FROM thread').get()).toEqual({ n: 1 })
+    expect(database.prepare('SELECT COUNT(*) AS n FROM pin').get()).toEqual({ n: 1 })
+    expect(database.prepare('SELECT font_size FROM article_reading_setting WHERE article_id = ?').get('cet6-2026-06-s1-b')).toEqual({ font_size: 22 })
+
+    // 显式重跑迁移 15 幂等无错
+    const migration15 = migrations.find((m) => m.version === 15)
+    expect(migration15).toBeDefined()
+    expect(() => migration15!.up(database)).not.toThrow()
+    expect(database.prepare('SELECT COUNT(*) AS n FROM exam_paper').get()).toEqual({ n: 1 })
+    expect(database.prepare('SELECT COUNT(*) AS n FROM paper_unit').get()).toEqual({ n: 2 })
   })
 })

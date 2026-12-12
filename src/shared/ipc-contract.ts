@@ -47,6 +47,7 @@ import type {
   LibrarySearchResults,
   MarkArticleCompletedResult,
   MarkArticleUncompletedResult,
+  PaperDetail,
   RenameArticleRequest,
   RenameArticleResult,
   SaveGeneratedArticleRequest,
@@ -101,6 +102,8 @@ import type {
   FetchProviderModelsResult
 } from './model-discovery'
 import type {
+  PaperReadingProgressRequest,
+  PaperReadingView,
   ReadingGlobalPreferences,
   ReadingGlobalPreferencesResult,
   ReadingPreferences,
@@ -183,6 +186,7 @@ export interface IpcContract {
   'library:list': { payload: undefined; result: LibraryListing }
   'library:reimport': { payload: undefined; result: ImportReport }
   'library:detail': { payload: { articleId: string }; result: ArticleDetail | null }
+  'library:paper-detail': { payload: { paperId: string }; result: PaperDetail | null }
   'library:search': { payload: { query: string }; result: LibrarySearchResults }
   /** 全局搜索（#55）：一次查询同时给出词条与文章两组命中。 */
   'search:global': { payload: { query: string }; result: GlobalSearchResults }
@@ -199,6 +203,11 @@ export interface IpcContract {
     result: SaveGeneratedArticleResult
   }
   'reading:open': { payload: { articleId: string }; result: ReadingView | null }
+  'reading:paper-open': { payload: { paperId: string }; result: PaperReadingView | null }
+  'reading:paper-progress': {
+    payload: PaperReadingProgressRequest
+    result: ReadingProgressResult
+  }
   'reading:words': { payload: { articleId: string }; result: ArticleWordsView | null }
   'reading:complete': {
     payload: { articleId: string }
@@ -412,6 +421,7 @@ const CHANNEL_TABLE: Record<IpcChannel, true> = {
   'library:list': true,
   'library:reimport': true,
   'library:detail': true,
+  'library:paper-detail': true,
   'library:search': true,
   'search:global': true,
   'search:shortcuts': true,
@@ -420,6 +430,8 @@ const CHANNEL_TABLE: Record<IpcChannel, true> = {
   'library:delete': true,
   'library:save-generated': true,
   'reading:open': true,
+  'reading:paper-open': true,
+  'reading:paper-progress': true,
   'reading:words': true,
   'reading:complete': true,
   'reading:uncomplete': true,

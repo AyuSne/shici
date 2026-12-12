@@ -1,4 +1,7 @@
 import type {
+  PaperReadingProgressRequest,
+  PaperReadingUnit,
+  PaperReadingView,
   ReadingAnnotation,
   ReadingParagraph,
   ReadingPreferences,
@@ -22,7 +25,7 @@ import type { AppDatabase } from '../db/database'
 import { readSetting, writeSetting } from '../db/settings'
 import { paragraphLetter } from '../corpus/letter'
 import { readArticleCollections } from '../entries/queries'
-import { openArticle, readArticleDetail, readReadingPoint } from '../library/queries'
+import { openArticle, readArticleDetail, readPaperDetail, readReadingPoint } from '../library/queries'
 import { readReadingGlobalPreferences } from './global-preferences'
 import { readArticlePreviouslyCollectedCount } from './known-words'
 
@@ -382,6 +385,159 @@ export function saveReadingPoint(
        WHERE id = ?`
     )
     .run(request.paragraphId, request.sentenceOrdinal, now, request.articleId)
+
+  return { saved: updated.changes > 0 }
+}
+
+/**
+ * 整卷连读只读视图：按卷内单元顺序拼装既有文章的段落、句子、原文注释与已收记录。
+ * 不复制正文，不修改单篇的阅读位置、最近打开或完成状态。
+ */
+export function readPaperReadingView(
+  database: AppDatabase,
+  paperId: string
+): PaperReadingView | null {
+  const paper = readPaperDetail(database, paperId)
+  if (!paper) {
+    return null
+  }
+
+  const unitRows = database
+    .prepare(
+      `SELECT id, ordinal, unit_kind, label, article_id, page_start, page_end
+         FROM paper_unit
+        WHERE paper_id = ? AND article_id IS NOT NULL
+        ORDER BY ordinal ASC, id ASC`
+    )
+    .all(paperId) as {
+    id: string
+    ordinal: number
+    unit_kind: string
+    label: string
+    article_id: string
+    page_start: number | null
+    page_end: number | null
+  }[]
+
+  const units: PaperReadingUnit[] = []
+  for (const row of unitRows) {
+    const view = readReadingView(database, row.article_id)
+    if (!view) continue
+    units.push({
+      unitId: row.id,
+      ordinal: row.ordinal,
+      unitKind: row.unit_kind,
+      label: row.label,
+      pageStart: row.page_start,
+      pageEnd: row.page_end,
+      article: view.article,
+      paragraphs: view.paragraphs,
+      knownWordCount: view.knownWordCount,
+      collected: view.collected
+    })
+  }
+
+  if (units.length === 0) {
+    return null
+  }
+
+  return {
+    paper,
+    units,
+    settings: readReadingPreferences(database),
+    globalPreferences: readReadingGlobalPreferences(database)
+  }
+}
+
+/**
+ * 打开整卷连读：只更新 exam_paper 自己的最近打开与首次位置，绝不改单篇 article 的位置或完成状态。
+ */
+export function openPaperReadingView(
+  database: AppDatabase,
+  paperId: string,
+  options: { now?: string } = {}
+): PaperReadingView | null {
+  const row = database
+    .prepare('SELECT id, last_unit_id FROM exam_paper WHERE id = ?')
+    .get(paperId) as { id: string; last_unit_id: string | null } | undefined
+  if (!row) {
+    return null
+  }
+
+  const firstUnit = database
+    .prepare(
+      `SELECT id, article_id FROM paper_unit
+        WHERE paper_id = ? AND article_id IS NOT NULL
+        ORDER BY ordinal ASC, id ASC
+        LIMIT 1`
+    )
+    .get(paperId) as { id: string; article_id: string } | undefined
+  if (!firstUnit) {
+    return null
+  }
+
+  const now = options.now ?? new Date().toISOString()
+  if (row.last_unit_id !== null) {
+    database.prepare('UPDATE exam_paper SET last_opened_at = ? WHERE id = ?').run(now, paperId)
+  } else {
+    const firstParagraph = database
+      .prepare('SELECT id FROM paragraph WHERE article_id = ? ORDER BY ordinal LIMIT 1')
+      .get(firstUnit.article_id) as { id: string } | undefined
+    if (firstParagraph) {
+      database
+        .prepare(
+          `UPDATE exam_paper
+              SET last_opened_at = ?, last_unit_id = ?, last_paragraph_id = ?, last_sentence_index = 0
+            WHERE id = ?`
+        )
+        .run(now, firstUnit.id, firstParagraph.id, paperId)
+    } else {
+      database.prepare('UPDATE exam_paper SET last_opened_at = ? WHERE id = ?').run(now, paperId)
+    }
+  }
+
+  return readPaperReadingView(database, paperId)
+}
+
+/**
+ * 记下整卷连读的位置：只写 exam_paper，不碰单篇 article 的阅读位置或完成状态。
+ */
+export function savePaperReadingPoint(
+  database: AppDatabase,
+  request: PaperReadingProgressRequest,
+  options: { now?: string } = {}
+): ReadingProgressResult {
+  if (!Number.isInteger(request.sentenceOrdinal) || request.sentenceOrdinal < 0) {
+    return { saved: false }
+  }
+
+  const unit = database
+    .prepare(
+      `SELECT article_id FROM paper_unit
+        WHERE paper_id = ? AND id = ? AND article_id IS NOT NULL`
+    )
+    .get(request.paperId, request.unitId) as { article_id: string } | undefined
+  if (!unit) {
+    return { saved: false }
+  }
+
+  const sentence = database
+    .prepare(
+      'SELECT 1 FROM sentence WHERE article_id = ? AND paragraph_id = ? AND ordinal = ?'
+    )
+    .get(unit.article_id, request.paragraphId, request.sentenceOrdinal)
+  if (sentence === undefined) {
+    return { saved: false }
+  }
+
+  const now = options.now ?? new Date().toISOString()
+  const updated = database
+    .prepare(
+      `UPDATE exam_paper
+          SET last_unit_id = ?, last_paragraph_id = ?, last_sentence_index = ?, last_opened_at = ?
+        WHERE id = ?`
+    )
+    .run(request.unitId, request.paragraphId, request.sentenceOrdinal, now, request.paperId)
 
   return { saved: updated.changes > 0 }
 }

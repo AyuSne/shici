@@ -12,6 +12,7 @@ import { ChatPage } from './pages/ChatPage'
 import { EntriesPage } from './pages/EntriesPage'
 import { HomePage } from './pages/HomePage'
 import { LibraryPage } from './pages/LibraryPage'
+import { PaperReadingPage } from './pages/PaperReadingPage'
 import { ReadingPage } from './pages/ReadingPage'
 import { ArticleWordsPage } from './reading/article-words-page'
 import { GlobalSearch } from './search/global-search'
@@ -262,11 +263,22 @@ export function App() {
             {view.route === 'home' ? (
               <HomePage />
             ) : reading ? (
-              view.readingWords ? (
+              view.paperId !== null ? (
+                <PaperReadingPage
+                  paperId={view.paperId}
+                  paperUnitId={view.paperUnitId}
+                  readingFrom={view.readingFrom}
+                  focusRevision={focusRevision}
+                  focusMode={shell.focusMode}
+                  onToggleFocusMode={toggleFocusMode}
+                  onOpenSearch={openSearch}
+                />
+              ) : view.readingWords ? (
                 <ArticleWordsPage
                   articleId={view.articleId}
                   entrySentenceId={view.entrySentenceId}
                   readingFrom={view.readingFrom}
+                  fromPaperId={view.fromPaperId}
                   searchParagraphId={view.searchParagraphId}
                   searchSentenceOrdinal={view.searchSentenceOrdinal}
                   searchQuery={view.searchQuery}
@@ -277,6 +289,7 @@ export function App() {
                   entrySentenceId={view.entrySentenceId}
                   reselect={view.reselect}
                   readingFrom={view.readingFrom}
+                  fromPaperId={view.fromPaperId}
                   searchParagraphId={view.searchParagraphId}
                   searchSentenceOrdinal={view.searchSentenceOrdinal}
                   searchQuery={view.searchQuery}
@@ -303,6 +316,7 @@ export function App() {
             ) : view.route === 'library' ? (
               <LibraryPage
                 articleId={view.articleId}
+                paperId={view.paperId}
                 corpusImport={corpusImport ?? bootstrap.corpusImport}
                 onReimport={setCorpusImport}
               />

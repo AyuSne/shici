@@ -74,6 +74,8 @@ type ReadingPageProps = {
   /** 定位的同时就把这条原句的范围换掉。 */
   reselect: boolean
   readingFrom: ReadingSource | null
+  /** 从整卷进入单篇时携带的来源试卷 id，用于返回整卷。 */
+  fromPaperId?: string | null
   /** 全局搜索命中的普通句：段落 id + 段内句序（0 起）；它与原句 id 是两回事。 */
   searchParagraphId: string | null
   searchSentenceOrdinal: number | null
@@ -133,6 +135,7 @@ export function ReadingPage({
   entrySentenceId,
   reselect,
   readingFrom,
+  fromPaperId = null,
   searchParagraphId,
   searchSentenceOrdinal,
   searchQuery,
@@ -1595,6 +1598,19 @@ export function ReadingPage({
               }
             >
               回词条
+            </button>
+          </div>
+        </div>
+      ) : readingFrom === 'paper' && fromPaperId !== null ? (
+        <div className="reading-context" role="status">
+          <p className="reading-context-text">来自整卷连读</p>
+          <div className="reading-context-actions">
+            <button
+              type="button"
+              className="reading-tool"
+              onClick={() => navigate('reading', { paperId: fromPaperId })}
+            >
+              返回整卷
             </button>
           </div>
         </div>

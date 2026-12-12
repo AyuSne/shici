@@ -10,10 +10,13 @@ import type {
   LibrarySession,
   MarkArticleCompletedResult,
   MarkArticleUncompletedResult,
+  PaperDetail,
+  PaperReadingPoint,
   ReadingPoint,
   ReadingProgress
 } from '../../shared/library'
 import type { AppDatabase } from '../db/database'
+import { derivePaperIdentity } from '../corpus/paper-identity'
 import { readArticleEntryChips, readRecentEntryChips } from '../entries/page'
 import { readLaterEntries } from '../entries/later'
 
@@ -38,12 +41,25 @@ type ArticleRow = {
   last_paragraph_id: string | null
   last_sentence_index: number | null
   completed_at: string | null
+  paper_id: string | null
+  unit_id: string | null
+  unit_ordinal: number | null
+  exam_type: string | null
+  exam_label: string | null
+  paper_title: string | null
+  paper_last_opened_at: string | null
 }
 
-const ARTICLE_COLUMNS = `rowid AS row_id, id, title, kind, source_type, source_entry_ids,
-  kind_label, session_key, session_label, set_label, exam_set,
-  word_count, body_text, page_start, page_end, ordinal,
-  last_opened_at, last_paragraph_id, last_sentence_index, completed_at`
+const ARTICLE_SELECT = `SELECT a.rowid AS row_id, a.id, a.title, a.kind, a.source_type, a.source_entry_ids,
+  a.kind_label, a.session_key, a.session_label, a.set_label, a.exam_set,
+  a.word_count, a.body_text, a.page_start, a.page_end, a.ordinal,
+  a.last_opened_at, a.last_paragraph_id, a.last_sentence_index, a.completed_at,
+  ep.id AS paper_id, pu.id AS unit_id, pu.ordinal AS unit_ordinal,
+  ep.exam_type AS exam_type, ep.exam_label AS exam_label,
+  ep.title AS paper_title, ep.last_opened_at AS paper_last_opened_at
+  FROM article a
+  LEFT JOIN paper_unit pu ON pu.article_id = a.id
+  LEFT JOIN exam_paper ep ON ep.id = pu.paper_id`
 
 /** 生成文章在库里记 `source_type = 'ai'`；旧文章与随包语料这一列是 NULL，按真题读。 */
 function sourceTypeOf(row: ArticleRow): LibraryArticle['sourceType'] {
@@ -98,11 +114,26 @@ function readingProgress(database: AppDatabase, row: ArticleRow): ReadingProgres
 }
 
 function toArticle(database: AppDatabase, row: ArticleRow): LibraryArticle {
+  const sourceType = sourceTypeOf(row)
+  const fallbackPaper =
+    sourceType === 'exam' && row.paper_id === null
+      ? derivePaperIdentity({
+          articleId: row.id,
+          sessionKey: row.session_key,
+          sessionLabel: row.session_label,
+          examSet: row.exam_set,
+          setLabel: row.set_label
+        })
+      : null
   return {
     id: row.id,
     title: row.title,
     kind: row.kind,
-    sourceType: sourceTypeOf(row),
+    sourceType,
+    examType: sourceType === 'ai' ? null : (row.exam_type ?? fallbackPaper?.examType ?? null),
+    examLabel: sourceType === 'ai' ? '' : (row.exam_label ?? fallbackPaper?.examLabel ?? ''),
+    paperId: sourceType === 'ai' ? null : (row.paper_id ?? fallbackPaper?.paperId ?? null),
+    unitId: sourceType === 'ai' ? null : (row.unit_id ?? row.id),
     kindLabel: row.kind_label,
     sessionLabel: row.session_label,
     setLabel: row.set_label,
@@ -114,7 +145,7 @@ function toArticle(database: AppDatabase, row: ArticleRow): LibraryArticle {
 
 function readArticleRow(database: AppDatabase, articleId: string): ArticleRow | undefined {
   return database
-    .prepare(`SELECT ${ARTICLE_COLUMNS} FROM article WHERE id = ?`)
+    .prepare(`${ARTICLE_SELECT} WHERE a.id = ?`)
     .get(articleId) as ArticleRow | undefined
 }
 
@@ -137,28 +168,60 @@ export function readLibraryArticle(
 export function readLibrary(database: AppDatabase): LibraryListing {
   const rows = database
     .prepare(
-      `SELECT ${ARTICLE_COLUMNS} FROM article
-       ORDER BY session_key DESC,
-         exam_set ASC,
-         CASE kind WHEN 'long_match' THEN 0 ELSE 1 END,
-         ordinal ASC`
+      `${ARTICLE_SELECT}
+       ORDER BY a.session_key DESC,
+         COALESCE(ep.exam_type, 'cet6') ASC,
+         a.exam_set ASC,
+         CASE WHEN pu.ordinal IS NOT NULL THEN pu.ordinal
+              WHEN a.kind = 'long_match' THEN 0 ELSE 1 END ASC,
+         a.ordinal ASC`
     )
     .all() as ArticleRow[]
 
   const sessions: LibrarySession[] = []
   let current: LibrarySession | null = null
+  let paperCount = 0
+  let unitCount = 0
   for (const row of rows) {
     if (sourceTypeOf(row) === 'ai') continue
+    const article = toArticle(database, row)
+    const fallbackPaper = derivePaperIdentity({
+      articleId: row.id,
+      sessionKey: row.session_key,
+      sessionLabel: row.session_label,
+      examSet: row.exam_set,
+      setLabel: row.set_label
+    })
+    const paperId = row.paper_id ?? fallbackPaper.paperId
+    const examType = row.exam_type ?? fallbackPaper.examType
+    const examLabel = row.exam_label ?? fallbackPaper.examLabel
+    const paperTitle = row.paper_title ?? fallbackPaper.title
+
     if (current === null || current.id !== row.session_key) {
       current = { id: row.session_key, label: row.session_label, sets: [] }
       sessions.push(current)
     }
-    let set = current.sets.at(-1)
-    if (!set || set.id !== row.exam_set) {
-      set = { id: row.exam_set, label: row.set_label, articles: [] }
+    let set = current.sets.find((candidate) => candidate.paperId === paperId)
+    if (!set) {
+      set = {
+        paperId,
+        examType,
+        examLabel,
+        title: paperTitle,
+        id: row.exam_set,
+        label: row.set_label,
+        unitCount: 0,
+        wordCount: 0,
+        lastOpenedAt: row.paper_last_opened_at,
+        articles: []
+      }
       current.sets.push(set)
+      paperCount += 1
     }
-    set.articles.push(toArticle(database, row))
+    set.articles.push(article)
+    set.unitCount += 1
+    set.wordCount += article.wordCount
+    unitCount += 1
   }
 
   const aiArticles = rows
@@ -169,8 +232,131 @@ export function readLibrary(database: AppDatabase): LibraryListing {
   return {
     articleCount: rows.length,
     sessionCount: sessions.length,
+    paperCount,
+    unitCount,
     sessions,
     aiArticles
+  }
+}
+
+/** 读取整卷上次停下的位置：校验单元与句子都仍然存在，不存在则返回 null。 */
+export function readPaperReadingPoint(
+  database: AppDatabase,
+  paperId: string
+): PaperReadingPoint | null {
+  const row = database
+    .prepare(
+      `SELECT last_unit_id, last_paragraph_id, last_sentence_index
+         FROM exam_paper
+        WHERE id = ?`
+    )
+    .get(paperId) as
+    | {
+        last_unit_id: string | null
+        last_paragraph_id: string | null
+        last_sentence_index: number | null
+      }
+    | undefined
+
+  if (
+    !row ||
+    row.last_unit_id === null ||
+    row.last_paragraph_id === null ||
+    row.last_sentence_index === null
+  ) {
+    return null
+  }
+
+  const found = database
+    .prepare(
+      `SELECT pu.id AS unit_id, pu.article_id, pu.label AS unit_label,
+              p.ordinal AS paragraph_ordinal, s.text AS sentence_text
+         FROM paper_unit pu
+         JOIN paragraph p
+           ON p.article_id = pu.article_id AND p.id = ?
+         JOIN sentence s
+           ON s.article_id = p.article_id AND s.paragraph_id = p.id AND s.ordinal = ?
+        WHERE pu.paper_id = ? AND pu.id = ? AND pu.article_id IS NOT NULL`
+    )
+    .get(row.last_paragraph_id, row.last_sentence_index, paperId, row.last_unit_id) as
+    | {
+        unit_id: string
+        article_id: string
+        unit_label: string
+        paragraph_ordinal: number
+        sentence_text: string
+      }
+    | undefined
+
+  if (!found) {
+    return null
+  }
+
+  return {
+    unitId: found.unit_id,
+    articleId: found.article_id,
+    unitLabel: found.unit_label,
+    paragraphId: row.last_paragraph_id,
+    paragraphOrdinal: found.paragraph_ordinal + 1,
+    sentenceOrdinal: row.last_sentence_index + 1,
+    sentenceText: found.sentence_text
+  }
+}
+
+/** 读取整卷详情；试卷不存在或卷内已无任何正文单元时返回 null。 */
+export function readPaperDetail(database: AppDatabase, paperId: string): PaperDetail | null {
+  const paper = database
+    .prepare(
+      `SELECT id, exam_type, exam_label, session_key, session_label,
+              exam_set, set_label, title, last_opened_at
+         FROM exam_paper
+        WHERE id = ?`
+    )
+    .get(paperId) as
+    | {
+        id: string
+        exam_type: string
+        exam_label: string
+        session_key: string
+        session_label: string
+        exam_set: number
+        set_label: string
+        title: string
+        last_opened_at: string | null
+      }
+    | undefined
+  if (!paper) {
+    return null
+  }
+
+  const rows = database
+    .prepare(
+      `${ARTICLE_SELECT}
+       WHERE pu.paper_id = ?
+       ORDER BY pu.ordinal ASC, pu.id ASC`
+    )
+    .all(paperId) as ArticleRow[]
+
+  if (rows.length === 0) {
+    return null
+  }
+
+  const articles = rows.map((row) => toArticle(database, row))
+  return {
+    id: paper.id,
+    examType: paper.exam_type,
+    examLabel: paper.exam_label,
+    sessionKey: paper.session_key,
+    sessionLabel: paper.session_label,
+    examSet: paper.exam_set,
+    setLabel: paper.set_label,
+    title: paper.title,
+    unitCount: rows.length,
+    articleCount: articles.length,
+    wordCount: articles.reduce((total, article) => total + article.wordCount, 0),
+    lastOpenedAt: paper.last_opened_at,
+    readingPoint: readPaperReadingPoint(database, paperId),
+    articles
   }
 }
 
@@ -288,9 +474,9 @@ export function searchLibrary(database: AppDatabase, rawQuery: string): LibraryS
 
   const rows = database
     .prepare(
-      `SELECT ${ARTICLE_COLUMNS} FROM article
-       WHERE instr(lower(title), ?) > 0 OR instr(lower(body_text), ?) > 0
-       ORDER BY session_key DESC, ordinal ASC`
+      `${ARTICLE_SELECT}
+       WHERE instr(lower(a.title), ?) > 0 OR instr(lower(a.body_text), ?) > 0
+       ORDER BY a.session_key DESC, a.ordinal ASC`
     )
     .all(pattern, pattern) as ArticleRow[]
 
@@ -480,9 +666,9 @@ export function readRecentlyOpenedArticles(
 ): LibraryArticle[] {
   const rows = database
     .prepare(
-      `SELECT ${ARTICLE_COLUMNS} FROM article
-        WHERE last_opened_at IS NOT NULL
-        ORDER BY last_opened_at DESC, rowid DESC
+      `${ARTICLE_SELECT}
+        WHERE a.last_opened_at IS NOT NULL
+        ORDER BY a.last_opened_at DESC, a.rowid DESC
         LIMIT ?`
     )
     .all(limit) as ArticleRow[]
@@ -558,23 +744,30 @@ export function readHomeSummary(database: AppDatabase): HomeSummary {
     .prepare(
       `SELECT COUNT(*) AS articles,
               COUNT(DISTINCT CASE WHEN source_type = 'ai' THEN NULL ELSE session_key END) AS sessions,
+              (SELECT COUNT(DISTINCT pu.paper_id) FROM paper_unit pu WHERE pu.article_id IS NOT NULL) AS papers,
+              (SELECT COUNT(*) FROM paper_unit pu WHERE pu.article_id IS NOT NULL) AS units,
               (SELECT COUNT(*) FROM article WHERE completed_at IS NOT NULL) AS completed
          FROM article`
     )
-    .get() as { articles: number; sessions: number; completed: number }
+    .get() as { articles: number; sessions: number; papers: number; units: number; completed: number }
 
   const recent = database
     .prepare(
-      `SELECT ${ARTICLE_COLUMNS} FROM article
-       WHERE last_opened_at IS NOT NULL AND completed_at IS NULL
-       ORDER BY last_opened_at DESC
+      `${ARTICLE_SELECT}
+       WHERE a.last_opened_at IS NOT NULL AND a.completed_at IS NULL
+       ORDER BY a.last_opened_at DESC
        LIMIT 1`
     )
     .get() as ArticleRow | undefined
 
   const lastReadPoint = recent === undefined ? null : readReadingPoint(database, recent.id)
   return {
-    library: { articleCount: totals.articles, sessionCount: totals.sessions },
+    library: {
+      articleCount: totals.articles,
+      sessionCount: totals.sessions,
+      paperCount: totals.papers,
+      unitCount: totals.units
+    },
     continueReading: recent
       ? {
           article: toArticle(database, recent),

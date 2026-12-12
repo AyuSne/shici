@@ -220,7 +220,10 @@ describe('renameArticle', () => {
     const replaced = fixtureArticle({
       id: articleA.id,
       sha256: 'f'.repeat(64),
-      sentences: [['The source PDF was replaced.', 'A new sentence arrives.']]
+      sentences: [
+        ['Alpha opens the shared passage.', 'Beta closes the first paragraph.'],
+        ['Shared words appear in both articles.', 'A new sentence arrives.']
+      ]
     })
     writeCorpusDirectory(directory, [replaced, articleB])
     const report = importCorpus(db, { directory })
@@ -229,7 +232,10 @@ describe('renameArticle', () => {
     expect(readArticleDetail(db, articleA.id)?.title).toBe('我的文章')
     expect(
       db.prepare('SELECT body_text FROM article WHERE id = ?').get(articleA.id)
-    ).toEqual({ body_text: 'The source PDF was replaced. A new sentence arrives.' })
+    ).toEqual({
+      body_text:
+        'Alpha opens the shared passage. Beta closes the first paragraph.\n\nShared words appear in both articles. A new sentence arrives.'
+    })
   })
 })
 

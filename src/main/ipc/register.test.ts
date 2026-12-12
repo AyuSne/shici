@@ -27,6 +27,7 @@ import type {
   LibrarySearchResults,
   MarkArticleCompletedResult,
   MarkArticleUncompletedResult,
+  PaperDetail,
   RenameArticleResult,
   SaveGeneratedArticleResult
 } from '../../shared/library'
@@ -44,6 +45,7 @@ import type {
   RestorePinsResult
 } from '../../shared/pins'
 import type {
+  PaperReadingView,
   ReadingGlobalPreferences,
   ReadingGlobalPreferencesResult,
   ReadingProgressResult,
@@ -130,7 +132,7 @@ function chatHandlers() {
 function libraryHandlers() {
   return {
     'home:summary': (): HomeSummary => ({
-      library: { articleCount: 0, sessionCount: 0 },
+      library: { articleCount: 0, sessionCount: 0, paperCount: 0, unitCount: 0 },
       continueReading: null,
       completedArticleCount: 0,
       recentEntries: [],
@@ -139,6 +141,8 @@ function libraryHandlers() {
     'library:list': (): LibraryListing => ({
       articleCount: 0,
       sessionCount: 0,
+      paperCount: 0,
+      unitCount: 0,
       sessions: [],
       aiArticles: []
     }),
@@ -150,6 +154,7 @@ function libraryHandlers() {
       failed: []
     }),
     'library:detail': (): ArticleDetail | null => null,
+    'library:paper-detail': (): PaperDetail | null => null,
     'library:search': (payload: { query: string }): LibrarySearchResults => ({
       query: payload.query,
       results: []
@@ -179,6 +184,8 @@ function searchHandlers() {
 function readingHandlers() {
   return {
     'reading:open': (): ReadingView | null => null,
+    'reading:paper-open': (): PaperReadingView | null => null,
+    'reading:paper-progress': (): ReadingProgressResult => ({ saved: false }),
     'reading:words': (): ArticleWordsView | null => null,
     'reading:complete': (): MarkArticleCompletedResult => ({ status: 'missing' }),
     'reading:uncomplete': (): MarkArticleUncompletedResult => ({ status: 'missing' }),

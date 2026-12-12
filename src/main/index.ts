@@ -79,11 +79,14 @@ import {
   readArticleDetail,
   readHomeSummary,
   readLibrary,
+  readPaperDetail,
   searchLibrary,
   unmarkArticleCompleted
 } from './library/queries'
 import {
+  openPaperReadingView,
   openReadingView,
+  savePaperReadingPoint,
   saveReadingPoint,
   saveReadingPreferences,
   saveReadingSettings
@@ -265,6 +268,7 @@ function start(): void {
     // 语料随包分发；导入失败时让文章库能原地重试，而不是只能重启。
     'library:reimport': () => importCorpus(opened, { directory: corpusDirectory() }),
     'library:detail': (payload) => readArticleDetail(opened, payload.articleId),
+    'library:paper-detail': (payload) => readPaperDetail(opened, payload.paperId),
     'library:search': (payload) => searchLibrary(opened, payload.query),
     // 全局搜索：词条与文章两组命中，词条复用词条页的命中契约，文章带回段落与句序。
     'search:global': (payload) => searchEverything(opened, payload.query),
@@ -276,6 +280,8 @@ function start(): void {
     // 存为文章：正文与来源都由主进程从已存回答读，请求里只有对话、回答版本与可选篇名。
     'library:save-generated': (payload) => saveGeneratedArticle(opened, payload),
     'reading:open': (payload) => openReadingView(opened, payload.articleId),
+    'reading:paper-open': (payload) => openPaperReadingView(opened, payload.paperId),
+    'reading:paper-progress': (payload) => savePaperReadingPoint(opened, payload),
     'reading:words': (payload) => readArticleWords(opened, payload.articleId),
     'reading:complete': (payload) => markArticleCompleted(opened, payload.articleId),
     'reading:uncomplete': (payload) => unmarkArticleCompleted(opened, payload.articleId),

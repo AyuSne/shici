@@ -4,6 +4,7 @@ import {
   readArticleTitleOverride,
   readDeletedArticleIds
 } from '../library/article-marks'
+import { derivePaperIdentity, preferredUnitOrdinal } from './paper-identity'
 import {
   readCorpusArticle,
   readCorpusManifest,
@@ -23,10 +24,23 @@ type ExistingArticle = {
   last_sentence_index: number | null
 }
 
+type ExistingEntrySentence = {
+  id: string
+  paragraph_id: string
+  sentence_ordinal: number
+  surface: string
+  char_start: number
+  char_end: number
+}
+
+type PersistOutcome =
+  | { status: 'imported' | 'updated' | 'skipped' }
+  | { status: 'preserved'; reason: string }
+
 /**
- * 把语料导入本机库。幂等：以文章 id 判重，内容哈希没变就跳过；哈希变了
- * 说明源 PDF 被替换，按新内容重写这篇文章的段落与句子，阅读位置保留。
- * 单篇失败不影响其余篇：已导入的留在库里，失败项带原因返回。
+ * 把语料导入本机库。幂等：以文章 id 判重，内容哈希没变时仍会补全整卷与单元归属；
+ * 哈希变了时先核对已收集原句的锚点，能原地安全更新的绝不先删旧段落导致原句级联消失；
+ * 尚不能安全迁移的版本保留旧文并说明原因，任何失败整笔回滚。
  */
 export function importCorpus(
   database: AppDatabase,
@@ -68,12 +82,14 @@ export function importCorpus(
 
     try {
       const outcome = persist(database, article, entry.position)
-      if (outcome === 'imported') {
+      if (outcome.status === 'imported') {
         imported += 1
-      } else if (outcome === 'updated') {
+      } else if (outcome.status === 'updated') {
         updated += 1
-      } else {
+      } else if (outcome.status === 'skipped') {
         skipped += 1
+      } else if (outcome.status === 'preserved') {
+        failed.push({ id: entry.id, reason: outcome.reason })
       }
     } catch (error) {
       failed.push({ id: entry.id, reason: `写入本机库失败：${reasonOf(error)}` })
@@ -112,11 +128,183 @@ function keptReadingPoint(
   }
 }
 
+/**
+ * 检查新版本文章是否能无损承接这篇已收集的所有原句。
+ * 只要有一条原句的段落、句序、字符区间或词形对不上，就拒绝原地覆盖，保留旧文。
+ */
+function countIncompatibleCollectedSentences(
+  database: AppDatabase,
+  article: CorpusArticle
+): number {
+  const rows = database
+    .prepare(
+      `SELECT id, paragraph_id, sentence_ordinal, surface, char_start, char_end
+         FROM entry_sentence
+        WHERE article_id = ?`
+    )
+    .all(article.id) as ExistingEntrySentence[]
+
+  if (rows.length === 0) {
+    return 0
+  }
+
+  const paragraphsById = new Map(article.paragraphs.map((paragraph) => [paragraph.id, paragraph]))
+  let incompatible = 0
+  for (const row of rows) {
+    const paragraph = paragraphsById.get(row.paragraph_id)
+    if (!paragraph) {
+      incompatible += 1
+      continue
+    }
+    const sentence = paragraph.sentences[row.sentence_ordinal]
+    if (!sentence) {
+      incompatible += 1
+      continue
+    }
+    if (
+      row.char_start < sentence.start ||
+      row.char_end > sentence.end ||
+      paragraph.text.slice(row.char_start, row.char_end) !== row.surface
+    ) {
+      incompatible += 1
+    }
+  }
+  return incompatible
+}
+
+/**
+ * 确保这篇真题文章在 exam_paper 与 paper_unit 中有稳定归属。
+ * 即使源 PDF 哈希未变，也可安全补入整卷与单元结构，不改动文章正文或阅读位置。
+ */
+function ensurePaperAndUnit(
+  database: AppDatabase,
+  article: CorpusArticle,
+  articleOrdinal: number,
+  options: { updatePaperMeta?: boolean } = {}
+): void {
+  const paper = derivePaperIdentity({
+    articleId: article.id,
+    sessionKey: article.sessionKey,
+    sessionLabel: article.sessionLabel,
+    examSet: article.examSet,
+    setLabel: article.setLabel
+  })
+
+  if (options.updatePaperMeta) {
+    database
+      .prepare(
+        `INSERT INTO exam_paper (
+           id, exam_type, exam_label, session_key, session_label,
+           exam_year, exam_month, exam_set, set_label, title,
+           source_pdf, source_sha256
+         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+         ON CONFLICT (id) DO UPDATE SET
+           exam_type = excluded.exam_type,
+           exam_label = excluded.exam_label,
+           session_key = excluded.session_key,
+           session_label = excluded.session_label,
+           exam_year = excluded.exam_year,
+           exam_month = excluded.exam_month,
+           exam_set = excluded.exam_set,
+           set_label = excluded.set_label,
+           title = excluded.title,
+           source_pdf = excluded.source_pdf,
+           source_sha256 = excluded.source_sha256`
+      )
+      .run(
+        paper.paperId,
+        paper.examType,
+        paper.examLabel,
+        article.sessionKey,
+        article.sessionLabel,
+        article.examYear,
+        article.examMonth,
+        article.examSet,
+        article.setLabel,
+        paper.title,
+        article.sourcePdf,
+        article.sha256
+      )
+  } else {
+    database
+      .prepare(
+        `INSERT OR IGNORE INTO exam_paper (
+           id, exam_type, exam_label, session_key, session_label,
+           exam_year, exam_month, exam_set, set_label, title,
+           source_pdf, source_sha256
+         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+      )
+      .run(
+        paper.paperId,
+        paper.examType,
+        paper.examLabel,
+        article.sessionKey,
+        article.sessionLabel,
+        article.examYear,
+        article.examMonth,
+        article.examSet,
+        article.setLabel,
+        paper.title,
+        article.sourcePdf,
+        article.sha256
+      )
+  }
+
+  const existingUnit = database
+    .prepare('SELECT id, ordinal FROM paper_unit WHERE id = ?')
+    .get(article.id) as { id: string; ordinal: number } | undefined
+
+  if (existingUnit) {
+    database
+      .prepare(
+        `UPDATE paper_unit
+            SET paper_id = ?, unit_kind = ?, label = ?, article_id = ?, page_start = ?, page_end = ?
+          WHERE id = ?`
+      )
+      .run(
+        paper.paperId,
+        article.kind,
+        article.kindLabel,
+        article.id,
+        article.pageStart,
+        article.pageEnd,
+        article.id
+      )
+    return
+  }
+
+  const usedRows = database
+    .prepare('SELECT ordinal FROM paper_unit WHERE paper_id = ?')
+    .all(paper.paperId) as { ordinal: number }[]
+  const used = new Set(usedRows.map((row) => row.ordinal))
+  let unitOrdinal = preferredUnitOrdinal(article.kind, article.kindLabel, articleOrdinal)
+  while (used.has(unitOrdinal)) {
+    unitOrdinal += 1
+  }
+
+  database
+    .prepare(
+      `INSERT INTO paper_unit (
+         id, paper_id, unit_kind, label, ordinal, article_id, page_start, page_end
+       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
+    )
+    .run(
+      article.id,
+      paper.paperId,
+      article.kind,
+      article.kindLabel,
+      unitOrdinal,
+      article.id,
+      article.pageStart,
+      article.pageEnd
+    )
+}
+
 function persist(
   database: AppDatabase,
   article: CorpusArticle,
   ordinal: number
-): 'imported' | 'updated' | 'skipped' {
+): PersistOutcome {
   const existing = database
     .prepare(
       `SELECT source_sha256, last_paragraph_id, last_sentence_index FROM article WHERE id = ?`
@@ -124,7 +312,25 @@ function persist(
     .get(article.id) as ExistingArticle | undefined
 
   if (existing && existing.source_sha256 === article.sha256) {
-    return 'skipped'
+    // 源 PDF 哈希未变时也要补入缺失的整卷与单元结构，不重写正文、不改阅读状态。
+    database.transaction(() => {
+      ensurePaperAndUnit(database, article, ordinal)
+    })()
+    return { status: 'skipped' }
+  }
+
+  if (existing) {
+    const incompatible = countIncompatibleCollectedSentences(database, article)
+    if (incompatible > 0) {
+      // 尚不能安全迁移的版本保留旧文并说明原因，同时确保旧文仍有卷内归属。
+      database.transaction(() => {
+        ensurePaperAndUnit(database, article, ordinal)
+      })()
+      return {
+        status: 'preserved',
+        reason: `新版本正文改动会影响已收集的 ${incompatible} 条原句，已保留旧文，暂不自动覆盖`
+      }
+    }
   }
 
   // 用户在文章库里改过显示名时，语料刷新仍沿用那个名字。
@@ -132,8 +338,6 @@ function persist(
 
   const write = database.transaction(() => {
     if (existing) {
-      // 段落随文章级联删掉句子与注释。
-      database.prepare('DELETE FROM paragraph WHERE article_id = ?').run(article.id)
       const readingPoint = keptReadingPoint(existing, article)
       database
         .prepare(
@@ -195,22 +399,30 @@ function persist(
         )
     }
 
-    const insertParagraph = database.prepare(
+    // 原地更新段落与句子，绝不先 DELETE FROM paragraph 导致 entry_sentence 级联消失。
+    const upsertParagraph = database.prepare(
       `INSERT INTO paragraph (article_id, id, ordinal, text, page_start, page_end)
-       VALUES (?, ?, ?, ?, ?, ?)`
+       VALUES (?, ?, ?, ?, ?, ?)
+       ON CONFLICT (article_id, id) DO UPDATE SET
+         ordinal = excluded.ordinal,
+         text = excluded.text,
+         page_start = excluded.page_start,
+         page_end = excluded.page_end`
     )
-    const insertSentence = database.prepare(
+    const upsertSentence = database.prepare(
       `INSERT INTO sentence (article_id, paragraph_id, ordinal, text, char_start, char_end, page)
-       VALUES (?, ?, ?, ?, ?, ?, ?)`
-    )
-    const insertAnnotation = database.prepare(
-      `INSERT INTO annotation (
-         article_id, paragraph_id, sentence_ordinal, ordinal, surface, gloss, char_start, char_end
-       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
+       VALUES (?, ?, ?, ?, ?, ?, ?)
+       ON CONFLICT (article_id, paragraph_id, ordinal) DO UPDATE SET
+         text = excluded.text,
+         char_start = excluded.char_start,
+         char_end = excluded.char_end,
+         page = excluded.page`
     )
 
+    const newParagraphIds = new Set<string>()
     for (const paragraph of article.paragraphs) {
-      insertParagraph.run(
+      newParagraphIds.add(paragraph.id)
+      upsertParagraph.run(
         article.id,
         paragraph.id,
         paragraph.ordinal,
@@ -219,7 +431,7 @@ function persist(
         paragraph.pageEnd
       )
       for (const sentence of paragraph.sentences) {
-        insertSentence.run(
+        upsertSentence.run(
           article.id,
           paragraph.id,
           sentence.ordinal,
@@ -229,8 +441,35 @@ function persist(
           sentence.page
         )
       }
+      if (existing) {
+        database
+          .prepare(
+            'DELETE FROM sentence WHERE article_id = ? AND paragraph_id = ? AND ordinal >= ?'
+          )
+          .run(article.id, paragraph.id, paragraph.sentences.length)
+      }
     }
 
+    if (existing) {
+      const existingParagraphs = database
+        .prepare('SELECT id FROM paragraph WHERE article_id = ?')
+        .all(article.id) as { id: string }[]
+      const deleteParagraph = database.prepare(
+        'DELETE FROM paragraph WHERE article_id = ? AND id = ?'
+      )
+      for (const row of existingParagraphs) {
+        if (!newParagraphIds.has(row.id)) {
+          deleteParagraph.run(article.id, row.id)
+        }
+      }
+      database.prepare('DELETE FROM annotation WHERE article_id = ?').run(article.id)
+    }
+
+    const insertAnnotation = database.prepare(
+      `INSERT INTO annotation (
+         article_id, paragraph_id, sentence_ordinal, ordinal, surface, gloss, char_start, char_end
+       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
+    )
     for (const annotation of article.annotations) {
       insertAnnotation.run(
         article.id,
@@ -243,8 +482,10 @@ function persist(
         annotation.end
       )
     }
+
+    ensurePaperAndUnit(database, article, ordinal, { updatePaperMeta: true })
   })
 
   write()
-  return existing ? 'updated' : 'imported'
+  return { status: existing ? 'updated' : 'imported' }
 }

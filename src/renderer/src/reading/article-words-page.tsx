@@ -31,6 +31,7 @@ export function ArticleWordsPage({
   articleId,
   entrySentenceId,
   readingFrom,
+  fromPaperId = null,
   searchParagraphId,
   searchSentenceOrdinal,
   searchQuery
@@ -39,6 +40,7 @@ export function ArticleWordsPage({
   /** 阅读页当初定位到的那条原句；「回到阅读」把它带回去，回跳条才接得上。 */
   entrySentenceId: string | null
   readingFrom: ReadingSource | null
+  fromPaperId?: string | null
   searchParagraphId: string | null
   searchSentenceOrdinal: number | null
   searchQuery: string | null
@@ -375,6 +377,7 @@ export function ArticleWordsPage({
       articleId,
       entrySentenceId,
       readingFrom,
+      fromPaperId,
       searchParagraphId,
       searchSentenceOrdinal,
       searchQuery

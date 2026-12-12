@@ -608,3 +608,90 @@
     transition: none;
   }
 }
+
+/* ---------- 整卷入口与卷详情 ---------- */
+
+.library-set-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.library-set-row > .library-group-toggle {
+  flex: 1;
+  min-width: 0;
+}
+
+.library-set-actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+}
+
+.library-paper-action {
+  padding: 3px 9px;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  background: var(--bg-elevated);
+  color: var(--ink-2);
+  font-size: 12px;
+  line-height: 16px;
+  cursor: pointer;
+}
+
+.library-paper-action:hover,
+.library-paper-action[aria-current="true"] {
+  border-color: var(--amber);
+  color: var(--amber);
+}
+
+.library-paper-action-primary {
+  border-color: var(--amber);
+  color: var(--amber);
+}
+
+.library-paper-units {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--rule);
+}
+
+.library-paper-unit-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.library-paper-unit-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--bg-subtle);
+}
+
+.library-paper-unit-name {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.library-paper-unit-meta {
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: var(--ink-2);
+}
+
+.library-paper-unit-actions {
+  display: flex;
+  flex: none;
+  gap: 6px;
+}

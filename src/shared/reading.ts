@@ -1,5 +1,5 @@
 import type { ReadingCollectionMark } from './entries'
-import type { ArticleDetail, ReadingPoint } from './library'
+import type { ArticleDetail, PaperDetail, ReadingPoint } from './library'
 
 /**
  * 阅读页的跨层类型：正文按段、句、原文注释给出，阅读设置与最后读到的位置随视图一起返回。
@@ -163,4 +163,35 @@ export type ReadingSettingsResult = {
 export type ReadingPreferencesResult = {
   saved: boolean
   preferences: ReadingPreferences
+}
+
+/** 整卷连读中的一个单元：引用既有文章正文与真实句锚点，不复制正文。 */
+export type PaperReadingUnit = {
+  unitId: string
+  ordinal: number
+  unitKind: string
+  label: string
+  pageStart: number | null
+  pageEnd: number | null
+  article: ArticleDetail
+  paragraphs: ReadingParagraph[]
+  knownWordCount: number
+  collected: ReadingCollectionMark[]
+}
+
+/** 整卷连读完整视图：共享原句锚点、注释与高亮，独立保存整卷阅读位置。 */
+export type PaperReadingView = {
+  paper: PaperDetail
+  units: PaperReadingUnit[]
+  settings: ReadingPreferences
+  globalPreferences: ReadingGlobalPreferences
+}
+
+/** 整卷连读的滚动位置上报。 */
+export type PaperReadingProgressRequest = {
+  paperId: string
+  unitId: string
+  paragraphId: string
+  /** 段内句序，0 起。 */
+  sentenceOrdinal: number
 }

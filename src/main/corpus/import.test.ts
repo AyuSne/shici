@@ -212,4 +212,147 @@ describe('importCorpus 的失败与更新', () => {
         .get(original.id)
     ).toEqual({ last_paragraph_id: null, last_sentence_index: null })
   })
+
+  it('导入首批 63 篇同时建立 21 套卷与 63 个单元，不复制正文', () => {
+    const report = importCorpus(database, { directory: corpusDirectory })
+    expect(report).toMatchObject({ total: 63, imported: 63, failed: [] })
+    expect(database.prepare('SELECT COUNT(*) AS n FROM exam_paper').get()).toEqual({ n: 21 })
+    expect(database.prepare('SELECT COUNT(*) AS n FROM paper_unit').get()).toEqual({ n: 63 })
+  })
+
+  it('源 PDF 哈希未变时也会补入缺失的整卷与单元结构', () => {
+    const original = validEntry('cet6-2024-06-s1-c1')
+    writeCorpusDirectory(directory, [original])
+    importCorpus(database, { directory })
+    // 模拟旧库已有文章且哈希相同，但还没有 exam_paper / paper_unit
+    database.prepare('DELETE FROM exam_paper').run()
+    expect(database.prepare('SELECT COUNT(*) AS n FROM paper_unit').get()).toEqual({ n: 0 })
+
+    const report = importCorpus(database, { directory })
+    expect(report).toMatchObject({ total: 1, imported: 0, updated: 0, skipped: 1, failed: [] })
+    expect(database.prepare('SELECT COUNT(*) AS n FROM exam_paper').get()).toEqual({ n: 1 })
+    expect(database.prepare('SELECT COUNT(*) AS n FROM paper_unit').get()).toEqual({ n: 1 })
+  })
+
+  it('源文件哈希变化且兼容已收原句时，原地更新段落与句子，不级联删除原句关联', () => {
+    const original = validEntry('cet6-2024-06-s1-c1', {
+      sentences: [
+        ['Reading widely makes hard sentences easier.', 'Context carries most of the meaning.'],
+        ['A second paragraph keeps the habit going.']
+      ]
+    })
+    writeCorpusDirectory(directory, [original])
+    importCorpus(database, { directory })
+
+    // 在第一段第一句收下 "widely"
+    database
+      .prepare(
+        `INSERT INTO word_entry (id, main_form, normalized_key, created_at, last_collected_at)
+         VALUES ('we-widely', 'widely', 'widely', '2026-12-01T10:00:00.000Z', '2026-12-01T10:00:00.000Z')`
+      )
+      .run()
+    database
+      .prepare(
+        `INSERT INTO entry_sentence (id, entry_id, article_id, paragraph_id, sentence_ordinal, surface, char_start, char_end, collected_at)
+         VALUES ('es-widely', 'we-widely', ?, '1', 0, 'widely', 8, 14, '2026-12-01T10:00:00.000Z')`
+      )
+      .run(original.id)
+
+    // 换文件：第一句保持原样，第二段更新并新增第三段
+    const replaced = fixtureArticle({
+      id: original.id,
+      sha256: 'c'.repeat(64),
+      sentences: [
+        ['Reading widely makes hard sentences easier.', 'Context carries most of the meaning.'],
+        ['A revised second paragraph keeps the habit going.'],
+        ['A brand new third paragraph arrives.']
+      ]
+    })
+    writeCorpusDirectory(directory, [replaced])
+
+    const report = importCorpus(database, { directory })
+    expect(report).toMatchObject({ total: 1, imported: 0, updated: 1, skipped: 0, failed: [] })
+    expect(
+      database.prepare('SELECT id, surface, char_start, char_end FROM entry_sentence WHERE id = ?').get('es-widely')
+    ).toEqual({ id: 'es-widely', surface: 'widely', char_start: 8, char_end: 14 })
+    expect(count('paragraph')).toBe(3)
+  })
+
+  it('源文件哈希变化但会破坏已收原句时，保留旧文与原句并给出原因', () => {
+    const original = validEntry('cet6-2024-06-s1-c1', {
+      sentences: [
+        ['Reading widely makes hard sentences easier.', 'Context carries most of the meaning.']
+      ]
+    })
+    writeCorpusDirectory(directory, [original])
+    importCorpus(database, { directory })
+
+    database
+      .prepare(
+        `INSERT INTO word_entry (id, main_form, normalized_key, created_at, last_collected_at)
+         VALUES ('we-widely', 'widely', 'widely', '2026-12-01T10:00:00.000Z', '2026-12-01T10:00:00.000Z')`
+      )
+      .run()
+    database
+      .prepare(
+        `INSERT INTO entry_sentence (id, entry_id, article_id, paragraph_id, sentence_ordinal, surface, char_start, char_end, collected_at)
+         VALUES ('es-widely', 'we-widely', ?, '1', 0, 'widely', 8, 14, '2026-12-01T10:00:00.000Z')`
+      )
+      .run(original.id)
+
+    // 换文件：第一句被彻底改写，原句区间不再匹配 "widely"
+    const incompatible = fixtureArticle({
+      id: original.id,
+      sha256: 'd'.repeat(64),
+      sentences: [['Completely rewritten first sentence without that word.']]
+    })
+    writeCorpusDirectory(directory, [incompatible])
+
+    const report = importCorpus(database, { directory })
+    expect(report).toMatchObject({ total: 1, imported: 0, updated: 0, skipped: 0 })
+    expect(report.failed).toHaveLength(1)
+    expect(report.failed[0]?.id).toBe(original.id)
+    expect(report.failed[0]?.reason).toContain('保留旧文')
+
+    // 旧文与原句关联都完整保留
+    expect(database.prepare('SELECT body_text FROM article WHERE id = ?').get(original.id)).toEqual({
+      body_text: 'Reading widely makes hard sentences easier. Context carries most of the meaning.'
+    })
+    expect(database.prepare('SELECT COUNT(*) AS n FROM entry_sentence').get()).toEqual({ n: 1 })
+  })
+
+  it('刷新写入中途失败时整笔回滚，旧文与原句不受影响', () => {
+    const originalSha = 'a'.repeat(64)
+    const original = validEntry('cet6-2024-06-s1-c1', { sha256: originalSha })
+    writeCorpusDirectory(directory, [original])
+    importCorpus(database, { directory })
+
+    // 用触发器模拟写入 annotation 时中途失败
+    database.exec(`
+      CREATE TRIGGER fail_on_annotation_insert
+      BEFORE INSERT ON annotation
+      BEGIN
+        SELECT RAISE(ABORT, 'simulated refresh crash');
+      END;
+    `)
+
+    const replaced = fixtureArticle({
+      id: original.id,
+      sha256: 'b'.repeat(64),
+      sentences: [
+        ['Reading widely makes hard sentences easier.', 'Context carries most of the meaning.'],
+        ['A second paragraph keeps the habit going.']
+      ],
+      annotations: [{ surface: 'Context', gloss: '语境', paragraph: 0, sentence: 1 }]
+    })
+    writeCorpusDirectory(directory, [replaced])
+
+    const report = importCorpus(database, { directory })
+    expect(report.failed).toHaveLength(1)
+    expect(report.failed[0]?.reason).toContain('simulated refresh crash')
+    // 源哈希和正文均已回滚为旧版
+    expect(
+      database.prepare('SELECT source_sha256 FROM article WHERE id = ?').get(original.id)
+    ).toEqual({ source_sha256: originalSha })
+  })
 })

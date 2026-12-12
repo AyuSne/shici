@@ -1,0 +1,819 @@
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+  type MouseEvent as ReactMouseEvent
+} from 'react'
+import type { ReadingCollectionMark } from '../../../shared/entries'
+import type { PaperReadingUnit, PaperReadingView } from '../../../shared/reading'
+import {
+  collectSelection,
+  deleteEntrySentence,
+  loadWordEntryCard,
+  openPaperReadingView,
+  savePaperReadingProgress,
+  saveReadingPreferences
+} from '../api'
+import { lookupDictionaryOrUnavailable } from '../dictionary/lookup'
+import { Icon } from '../components/icons'
+import { SymmetricOverlay } from '../components/motion/SymmetricOverlay'
+import { useDelayedLoading } from '../components/motion/use-delayed-loading'
+import { showToast } from '../components/toast-store'
+import { failureText } from '../errors'
+import { useLaterMark } from '../later/use-later-mark'
+import { progressText } from '../library/format'
+import { navigate } from '../navigate'
+import { buildReadingBlocks, type ReadingHighlight } from '../reading/content'
+import {
+  CollectedPanelView,
+  EntryPanelView,
+  type PanelState
+} from '../reading/entry-panel'
+import { ReadingParagraphView } from '../reading/paragraph'
+import { readingProgress } from '../reading/progress'
+import { scrollTargetIntoReading } from '../reading/scroll'
+import { readParagraphSelection, type ReadingSelection } from '../reading/selection'
+import type { ReadingSource } from '../routes'
+
+type PaperReadingPageProps = {
+  paperId: string
+  /** 显式指定要跳转的单元 id；存在时优先于整卷上次阅读位置。 */
+  paperUnitId: string | null
+  readingFrom: ReadingSource | null
+  focusRevision: number
+  focusMode: boolean
+  onToggleFocusMode: () => void
+  onOpenSearch: (query?: string) => void
+}
+
+type ActivePaperSelection = ReadingSelection & {
+  articleId: string
+  entryId: string | null
+  entryMainForm: string
+  ink?: boolean
+}
+
+function entryIdOf(target: EventTarget | null): string | null {
+  const mark = (target as Element | null)?.closest<HTMLElement>('[data-entry-id]')
+  return mark?.dataset.entryId ?? null
+}
+
+/**
+ * 整卷连读页：按卷内单元顺序连续展示既有文章正文，共享真实句锚点、原文注释、高亮与选词记录；
+ * 整卷阅读位置独立记在 exam_paper 上，浏览目录、查看选词与翻到卷末均不替代显式读完或收回。
+ */
+export function PaperReadingPage({
+  paperId,
+  paperUnitId,
+  focusRevision,
+  focusMode,
+  onToggleFocusMode,
+  onOpenSearch
+}: PaperReadingPageProps) {
+  const [view, setView] = useState<PaperReadingView | null>(null)
+  const [missing, setMissing] = useState(false)
+  const [loadError, setLoadError] = useState<string | null>(null)
+  const [reloadToken, setReloadToken] = useState(0)
+  const [annotationsVisible, setAnnotationsVisible] = useState(true)
+  const [collectedByArticle, setCollectedByArticle] = useState<
+    Record<string, ReadingCollectionMark[]>
+  >({})
+  const [activeUnitId, setActiveUnitId] = useState<string | null>(null)
+  const [activeSelection, setActiveSelection] = useState<ActivePaperSelection | null>(null)
+  const [panel, setPanel] = useState<PanelState | null>(null)
+  const [panelArticleId, setPanelArticleId] = useState<string | null>(null)
+  const [scrollProgress, setScrollProgress] = useState(0)
+
+  const scrollRef = useRef<HTMLDivElement>(null)
+  const panelRef = useRef<HTMLElement>(null)
+  const paperToken = useRef(0)
+  const collectRequest = useRef(0)
+  const progressTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const lastSavedKey = useRef<string | null>(null)
+  const suppressScrollSave = useRef(false)
+  const later = useLaterMark()
+
+  const showLoading = useDelayedLoading(view === null && !missing && loadError === null)
+
+  // 加载整卷视图；快速切卷时递增 paperToken，丢弃旧请求返回值。
+  useEffect(() => {
+    const token = paperToken.current + 1
+    paperToken.current = token
+    setView(null)
+    setMissing(false)
+    setLoadError(null)
+    setPanel(null)
+    setPanelArticleId(null)
+    setActiveSelection(null)
+    lastSavedKey.current = null
+
+    openPaperReadingView(paperId).then(
+      (loaded) => {
+        if (token !== paperToken.current) return
+        if (loaded === null) {
+          setMissing(true)
+          return
+        }
+        setView(loaded)
+        setAnnotationsVisible(loaded.settings.annotationsVisible)
+        const map: Record<string, ReadingCollectionMark[]> = {}
+        for (const unit of loaded.units) {
+          map[unit.article.id] = unit.collected
+        }
+        setCollectedByArticle(map)
+        setActiveUnitId(
+          paperUnitId && loaded.units.some((u) => u.unitId === paperUnitId)
+            ? paperUnitId
+            : (loaded.paper.readingPoint?.unitId ?? loaded.units[0]?.unitId ?? null)
+        )
+      },
+      (error: unknown) => {
+        if (token !== paperToken.current) return
+        setLoadError(failureText(error, '这套试卷没有读出来。'))
+      }
+    )
+
+    return () => {
+      if (progressTimer.current !== null) {
+        clearTimeout(progressTimer.current)
+        progressTimer.current = null
+      }
+    }
+  }, [paperId, reloadToken])
+
+  // 定位优先级：显式单元参数优先于整卷上次停驻位置。
+  useEffect(() => {
+    const container = scrollRef.current
+    if (view === null || container === null) return
+
+    suppressScrollSave.current = true
+    const frame = window.requestAnimationFrame(() => {
+      let target: HTMLElement | null = null
+      if (paperUnitId !== null) {
+        target = container.querySelector<HTMLElement>(
+          `[data-paper-unit="${CSS.escape(paperUnitId)}"]`
+        )
+        if (target !== null) {
+          setActiveUnitId(paperUnitId)
+        }
+      }
+      if (target === null && view.paper.readingPoint !== null) {
+        const rp = view.paper.readingPoint
+        target = container.querySelector<HTMLElement>(
+          `[data-paper-unit="${CSS.escape(rp.unitId)}"] [data-paragraph-id="${CSS.escape(rp.paragraphId)}"] [data-sentence-ordinal="${rp.sentenceOrdinal - 1}"]`
+        )
+        setActiveUnitId(rp.unitId)
+      }
+      if (target !== null) {
+        scrollTargetIntoReading(container, target)
+      }
+      window.setTimeout(() => {
+        suppressScrollSave.current = false
+      }, 150)
+    })
+
+    return () => {
+      window.cancelAnimationFrame(frame)
+    }
+  }, [view, paperUnitId, focusRevision])
+
+  // 滚动进度丝线 + 整卷独立阅读位置保存（绝不触发任何单篇完成状态）。
+  useEffect(() => {
+    const container = scrollRef.current
+    if (container === null || view === null) return
+
+    let frame = 0
+    const token = paperToken.current
+
+    const measure = (): void => {
+      frame = 0
+      setScrollProgress(
+        readingProgress({
+          scrollTop: container.scrollTop,
+          scrollHeight: container.scrollHeight,
+          clientHeight: container.clientHeight
+        })
+      )
+
+      const containerTop = container.getBoundingClientRect().top
+      const sentences = container.querySelectorAll<HTMLElement>('[data-sentence-ordinal]')
+      let visibleSentence: HTMLElement | null = null
+      for (const sentence of sentences) {
+        const rect = sentence.getBoundingClientRect()
+        if (rect.bottom > containerTop + 8) {
+          visibleSentence = sentence
+          break
+        }
+      }
+      if (!visibleSentence) return
+
+      const paragraphEl = visibleSentence.closest<HTMLElement>('[data-paragraph-id]')
+      const unitEl = visibleSentence.closest<HTMLElement>('[data-paper-unit]')
+      const unitId = unitEl?.dataset.paperUnit
+      const paragraphId = paragraphEl?.dataset.paragraphId
+      const sentenceOrdinal = Number(visibleSentence.dataset.sentenceOrdinal)
+      if (!unitId || !paragraphId || !Number.isInteger(sentenceOrdinal)) return
+
+      setActiveUnitId(unitId)
+
+      if (suppressScrollSave.current) return
+      const key = `${unitId}:${paragraphId}:${sentenceOrdinal}`
+      if (key === lastSavedKey.current) return
+
+      if (progressTimer.current !== null) {
+        clearTimeout(progressTimer.current)
+      }
+      progressTimer.current = setTimeout(() => {
+        progressTimer.current = null
+        if (token !== paperToken.current) return
+        lastSavedKey.current = key
+        void savePaperReadingProgress({
+          paperId: view.paper.id,
+          unitId,
+          paragraphId,
+          sentenceOrdinal
+        })
+      }, 280)
+    }
+
+    const onScroll = (): void => {
+      if (frame === 0) frame = window.requestAnimationFrame(measure)
+    }
+
+    container.addEventListener('scroll', onScroll, { passive: true })
+    measure()
+    return () => {
+      container.removeEventListener('scroll', onScroll)
+      if (frame !== 0) window.cancelAnimationFrame(frame)
+      if (progressTimer.current !== null) {
+        clearTimeout(progressTimer.current)
+        progressTimer.current = null
+      }
+    }
+  }, [view])
+
+  // Esc 逐层关闭浮卡或退出专注模式。
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent): void => {
+      if (event.key !== 'Escape' || event.defaultPrevented) return
+      if (panel !== null) {
+        event.preventDefault()
+        setPanel(null)
+        setActiveSelection(null)
+        return
+      }
+      if (focusMode) {
+        event.preventDefault()
+        onToggleFocusMode()
+      }
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [panel, focusMode, onToggleFocusMode])
+
+  const totalCollectedCount = useMemo(
+    () =>
+      Object.values(collectedByArticle).reduce((sum, marks) => sum + marks.length, 0),
+    [collectedByArticle]
+  )
+
+  function persistUnitPoint(unit: PaperReadingUnit): void {
+    if (view === null) return
+    const firstParagraph = unit.paragraphs[0]
+    if (!firstParagraph) return
+    const key = `${unit.unitId}:${firstParagraph.id}:0`
+    if (key === lastSavedKey.current) return
+    lastSavedKey.current = key
+    void savePaperReadingProgress({
+      paperId: view.paper.id,
+      unitId: unit.unitId,
+      paragraphId: firstParagraph.id,
+      sentenceOrdinal: 0
+    })
+  }
+
+  function jumpToUnit(unitId: string): void {
+    const container = scrollRef.current
+    if (!container) return
+    const target = container.querySelector<HTMLElement>(
+      `[data-paper-unit="${CSS.escape(unitId)}"]`
+    )
+    if (!target) return
+    setActiveUnitId(unitId)
+    const unit = view?.units.find((candidate) => candidate.unitId === unitId)
+    if (unit) persistUnitPoint(unit)
+    scrollTargetIntoReading(container, target)
+  }
+
+  function toggleAnnotations(): void {
+    const nextVisible = !annotationsVisible
+    setAnnotationsVisible(nextVisible)
+    if (view === null) return
+    void saveReadingPreferences({
+      ...view.settings,
+      annotationsVisible: nextVisible
+    })
+  }
+
+  function handleUnitMouseUp(unit: PaperReadingUnit): void {
+    const picked = readParagraphSelection(unit.paragraphs)
+    if (picked === null) return
+
+    const selection = window.getSelection()
+    const anchorNode = selection?.anchorNode
+    const anchorEl =
+      anchorNode instanceof Element ? anchorNode : anchorNode?.parentElement ?? null
+    const unitEl = anchorEl?.closest<HTMLElement>('[data-paper-unit]')
+    if (unitEl?.dataset.paperUnit !== unit.unitId) return
+
+    selection?.removeAllRanges()
+    const token = paperToken.current
+    const request = collectRequest.current + 1
+    collectRequest.current = request
+    const { selection: sel } = picked
+
+    setActiveSelection({
+      ...sel,
+      articleId: unit.article.id,
+      entryId: null,
+      entryMainForm: sel.surface
+    })
+
+    collectSelection({
+      articleId: unit.article.id,
+      paragraphId: sel.paragraphId,
+      sentenceOrdinal: sel.sentenceOrdinal,
+      start: sel.start,
+      end: sel.end
+    }).then(
+      (result) => {
+        if (token !== paperToken.current || request !== collectRequest.current) return
+        if (result.status === 'rejected') {
+          setActiveSelection(null)
+          showToast({ message: '这段选区没有收下来，请重试。', tone: 'error' })
+          return
+        }
+        setCollectedByArticle((prev) => ({
+          ...prev,
+          [unit.article.id]: result.marks
+        }))
+        setActiveSelection({
+          ...sel,
+          articleId: unit.article.id,
+          entryId: result.entry.id,
+          entryMainForm: result.entry.mainForm,
+          ink: result.status === 'collected'
+        })
+        setPanelArticleId(unit.article.id)
+        setPanel({
+          kind: 'collected',
+          entryId: result.entry.id,
+          entryMainForm: result.entry.mainForm,
+          surface: result.sentence.surface,
+          sentenceText: result.sentence.sentenceText,
+          sentenceCount: result.entry.sentenceCount,
+          articleCount: result.entry.articleCount,
+          duplicate: result.status === 'duplicate',
+          glance: result.glance,
+          dictionary: { lookup: null, loading: true }
+        })
+        lookupDictionaryOrUnavailable(result.sentence.surface).then((lookup) => {
+          if (token !== paperToken.current || request !== collectRequest.current) return
+          setPanel((current) =>
+            current !== null &&
+            current.kind === 'collected' &&
+            current.entryId === result.entry.id
+              ? { ...current, dictionary: { lookup, loading: false } }
+              : current
+          )
+        })
+      },
+      (error: unknown) => {
+        if (token !== paperToken.current || request !== collectRequest.current) return
+        setActiveSelection(null)
+        showToast({ message: failureText(error, '选词没有保存成功。'), tone: 'error' })
+      }
+    )
+  }
+
+  function handleUnitClick(unit: PaperReadingUnit, event: ReactMouseEvent<HTMLElement>): void {
+    const entryId = entryIdOf(event.target)
+    if (entryId === null) return
+    const markEl = (event.target as Element | null)?.closest<HTMLElement>('[data-mark-id]')
+    const entrySentenceId = markEl?.dataset.markId ?? null
+    const token = paperToken.current
+    setPanelArticleId(unit.article.id)
+    setPanel({
+      kind: 'entry',
+      entryId,
+      entrySentenceId,
+      card: null,
+      error: null,
+      confirmingDelete: false,
+      deleting: false,
+      laterNotice: null
+    })
+    loadWordEntryCard(entryId, unit.article.id).then(
+      (card) => {
+        if (token !== paperToken.current) return
+        if (card === null) {
+          setPanel(null)
+          return
+        }
+        setPanel({
+          kind: 'entry',
+          entryId,
+          entrySentenceId,
+          card,
+          error: null,
+          confirmingDelete: false,
+          deleting: false,
+          laterNotice: null
+        })
+      },
+      (error: unknown) => {
+        if (token !== paperToken.current) return
+        setPanel({
+          kind: 'entry',
+          entryId,
+          entrySentenceId,
+          card: null,
+          error: failureText(error, '词条没有读出来。'),
+          confirmingDelete: false,
+          deleting: false,
+          laterNotice: null
+        })
+      }
+    )
+  }
+
+  function handleDeleteSentence(entrySentenceId: string): void {
+    if (panelArticleId === null) return
+    const articleId = panelArticleId
+    const token = paperToken.current
+    setPanel((current) =>
+      current !== null && current.kind === 'entry'
+        ? { ...current, deleting: true }
+        : current
+    )
+    deleteEntrySentence(entrySentenceId).then(
+      (result) => {
+        if (token !== paperToken.current) return
+        if (result.status !== 'deleted') {
+          setPanel((current) =>
+            current !== null && current.kind === 'entry' ? { ...current, deleting: false } : current
+          )
+          return
+        }
+        setCollectedByArticle((prev) => ({
+          ...prev,
+          [articleId]: (prev[articleId] ?? []).filter((mark) => mark.id !== entrySentenceId)
+        }))
+        setPanel(null)
+        showToast({ message: '已移除这条原句。' })
+      },
+      (error: unknown) => {
+        if (token !== paperToken.current) return
+        setPanel((current) =>
+          current !== null && current.kind === 'entry' ? { ...current, deleting: false } : current
+        )
+        showToast({ message: failureText(error, '移除原句失败。'), tone: 'error' })
+      }
+    )
+  }
+
+  const bodyStyle = useMemo((): CSSProperties => {
+    const fontSize = view?.settings.fontSize ?? 20
+    const lineHeight = view?.settings.lineHeight ?? 1.8
+    return {
+      '--reading-font-size': `${fontSize}px`,
+      '--reading-line-height': String(lineHeight)
+    } as CSSProperties
+  }, [view])
+
+  if (missing) {
+    return (
+      <div className="reading">
+        <div className="reading-empty stage-enter" role="status">
+          <p className="eyebrow">找不到整卷</p>
+          <h2 className="reading-empty-title">这套试卷不存在</h2>
+          <p className="reading-empty-line">可能已被删除，或对应的正文尚未导入。</p>
+          <button
+            type="button"
+            className="button button-primary"
+            onClick={() => navigate('library')}
+          >
+            回文章库
+          </button>
+        </div>
+      </div>
+    )
+  }
+
+  if (loadError !== null) {
+    return (
+      <div className="reading">
+        <div className="reading-empty stage-enter" role="alert">
+          <p className="eyebrow">打不开整卷</p>
+          <h2 className="reading-empty-title">{loadError}</h2>
+          <button
+            type="button"
+            className="button button-primary"
+            onClick={() => setReloadToken((t) => t + 1)}
+          >
+            再试一次
+          </button>
+        </div>
+      </div>
+    )
+  }
+
+  if (view === null) {
+    return showLoading ? (
+      <div className="reading">
+        <p className="empty-line" aria-busy="true">
+          正在打开整卷…
+        </p>
+      </div>
+    ) : null
+  }
+
+  return (
+    <div
+      className="reading paper-reading"
+      data-annotations={annotationsVisible ? 'visible' : 'hidden'}
+    >
+      <div className="reading-progress-track" aria-hidden="true">
+        <div
+          className="reading-progress-fill"
+          style={{ transform: `scaleX(${scrollProgress})` }}
+        />
+      </div>
+
+      <header className="reading-bar">
+        <div className="reading-bar-title">
+          <span className="reading-bar-label">{view.paper.title}</span>
+          <span className="paper-bar-meta">
+            {view.units.length} 个单元 · 已拾 {totalCollectedCount} 处
+          </span>
+        </div>
+
+        <div className="reading-bar-tools">
+          <button
+            type="button"
+            className="reading-tool"
+            aria-label="全局搜索"
+            onClick={() => onOpenSearch()}
+          >
+            <Icon name="search" size={16} />
+          </button>
+          <button
+            type="button"
+            className="reading-tool"
+            aria-pressed={annotationsVisible}
+            onClick={toggleAnnotations}
+          >
+            原卷注释
+          </button>
+          <button
+            type="button"
+            className="reading-tool"
+            aria-pressed={focusMode}
+            onClick={onToggleFocusMode}
+          >
+            专注
+          </button>
+        </div>
+      </header>
+
+      <nav className="paper-toc" aria-label="整卷目录">
+        {view.units.map((unit, index) => {
+          const unitCollected = collectedByArticle[unit.article.id]?.length ?? 0
+          const active = activeUnitId === unit.unitId
+          return (
+            <button
+              key={unit.unitId}
+              type="button"
+              className={active ? 'paper-toc-item is-active' : 'paper-toc-item'}
+              aria-current={active ? 'location' : undefined}
+              onClick={() => jumpToUnit(unit.unitId)}
+            >
+              <span className="paper-toc-index">{index + 1}</span>
+              <span className="paper-toc-label">{unit.label}</span>
+              {unitCollected > 0 ? (
+                <span className="paper-toc-count">{unitCollected}</span>
+              ) : null}
+            </button>
+          )
+        })}
+      </nav>
+
+      <div ref={scrollRef} className="reading-scroll" style={bodyStyle}>
+        <div className="reading-body paper-reading-body">
+          <header className="reading-header paper-header">
+            <p className="eyebrow">
+              {view.paper.examLabel}整卷 · {view.paper.sessionLabel} · {view.paper.setLabel}
+            </p>
+            <h1 className="reading-title">{view.paper.title}</h1>
+            <p className="reading-meta">
+              {view.units.length} 个单元 · {view.paper.articleCount} 篇 · {view.paper.wordCount} 词
+            </p>
+          </header>
+
+          {view.units.map((unit, index) => {
+            const marks = collectedByArticle[unit.article.id] ?? []
+            const showCustomTitle =
+              unit.article.title !==
+              [unit.article.sessionLabel, unit.article.setLabel, unit.article.kindLabel].join(' · ')
+            return (
+              <section
+                key={unit.unitId}
+                className="paper-unit"
+                data-paper-unit={unit.unitId}
+                data-article-id={unit.article.id}
+                aria-label={unit.label}
+                onMouseUp={() => handleUnitMouseUp(unit)}
+                onClick={(event) => handleUnitClick(unit, event)}
+              >
+                <header className="paper-unit-head">
+                  <div>
+                    <p className="eyebrow">
+                      第 {index + 1} 单元 · {unit.label}
+                    </p>
+                    {showCustomTitle ? (
+                      <h2 className="paper-unit-title">{unit.article.title}</h2>
+                    ) : null}
+                    <p className="paper-unit-meta">
+                      {unit.article.wordCount} 词 · {progressText(unit.article.progress)} · 已拾{' '}
+                      {marks.length} 处
+                    </p>
+                  </div>
+                  <div className="paper-unit-actions">
+                    <button
+                      type="button"
+                      className="button button-small"
+                      onClick={(event) => {
+                        event.stopPropagation()
+                        persistUnitPoint(unit)
+                        navigate('reading', {
+                          articleId: unit.article.id,
+                          readingFrom: 'paper',
+                          fromPaperId: view.paper.id
+                        })
+                      }}
+                    >
+                      单独阅读此篇
+                    </button>
+                    <button
+                      type="button"
+                      className="button button-small"
+                      onClick={(event) => {
+                        event.stopPropagation()
+                        navigate('reading', {
+                          articleId: unit.article.id,
+                          words: true,
+                          wordsFrom: 'reader',
+                          readingFrom: 'paper',
+                          fromPaperId: view.paper.id
+                        })
+                      }}
+                    >
+                      查看本篇选词
+                    </button>
+                  </div>
+                </header>
+
+                <div className="paper-unit-paragraphs">
+                  {unit.paragraphs.map((paragraph) => {
+                    const highlights: ReadingHighlight[] = []
+                    if (view.settings.weakHighlight) {
+                      for (const mark of marks) {
+                        if (mark.paragraphId !== paragraph.id) continue
+                        highlights.push({
+                          entryId: mark.entryId,
+                          markId: mark.id,
+                          label: mark.entryMainForm,
+                          start: mark.start,
+                          end: mark.end
+                        })
+                      }
+                    }
+                    if (
+                      activeSelection !== null &&
+                      activeSelection.articleId === unit.article.id &&
+                      activeSelection.paragraphId === paragraph.id
+                    ) {
+                      highlights.push({
+                        entryId: activeSelection.entryId,
+                        label: activeSelection.entryMainForm,
+                        start: activeSelection.start,
+                        end: activeSelection.end,
+                        selected: true,
+                        ink: activeSelection.ink
+                      })
+                    }
+                    const blocks = buildReadingBlocks(paragraph, highlights)
+                    return (
+                      <ReadingParagraphView
+                        key={paragraph.id}
+                        paragraph={paragraph}
+                        blocks={blocks}
+                        showAnnotationRows={
+                          annotationsVisible && view.globalPreferences.marginNoteMode === 'all'
+                        }
+                      />
+                    )
+                  })}
+                </div>
+              </section>
+            )
+          })}
+
+          <footer className="paper-footer">
+            <p className="paper-footer-note">
+              已到卷末。翻到卷末不会自动标记任何一篇为「已读完」，如需整理并标记完成请进入单篇操作。
+            </p>
+          </footer>
+        </div>
+      </div>
+
+      <SymmetricOverlay open={panel !== null} className="reading-panel-layer">
+        {panel === null ? null : panel.kind === 'collected' ? (
+          <CollectedPanelView
+            panel={panel}
+            panelRef={panelRef}
+            onClose={() => {
+              setPanel(null)
+              setActiveSelection(null)
+            }}
+            onOpenEntry={() => navigate('entries', { entryId: panel.entryId })}
+          />
+        ) : (
+          <EntryPanelView
+            panel={panel}
+            panelRef={panelRef}
+            openingThread={false}
+            laterBusy={later.busyEntryId === panel.entryId}
+            onClose={() => setPanel(null)}
+            onToggleLater={() => {
+              if (!panel.card) return
+              const nextMarked = panel.card.entry.laterMarkedAt === null
+              void later.setLater(
+                {
+                  entryId: panel.card.entry.id,
+                  mainForm: panel.card.entry.mainForm,
+                  later: nextMarked
+                },
+                {
+                  onSettled: (change) => {
+                    setPanel((current) =>
+                      current !== null && current.kind === 'entry' && current.card !== null
+                        ? {
+                            ...current,
+                            card: {
+                              ...current.card,
+                              entry: {
+                                ...current.card.entry,
+                                laterMarkedAt: change.markedAt
+                              }
+                            },
+                            laterNotice: change.notice
+                          }
+                        : current
+                    )
+                  }
+                }
+              )
+            }}
+            onOpenEntry={() => navigate('entries', { entryId: panel.entryId })}
+            onAsk={() => navigate('chat')}
+            onDelete={(sentenceId) => {
+              if (panel.card && panel.card.sentences.length <= 1) {
+                setPanel((current) =>
+                  current !== null && current.kind === 'entry'
+                    ? { ...current, confirmingDelete: true }
+                    : current
+                )
+              } else {
+                handleDeleteSentence(sentenceId)
+              }
+            }}
+            onConfirmDeleteLast={() => {
+              const targetId = panel.entrySentenceId ?? panel.card?.sentences[0]?.id
+              if (targetId) handleDeleteSentence(targetId)
+            }}
+            onCancelConfirm={() =>
+              setPanel((current) =>
+                current !== null && current.kind === 'entry'
+                  ? { ...current, confirmingDelete: false }
+                  : current
+              )
+            }
+          />
+        )}
+      </SymmetricOverlay>
+    </div>
+  )
+}

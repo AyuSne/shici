@@ -8,6 +8,9 @@ function view(route: Route, overrides: Partial<View> = {}): View {
   return {
     route,
     articleId: null,
+    paperId: null,
+    paperUnitId: null,
+    fromPaperId: null,
     entryId: null,
     entrySentenceId: null,
     reselect: false,
@@ -307,6 +310,45 @@ describe('routeHash', () => {
     )
     expect(routeHash('chat', { threadId: 'thread-1', fromEntryId: 'entry-1' })).toBe(
       '#/chat/thread-1'
+    )
+  })
+
+  it('整卷连读、卷内单篇来路与文章库选卷都可以编入和恢复', () => {
+    const paperHash = routeHash('reading', {
+      paperId: 'cet6-2026-06-s1',
+      paperUnitId: 'cet6-2026-06-s1-c1',
+      readingFrom: 'library'
+    })
+    expect(paperHash).toBe('#/reading/paper/cet6-2026-06-s1?unit=cet6-2026-06-s1-c1&from=library')
+    expect(parseView(paperHash)).toEqual(
+      view('reading', {
+        paperId: 'cet6-2026-06-s1',
+        paperUnitId: 'cet6-2026-06-s1-c1',
+        readingFrom: 'library'
+      })
+    )
+
+    const articleFromPaper = routeHash('reading', {
+      articleId: 'cet6-2026-06-s1-c1',
+      readingFrom: 'paper',
+      fromPaperId: 'cet6-2026-06-s1'
+    })
+    expect(articleFromPaper).toBe(
+      '#/reading/cet6-2026-06-s1-c1?from=paper&paper=cet6-2026-06-s1'
+    )
+    expect(parseView(articleFromPaper)).toEqual(
+      view('reading', {
+        articleId: 'cet6-2026-06-s1-c1',
+        readingFrom: 'paper',
+        fromPaperId: 'cet6-2026-06-s1'
+      })
+    )
+
+    expect(routeHash('library', { paperId: 'cet6-2026-06-s1' })).toBe(
+      '#/library/paper/cet6-2026-06-s1'
+    )
+    expect(parseView('#/library/paper/cet6-2026-06-s1')).toEqual(
+      view('library', { paperId: 'cet6-2026-06-s1' })
     )
   })
 })

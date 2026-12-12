@@ -65,6 +65,14 @@ export type LibraryArticle = {
   kind: ArticleKind
   /** 真题还是保存下来的生成文章。 */
   sourceType: ArticleSourceType
+  /** 考试类型标识（如 cet6 / cet4）；生成文章为 null。 */
+  examType: string | null
+  /** 考试显示名（如 六级 / 四级）；生成文章为空串。 */
+  examLabel: string
+  /** 所属试卷 id（如 cet6-2024-06-s1）；生成文章为 null。 */
+  paperId: string | null
+  /** 所属卷内单元 id；生成文章为 null。 */
+  unitId: string | null
   /** 题型文字：长篇匹配 / 仔细阅读 Passage One / 仔细阅读 Passage Two / AI 生成。 */
   kindLabel: string
   sessionLabel: string
@@ -76,8 +84,22 @@ export type LibraryArticle = {
 }
 
 export type LibrarySet = {
+  /** 试卷稳定 id，如 cet6-2024-06-s1。 */
+  paperId: string
+  /** 考试类型标识，如 cet6 / cet4。 */
+  examType: string
+  /** 考试显示名，如 六级 / 四级。 */
+  examLabel: string
+  /** 整卷显示名，如 六级 · 2024年6月 · 第1套。 */
+  title: string
   id: number
   label: string
+  /** 该卷当前包含的单元数。 */
+  unitCount: number
+  /** 该卷内所有文章总词数。 */
+  wordCount: number
+  /** 整卷连读最近打开时间（独立于单篇）。 */
+  lastOpenedAt: string | null
   articles: LibraryArticle[]
 }
 
@@ -91,6 +113,35 @@ export type LibrarySession = {
 export type LibrarySize = {
   articleCount: number
   sessionCount: number
+  /** 有效真题卷数（不含已删空的卷，不含 AI 生成文章）。 */
+  paperCount: number
+  /** 有效卷内单元总数。 */
+  unitCount: number
+}
+
+/** 整卷连读上次停下的位置：独立于单篇阅读位置。 */
+export type PaperReadingPoint = ReadingPoint & {
+  unitId: string
+  articleId: string
+  unitLabel: string
+}
+
+/** 文章库右侧或整卷顶部展示的试卷详情。 */
+export type PaperDetail = {
+  id: string
+  examType: string
+  examLabel: string
+  sessionKey: string
+  sessionLabel: string
+  examSet: number
+  setLabel: string
+  title: string
+  unitCount: number
+  articleCount: number
+  wordCount: number
+  lastOpenedAt: string | null
+  readingPoint: PaperReadingPoint | null
+  articles: LibraryArticle[]
 }
 
 export type LibraryListing = LibrarySize & {

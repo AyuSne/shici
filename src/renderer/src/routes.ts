@@ -1,7 +1,7 @@
 export const ROUTES = ['home', 'reading', 'entries', 'chat', 'library', 'settings'] as const
 
 export type Route = (typeof ROUTES)[number]
-export type ReadingSource = 'library' | 'home' | 'entries' | 'search'
+export type ReadingSource = 'library' | 'home' | 'entries' | 'search' | 'paper'
 
 /**
  * 本篇选词的直接上游：从阅读页页脚进来（`reader`）还是从文章库详情进来（`library`）。
@@ -19,6 +19,12 @@ export type View = {
   route: Route
   /** 阅读页打开或文章库选中的文章；没有指定时为空。 */
   articleId: string | null
+  /** 整卷连读或文章库选中的试卷 id；没有指定时为空。 */
+  paperId: string | null
+  /** 整卷连读里显式指定要跳转的单元 id；没有指定时为空。 */
+  paperUnitId: string | null
+  /** 从整卷进入单篇时记录来源试卷 id，用于「返回整卷」。 */
+  fromPaperId: string | null
   /** 词条页打开的词条；没有指定时为空，词条页显示「在左边选一个词条」。 */
   entryId: string | null
   /** 对话页打开的线程；没有指定时为空，对话页是一张新的空白线程。 */
@@ -52,6 +58,12 @@ export type View = {
 
 export type RouteHashOptions = {
   articleId?: string | null
+  /** 整卷连读或文章库选中的试卷 id。 */
+  paperId?: string | null
+  /** 整卷连读显式跳转的单元 id。 */
+  paperUnitId?: string | null
+  /** 从整卷进入单篇时携带的来源试卷 id。 */
+  fromPaperId?: string | null
   entryId?: string | null
   threadId?: string | null
   entrySentenceId?: string | null
@@ -112,6 +124,9 @@ function blankView(route: Route): View {
   return {
     route,
     articleId: null,
+    paperId: null,
+    paperUnitId: null,
+    fromPaperId: null,
     entryId: null,
     threadId: null,
     entrySentenceId: null,
@@ -145,21 +160,42 @@ export function parseView(hash: string): View {
   }
 
   if (route === 'reading') {
-    // `#/reading/<articleId>` 是正文；`#/reading/<articleId>/words` 是同一篇文章的
-    // 「本篇选词」子视图。第三段认不出时不把前一段当成文章，直接退回首页。
+    // `#/reading/paper/<paperId>` 是整卷连读；`#/reading/<articleId>` 是单篇正文；
+    // `#/reading/<articleId>/words` 是单篇的「本篇选词」子视图。
     if (segments.length > 3) {
       return blankView('home')
+    }
+    const params = new URLSearchParams(query)
+    const from = params.get('from')
+    const readingFrom: ReadingSource | null =
+      from === 'library' ||
+      from === 'home' ||
+      from === 'entries' ||
+      from === 'search' ||
+      from === 'paper'
+        ? from
+        : null
+    if (segments[1] === 'paper') {
+      if (segments.length !== 3) {
+        return blankView('home')
+      }
+      const paperId = decodeSegment(segments[2] as string)
+      if (paperId === null) {
+        return blankView('reading')
+      }
+      const unitParam = params.get('unit')
+      const paperUnitId = unitParam === null ? null : decodeSegment(unitParam)
+      return {
+        ...blankView('reading'),
+        paperId,
+        paperUnitId,
+        readingFrom: readingFrom === 'paper' ? null : readingFrom
+      }
     }
     const readingWords = segments.length === 3 && segments[2] === 'words'
     if (segments.length === 3 && !readingWords) {
       return blankView('home')
     }
-    const params = new URLSearchParams(query)
-    const from = params.get('from')
-    const readingFrom =
-      from === 'library' || from === 'home' || from === 'entries' || from === 'search'
-        ? from
-        : null
     const wordsFromParam = params.get('wordsFrom')
     const readingWordsFrom =
       wordsFromParam === 'reader' || wordsFromParam === 'library' ? wordsFromParam : null
@@ -175,9 +211,14 @@ export function parseView(hash: string): View {
     const searchTarget = parseSearchTarget(params.get('search'))
     const searchQuery =
       searchTarget === null ? null : decodeSegment(params.get('q') ?? '')
+    const rawFromPaper = params.get('paper')
+    const fromPaperId = rawFromPaper === null ? null : decodeSegment(rawFromPaper)
     return {
       route,
       articleId,
+      paperId: null,
+      paperUnitId: null,
+      fromPaperId,
       entryId: null,
       threadId: null,
       entrySentenceId,
@@ -196,6 +237,12 @@ export function parseView(hash: string): View {
   }
 
   if (route === 'library') {
+    if (segments.length === 3 && segments[1] === 'paper') {
+      return {
+        ...blankView('library'),
+        paperId: decodeSegment(segments[2] as string)
+      }
+    }
     if (segments.length > 2) return blankView('home')
     return {
       ...blankView('library'),
@@ -241,6 +288,18 @@ export function parseView(hash: string): View {
 
 export function routeHash(route: Route, options: RouteHashOptions = {}): string {
   if (route === 'reading') {
+    if (options.paperId) {
+      let hash = `#/reading/paper/${encodeURIComponent(options.paperId)}`
+      const params: string[] = []
+      if (options.paperUnitId) {
+        params.push(`unit=${encodeURIComponent(options.paperUnitId)}`)
+      }
+      if (options.readingFrom && options.readingFrom !== 'paper') {
+        params.push(`from=${options.readingFrom}`)
+      }
+      if (params.length > 0) hash += `?${params.join('&')}`
+      return hash
+    }
     const words = options.words === true && Boolean(options.articleId)
     let hash = options.articleId
       ? `#/reading/${encodeURIComponent(options.articleId)}${words ? '/words' : ''}`
@@ -264,6 +323,7 @@ export function routeHash(route: Route, options: RouteHashOptions = {}): string 
       }
     }
     if (options.readingFrom) params.push(`from=${options.readingFrom}`)
+    if (options.fromPaperId) params.push(`paper=${encodeURIComponent(options.fromPaperId)}`)
     if (words && (options.wordsFrom === 'reader' || options.wordsFrom === 'library')) {
       params.push(`wordsFrom=${options.wordsFrom}`)
     }
@@ -281,8 +341,13 @@ export function routeHash(route: Route, options: RouteHashOptions = {}): string 
     }
     return params.length === 0 ? hash : `${hash}?${params.join('&')}`
   }
-  if (route === 'library' && options.articleId) {
-    return `#/library/${encodeURIComponent(options.articleId)}`
+  if (route === 'library') {
+    if (options.paperId) {
+      return `#/library/paper/${encodeURIComponent(options.paperId)}`
+    }
+    if (options.articleId) {
+      return `#/library/${encodeURIComponent(options.articleId)}`
+    }
   }
   if (route === 'chat' && options.threadId) {
     let hash = `#/chat/${encodeURIComponent(options.threadId)}`

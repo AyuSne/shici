@@ -4,11 +4,13 @@ import type {
   ImportReport,
   LibraryArticle,
   LibraryListing,
-  LibrarySearchResults
+  LibrarySearchResults,
+  PaperDetail
 } from '../../../shared/library'
 import {
   loadArticleDetail,
   loadLibrary,
+  loadPaperDetail,
   reimportCorpus,
   searchLibrary
 } from '../api'
@@ -32,10 +34,12 @@ import { libraryViewState, updateLibraryViewState } from '../view-state'
  */
 export function LibraryPage({
   articleId,
+  paperId = null,
   corpusImport,
   onReimport
 }: {
   articleId: string | null
+  paperId?: string | null
   corpusImport: ImportReport
   onReimport: (report: ImportReport) => void
 }) {
@@ -46,7 +50,9 @@ export function LibraryPage({
   const [expansion, setExpansion] = useState(() => libraryViewState())
   const [found, setFound] = useState<LibrarySearchResults | null>(null)
   const [selectedId, setSelectedId] = useState<string | null>(articleId)
+  const [selectedPaperId, setSelectedPaperId] = useState<string | null>(paperId)
   const [detail, setDetail] = useState<ArticleDetail | null>(null)
+  const [paperDetail, setPaperDetail] = useState<PaperDetail | null>(null)
   const [reimporting, setReimporting] = useState(false)
   const [importMessage, setImportMessage] = useState<string | null>(null)
   const [hint, setHint] = useState<string | null>(null)
@@ -57,7 +63,10 @@ export function LibraryPage({
 
   const initialReady =
     loadError !== null ||
-    (listing !== null && (selectedId === null || detail !== null))
+    (listing !== null &&
+      ((selectedId === null && selectedPaperId === null) ||
+        detail !== null ||
+        paperDetail !== null))
   useEffect(() => {
     if (initialReady && !entered) setEntered(true)
   }, [initialReady, entered])
@@ -96,6 +105,30 @@ export function LibraryPage({
         // 只有 AI 文章时也要有默认选中：先取真题第一行，没有就取生成文章第一篇。
         const firstId = value.sessions[0]?.sets[0]?.articles[0]?.id ?? value.aiArticles[0]?.id ?? null
         const current = parseView(window.location.hash)
+        const routePaperId = current.route === 'library' ? current.paperId : null
+        const routePaperExists =
+          routePaperId !== null &&
+          value.sessions.some((session) =>
+            session.sets.some((set) => set.paperId === routePaperId)
+          )
+        if (routePaperExists && routePaperId !== null) {
+          if (libraryViewState().expandedSessions === null) {
+            const selectedSession = value.sessions.find((session) =>
+              session.sets.some((set) => set.paperId === routePaperId)
+            )
+            const selectedSet = selectedSession?.sets.find((set) => set.paperId === routePaperId)
+            updateLibraryViewState({
+              expandedSessions: selectedSession ? [selectedSession.id] : [],
+              expandedSets:
+                selectedSession && selectedSet ? [`${selectedSession.id}:${selectedSet.paperId}`] : [],
+              aiExpanded: false
+            })
+            setExpansion(libraryViewState())
+          }
+          setSelectedPaperId(routePaperId)
+          setSelectedId(null)
+          return
+        }
         const routeId = current.route === 'library' ? current.articleId : null
         const routeStillExists =
           routeId !== null &&
@@ -111,12 +144,13 @@ export function LibraryPage({
           const selectedSet = selectedSession?.sets.find((set) => set.articles.some((article) => article.id === resolved))
           const patch = {
             expandedSessions: selectedSession ? [selectedSession.id] : [],
-            expandedSets: selectedSession && selectedSet ? [`${selectedSession.id}:${selectedSet.id}`] : [],
+            expandedSets: selectedSession && selectedSet ? [`${selectedSession.id}:${selectedSet.paperId}`] : [],
             aiExpanded: selectedSession === undefined && value.aiArticles.length > 0
           }
           updateLibraryViewState(patch)
           setExpansion(libraryViewState())
         }
+        setSelectedPaperId(null)
         setSelectedId(resolved)
         if (resolved !== routeId) {
           replaceRoute('library', resolved === null ? {} : { articleId: resolved })
@@ -132,8 +166,33 @@ export function LibraryPage({
   }, [reloadToken])
 
   useEffect(() => {
-    if (articleId !== null) setSelectedId(articleId)
-  }, [articleId])
+    if (paperId !== null) {
+      setSelectedPaperId(paperId)
+      setSelectedId(null)
+    } else if (articleId !== null) {
+      setSelectedPaperId(null)
+      setSelectedId(articleId)
+    }
+  }, [articleId, paperId])
+
+  useEffect(() => {
+    if (selectedPaperId === null) {
+      setPaperDetail(null)
+      return
+    }
+    let active = true
+    loadPaperDetail(selectedPaperId).then(
+      (value) => {
+        if (active) setPaperDetail(value)
+      },
+      (error: unknown) => {
+        if (active) setLoadError(failureText(error, '试卷详情没有读出来。'))
+      }
+    )
+    return () => {
+      active = false
+    }
+  }, [selectedPaperId, reloadToken])
 
   useEffect(() => {
     if (selectedId === null) {
@@ -204,13 +263,31 @@ export function LibraryPage({
   }
 
   function select(articleId: string): void {
-    if (articleId !== selectedId) setDetailSwitchCount((count) => count + 1)
+    if (articleId !== selectedId || selectedPaperId !== null) {
+      setDetailSwitchCount((count) => count + 1)
+    }
+    setSelectedPaperId(null)
     setSelectedId(articleId)
     replaceRoute('library', { articleId })
   }
 
+  function selectPaper(nextPaperId: string): void {
+    if (nextPaperId !== selectedPaperId) setDetailSwitchCount((count) => count + 1)
+    setSelectedId(null)
+    setSelectedPaperId(nextPaperId)
+    replaceRoute('library', { paperId: nextPaperId })
+  }
+
   function open(articleId: string): void {
     navigate('reading', { articleId, readingFrom: 'library' })
+  }
+
+  function openPaper(nextPaperId: string, unitId?: string): void {
+    navigate('reading', {
+      paperId: nextPaperId,
+      paperUnitId: unitId ?? null,
+      readingFrom: 'library'
+    })
   }
 
   async function askAboutArticle(): Promise<void> {
@@ -300,9 +377,9 @@ export function LibraryPage({
           <p className="library-count">
             {listing === null
               ? '正在读取本机资料库…'
-              : listing.sessionCount === 0
+              : listing.paperCount === 0
                 ? `${listing.articleCount} 篇`
-                : `${listing.articleCount} 篇 · ${listing.sessionCount} 个场次`}
+                : `${listing.sessionCount} 个场次 · ${listing.paperCount} 套卷 · ${listing.unitCount} 个单元 · ${listing.articleCount} 篇`}
           </p>
         </div>
         <label className="library-search">
@@ -376,20 +453,46 @@ export function LibraryPage({
                     </h2>
                     <SmoothCurtain open={expanded} unmountClosed className="library-session-curtain">
                       {session.sets.map((set) => {
-                        const key = `${session.id}:${set.id}`
+                        const key = `${session.id}:${set.paperId}`
                         const setExpanded = expansion.expandedSets.includes(key)
-                        return <section key={key} className="library-set">
-                          <h3 className="library-set-head">
-                            <button type="button" className="library-group-toggle" aria-expanded={setExpanded}
-                              onClick={() => toggleSet(key)}>
-                              <svg className="library-chevron" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg> {set.label}
-                              <span className="library-session-count">{set.articles.length} 篇</span>
-                            </button>
-                          </h3>
-                          <SmoothCurtain open={setExpanded} unmountClosed className="library-rows-curtain">
-                            <ArticleRowList articles={set.articles} selectedId={selectedId} onSelect={select} inSet />
-                          </SmoothCurtain>
-                        </section>
+                        return (
+                          <section key={key} className="library-set">
+                            <h3 className="library-set-head library-set-row">
+                              <button
+                                type="button"
+                                className="library-group-toggle"
+                                aria-expanded={setExpanded}
+                                onClick={() => toggleSet(key)}
+                              >
+                                <svg className="library-chevron" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
+                                <span>{set.examLabel} · {set.label}</span>
+                                <span className="library-session-count">{set.unitCount} 单元</span>
+                              </button>
+                              <div className="library-set-actions">
+                                <button
+                                  type="button"
+                                  className="library-paper-action"
+                                  aria-current={selectedPaperId === set.paperId ? 'true' : undefined}
+                                  onClick={() => selectPaper(set.paperId)}
+                                >
+                                  整卷
+                                </button>
+                                <button
+                                  type="button"
+                                  className="library-paper-action library-paper-action-primary"
+                                  data-paper-open={set.paperId}
+                                  title={`整卷连读 ${set.title}`}
+                                  onClick={() => openPaper(set.paperId)}
+                                >
+                                  连读
+                                </button>
+                              </div>
+                            </h3>
+                            <SmoothCurtain open={setExpanded} unmountClosed className="library-rows-curtain">
+                              <ArticleRowList articles={set.articles} selectedId={selectedId} onSelect={select} inSet />
+                            </SmoothCurtain>
+                          </section>
+                        )
                       })}
                     </SmoothCurtain>
                   </section>
@@ -417,7 +520,82 @@ export function LibraryPage({
         </div>
 
         <aside className="library-detail" aria-label="文章详情">
-          {detail === null ? (
+          {paperDetail !== null ? (
+            <div key={paperDetail.id} className={detailSwitchCount > 0 ? 'stage-enter' : undefined}>
+              <p className="eyebrow">{paperDetail.examLabel}整卷</p>
+              <h2 className="library-detail-title">{paperDetail.title}</h2>
+              <dl className="library-meta">
+                <div>
+                  <dt>考试</dt>
+                  <dd>{paperDetail.examLabel}</dd>
+                </div>
+                <div>
+                  <dt>场次</dt>
+                  <dd>{paperDetail.sessionLabel} · {paperDetail.setLabel}</dd>
+                </div>
+                <div>
+                  <dt>规模</dt>
+                  <dd>{paperDetail.unitCount} 个单元 · {paperDetail.articleCount} 篇 · {paperDetail.wordCount} 词</dd>
+                </div>
+                <div>
+                  <dt>最近连读</dt>
+                  <dd>
+                    {paperDetail.lastOpenedAt === null
+                      ? '还没连读过'
+                      : formatDay(paperDetail.lastOpenedAt)}
+                  </dd>
+                </div>
+                {paperDetail.readingPoint === null ? null : (
+                  <div>
+                    <dt>上次停在</dt>
+                    <dd>
+                      {paperDetail.readingPoint.unitLabel} · 第 {paperDetail.readingPoint.paragraphOrdinal} 段第 {paperDetail.readingPoint.sentenceOrdinal} 句
+                    </dd>
+                  </div>
+                )}
+              </dl>
+              <div className="library-detail-actions">
+                <button
+                  type="button"
+                  className="button button-primary"
+                  onClick={() => openPaper(paperDetail.id)}
+                >
+                  {paperDetail.lastOpenedAt === null ? '整卷连读' : '继续整卷连读'}
+                </button>
+              </div>
+              <section className="library-paper-units" aria-label="卷内单元">
+                <h3 className="library-collected-title">卷内正文</h3>
+                <ul className="library-paper-unit-list">
+                  {paperDetail.articles.map((article) => (
+                    <li key={article.id} className="library-paper-unit-item">
+                      <div>
+                        <p className="library-paper-unit-name">{librarySetRowTitle(article)}</p>
+                        <p className="library-paper-unit-meta">
+                          {article.wordCount} 词 · {progressText(article.progress)}
+                        </p>
+                      </div>
+                      <div className="library-paper-unit-actions">
+                        <button
+                          type="button"
+                          className="button button-small"
+                          onClick={() => openPaper(paperDetail.id, article.unitId ?? article.id)}
+                        >
+                          卷内定位
+                        </button>
+                        <button
+                          type="button"
+                          className="button button-small"
+                          onClick={() => open(article.id)}
+                        >
+                          单篇
+                        </button>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            </div>
+          ) : detail === null ? (
             <p className="empty-line">在左边选一篇。</p>
           ) : (
             <div key={detail.id} className={detailSwitchCount > 0 ? 'stage-enter' : undefined}>
@@ -428,7 +606,7 @@ export function LibraryPage({
                   <div>
                     <dt>场次</dt>
                     <dd>
-                      {[detail.sessionLabel, detail.setLabel]
+                      {[detail.examLabel, detail.sessionLabel, detail.setLabel]
                         .filter((part) => part.trim() !== '')
                         .join(' · ')}
                     </dd>
@@ -494,6 +672,15 @@ export function LibraryPage({
                 >
                   {detail.progress.state === 'completed' ? '重读' : '继续阅读'}
                 </button>
+                {detail.paperId === null ? null : (
+                  <button
+                    type="button"
+                    className="button"
+                    onClick={() => openPaper(detail.paperId!, detail.unitId ?? detail.id)}
+                  >
+                    整卷连读
+                  </button>
+                )}
                 <button
                   type="button"
                   className="button"

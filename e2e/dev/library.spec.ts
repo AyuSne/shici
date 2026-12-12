@@ -23,7 +23,7 @@ test.describe('语料导入与文章库', () => {
     const { page } = await launch()
     await openLibrary(page)
 
-    await expect(page.getByText('63 篇 · 7 个场次')).toBeVisible()
+    await expect(page.getByText('7 个场次 · 21 套卷 · 63 个单元 · 63 篇')).toBeVisible()
     const sessions = page.locator('.library-session')
     await expect(sessions).toHaveCount(7)
 
@@ -133,7 +133,7 @@ test.describe('语料导入与文章库', () => {
       .getByRole('button', { name: '文章库' })
       .click()
     await expect(second.page.getByRole('heading', { name: '文章库', level: 1 })).toBeVisible()
-    await expect(second.page.getByText('63 篇 · 7 个场次')).toBeVisible()
+    await expect(second.page.getByText('7 个场次 · 21 套卷 · 63 个单元 · 63 篇')).toBeVisible()
     await expect(second.page.locator('.library-row')).toHaveCount(3)
     await expect(second.page.locator('.library-detail-title')).toHaveText(selectedTitle)
     await expect(second.page.locator('.library-row[aria-current="true"]')).toHaveCount(1)
@@ -174,7 +174,7 @@ test.describe('语料导入与文章库', () => {
       await expect(warning).toContainText('有 1 篇没导进来，其余 1 篇已在库里。')
       await expect(warning).toContainText('fixture-2024-06-s1-c2')
       await expect(warning).toContainText('与正文对不上')
-      await expect(page.getByText('1 篇 · 1 个场次')).toBeVisible()
+      await expect(page.getByText('1 个场次 · 1 套卷 · 1 个单元 · 1 篇')).toBeVisible()
       await expect(page.locator('.library-row')).toHaveCount(1)
       await expect(page.locator('.library-session-head')).toContainText('2024年6月')
     } finally {

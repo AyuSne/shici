@@ -18,6 +18,10 @@ function article(overrides: Partial<LibraryArticle> = {}): LibraryArticle {
     title: '2026年6月 · 第1套 · 仔细阅读 Passage One',
     kind: 'careful_reading',
     sourceType: 'exam',
+    examType: 'cet6',
+    examLabel: '六级',
+    paperId: 'cet6-2026-06-s1',
+    unitId: 'fixture-2026-06-s1-c1',
     kindLabel: '仔细阅读 Passage One',
     sessionLabel: '2026年6月',
     setLabel: '第1套',
@@ -93,7 +97,7 @@ describe('homeEntryMeta', () => {
 describe('homeReadingState', () => {
   function summary(overrides: Partial<HomeSummary> = {}): HomeSummary {
     return {
-      library: { articleCount: 63, sessionCount: 7 },
+      library: { articleCount: 63, sessionCount: 7, paperCount: 21, unitCount: 63 },
       continueReading: null,
       completedArticleCount: 0,
       recentEntries: [],

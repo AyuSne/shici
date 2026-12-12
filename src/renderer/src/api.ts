@@ -12,6 +12,7 @@ import type {
   LibrarySearchResults,
   MarkArticleCompletedResult,
   MarkArticleUncompletedResult,
+  PaperDetail,
   RenameArticleRequest,
   RenameArticleResult,
   SaveGeneratedArticleRequest,
@@ -66,6 +67,8 @@ import type {
   RestorePinsResult
 } from '../../shared/pins'
 import type {
+  PaperReadingProgressRequest,
+  PaperReadingView,
   ReadingGlobalPreferences,
   ReadingGlobalPreferencesResult,
   ReadingPreferences,
@@ -213,6 +216,20 @@ export function reimportCorpus(): Promise<ImportReport> {
 
 export function loadArticleDetail(articleId: string): Promise<ArticleDetail | null> {
   return invoke('library:detail', { articleId })
+}
+
+export function loadPaperDetail(paperId: string): Promise<PaperDetail | null> {
+  return invoke('library:paper-detail', { paperId })
+}
+
+export function openPaperReadingView(paperId: string): Promise<PaperReadingView | null> {
+  return invoke('reading:paper-open', { paperId })
+}
+
+export function savePaperReadingProgress(
+  request: PaperReadingProgressRequest
+): Promise<ReadingProgressResult> {
+  return invoke('reading:paper-progress', request)
 }
 
 export function searchLibrary(query: string): Promise<LibrarySearchResults> {

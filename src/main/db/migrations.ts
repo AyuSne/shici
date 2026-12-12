@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import type { AppDatabase } from './database'
 import { deriveProviderKey } from './provider-key'
+import { derivePaperIdentity, preferredUnitOrdinal } from '../corpus/paper-identity'
 
 export type Migration = {
   version: number
@@ -477,6 +478,144 @@ export const migrations: readonly Migration[] = [
           .run(activeId)
       }
       database.prepare(`DELETE FROM setting WHERE key = 'chat.activeProfileId'`).run()
+    }
+  },
+  {
+    version: 15,
+    up: (database) => {
+      // 整卷与卷内单元：不复制文章正文，只以外键引用既有 article，为按卷连读与后续题面补全
+      // 建立稳定归属。整卷阅读位置单独记在 exam_paper 上，与单篇 article.last_* 互不覆盖。
+      // 所有建表与回填均幂等，支持显式重跑而不改动历史迁移。
+      database.exec(`
+        CREATE TABLE IF NOT EXISTS exam_paper (
+          id                  TEXT PRIMARY KEY,
+          exam_type           TEXT NOT NULL,
+          exam_label          TEXT NOT NULL,
+          session_key         TEXT NOT NULL,
+          session_label       TEXT NOT NULL,
+          exam_year           INTEGER NOT NULL,
+          exam_month          INTEGER NOT NULL,
+          exam_set            INTEGER NOT NULL,
+          set_label           TEXT NOT NULL,
+          title               TEXT NOT NULL,
+          source_pdf          TEXT NOT NULL,
+          source_sha256       TEXT NOT NULL,
+          last_opened_at      TEXT,
+          last_unit_id        TEXT,
+          last_paragraph_id   TEXT,
+          last_sentence_index INTEGER,
+          created_at          TEXT NOT NULL DEFAULT (datetime('now'))
+        );
+
+        CREATE INDEX IF NOT EXISTS exam_paper_order
+          ON exam_paper (session_key DESC, exam_type ASC, exam_set ASC);
+
+        CREATE TABLE IF NOT EXISTS paper_unit (
+          id         TEXT PRIMARY KEY,
+          paper_id   TEXT NOT NULL REFERENCES exam_paper(id) ON DELETE CASCADE,
+          unit_kind  TEXT NOT NULL,
+          label      TEXT NOT NULL,
+          ordinal    INTEGER NOT NULL,
+          article_id TEXT REFERENCES article(id) ON DELETE CASCADE,
+          page_start INTEGER,
+          page_end   INTEGER
+        );
+
+        CREATE INDEX IF NOT EXISTS paper_unit_paper
+          ON paper_unit (paper_id, ordinal, id);
+
+        CREATE INDEX IF NOT EXISTS paper_unit_article
+          ON paper_unit (article_id);
+      `)
+
+      const examArticles = database
+        .prepare(
+          `SELECT id, kind, kind_label, session_key, session_label, set_label,
+                  exam_year, exam_month, exam_set, source_pdf, source_sha256,
+                  page_start, page_end, ordinal
+             FROM article
+            WHERE source_type IS NULL OR source_type != 'ai'
+            ORDER BY session_key DESC, exam_set ASC,
+                     CASE kind WHEN 'long_match' THEN 0 ELSE 1 END,
+                     ordinal ASC`
+        )
+        .all() as {
+        id: string
+        kind: string
+        kind_label: string
+        session_key: string
+        session_label: string
+        set_label: string
+        exam_year: number
+        exam_month: number
+        exam_set: number
+        source_pdf: string
+        source_sha256: string
+        page_start: number | null
+        page_end: number | null
+        ordinal: number
+      }[]
+
+      const insertPaper = database.prepare(
+        `INSERT OR IGNORE INTO exam_paper (
+           id, exam_type, exam_label, session_key, session_label,
+           exam_year, exam_month, exam_set, set_label, title,
+           source_pdf, source_sha256
+         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+      )
+
+      const insertUnit = database.prepare(
+        `INSERT OR IGNORE INTO paper_unit (
+           id, paper_id, unit_kind, label, ordinal, article_id, page_start, page_end
+         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
+      )
+
+      const usedOrdinals = new Map<string, Set<number>>()
+      for (const row of examArticles) {
+        const paper = derivePaperIdentity({
+          articleId: row.id,
+          sessionKey: row.session_key,
+          sessionLabel: row.session_label,
+          examSet: row.exam_set,
+          setLabel: row.set_label
+        })
+        insertPaper.run(
+          paper.paperId,
+          paper.examType,
+          paper.examLabel,
+          row.session_key,
+          row.session_label,
+          row.exam_year,
+          row.exam_month,
+          row.exam_set,
+          row.set_label,
+          paper.title,
+          row.source_pdf,
+          row.source_sha256
+        )
+
+        let ordinals = usedOrdinals.get(paper.paperId)
+        if (!ordinals) {
+          ordinals = new Set<number>()
+          usedOrdinals.set(paper.paperId, ordinals)
+        }
+        let unitOrdinal = preferredUnitOrdinal(row.kind, row.kind_label, row.ordinal)
+        while (ordinals.has(unitOrdinal)) {
+          unitOrdinal += 1
+        }
+        ordinals.add(unitOrdinal)
+
+        insertUnit.run(
+          row.id,
+          paper.paperId,
+          row.kind,
+          row.kind_label,
+          unitOrdinal,
+          row.id,
+          row.page_start,
+          row.page_end
+        )
+      }
     }
   }
 ]
