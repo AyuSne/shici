@@ -3,7 +3,7 @@
  * 预览阶段只读用户选定的本地文件，不写入任何正式学习资料。
  */
 
-/** 原页上的归一化矩形区域（0–1，左上角为原点），供预览与原文对照复用。 */
+/** 原页上的归一化矩形区域（0–1，左上角为原点），供预览与原卷对照复用。 */
 export type PdfPageRegion = {
   /** 1-based 页码。 */
   page: number
@@ -14,7 +14,7 @@ export type PdfPageRegion = {
   label?: string
 }
 
-/** 经主进程核验过的源文件身份，供后续原文对照与导入复用。 */
+/** 经主进程核验过的源文件身份，供后续原卷对照与导入复用。 */
 export type PdfSourceIdentity = {
   sha256: string
   fileName: string

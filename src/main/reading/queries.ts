@@ -14,7 +14,12 @@ import type {
   ReadingSettingsResult,
   ReadingView
 } from '../../shared/reading'
-import type { PaperUnitContent, PaperUnitKind, PaperUnitStatus } from '../../shared/paper'
+import type {
+  PaperUnitContent,
+  PaperUnitKind,
+  PaperUnitPanelContext,
+  PaperUnitStatus
+} from '../../shared/paper'
 import type { PdfPageRegion } from '../../shared/pdf-preview'
 import {
   DEFAULT_READING_PREFERENCES,
@@ -397,6 +402,93 @@ function parseJsonOrNull<T>(raw: string | null): T | null {
     return JSON.parse(raw) as T
   } catch {
     return null
+  }
+}
+
+/**
+ * 独立阅读一篇卷内文章时按需拉取的题面与原卷来源。
+ * 只读：不写整卷最近打开、整卷阅读位置，也不碰单篇的进度与完成状态。
+ */
+export function readPaperUnitPanel(
+  database: AppDatabase,
+  request: { paperId: string; unitId: string }
+): PaperUnitPanelContext | null {
+  const paper = database
+    .prepare(
+      `SELECT id, title, exam_label, session_label, set_label,
+              source_pdf, source_sha256, source_path, page_count
+         FROM exam_paper WHERE id = ?`
+    )
+    .get(request.paperId) as
+    | {
+        id: string
+        title: string
+        exam_label: string
+        session_label: string
+        set_label: string
+        source_pdf: string | null
+        source_sha256: string | null
+        source_path: string | null
+        page_count: number | null
+      }
+    | undefined
+  if (!paper) {
+    return null
+  }
+
+  const unit = database
+    .prepare(
+      `SELECT id, ordinal, unit_kind, part_label, label, status,
+              article_id, page_start, page_end, region_json, content_json
+         FROM paper_unit WHERE paper_id = ? AND id = ?`
+    )
+    .get(request.paperId, request.unitId) as
+    | {
+        id: string
+        ordinal: number
+        unit_kind: string
+        part_label: string | null
+        label: string
+        status: string | null
+        article_id: string | null
+        page_start: number | null
+        page_end: number | null
+        region_json: string | null
+        content_json: string | null
+      }
+    | undefined
+  if (!unit) {
+    return null
+  }
+
+  const content = parseJsonOrNull<PaperUnitContent>(unit.content_json)
+  return {
+    paper: {
+      id: paper.id,
+      title: paper.title,
+      examLabel: paper.exam_label,
+      sessionLabel: paper.session_label,
+      setLabel: paper.set_label,
+      sourcePdf: paper.source_pdf,
+      sourceSha256: paper.source_sha256,
+      sourcePath: paper.source_path,
+      pageCount: paper.page_count
+    },
+    unit: {
+      unitId: unit.id,
+      ordinal: unit.ordinal,
+      unitKind: unit.unit_kind as PaperUnitKind,
+      partLabel: unit.part_label ?? unit.label,
+      label: unit.label,
+      status: (unit.status as PaperUnitStatus) ?? 'reliable',
+      articleId: unit.article_id,
+      pageStart: unit.page_start,
+      pageEnd: unit.page_end,
+      questionCount: content?.questions.length ?? 0,
+      wordBankCount: content?.wordBank.length ?? 0,
+      region: parseJsonOrNull<PdfPageRegion>(unit.region_json)
+    },
+    content
   }
 }
 

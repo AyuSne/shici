@@ -17,6 +17,7 @@ import {
 import {
   openPaperReadingView,
   openReadingView,
+  readPaperUnitPanel,
   readPaperReadingView,
   savePaperReadingPoint,
   saveReadingPoint
@@ -219,5 +220,47 @@ describe('按卷组织与整卷连读查询', () => {
     expect(deleteArticle(database, { articleId: unit2.id, confirmed: preview2 }).status).toBe('deleted')
     expect(readPaperDetail(database, 'cet6-2026-06-s1')).toBeNull()
     expect(openPaperReadingView(database, 'cet6-2026-06-s1')).toBeNull()
+  })
+
+  it('独立阅读按需读卷内题面与原卷来源：题目区域逐题带页码坐标，且不写整卷位置', () => {
+    importCorpus(database, { directory: corpusDirectory })
+
+    const paperId = 'cet6-2026-06-s1'
+    const unitId = `${paperId}-c1`
+    const before = readPaperDetail(database, paperId)!
+
+    const panel = readPaperUnitPanel(database, { paperId, unitId })!
+    expect(panel.paper).toMatchObject({
+      id: paperId,
+      title: '六级 · 2026年6月 · 第1套',
+      sourcePath: null,
+      pageCount: 8
+    })
+    expect(panel.unit).toMatchObject({
+      unitId,
+      unitKind: 'careful_reading',
+      articleId: unitId,
+      questionCount: 5,
+      pageStart: 6,
+      pageEnd: 7
+    })
+    expect(panel.unit.region?.page).toBe(6)
+
+    // 题干与选项都带自己的原页区域，供原卷对照精确落点。
+    const question = panel.content?.questions[0]!
+    expect(question.number).toBe(46)
+    expect(question.region.label).toBe('第 7 页 · 第 46 题')
+    expect(question.region.page).toBe(7)
+    expect(question.options.map((option) => option.region.page)).toEqual([7, 7, 7, 7])
+    expect(question.options[0]?.region.label).toBe('第 7 页 · A 项')
+
+    // 只读：不写整卷最近打开，也不改整卷阅读位置。
+    const after = readPaperDetail(database, paperId)!
+    expect(after.lastOpenedAt).toBe(before.lastOpenedAt)
+    expect(after.readingPoint).toEqual(before.readingPoint)
+
+    // 认不出卷或单元时一律 null，不返回半份结构。
+    expect(readPaperUnitPanel(database, { paperId, unitId: 'missing-unit' })).toBeNull()
+    expect(readPaperUnitPanel(database, { paperId: 'missing-paper', unitId })).toBeNull()
   })
 })

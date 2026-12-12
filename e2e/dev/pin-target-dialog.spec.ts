@@ -118,6 +118,8 @@ async function selectAndOpenDialog(
   text: string,
   container?: string
 ): Promise<ReturnType<typeof dialogOf>> {
+  // 上一个选区胶囊要先退场，再落下新的选区；否则点到的还是上一条选区。
+  await expect(page.locator('.selection-capsule')).toHaveCount(0)
   await selectAnswerRange(
     page,
     { selector: '.assistant-text[data-answer-id] p', text },
@@ -238,6 +240,7 @@ test('连续自动预选：接受 auto A 后，下一次选 B 仍预选 B', asyn
   await expect(first.locator('.target-picker-current')).toContainText('alpha')
   await page.keyboard.press('Enter')
   await expect(page.getByText('已钉到词条 alpha')).toBeVisible()
+  await expect(first).toHaveCount(0)
 
   const second = await selectAndOpenDialog(page, 'bravo')
   await expect(second.locator('.target-picker-current')).toContainText('bravo')

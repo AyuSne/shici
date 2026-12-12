@@ -1,11 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import type { Pin } from '../../../shared/pins'
-import type { PinTargetView } from '../../../shared/pins'
-import {
-  createPin,
-  deletePin,
-  loadPinBoard
-} from '../api'
+import type { Pin, PinTargetView } from '../../../shared/pins'
+import { createPin, deletePin, loadPinBoard } from '../api'
 import { readAnswerSelection } from '../chat/answer-selection'
 import { AnswerText, type PinMarks } from '../chat/answer-text'
 import { answerStatusLabel } from '../chat/answer-status'
@@ -57,25 +52,34 @@ type PinDialogState = {
 const EMPTY_MARKS: PinMarks = { pins: [], freshPinIds: [], sourceHitPinId: null }
 
 /**
- * 阅读页右侧的迷你轻问抽屉：就地打开一条对话，边对照左侧原文边提问、停止与钉住。
+ * 阅读抽屉里的「轻问」面板：就地打开一条对话，边对照左侧原文边提问、停止与钉住。
  *
  * 它不持有第二套生成状态：线程、流式事件、停止、重试、部分结果落库与钉住都走
- * 和对话页同一个 store 与同一批服务；抽屉只负责把当前线程按紧凑形态摆出来。
- * 「在对话页展开」沿用同一个 threadId，草稿存在同一条线程的浏览状态里。
+ * 和对话页同一个 store 与同一批服务；面板只负责把当前线程按紧凑形态摆出来。
+ * 只认 `threadId` 这条线程——读别的对话时，这里说「正在打开」，不把别人的内容搬过来。
  */
-export function QuestionDrawer({
-  onClose,
+export function AskPanel({
+  active,
+  opening,
+  threadId,
   onExpand,
-  allowCloseOnEscape = true
+  onRequestClose,
+  allowCloseOnEscape
 }: {
-  onClose: () => void
+  /** 面板是否正被看见；切到别的面板时清掉临时选中与钉住弹层。 */
+  active: boolean
+  /** 正在为当前主对象打开（或重新激活）这条对话。 */
+  opening: boolean
+  /** 当前主对象对应的线程；还没打开过时为 null。 */
+  threadId: string | null
   onExpand: (threadId: string) => void
-  /** 阅读页上方还有排布/划词/词条浮层时为 false：Esc 先关浮层，绝不越级收起抽屉。 */
-  allowCloseOnEscape?: boolean
+  onRequestClose: () => void
+  /** 阅读页上方还有浮层时为 false：Esc 先关浮层，绝不越级收起抽屉。 */
+  allowCloseOnEscape: boolean
 }) {
   const store = useChatStore()
-  const view = store.current
-  const threadId = view?.id ?? null
+  const current = store.current
+  const view = threadId !== null && current?.id === threadId ? current : null
   const [draft, setDraftState] = useState(() => threadViewState(threadId).draft)
   const [thinkingOpen, setThinkingOpen] = useState<boolean | null>(null)
   const [now, setNow] = useState(() => Date.now())
@@ -101,11 +105,11 @@ export function QuestionDrawer({
   }
 
   const generation = store.session.generation
-  const liveHere = generation !== null && generation.threadId === threadId
+  const liveHere = generation !== null && generation.threadId === threadId && threadId !== null
   const generatingHere = liveHere && generation.status === 'live'
   const generatingElsewhere =
     generation !== null && generation.status === 'live' && generation.threadId !== threadId
-  const threadGone = view === null && store.currentId !== null && !store.loading
+  const threadGone = threadId !== null && view === null && !store.loading && !opening
 
   useEffect(() => {
     setDraftState(threadViewState(threadId).draft)
@@ -136,8 +140,18 @@ export function QuestionDrawer({
   }, [])
 
   useEffect(() => {
+    if (!active) return
     inputRef.current?.focus()
-  }, [])
+  }, [active])
+
+  // 切到别的面板：临时选中与钉住弹层不属于页面状态，收起，回来是一条干净的对话。
+  useEffect(() => {
+    if (active) return
+    setSelection(null)
+    setCapsuleAnchor(null)
+    setPinDialog(null)
+    window.getSelection()?.removeAllRanges()
+  }, [active])
 
   useEffect(() => {
     if (!generatingHere) return
@@ -160,8 +174,11 @@ export function QuestionDrawer({
   }, [pinDialog])
 
   // Esc 所有权：内层钉住弹层先关，其次收起选中胶囊，最后才收回抽屉。
-  // 阅读页浮层已先消费 Esc（defaultPrevented）时不再越级收回抽屉。
+  // 不在这块面板时完全不参与：Esc 归抽屉外壳。
+  // 用捕获阶段注册：面板重渲染会重挂监听器，按注册顺序抢不过抽屉外壳的冒泡监听，
+  // 捕获阶段保证「弹层 → 胶囊 → 抽屉」的次序与重渲染无关。
   useEffect(() => {
+    if (!active) return
     const onKeyDown = (event: KeyboardEvent): void => {
       if (event.defaultPrevented || event.key !== 'Escape' || event.isComposing) return
       if (pinDialog !== null) {
@@ -180,11 +197,11 @@ export function QuestionDrawer({
       if (!allowCloseOnEscape) return
       event.preventDefault()
       event.stopImmediatePropagation()
-      onClose()
+      onRequestClose()
     }
-    window.addEventListener('keydown', onKeyDown)
-    return () => window.removeEventListener('keydown', onKeyDown)
-  }, [pinDialog, selection, allowCloseOnEscape, onClose])
+    window.addEventListener('keydown', onKeyDown, true)
+    return () => window.removeEventListener('keydown', onKeyDown, true)
+  }, [active, pinDialog, selection, allowCloseOnEscape, onRequestClose])
 
   // 点别处收起选中胶囊；胶囊自己的按钮不算。
   useEffect(() => {
@@ -200,24 +217,29 @@ export function QuestionDrawer({
   const liveText = liveHere && generation !== null ? liveAnswerText(generation) : ''
   const liveThinking = liveHere && generation !== null ? liveAnswerThinking(generation) : ''
 
-  // 只自动跟到底部；抽屉自己滚动，不碰阅读正文的滚动位置。
+  // 只跟新内容到底部：切走再回来保持原来的滚动位置，不因为重新看见就跳到末尾。
+  const lastFollowKey = useRef<string | null>(null)
   useEffect(() => {
     const node = bodyRef.current
     if (node === null) return
+    const key = `${view?.turns.length ?? 0}:${liveText.length}:${liveThinking.length}`
+    const previous = lastFollowKey.current
+    lastFollowKey.current = key
+    if (!active || previous === null || previous === key) return
     node.scrollTop = node.scrollHeight
-  }, [view?.turns.length, liveText, liveThinking])
+  }, [active, view?.turns.length, liveText, liveThinking])
 
   function captureSelection(): void {
     const node = bodyRef.current
     if (node === null) return
     window.setTimeout(() => {
       const read = readAnswerSelection(node)
-      const current = getChatStore().current
-      if (read === null || current === null) {
+      const latest = getChatStore().current
+      if (read === null || latest === null || latest.id !== threadId) {
         setSelection(null)
         return
       }
-      const answer = current.turns
+      const answer = latest.turns
         .flatMap((turn) => (turn.answer === null ? [] : [turn.answer]))
         .find((candidate) => candidate.id === read.answerId)
       if (!answer) {
@@ -245,12 +267,12 @@ export function QuestionDrawer({
 
   async function confirmPin(target: PinTargetView): Promise<void> {
     const dialog = pinDialog
-    const current = view
-    if (dialog === null || current === null || busyPin) return
+    const opened = view
+    if (dialog === null || opened === null || busyPin) return
     setBusyPin(true)
     try {
       const result = await createPin({
-        threadId: current.id,
+        threadId: opened.id,
         answerId: dialog.selection.answerId,
         start: dialog.selection.start,
         end: dialog.selection.end,
@@ -325,35 +347,19 @@ export function QuestionDrawer({
   const marks: PinMarks = { ...EMPTY_MARKS, pins, freshPinIds }
 
   return (
-    <aside className="reading-drawer" aria-label="轻问" data-question-drawer="true">
-      <header className="reading-drawer-head">
-        <div className="reading-drawer-heading">
-          <h2 className="reading-drawer-title">轻问</h2>
-          <p className="reading-drawer-subtitle">
-            {view === null ? '正在打开…' : contextSummaryText(view.contextSummary)}
-          </p>
-        </div>
-        <div className="reading-drawer-head-actions">
+    <div className="reading-drawer-ask" data-ask-panel="true">
+      {view === null ? null : (
+        <div className="reading-drawer-context">
+          <p className="reading-drawer-subtitle">{contextSummaryText(view.contextSummary)}</p>
           <button
             type="button"
             className="reading-drawer-expand"
-            disabled={threadId === null}
-            onClick={() => {
-              if (threadId !== null) onExpand(threadId)
-            }}
+            onClick={() => onExpand(view.id)}
           >
             在对话页展开
           </button>
-          <button
-            type="button"
-            className="reading-drawer-close"
-            aria-label="收回轻问"
-            onClick={onClose}
-          >
-            ×
-          </button>
         </div>
-      </header>
+      )}
 
       {store.error === null ? null : (
         <div className="reading-drawer-error">
@@ -378,8 +384,12 @@ export function QuestionDrawer({
 
       <div className="reading-drawer-body" ref={bodyRef} onMouseUp={captureSelection}>
         {view === null ? (
-          <p className="empty-line" aria-busy="true">
-            {threadGone ? '这条对话已经不在了。' : '正在打开轻问…'}
+          <p className="empty-line" aria-busy={opening || (threadGone === false && store.error === null)}>
+            {store.error !== null
+              ? '这条对话没有打开，可按上面的提示重试。'
+              : threadGone
+                ? '这条对话已经不在了。'
+                : '正在打开轻问…'}
           </p>
         ) : view.turns.length === 0 && !liveHere ? (
           <div className="reading-drawer-empty">
@@ -497,11 +507,17 @@ export function QuestionDrawer({
         />
         <div className="reading-drawer-composer-row">
           <p className="reading-drawer-hint">
-            {generatingElsewhere || busyElsewhere
-              ? '另一条对话正在生成，等它结束再发。'
-              : generatingHere
-                ? '正在回答这条 · 可停止'
-                : 'Enter 发送 · Shift+Enter 换行 · Esc 收回'}
+            {view === null
+              ? store.error !== null
+                ? '没能打开这条对话。'
+                : opening || !threadGone
+                  ? '正在打开这条对话…'
+                  : '没有可用的对话。'
+              : generatingElsewhere || busyElsewhere
+                ? '另一条对话正在生成，等它结束再发。'
+                : generatingHere
+                  ? '正在回答这条 · 可停止'
+                  : 'Enter 发送 · Shift+Enter 换行 · Esc 收回'}
           </p>
           {generatingHere ? (
             <button
@@ -538,11 +554,11 @@ export function QuestionDrawer({
           }}
           busy={busyPin}
           onPin={() => {
-            const current = selection ?? capsuleAnchor
-            if (current === null) return
+            const target = selection ?? capsuleAnchor
+            if (target === null) return
             setPinDialog({
-              selection: current,
-              initial: pinTargets.initialTargetForSelection(current.text)
+              selection: target,
+              initial: pinTargets.initialTargetForSelection(target.text)
             })
           }}
           onFollowUp={followUpSelection}
@@ -571,6 +587,6 @@ export function QuestionDrawer({
           />
         )}
       </SymmetricOverlay>
-    </aside>
+    </div>
   )
 }

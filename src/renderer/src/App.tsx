@@ -272,6 +272,7 @@ export function App() {
                   focusRevision={focusRevision}
                   focusMode={shell.focusMode}
                   onToggleFocusMode={toggleFocusMode}
+                  onDrawerOpenChange={onReadingDrawerChange}
                   onOpenSearch={openSearch}
                 />
               ) : view.readingWords ? (

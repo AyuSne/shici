@@ -70,7 +70,7 @@ async function startStream(
 }
 
 function drawer(page: Page) {
-  return page.locator('[data-question-drawer="true"]')
+  return page.locator('[data-reading-drawer="true"]')
 }
 
 function hash(page: Page): Promise<string> {
@@ -246,7 +246,7 @@ test('抽屉内可停止并保留部分结果；只 AI 正文可钉到对应词�
   await expect.poll(() => stub.abortedConnections).toBe(1)
 
   // 思维链不可钉：选中思维链不出现胶囊。
-  await expect(drawer(page).getByRole('button', { name: '收回轻问' })).toBeVisible()
+  await expect(drawer(page).getByRole('button', { name: '收回抽屉' })).toBeVisible()
   const thinkingToggle = page.getByRole('button', { name: /已思考/ })
   if (await thinkingToggle.count()) {
     await thinkingToggle.click()

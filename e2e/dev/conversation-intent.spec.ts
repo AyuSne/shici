@@ -85,6 +85,6 @@ test('离开阅读页后打开已有对话 B，迟到的轻问 A 不激活、不
   expect(await hashOf(page)).toBe(bHash)
   await expect(page.locator('.assistant-text[data-answer-id]')).toContainText('已有的对话 B')
   await expect(page.getByRole('heading', { name: TITLE, level: 1 })).toHaveCount(0)
-  await expect(page.locator('[data-question-drawer="true"]')).toHaveCount(0)
+  await expect(page.locator('[data-reading-drawer="true"]')).toHaveCount(0)
   await expect(page.locator('.toast[role="alert"]')).toHaveCount(0)
 })

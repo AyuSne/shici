@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { openDatabase } from '../../src/main/db/database'
-import { migrate, migrations } from '../../src/main/db/migrations'
+import { LATEST_SCHEMA_VERSION, migrate, migrations } from '../../src/main/db/migrations'
 import { expect, test } from '../fixtures/app'
 import { databasePath, readSchemaVersion } from '../fixtures/database'
 import { selectText } from '../fixtures/reading'
@@ -276,9 +276,9 @@ test.describe('按卷连读与旧库升级', () => {
     const { deletedArticleId, collectedWord } = seedV040LegacyDatabase(dbFile)
     expect(readSchemaVersion(dbFile)).toBe(14)
 
-    // 第一次启动：自动升级到 schema 17 并补齐整卷结构与完整题面
+    // 第一次启动：自动升级到当前 schema 并补齐整卷结构与完整题面
     const first = await launch({ userDataDirectory })
-    expect(readSchemaVersion(dbFile)).toBe(17)
+    expect(readSchemaVersion(dbFile)).toBe(LATEST_SCHEMA_VERSION)
 
     // 进文章库验证自定义篇名、AI 单列与已删篇未复活
     await first.page

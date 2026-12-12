@@ -5,6 +5,17 @@ import type {
   PaperUnitStatus
 } from '../../../shared/paper'
 
+/** 题目面板里点中的是题干还是某个选项；只带身份，落点由调用方查回。 */
+export type PaperQuestionPick =
+  | { kind: 'question'; itemId: string }
+  | { kind: 'option'; optionId: string }
+
+type PickConfig = {
+  /** 当前选中的题干或选项 id；为空表示还没点过。 */
+  activeId: string | null
+  onPick: (pick: PaperQuestionPick) => void
+}
+
 function renderClozeText(text: string): Array<string | { blankNumber: string; key: number }> {
   const parts: Array<string | { blankNumber: string; key: number }> = []
   const re = /___(\d{1,3})___/g
@@ -24,19 +35,39 @@ function renderClozeText(text: string): Array<string | { blankNumber: string; ke
   return parts
 }
 
-function QuestionBlock({ question }: { question: PaperUnitQuestion }) {
+function QuestionBlock({
+  question,
+  pick
+}: {
+  question: PaperUnitQuestion
+  pick?: PickConfig
+}) {
+  const activeQuestion = pick !== undefined && pick.activeId === question.itemId
   return (
     <div
-      className="paper-question-item"
+      className={
+        activeQuestion ? 'paper-question-item is-picked' : 'paper-question-item'
+      }
       data-question-item-id={question.itemId}
       data-question-number={question.number}
       data-page={question.region.page}
     >
       <div className="paper-question-head">
         <span className="paper-question-num">{question.number}.</span>
-        {question.stem ? (
-          <span className="paper-question-stem">{question.stem}</span>
-        ) : null}
+        {pick === undefined ? (
+          question.stem ? (
+            <span className="paper-question-stem">{question.stem}</span>
+          ) : null
+        ) : (
+          <button
+            type="button"
+            className="paper-question-stem paper-question-pick"
+            aria-pressed={activeQuestion}
+            onClick={() => pick.onPick({ kind: 'question', itemId: question.itemId })}
+          >
+            {question.stem || `第 ${question.number} 题`}
+          </button>
+        )}
       </div>
       {question.options.length > 0 ? (
         <ul
@@ -46,17 +77,38 @@ function QuestionBlock({ question }: { question: PaperUnitQuestion }) {
               : 'paper-question-options'
           }
         >
-          {question.options.map((opt) => (
-            <li
-              key={opt.optionId}
-              className="paper-question-option"
-              data-option-id={opt.optionId}
-              data-page={opt.region.page}
-            >
-              <span className="paper-option-letter">{opt.letter}.</span>
-              <span className="paper-option-text">{opt.text}</span>
-            </li>
-          ))}
+          {question.options.map((opt) => {
+            const activeOption = pick !== undefined && pick.activeId === opt.optionId
+            return (
+              <li
+                key={opt.optionId}
+                className={
+                  activeOption
+                    ? 'paper-question-option is-picked'
+                    : 'paper-question-option'
+                }
+                data-option-id={opt.optionId}
+                data-page={opt.region.page}
+              >
+                {pick === undefined ? (
+                  <>
+                    <span className="paper-option-letter">{opt.letter}.</span>
+                    <span className="paper-option-text">{opt.text}</span>
+                  </>
+                ) : (
+                  <button
+                    type="button"
+                    className="paper-question-option-pick"
+                    aria-pressed={activeOption}
+                    onClick={() => pick.onPick({ kind: 'option', optionId: opt.optionId })}
+                  >
+                    <span className="paper-option-letter">{opt.letter}.</span>
+                    <span className="paper-option-text">{opt.text}</span>
+                  </button>
+                )}
+              </li>
+            )
+          })}
         </ul>
       ) : null}
     </div>
@@ -150,7 +202,14 @@ export function PaperUnitDirectionsBlock({
 }
 
 /** 渲染听力与阅读单元的题组与题目（位于阅读正文下方，单篇阅读页不渲染此块）。 */
-export function PaperUnitQuestionsBlock({ content }: { content: PaperUnitContent | null }) {
+export function PaperUnitQuestionsBlock({
+  content,
+  pick
+}: {
+  content: PaperUnitContent | null
+  /** 给出时题干与选项可点、可选中；不给时是整卷正文里的静态题面。 */
+  pick?: PickConfig
+}) {
   if (!content || content.questions.length === 0) return null
 
   const questionById = new Map(content.questions.map((q) => [q.itemId, q]))
@@ -175,14 +234,14 @@ export function PaperUnitQuestionsBlock({ content }: { content: PaperUnitContent
             {group.prompt}
           </p>
           {items.map((q) => (
-            <QuestionBlock key={q.itemId} question={q} />
+            <QuestionBlock key={q.itemId} question={q} pick={pick} />
           ))}
         </div>
       ))}
       {ungrouped.length > 0 ? (
         <div className="paper-question-list">
           {ungrouped.map((q) => (
-            <QuestionBlock key={q.itemId} question={q} />
+            <QuestionBlock key={q.itemId} question={q} pick={pick} />
           ))}
         </div>
       ) : null}

@@ -120,9 +120,16 @@ test('续读原句只高亮这一句里真实收下的表达，不整段染色',
   await expect(marks).toHaveText(['Employers', 'approach', 'hiring', 'differently'])
   // Context 在下一句收的，不能因为本篇收过就跨句点亮。
   await expect(marks.filter({ hasText: 'Context' })).toHaveCount(0)
-  // 整段仍是普通纸面文字，不是整段琥珀。
-  const background = await sentence.evaluate((element) => getComputedStyle(element).backgroundColor)
-  expect(background === 'rgba(0, 0, 0, 0)' || background === 'transparent').toBe(true)
+  // 整段仍是普通纸面底色，不是整段琥珀；只有收下的表达带琥珀文字与虚线。
+  const backgrounds = await sentence.evaluate((element) => {
+    const probe = document.createElement('span')
+    probe.style.background = 'var(--bg-subtle)'
+    document.body.appendChild(probe)
+    const subtle = getComputedStyle(probe).backgroundColor
+    probe.remove()
+    return { own: getComputedStyle(element).backgroundColor, subtle }
+  })
+  expect(backgrounds.own).toBe(backgrounds.subtle)
   await expectReadableText(page, [
     { label: '浅色续读原句高亮', selector: '.home-sentence-collected' }
   ])

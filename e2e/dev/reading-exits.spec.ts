@@ -29,7 +29,7 @@ test.afterAll(async () => {
 
 /** 阅读页的问模型现在先在右侧轻问抽屉就地打开；旧的全页断言前显式展开。 */
 async function expandDrawer(page: import('@playwright/test').Page): Promise<void> {
-  const drawer = page.locator('[data-question-drawer="true"]')
+  const drawer = page.locator('[data-reading-drawer="true"]')
   await expect(drawer).toBeVisible()
   await drawer.getByRole('button', { name: '在对话页展开' }).click()
 }
@@ -177,7 +177,7 @@ test('专注模式隐藏侧栏并把顶边切成画布色，Esc 逐层退出、�
 
   // 专注模式 + 轻问抽屉 + 排版浮层三层同开：Esc 严格逐层关闭，一次绝不击穿两层。
   await page.getByRole('button', { name: '问模型' }).click()
-  await expect(page.locator('[data-question-drawer="true"]')).toBeVisible()
+  await expect(page.locator('[data-reading-drawer="true"]')).toBeVisible()
   await page.getByRole('button', { name: '排版' }).click()
   const settingsRegion = page.getByRole('region', { name: '阅读排版' })
   await expect(settingsRegion).toBeVisible()
@@ -185,12 +185,12 @@ test('专注模式隐藏侧栏并把顶边切成画布色，Esc 逐层退出、�
   // 第 1 次 Esc：只关排版浮层，轻问抽屉与专注模式都还在。
   await page.keyboard.press('Escape')
   await expect(settingsRegion).toHaveCount(0)
-  await expect(page.locator('[data-question-drawer="true"]')).toBeVisible()
+  await expect(page.locator('[data-reading-drawer="true"]')).toBeVisible()
   await expect(shell).toHaveAttribute('data-sidebar-width', '0')
 
   // 第 2 次 Esc：只关轻问抽屉，专注模式还在。
   await page.keyboard.press('Escape')
-  await expect(page.locator('[data-question-drawer="true"]')).toHaveCount(0)
+  await expect(page.locator('[data-reading-drawer="true"]')).toHaveCount(0)
   await expect(shell).toHaveAttribute('data-sidebar-width', '0')
 
   // 第 3 次 Esc：退出专注模式，人仍留在阅读页；顶边回到 L 型底盘色。
@@ -247,7 +247,7 @@ test('轻问抽屉在 <1440 视口把展开的侧栏临时收成 58px，关闭�
   await page.getByRole('button', { name: '问模型' }).click()
   await expect(page.locator('.reading-drawer')).toBeVisible()
   await expect(shell).toHaveAttribute('data-sidebar-width', '58')
-  await page.locator('.reading-drawer').getByRole('button', { name: '收回轻问' }).click()
+  await page.locator('.reading-drawer').getByRole('button', { name: '收回抽屉' }).click()
   await expect(page.locator('.reading-drawer')).toHaveCount(0)
   await expect(shell).toHaveAttribute('data-sidebar-width', '222')
 
@@ -272,7 +272,7 @@ test('轻问抽屉在 <1440 视口把展开的侧栏临时收成 58px，关闭�
   await page.getByRole('button', { name: '问模型' }).click()
   await expect(page.locator('.reading-drawer')).toBeVisible()
   await expect(shell).toHaveAttribute('data-sidebar-width', '58')
-  await page.locator('.reading-drawer').getByRole('button', { name: '收回轻问' }).click()
+  await page.locator('.reading-drawer').getByRole('button', { name: '收回抽屉' }).click()
   await expect(page.locator('.reading-drawer')).toHaveCount(0)
   await expect(shell).toHaveAttribute('data-sidebar-width', '58')
 })
@@ -505,7 +505,7 @@ test('打开文章线程失败时留在阅读页并提示', async ({ launch }) =
   const action = page.getByRole('button', { name: '问模型' })
   await action.click()
   await expect(page.getByRole('alert')).toContainText(/没能开对话|没能就着原文打开轻问/)
-  await expect(page.locator('[data-question-drawer="true"]')).toHaveCount(0)
+  await expect(page.locator('[data-reading-drawer="true"]')).toHaveCount(0)
   await expect(page.locator('[data-reading-page="true"]')).toBeVisible()
   await expect(action).toBeEnabled()
 })

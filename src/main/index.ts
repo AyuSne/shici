@@ -86,6 +86,7 @@ import {
 import {
   openPaperReadingView,
   openReadingView,
+  readPaperUnitPanel,
   savePaperReadingPoint,
   saveReadingPoint,
   saveReadingPreferences,
@@ -289,6 +290,7 @@ function start(): void {
     'library:save-generated': (payload) => saveGeneratedArticle(opened, payload),
     'reading:open': (payload) => openReadingView(opened, payload.articleId),
     'reading:paper-open': (payload) => openPaperReadingView(opened, payload.paperId),
+    'reading:paper-unit': (payload) => readPaperUnitPanel(opened, payload),
     'reading:paper-progress': (payload) => savePaperReadingPoint(opened, payload),
     'reading:words': (payload) => readArticleWords(opened, payload.articleId),
     'reading:complete': (payload) => markArticleCompleted(opened, payload.articleId),

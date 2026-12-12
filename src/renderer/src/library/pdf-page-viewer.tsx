@@ -22,19 +22,31 @@ async function loadPdfJs(): Promise<PdfJsModule> {
 }
 
 /**
- * 离线原文对照视图：从主进程读取经 SHA-256 核验的原件字节，
+ * 离线原卷对照视图：从主进程读取经 SHA-256 核验的原件字节，
  * 在本地 canvas 渲染指定页，并在聚焦区域叠加高亮框。
+ *
+ * 只有区域级目标才画高亮；原句这类只有页码的目标用 `focusPage` + `focusLabel` 落到那一页，
+ * 并明确说清只定位到页，不假装精确命中。
  */
 export function PdfPageViewer({
   source,
   focusRegion,
+  focusPage = null,
+  focusLabel = null,
+  targetWidth = 440,
   onPageChange
 }: {
   source: PdfSourceIdentity
   focusRegion: PdfPageRegion | null
+  /** 只定位到物理页时打开哪一页；`focusRegion` 有页码时优先用它。 */
+  focusPage?: number | null
+  /** 只定位到页时「已定位：」后面写什么。 */
+  focusLabel?: string | null
+  /** 渲染宽度（CSS 像素）；窄抽屉里要收窄，避免横向溢出。 */
+  targetWidth?: number
   onPageChange?: (page: number) => void
 }) {
-  const [pageNumber, setPageNumber] = useState(() => focusRegion?.page ?? 1)
+  const [pageNumber, setPageNumber] = useState(() => focusRegion?.page ?? focusPage ?? 1)
   const [pageCount, setPageCount] = useState(source.pageCount)
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading')
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
@@ -44,12 +56,13 @@ export function PdfPageViewer({
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
   const highlightRef = useRef<HTMLDivElement | null>(null)
 
-  // 当点击异常或章节跳转时，切到目标页
+  // 当点击异常、章节跳转或换了原句时，切到目标页
   useEffect(() => {
-    if (focusRegion && focusRegion.page >= 1) {
-      setPageNumber(Math.min(focusRegion.page, Math.max(1, pageCount)))
+    const target = focusRegion?.page ?? focusPage ?? null
+    if (target !== null && target >= 1) {
+      setPageNumber(Math.min(target, Math.max(1, pageCount)))
     }
-  }, [focusRegion, pageCount])
+  }, [focusRegion, focusPage, pageCount])
 
   // 加载当前核验文件的 PDF 文档
   useEffect(() => {
@@ -132,7 +145,6 @@ export function PdfPageViewer({
         if (cancelled) return
 
         const baseViewport = page.getViewport({ scale: 1 })
-        const targetWidth = 440
         const scale = targetWidth / baseViewport.width
         const viewport = page.getViewport({ scale })
         const dpr = Math.min(window.devicePixelRatio || 1, 2)
@@ -168,14 +180,16 @@ export function PdfPageViewer({
       cancelled = true
       renderTask?.cancel()
     }
-  }, [status, pageNumber, onPageChange])
+  }, [status, pageNumber, targetWidth, onPageChange])
 
   const showHighlight = focusRegion !== null && focusRegion.page === pageNumber
+  // 调用方给了「已定位：…」就用它的说法；只给区域时才退回区域自带标签。
+  const locatedLabel = focusLabel ?? focusRegion?.label
 
   return (
-    <section className="pdf-viewer" aria-label="原文对照">
+    <section className="pdf-viewer" aria-label="原卷对照">
       <div className="pdf-viewer-toolbar">
-        <span className="pdf-viewer-title">原文对照</span>
+        <span className="pdf-viewer-title">原卷对照</span>
         <div className="pdf-viewer-nav">
           <button
             type="button"
@@ -199,9 +213,9 @@ export function PdfPageViewer({
         </div>
       </div>
 
-      {focusRegion?.label ? (
+      {locatedLabel ? (
         <div className="pdf-viewer-focus-bar" data-testid="pdf-viewer-focus-label">
-          已定位：{focusRegion.label}
+          已定位：{locatedLabel}
         </div>
       ) : null}
 

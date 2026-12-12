@@ -28,11 +28,24 @@ type RawColor = { r: number; g: number; b: number; a: number }
 /**
  * 采样一组元素并断言每一处都达到最小对比度。失败信息逐条列出实测值，
  * 不只是一句「对比度不足」。
+ *
+ * 有的目标要等一次拉帘或浮层挂载之后才出现（思维链正文、上下文段落等）：
+ * 先等它们挂上（最多 5 秒），确实没有才按「元素不存在」报，避免把动画时序当成对比度问题。
  */
 export async function expectReadableText(
   page: Page,
   samples: readonly ContrastSample[]
 ): Promise<void> {
+  await Promise.all(
+    samples.map((sample) =>
+      page
+        .locator(sample.selector)
+        .first()
+        .waitFor({ state: 'attached', timeout: 5_000 })
+        .catch(() => undefined)
+    )
+  )
+
   const results = await page.evaluate((list) => {
     const parse = (value: string): RawColor => {
       const match = value.match(/rgba?\(([^)]+)\)/)

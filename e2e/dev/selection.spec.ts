@@ -40,7 +40,7 @@ async function openTestArticle(page: Page): Promise<void> {
 
 /** 阅读页问模型先在右侧轻问抽屉就地打开；要看完整对话页时显式展开。 */
 async function expandDrawer(page: Page): Promise<void> {
-  const drawer = page.locator('[data-question-drawer="true"]')
+  const drawer = page.locator('[data-reading-drawer="true"]')
   await expect(drawer).toBeVisible()
   await drawer.getByRole('button', { name: '在对话页展开' }).click()
 }

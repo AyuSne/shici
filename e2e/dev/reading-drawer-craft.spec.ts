@@ -196,7 +196,7 @@ for (const theme of ['light', 'dark'] as const) {
       // 减少动态：抽屉不得播放位移/淡入动画（#80 全局规则 + 本条 UI 自检）。
       await page.emulateMedia({ reducedMotion: 'reduce' })
       await page.getByRole('button', { name: '问模型' }).click()
-      await expect(page.locator('[data-question-drawer="true"]')).toBeVisible()
+      await expect(page.locator('[data-reading-drawer="true"]')).toBeVisible()
       const motion = await page.locator('.reading-drawer').evaluate((element) => {
         const style = getComputedStyle(element)
         return { name: style.animationName, duration: style.animationDuration }
@@ -213,7 +213,7 @@ for (const theme of ['light', 'dark'] as const) {
       expect(layout.drawer.left).toBeGreaterThanOrEqual(-1)
       expect(layout.drawer.right).toBeLessThanOrEqual(layout.viewport.width + 1)
       expect(layout.drawer.bottom).toBeLessThanOrEqual(layout.viewport.height + 1)
-      await expect(page.locator('.reading-drawer').getByRole('button', { name: '收回轻问' })).toBeVisible()
+      await expect(page.locator('.reading-drawer').getByRole('button', { name: '收回抽屉' })).toBeVisible()
 
       // 让位以「阅读舞台」宽度为准：舞台够宽时内层 .reading-sheet 左移，
       // 滚动容器 .reading-scroll 本身不动（滚动条留在最右边缘，不滑到抽屉下方）。
@@ -254,7 +254,7 @@ for (const theme of ['light', 'dark'] as const) {
       // 右侧同一时间只留一块：开词条卡会收回抽屉，不出现两层浮层叠在一起。
       await page.locator('.reading-collected').filter({ hasText: 'approach' }).first().click()
       await expect(page.getByRole('complementary', { name: '词条' })).toBeVisible()
-      await expect(page.locator('[data-question-drawer="true"]')).toHaveCount(0)
+      await expect(page.locator('[data-reading-drawer="true"]')).toHaveCount(0)
       await page.getByRole('complementary', { name: '词条' }).getByRole('button', { name: '关闭' }).click()
 
       // 工作台：打包条、卡片与展开后的词典/草稿都留在视口内，按钮可点。

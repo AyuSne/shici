@@ -18,6 +18,7 @@ import {
 } from '../api'
 import { lookupDictionaryOrUnavailable } from '../dictionary/lookup'
 import { Icon } from '../components/icons'
+import { SlideDrawer } from '../components/motion/SlideDrawer'
 import { SymmetricOverlay } from '../components/motion/SymmetricOverlay'
 import { useDelayedLoading } from '../components/motion/use-delayed-loading'
 import { showToast } from '../components/toast-store'
@@ -34,9 +35,15 @@ import {
 } from '../reading/entry-panel'
 import { ReadingParagraphView } from '../reading/paragraph'
 import { PaperUnitDirectionsBlock, PaperUnitQuestionsBlock } from '../reading/paper-unit-content'
+import { AskPanel } from '../reading/ask-panel'
+import { QuestionsPanel } from '../reading/questions-panel'
+import { ReadingDrawer } from '../reading/reading-drawer'
+import { SourcePanel } from '../reading/source-panel'
+import { sentenceFocusOf, type SourceFocus } from '../reading/source-focus'
 import { readingProgress } from '../reading/progress'
 import { scrollTargetIntoReading } from '../reading/scroll'
 import { readParagraphSelection, type ReadingSelection } from '../reading/selection'
+import { useReadingDrawer } from '../reading/use-reading-drawer'
 import type { ReadingSource } from '../routes'
 
 type PaperReadingPageProps = {
@@ -49,6 +56,8 @@ type PaperReadingPageProps = {
   focusRevision: number
   focusMode: boolean
   onToggleFocusMode: () => void
+  /** 阅读抽屉开关：外壳据此决定要不要临时把侧栏收成图标轨。 */
+  onDrawerOpenChange: (open: boolean) => void
   onOpenSearch: (query?: string) => void
 }
 
@@ -75,6 +84,7 @@ export function PaperReadingPage({
   focusRevision,
   focusMode,
   onToggleFocusMode,
+  onDrawerOpenChange,
   onOpenSearch
 }: PaperReadingPageProps) {
   const [view, setView] = useState<PaperReadingView | null>(null)
@@ -91,6 +101,19 @@ export function PaperReadingPage({
   const [panelArticleId, setPanelArticleId] = useState<string | null>(null)
   const [reviewModalItemId, setReviewModalItemId] = useState<string | null>(null)
   const [scrollProgress, setScrollProgress] = useState(0)
+  /** 当前读到的那一句：原卷对照按它定位到真实页。 */
+  const [activePoint, setActivePoint] = useState<{
+    paragraphId: string
+    sentenceOrdinal: number
+  } | null>(null)
+  /** 题目面板里当前写的那一题 / 那一项。 */
+  const [activeQuestion, setActiveQuestion] = useState<SourceFocus | null>(null)
+  /** 原卷对照当前要落到的目标。 */
+  const [sourceFocus, setSourceFocus] = useState<SourceFocus | null>(null)
+  /** 原卷对照正在跟的单元：整卷往下读换单元时，跟着正在读的那一句走。 */
+  const [sourceFollowUnitId, setSourceFollowUnitId] = useState<string | null>(null)
+  /** 原卷对照第一次被打开后才挂载：不在别的面板后面预先解析整份 PDF。 */
+  const [sourceVisited, setSourceVisited] = useState(false)
 
   const scrollRef = useRef<HTMLDivElement>(null)
   const panelRef = useRef<HTMLElement>(null)
@@ -99,9 +122,80 @@ export function PaperReadingPage({
   const progressTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const lastSavedKey = useRef<string | null>(null)
   const suppressScrollSave = useRef(false)
+  const activePointKey = useRef<string | null>(null)
   const later = useLaterMark()
 
   const showLoading = useDelayedLoading(view === null && !missing && loadError === null)
+
+  const standaloneUnit =
+    paperUnitStandalone && paperUnitId !== null
+      ? (view?.units.find((unit) => unit.unitId === paperUnitId) ?? null)
+      : null
+  const activeUnit =
+    standaloneUnit ??
+    view?.units.find((unit) => unit.unitId === activeUnitId) ??
+    view?.units[0] ??
+    null
+  /** 换卷 / 换单元时抽屉整份重置；整卷连读内部换单元不重置（题目本来就是卷内同一处）。 */
+  const readingIdentity =
+    view === null
+      ? null
+      : paperUnitStandalone && paperUnitId !== null
+        ? `${paperId}:${paperUnitId}`
+        : paperId
+  const drawer = useReadingDrawer({
+    identity: readingIdentity,
+    askMain:
+      activeUnit?.article !== null && activeUnit?.article !== undefined
+        ? { kind: 'article', articleId: activeUnit.article.id }
+        : { kind: 'none' },
+    onOpenChange: onDrawerOpenChange
+  })
+
+  // 退出动画期间继续呈现上一块面板，避免抽屉一边滑出一边变空。
+  // 原卷对照第一次打开后才挂载面板，不在题目 / 轻问后面预先解析整份 PDF。
+  useEffect(() => {
+    if (drawer.panel === 'source') setSourceVisited(true)
+  }, [drawer.panel])
+
+  // 换卷 / 换单元：上一份的题目选中与原卷落点都不套用。
+  useEffect(() => {
+    setActiveQuestion(null)
+    setSourceFocus(null)
+    setSourceFollowUnitId(null)
+    setSourceVisited(false)
+  }, [readingIdentity])
+
+  const currentSentenceFocus = useMemo(
+    () =>
+      sentenceFocusOf(
+        activeUnit?.paragraphs ?? [],
+        activePoint?.paragraphId ?? null,
+        activePoint?.sentenceOrdinal ?? null
+      ),
+    [activeUnit, activePoint]
+  )
+
+  // 整卷里往下读到另一个单元：原卷对照跟着当前单元的那一句走，不留上一单元的落点。
+  useEffect(() => {
+    if (drawer.panel !== 'source') return
+    const unitId = activeUnit?.unitId ?? null
+    if (unitId === sourceFollowUnitId) return
+    setSourceFollowUnitId(unitId)
+    setSourceFocus(currentSentenceFocus)
+  }, [drawer.panel, activeUnit?.unitId, sourceFollowUnitId, currentSentenceFocus])
+  const questionsAvailable =
+    standaloneUnit !== null &&
+    standaloneUnit.article !== null &&
+    (standaloneUnit.content?.questions.length ?? 0) > 0
+  const drawerTabs = useMemo(
+    () => [
+      ...(questionsAvailable ? [{ id: 'questions' as const, label: '题目' }] : []),
+      { id: 'ask' as const, label: '轻问' },
+      { id: 'source' as const, label: '原卷对照' }
+    ],
+    [questionsAvailable]
+  )
 
   // 加载整卷视图；快速切卷时递增 paperToken，丢弃旧请求返回值。
   useEffect(() => {
@@ -232,6 +326,12 @@ export function PaperReadingPage({
       if (!unitId || !paragraphId || !Number.isInteger(sentenceOrdinal)) return
 
       setActiveUnitId(unitId)
+      // 抽屉里的原卷对照按这一句定位；同一句不重复写状态。
+      const pointKey = `${unitId}:${paragraphId}:${sentenceOrdinal}`
+      if (pointKey !== activePointKey.current) {
+        activePointKey.current = pointKey
+        setActivePoint({ paragraphId, sentenceOrdinal })
+      }
 
       if (suppressScrollSave.current) return
       const key = `${unitId}:${paragraphId}:${sentenceOrdinal}`
@@ -269,16 +369,24 @@ export function PaperReadingPage({
     }
   }, [view])
 
-  // Esc 逐层关闭浮卡或退出专注模式。
+  // Esc 逐层关闭浮卡、让抽屉自己收，最后才退出专注模式。
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent): void => {
       if (event.key !== 'Escape' || event.defaultPrevented) return
+      // 还在打开轻问的途中：这一次打开作废，晚到的结果不再把抽屉打开。
+      if (drawer.openingAsk && drawer.panel === null) {
+        event.preventDefault()
+        drawer.close()
+        return
+      }
       if (panel !== null) {
         event.preventDefault()
         setPanel(null)
         setActiveSelection(null)
         return
       }
+      // 抽屉打开时 Esc 归抽屉自己（它管钉住弹层与选中胶囊）。
+      if (drawer.panel !== null) return
       if (focusMode) {
         event.preventDefault()
         onToggleFocusMode()
@@ -286,7 +394,7 @@ export function PaperReadingPage({
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [panel, focusMode, onToggleFocusMode])
+  }, [panel, drawer.panel, drawer.openingAsk, drawer.close, focusMode, onToggleFocusMode])
 
   const totalCollectedCount = useMemo(
     () =>
@@ -578,10 +686,6 @@ export function PaperReadingPage({
     ) : null
   }
 
-  const standaloneUnit =
-    paperUnitStandalone && paperUnitId !== null
-      ? (view.units.find((u) => u.unitId === paperUnitId) ?? null)
-      : null
   const renderedUnits = standaloneUnit !== null ? [standaloneUnit] : view.units
 
   return (
@@ -589,6 +693,7 @@ export function PaperReadingPage({
       className="reading paper-reading"
       data-annotations={annotationsVisible ? 'visible' : 'hidden'}
       data-paper-mode={standaloneUnit !== null ? 'unit' : 'paper'}
+      data-drawer={drawer.panel !== null || drawer.openingAsk ? 'true' : 'false'}
     >
       <div className="reading-progress-track" aria-hidden="true">
         <div
@@ -638,6 +743,59 @@ export function PaperReadingPage({
               查看整卷
             </button>
           ) : null}
+          {questionsAvailable ? (
+            <button
+              type="button"
+              className="reading-tool"
+              aria-label="本篇题目"
+              aria-pressed={drawer.panel === 'questions'}
+              onClick={() => {
+                if (drawer.panel === 'questions') {
+                  drawer.close()
+                  return
+                }
+                setPanel(null)
+                drawer.select('questions')
+              }}
+            >
+              本篇题目
+            </button>
+          ) : null}
+          <button
+            type="button"
+            className="reading-tool"
+            aria-label="问模型"
+            disabled={drawer.openingAsk}
+            aria-pressed={drawer.panel === 'ask'}
+            onClick={() => {
+              if (drawer.panel === 'ask') {
+                drawer.close()
+                return
+              }
+              setPanel(null)
+              drawer.openAsk()
+            }}
+          >
+            问模型
+          </button>
+          <button
+            type="button"
+            className="reading-tool"
+            aria-label="原卷对照"
+            aria-pressed={drawer.panel === 'source'}
+            onClick={() => {
+              if (drawer.panel === 'source') {
+                drawer.close()
+                return
+              }
+              setPanel(null)
+              setSourceFollowUnitId(activeUnit?.unitId ?? null)
+              setSourceFocus(currentSentenceFocus)
+              drawer.select('source')
+            }}
+          >
+            原卷对照
+          </button>
           <button
             type="button"
             className="reading-tool"
@@ -691,8 +849,13 @@ export function PaperReadingPage({
         })}
       </nav>
 
-      <div ref={scrollRef} className="reading-scroll" style={bodyStyle}>
-        <div className="reading-body paper-reading-body">
+      <div
+        className="reading-stage"
+        data-drawer={drawer.panel !== null || drawer.openingAsk ? 'true' : 'false'}
+      >
+        <div ref={scrollRef} className="reading-scroll" style={bodyStyle}>
+          <div className="reading-sheet stage-enter">
+            <div className="reading-body paper-reading-body">
           <header className="reading-header paper-header">
             <p className="eyebrow">
               {view.paper.examLabel}整卷 · {view.paper.sessionLabel} · {view.paper.setLabel}
@@ -902,19 +1065,108 @@ export function PaperReadingPage({
                   </div>
                 ) : null}
 
-                <PaperUnitQuestionsBlock content={unit.content} />
+                {/* 独立阅读长篇匹配与仔细阅读时题目收进抽屉，正文下方不追加常驻题目；
+                    其余题型（听力、选词填空、写作、翻译）的必需题面仍直接跟在正文后面。 */}
+                {standaloneUnit !== null && standaloneUnit.article !== null ? null : (
+                  <PaperUnitQuestionsBlock content={unit.content} />
+                )}
               </section>
             )
           })}
 
-          <footer className="paper-footer">
-            <p className="paper-footer-note">
-              {standaloneUnit !== null
-                ? '独立单元视图。切换「查看整卷」可按原卷顺序连续阅读全部题面。'
-                : '已到卷末。翻到卷末不会自动标记任何一篇为「已读完」，如需整理并标记完成请进入单篇操作。'}
-            </p>
-          </footer>
+            <footer className="paper-footer">
+              <p className="paper-footer-note">
+                {standaloneUnit !== null
+                  ? '独立单元视图。题目收在顶栏「本篇题目」里，切换「查看整卷」可按原卷顺序连续阅读全部题面。'
+                  : '已到卷末。翻到卷末不会自动标记任何一篇为「已读完」，如需整理并标记完成请进入单篇操作。'}
+              </p>
+            </footer>
+            </div>
+          </div>
         </div>
+
+        {/* 阅读抽屉：题目 / 轻问 / 原卷对照共用一处，纯合成层滑入。 */}
+        <SlideDrawer
+          open={drawer.panel !== null}
+          className="reading-drawer-shell"
+          exitDurationMs={320}
+          onExitComplete={drawer.clearRendered}
+        >
+          {drawer.renderedPanel === null ? null : (
+            <ReadingDrawer
+              title={view.paper.title}
+              tabs={drawerTabs}
+              active={drawer.panel ?? drawer.renderedPanel}
+              onSelect={(next) => {
+                if (next === 'source' && sourceFocus === null) {
+                  setSourceFollowUnitId(activeUnit?.unitId ?? null)
+                  setSourceFocus(activeQuestion ?? currentSentenceFocus)
+                }
+                drawer.select(next)
+              }}
+              onClose={drawer.close}
+              allowCloseOnEscape={panel === null && reviewModalItemId === null}
+              panels={{
+                ...(questionsAvailable && standaloneUnit !== null
+                  ? {
+                      questions: (
+                        <QuestionsPanel
+                          partLabel={standaloneUnit.partLabel}
+                          status={standaloneUnit.status}
+                          content={standaloneUnit.content}
+                          activePick={activeQuestion}
+                          onPick={setActiveQuestion}
+                          onOpenSource={(next) => {
+                            setSourceFollowUnitId(activeUnit?.unitId ?? null)
+                            setSourceFocus(next)
+                            drawer.select('source')
+                          }}
+                        />
+                      )
+                    }
+                  : {}),
+                ...(drawer.askThreadId !== null ||
+                drawer.panel === 'ask' ||
+                drawer.renderedPanel === 'ask'
+                  ? {
+                      ask: (
+                        <AskPanel
+                          active={drawer.panel === 'ask'}
+                          opening={drawer.openingAsk}
+                          threadId={drawer.askThreadId}
+                          onExpand={(threadId) => {
+                            drawer.close()
+                            navigate('chat', { threadId })
+                          }}
+                          onRequestClose={drawer.close}
+                          allowCloseOnEscape={panel === null && reviewModalItemId === null}
+                        />
+                      )
+                    }
+                  : {}),
+                ...(activeUnit !== null && sourceVisited
+                  ? {
+                      source: (
+                        <SourcePanel
+                          paper={view.paper}
+                          bounds={{
+                            pageStart: activeUnit.pageStart,
+                            pageEnd: activeUnit.pageEnd,
+                            region: activeUnit.region
+                          }}
+                          focus={sourceFocus}
+                          alternatives={[currentSentenceFocus, activeQuestion].filter(
+                            (candidate): candidate is SourceFocus => candidate !== null
+                          )}
+                          onSelectFocus={setSourceFocus}
+                        />
+                      )
+                    }
+                  : {})
+              }}
+            />
+          )}
+        </SlideDrawer>
       </div>
 
       <SymmetricOverlay open={panel !== null} className="reading-panel-layer">

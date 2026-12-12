@@ -1,3 +1,4 @@
+import type { PaperDetail } from './library'
 import type { PdfAnomalyKind, PdfPageRegion } from './pdf-preview'
 
 /**
@@ -98,6 +99,24 @@ export type PaperUnitContent = {
   questions: PaperUnitQuestion[]
 }
 
+/**
+ * 原卷对照需要的试卷身份与原件引用：直接取 `PaperDetail` 里定位要用的字段，
+ * 不另外维护一份同名结构。`sourcePath` 为空表示这套卷没记录本机原件
+ * （随包整卷即是如此），仍然可读已保存内容。
+ */
+export type PaperSourceRef = Pick<
+  PaperDetail,
+  | 'id'
+  | 'title'
+  | 'examLabel'
+  | 'sessionLabel'
+  | 'setLabel'
+  | 'sourcePdf'
+  | 'sourceSha256'
+  | 'sourcePath'
+  | 'pageCount'
+>
+
 /** 文章库与整卷目录里展示的一个卷内单元摘要。 */
 export type PaperUnitSummary = {
   unitId: string
@@ -112,4 +131,14 @@ export type PaperUnitSummary = {
   pageEnd: number | null
   questionCount: number
   wordBankCount: number
+}
+
+/**
+ * 独立阅读一篇卷内文章时按需拉取的题面与原件来源：
+ * 只读，不写整卷的最近打开、阅读位置，也不影响单篇自己的进度。
+ */
+export type PaperUnitPanelContext = {
+  paper: PaperSourceRef
+  unit: PaperUnitSummary & { region: PdfPageRegion | null }
+  content: PaperUnitContent | null
 }

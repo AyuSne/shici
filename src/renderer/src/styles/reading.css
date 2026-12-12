@@ -1753,3 +1753,356 @@
   flex-wrap: wrap;
   gap: 6px;
 }
+
+/* ---------- 阅读抽屉：题目 / 轻问 / 原卷对照 ---------- */
+
+/*
+ * 三块面板共用一处抽屉：一次只看见一块，但打开过的那块保持挂载（visibility 隐藏而不是
+ * display:none），所以切走再回来，滚动位置、选中与正在生成的回答都还在。
+ */
+.reading-drawer-tabs {
+  display: flex;
+  flex: none;
+  gap: 4px;
+  padding: 6px 12px 0;
+  border-bottom: 1px solid var(--hair);
+}
+
+.reading-drawer-tab {
+  flex: 1;
+  padding: 6px 8px 7px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--ink-2);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  line-height: 18px;
+  cursor: pointer;
+  transition:
+    color var(--motion-hover) ease-out,
+    border-color var(--motion-hover) ease-out;
+}
+
+.reading-drawer-tab:hover {
+  color: var(--ink);
+}
+
+.reading-drawer-tab.is-active {
+  border-bottom-color: var(--accent);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.reading-drawer-tab:focus-visible {
+  border-radius: 6px;
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.reading-drawer-panels {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
+.reading-drawer-panel {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.reading-drawer-panel[data-active='false'] {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.reading-drawer-ask {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+}
+
+.reading-drawer-context {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px 0;
+}
+
+.reading-drawer-context .reading-drawer-subtitle {
+  flex: 1;
+  min-width: 0;
+}
+
+.reading-drawer-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 8px 16px 16px;
+}
+
+/* 题目面板：题干与选项都可点，选中只记「正在写的那一题」，不追加正文下方的常驻题目。 */
+
+.reading-questions-panel {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.reading-questions-bar {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 16px 8px;
+  border-bottom: 1px solid var(--hair);
+}
+
+.reading-drawer-panel-note {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.reading-questions-hint {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.reading-questions-picked {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.reading-questions-picked-label {
+  overflow: hidden;
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.reading-drawer-panel .paper-unit-questions {
+  padding-top: 4px;
+}
+
+.reading-drawer-panel .paper-question-options,
+.reading-drawer-panel .paper-question-options.is-double-column {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.reading-drawer-panel .paper-question-head {
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.reading-drawer-panel .paper-question-options {
+  margin: 4px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.reading-drawer-panel .paper-question-item {
+  padding: 8px 10px;
+  border-radius: 10px;
+  transition: background var(--motion-hover) ease-out;
+}
+
+.reading-drawer-panel .paper-question-item.is-picked {
+  background: var(--bed-select);
+}
+
+.paper-question-pick {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.paper-question-pick:hover {
+  color: var(--accent);
+}
+
+.paper-question-option-pick {
+  display: flex;
+  flex: 1;
+  gap: 6px;
+  margin: -2px -4px;
+  padding: 2px 4px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.paper-question-option-pick:hover {
+  background: var(--hover);
+}
+
+.paper-question-option.is-picked .paper-question-option-pick {
+  background: color-mix(in srgb, var(--bed-select) 70%, transparent);
+}
+
+/* 原卷对照面板：核验过的原件、目标区域与退级说明都摆在一起。 */
+
+.reading-source-panel {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.reading-source-bar {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 16px 8px;
+  border-bottom: 1px solid var(--hair);
+}
+
+.reading-source-targets {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.reading-source-current {
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 18px;
+}
+
+.reading-source-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.reading-source-chip {
+  max-width: 100%;
+  overflow: hidden;
+  padding: 2px 8px;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  background: var(--panel);
+  color: var(--ink-2);
+  font-size: 12px;
+  line-height: 18px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.reading-source-chip:hover {
+  border-color: var(--rule-hover);
+  color: var(--ink);
+}
+
+.reading-source-file {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.reading-source-file .button {
+  flex: none;
+  white-space: nowrap;
+}
+
+.reading-source-filename {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--ink-2);
+  font-size: 12px;
+  line-height: 16px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.reading-source-note,
+.reading-source-error {
+  flex: none;
+  margin: 0;
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--hair);
+  background: var(--bg-subtle);
+  color: var(--ink-2);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.reading-source-error {
+  background: color-mix(in srgb, var(--danger) 12%, var(--bg-popover));
+  color: var(--danger);
+}
+
+.reading-source-missing {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 16px;
+  color: var(--ink-2);
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.reading-source-missing p {
+  margin: 0;
+}
+
+.reading-source-missing-title {
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.reading-source-smallprint {
+  flex: none;
+  margin: 0;
+  padding: 8px 16px 12px;
+  color: var(--ink-2);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.reading-source-panel .pdf-viewer {
+  flex: 1;
+  height: auto;
+  min-height: 0;
+}
+
+.reading-source-panel .pdf-viewer-toolbar {
+  padding: 8px 12px;
+}
+
+.reading-source-panel .pdf-viewer-stage {
+  padding: 10px;
+}

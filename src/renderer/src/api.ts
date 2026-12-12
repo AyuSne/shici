@@ -80,6 +80,7 @@ import type {
   PdfPreviewProofreadPreviewRequest,
   PdfPreviewProofreadPreviewResult
 } from '../../shared/pdf-proofread'
+import type { PaperUnitPanelContext } from '../../shared/paper'
 import type {
   CreatePinRequest,
   CreatePinResult,
@@ -251,6 +252,17 @@ export function loadPaperDetail(paperId: string): Promise<PaperDetail | null> {
 
 export function openPaperReadingView(paperId: string): Promise<PaperReadingView | null> {
   return invoke('reading:paper-open', { paperId })
+}
+
+/**
+ * 独立阅读一篇卷内文章时按需读题面与原卷来源。
+ * 纯查询：不写整卷最近打开、整卷阅读位置，也不碰单篇进度与完成状态。
+ */
+export function loadPaperUnitPanel(
+  paperId: string,
+  unitId: string
+): Promise<PaperUnitPanelContext | null> {
+  return invoke('reading:paper-unit', { paperId, unitId })
 }
 
 export function savePaperReadingProgress(

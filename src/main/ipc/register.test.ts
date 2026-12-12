@@ -52,6 +52,7 @@ import type {
   ReadingSettingsResult,
   ReadingView
 } from '../../shared/reading'
+import type { PaperUnitPanelContext } from '../../shared/paper'
 import type { SettingsOverview } from '../../shared/settings'
 import type {
   ChatThreadView,
@@ -185,6 +186,7 @@ function readingHandlers() {
   return {
     'reading:open': (): ReadingView | null => null,
     'reading:paper-open': (): PaperReadingView | null => null,
+    'reading:paper-unit': (): PaperUnitPanelContext | null => null,
     'reading:paper-progress': (): ReadingProgressResult => ({ saved: false }),
     'reading:words': (): ArticleWordsView | null => null,
     'reading:complete': (): MarkArticleCompletedResult => ({ status: 'missing' }),

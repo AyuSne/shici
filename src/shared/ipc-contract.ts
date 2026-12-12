@@ -74,6 +74,7 @@ import type {
   PdfReadBytesRequest,
   PdfReadBytesResult
 } from './pdf-preview'
+import type { PaperUnitPanelContext } from './paper'
 import type {
   PaperReviewApplyRequest,
   PaperReviewApplyResult,
@@ -240,7 +241,7 @@ export interface IpcContract {
     payload: PdfPreviewCancelRequest
     result: PdfPreviewCancelResult
   }
-  /** 仅读取当前预览会话已选定且 SHA-256 核验通过的原件字节，供原文对照渲染。 */
+  /** 仅读取当前预览会话已选定且 SHA-256 核验通过的原件字节，供原卷对照渲染。 */
   'pdf:read-bytes': {
     payload: PdfReadBytesRequest
     result: PdfReadBytesResult
@@ -287,6 +288,11 @@ export interface IpcContract {
   }
   'reading:open': { payload: { articleId: string }; result: ReadingView | null }
   'reading:paper-open': { payload: { paperId: string }; result: PaperReadingView | null }
+  /** 独立阅读一篇卷内文章时按需读题面与原卷来源；只读，不写整卷最近打开或阅读位置。 */
+  'reading:paper-unit': {
+    payload: { paperId: string; unitId: string }
+    result: PaperUnitPanelContext | null
+  }
   'reading:paper-progress': {
     payload: PaperReadingProgressRequest
     result: ReadingProgressResult
@@ -514,6 +520,7 @@ const CHANNEL_TABLE: Record<IpcChannel, true> = {
   'library:save-generated': true,
   'reading:open': true,
   'reading:paper-open': true,
+  'reading:paper-unit': true,
   'reading:paper-progress': true,
   'reading:words': true,
   'reading:complete': true,
