@@ -3,6 +3,7 @@
  */
 
 import type { EntryListItem } from './entries'
+import type { PaperUnitSummary } from './paper'
 
 export type ArticleKind = 'long_match' | 'careful_reading'
 
@@ -122,7 +123,7 @@ export type LibrarySize = {
 /** 整卷连读上次停下的位置：独立于单篇阅读位置。 */
 export type PaperReadingPoint = ReadingPoint & {
   unitId: string
-  articleId: string
+  articleId: string | null
   unitLabel: string
 }
 
@@ -141,6 +142,9 @@ export type PaperDetail = {
   wordCount: number
   lastOpenedAt: string | null
   readingPoint: PaperReadingPoint | null
+  /** 卷内所有单元（按原卷顺序，含写作、听力、选词填空、阅读、翻译）。 */
+  units: PaperUnitSummary[]
+  /** 卷内独立文章（仅长篇匹配与仔细阅读；题目与非文章题型不计入）。 */
   articles: LibraryArticle[]
 }
 

@@ -10,6 +10,7 @@ function view(route: Route, overrides: Partial<View> = {}): View {
     articleId: null,
     paperId: null,
     paperUnitId: null,
+    paperUnitStandalone: false,
     fromPaperId: null,
     entryId: null,
     entrySentenceId: null,
@@ -349,6 +350,22 @@ describe('routeHash', () => {
     )
     expect(parseView('#/library/paper/cet6-2026-06-s1')).toEqual(
       view('library', { paperId: 'cet6-2026-06-s1' })
+    )
+
+    const standaloneHash = routeHash('reading', {
+      paperId: 'cet6-2026-06-s1',
+      paperUnitId: 'cet6-2026-06-s1-writing',
+      paperUnitStandalone: true
+    })
+    expect(standaloneHash).toBe(
+      '#/reading/paper/cet6-2026-06-s1?unit=cet6-2026-06-s1-writing&mode=unit'
+    )
+    expect(parseView(standaloneHash)).toEqual(
+      view('reading', {
+        paperId: 'cet6-2026-06-s1',
+        paperUnitId: 'cet6-2026-06-s1-writing',
+        paperUnitStandalone: true
+      })
     )
   })
 })

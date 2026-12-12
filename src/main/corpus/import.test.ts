@@ -213,11 +213,14 @@ describe('importCorpus 的失败与更新', () => {
     ).toEqual({ last_paragraph_id: null, last_sentence_index: null })
   })
 
-  it('导入首批 63 篇同时建立 21 套卷与 63 个单元，不复制正文', () => {
+  it('导入首批 63 篇同时建立 21 套卷与 175 个单元（含 63 篇阅读单元），不复制正文', () => {
     const report = importCorpus(database, { directory: corpusDirectory })
     expect(report).toMatchObject({ total: 63, imported: 63, failed: [] })
     expect(database.prepare('SELECT COUNT(*) AS n FROM exam_paper').get()).toEqual({ n: 21 })
-    expect(database.prepare('SELECT COUNT(*) AS n FROM paper_unit').get()).toEqual({ n: 63 })
+    expect(database.prepare('SELECT COUNT(*) AS n FROM paper_unit').get()).toEqual({ n: 175 })
+    expect(
+      database.prepare('SELECT COUNT(*) AS n FROM paper_unit WHERE article_id IS NOT NULL').get()
+    ).toEqual({ n: 63 })
   })
 
   it('源 PDF 哈希未变时也会补入缺失的整卷与单元结构', () => {

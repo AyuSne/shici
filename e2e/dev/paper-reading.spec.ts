@@ -208,15 +208,30 @@ test.describe('按卷连读与旧库升级', () => {
       .getByRole('navigation', { name: '全局导航' })
       .getByRole('button', { name: '文章库' })
       .click()
-    await expect(page.getByText('7 个场次 · 21 套卷 · 63 个单元 · 63 篇')).toBeVisible()
+    await expect(page.getByText('7 个场次 · 21 套卷 · 175 个单元 · 63 篇')).toBeVisible()
 
     // 从 2026年6月 第1套 进入整卷连读
     await page.locator('[data-paper-open="cet6-2026-06-s1"]').click()
     await expect(page.getByRole('heading', { name: '六级 · 2026年6月 · 第1套', level: 1 })).toBeVisible()
 
-    // 整卷目录展示 3 个单元，可点击跳转
+    // 整卷目录展示 9 个完整单元（写作、听力 A/B/C、选词填空、长篇匹配、仔细阅读两篇、翻译），可点击跳转
     const toc = page.getByRole('navigation', { name: '整卷目录' })
-    await expect(toc.locator('.paper-toc-item')).toHaveCount(3)
+    await expect(toc.locator('.paper-toc-item')).toHaveCount(9)
+    await expect(page.locator('[data-paper-unit="cet6-2026-06-s1-writing"]')).toBeVisible()
+    await expect(page.locator('[data-paper-unit="cet6-2026-06-s1-listening-a"]')).toBeVisible()
+    await expect(page.locator('[data-paper-unit="cet6-2026-06-s1-cloze"]')).toBeVisible()
+    await expect(page.locator('[data-paper-unit="cet6-2026-06-s1-translation"]')).toBeVisible()
+
+    // 独立打开写作单元并切回整卷
+    await page
+      .locator('[data-paper-unit="cet6-2026-06-s1-writing"]')
+      .getByRole('button', { name: '独立打开' })
+      .click()
+    await expect(page.locator('.paper-reading')).toHaveAttribute('data-paper-mode', 'unit')
+    await expect(page.locator('.paper-unit')).toHaveCount(1)
+    await page.getByRole('button', { name: '查看整卷' }).click()
+    await expect(page.locator('.paper-reading')).toHaveAttribute('data-paper-mode', 'paper')
+    await expect(page.locator('.paper-unit')).toHaveCount(9)
     await toc.getByRole('button', { name: /仔细阅读 Passage One/ }).click()
 
     // 从整卷进入第二单元单篇阅读，确认带回「返回整卷」回跳条
@@ -261,9 +276,9 @@ test.describe('按卷连读与旧库升级', () => {
     const { deletedArticleId, collectedWord } = seedV040LegacyDatabase(dbFile)
     expect(readSchemaVersion(dbFile)).toBe(14)
 
-    // 第一次启动：自动升级到 schema 15 并补齐整卷结构
+    // 第一次启动：自动升级到 schema 16 并补齐整卷结构与完整题面
     const first = await launch({ userDataDirectory })
-    expect(readSchemaVersion(dbFile)).toBe(15)
+    expect(readSchemaVersion(dbFile)).toBe(16)
 
     // 进文章库验证自定义篇名、AI 单列与已删篇未复活
     await first.page
@@ -273,9 +288,9 @@ test.describe('按卷连读与旧库升级', () => {
     await expect(first.page.getByText('我的旧库自定义篇名').first()).toBeVisible()
     await expect(first.page.locator('[data-paper-open="cet6-2026-06-s1"]')).toBeVisible()
 
-    // 打开 2026年6月 第1套整卷：应只有 2 个单元，已删的 Passage Two 不复活，且保留旧原句高亮
+    // 打开 2026年6月 第1套整卷：补全其余题型后共 8 个单元，已删的 Passage Two 不复活，且保留旧原句高亮
     await first.page.locator('[data-paper-open="cet6-2026-06-s1"]').click()
-    await expect(first.page.locator('.paper-unit')).toHaveCount(2)
+    await expect(first.page.locator('.paper-unit')).toHaveCount(8)
     await expect(first.page.locator(`[data-paper-unit="${deletedArticleId}"]`)).toHaveCount(0)
     await expect(
       first.page.locator('[data-paper-unit="cet6-2026-06-s1-b"] [data-entry-id]').first()
@@ -310,7 +325,7 @@ test.describe('按卷连读与旧库升级', () => {
       .click()
     await expect(second.page.getByText('我的旧库自定义篇名').first()).toBeVisible()
     await second.page.locator('[data-paper-open="cet6-2026-06-s1"]').click()
-    await expect(second.page.locator('.paper-unit')).toHaveCount(2)
+    await expect(second.page.locator('.paper-unit')).toHaveCount(8)
     await expect(second.page.locator(`[data-paper-unit="${deletedArticleId}"]`)).toHaveCount(0)
   })
 })

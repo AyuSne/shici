@@ -1,0 +1,3284 @@
+{
+  "schema": 1,
+  "id": "cet6-2024-12-s1",
+  "examType": "cet6",
+  "examLabel": "六级",
+  "sessionKey": "2024-12",
+  "sessionLabel": "2024年12月",
+  "examYear": 2024,
+  "examMonth": 12,
+  "examSet": 1,
+  "setLabel": "第1套",
+  "title": "六级 · 2024年12月 · 第1套",
+  "source": {
+    "pdf": "真题PDF/六级/2024年12月英语六级真题(第1套).pdf",
+    "sha256": "f57dccaa559f5bcff40b16c2d5c271bcc0abfeb9052aa9469751fdb37d7e60e6",
+    "pages": 8
+  },
+  "units": [
+    {
+      "id": "cet6-2024-12-s1-writing",
+      "ordinal": 0,
+      "unitKind": "writing",
+      "partLabel": "Part I Writing",
+      "label": "写作",
+      "status": "reliable",
+      "articleId": null,
+      "pageStart": 1,
+      "pageEnd": 1,
+      "region": {
+        "page": 1,
+        "x": 0.05704494839674547,
+        "y": 0.12713742685112947,
+        "width": 0.8859269378497794,
+        "height": 0.08722971809769489,
+        "label": "Part I Writing"
+      },
+      "contentSha256": "0b85bae0bb5f2435a706b6166897a0c5199470f91a008d39d45f82471bcb3254",
+      "content": {
+        "directions": "Directions: For this part, you are allowed 30 minutes to write an essay that begins with the sentence “To increase the likelihood of success, one should set realistic goals and work persistently towards them.” You can make comments, cite examples or use your personal experiences to develop your essay. You should write at least 150 words but no more than 200 words. You should copy the sentence given in quotes at the beginning of your essay.",
+        "omissionNotice": null,
+        "givenSentence": "To increase the likelihood of success, one should set realistic goals and work persistently towards them.",
+        "chinesePassage": null,
+        "passageTitle": null,
+        "paragraphs": [],
+        "wordBank": [],
+        "questionGroups": [],
+        "questions": []
+      }
+    },
+    {
+      "id": "cet6-2024-12-s1-listening-a",
+      "ordinal": 1,
+      "unitKind": "listening",
+      "partLabel": "Part II Listening · Section A",
+      "label": "听力 Section A",
+      "status": "reliable",
+      "articleId": null,
+      "pageStart": 1,
+      "pageEnd": 1,
+      "region": {
+        "page": 1,
+        "x": 0.05704494839674547,
+        "y": 0.29204619538454035,
+        "width": 0.8859108536432362,
+        "height": 0.5588659708111947,
+        "label": "Part II Listening · Section A"
+      },
+      "contentSha256": "849173baa47070e2dc4ed9fee8eb68fca27c9b008684bafba9a460983f8b9d36",
+      "content": {
+        "directions": "Directions: In this section, you will hear two long conversations. At the end of each conversation, you will hear four questions. Both the conversation and the questions will be spoken only once. After you hear a question, you must choose the best answer from the four choices marked A), B), C) and D). Then mark the corresponding letter on Answer Sheet 1 with a single line through the centre.",
+        "omissionNotice": null,
+        "givenSentence": null,
+        "chinesePassage": null,
+        "passageTitle": null,
+        "paragraphs": [],
+        "wordBank": [],
+        "questionGroups": [
+          {
+            "groupId": "cet6-2024-12-s1-listening-a:g-1",
+            "prompt": "Questions 1 to 4 are based on the conversation you have just heard.",
+            "questionItemIds": [
+              "cet6-2024-12-s1-listening-a:q-1",
+              "cet6-2024-12-s1-listening-a:q-2",
+              "cet6-2024-12-s1-listening-a:q-3",
+              "cet6-2024-12-s1-listening-a:q-4"
+            ],
+            "questionNumbers": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "region": {
+              "page": 1,
+              "x": 0.05704494839674547,
+              "y": 0.369868325916081,
+              "width": 0.534168554572859,
+              "height": 0.013113418704227567,
+              "label": "第 1 页 · part-2-section-a:group-1"
+            }
+          },
+          {
+            "groupId": "cet6-2024-12-s1-listening-a:g-2",
+            "prompt": "Questions 5 to 8 are based on the conversation you have just heard.",
+            "questionItemIds": [
+              "cet6-2024-12-s1-listening-a:q-5",
+              "cet6-2024-12-s1-listening-a:q-6",
+              "cet6-2024-12-s1-listening-a:q-7",
+              "cet6-2024-12-s1-listening-a:q-8"
+            ],
+            "questionNumbers": [
+              5,
+              6,
+              7,
+              8
+            ],
+            "region": {
+              "page": 1,
+              "x": 0.05704494839674547,
+              "y": 0.6050450269006544,
+              "width": 0.534168554572859,
+              "height": 0.013113418704227567,
+              "label": "第 1 页 · part-2-section-a:group-2"
+            }
+          }
+        ],
+        "questions": [
+          {
+            "itemId": "cet6-2024-12-s1-listening-a:q-1",
+            "number": 1,
+            "stem": "",
+            "layout": "single-column",
+            "status": "reliable",
+            "options": [
+              {
+                "optionId": "cet6-2024-12-s1-listening-a:q-1:A",
+                "letter": "A",
+                "text": "Preparing for a job interview.",
+                "region": {
+                  "page": 1,
+                  "x": 0.05704494839674547,
+                  "y": 0.3933859933420755,
+                  "width": 0.2678021901296899,
+                  "height": 0.013113418704227567,
+                  "label": "第 1 页 · A 项"
+                }
+              },
+              {
+                "optionId": "cet6-2024-12-s1-listening-a:q-1:B",
+                "letter": "B",
+                "text": "Writing a work report together.",
+                "region": {
+                  "page": 1,
+                  "x": 0.08324934601139981,
+                  "y": 0.4143380920116832,
+                  "width": 0.2536198546341371,
+                  "height": 0.013113418704227567,
+                  "label": "第 1 页 · B 项"
+                }
+              },
+              {
+                "optionId": "cet6-2024-12-s1-listening-a:q-1:C",
+                "letter": "C",
+                "text": "Going through a couple of issues the company faces.",
+                "region": {
+                  "page": 1,
+                  "x": 0.08324934601139981,
+                  "y": 0.4352901906812908,
+                  "width": 0.4157932824415822,
+                  "height": 0.013113418704227567,
+                  "label": "第 1 页 · C 项"
+                }
+              },
+              {
+                "optionId": "cet6-2024-12-s1-listening-a:q-1:D",
+                "letter": "D",
+                "text": "Discussing the woman’s annual performance review.",
+                "region": {
+                  "page": 1,
+                  "x": 0.08324934601139981,
+                  "y": 0.45624231696634754,
+                  "width": 0.4148850462017648,
+                  "height": 0.013113418704227567,
+                  "label": "第 1 页 · D 项"
+                }
+              }
+            ],
+            "region": {
+              "page": 1,
+              "x": 0.05704494839674547,
+              "y": 0.3933859933420755,
+              "width": 0.4419976800562365,
+              "height": 0.07596974232849955,
+              "label": "第 1 页 · 第 1 题"
+            }
+          },
+          {
+            "itemId": "cet6-2024-12-s1-listening-a:q-2",
+            "number": 2,
+            "stem": "",
+            "layout": "double-column",
+            "status": "reliable",
+            "options": [
+              {
+                "optionId": "cet6-2024-12-s1-listening-a:q-2:A",
+                "letter": "A",
+                "text": "The overall culture of the company.",
+                "region": {
+                  "page": 1,
+                  "x": 0.08324934601139981,
+                  "y": 0.47719444236058334,
+                  "width": 0.2888399444975048,
+                  "height": 0.013113418704227567,
+                  "label": "第 1 页 · A 项"
+                }
+              },
+              {
+                "optionId": "cet6-2024-12-s1-listening-a:q-2:B",
+                "letter": "B",
+                "text": "The instruction from her supervisor.",
+                "region": {
+                  "page": 1,
+                  "x": 0.08324934601139981,
+                  "y": 0.49800400700760133,
+                  "width": 0.2902598482189607,
+                  "height": 0.013113418704227567,
+                  "label": "第 1 页 · B 项"
+                }
+              },
+              {
+                "optionId": "cet6-2024-12-s1-listening-a:q-2:C",
+                "letter": "C",
+                "text": "The honesty of the manager.",
+                "region": {
+                  "page": 1,
+                  "x": 0.5440435254309695,
+                  "y": 0.47719444236058334,
+                  "width": 0.23383357423235127,
+                  "height": 0.013113418704227567,
+                  "label": "第 1 页 · C 项"
+                }
+              },
+              {
+                "optionId": "cet6-2024-12-s1-listening-a:q-2:D",
+                "letter": "D",
+                "text": "The recognition of her merits.",
+                "region": {
+                  "page": 1,
+                  "x": 0.5440435254309695,
+                  "y": 0.49800400700760133,
+                  "width": 0.24608157114801804,
+                  "height": 0.013113418704227567,
+                  "label": "第 1 页 · D 项"
+                }
+              }
+            ],
+            "region": {
+              "page": 1,
+              "x": 0.05704494839674547,
+              "y": 0.47719444236058334,
+              "width": 0.733080148182242,
+              "height": 0.033922983351245536,
+              "label": "第 1 页 · 第 2 题"
+            }
+          },
+          {
+            "itemId": "cet6-2024-12-s1-listening-a:q-3",
+            "number": 3,
+            "stem": "",
+            "layout": "double-column",
+            "status": "reliable",
+            "options": [
+              {
+                "optionId": "cet6-2024-12-s1-listening-a:q-3:A",
+                "letter": "A",
+                "text": "Her inadequate language proficiency.",
+                "region": {
+                  "page": 1,
+                  "x": 0.08324934601139981,
+                  "y": 0.5189561324018371,
+                  "width": 0.30029500328691133,
+                  "height": 0.013113418704227567,
+                  "label": "第 1 页 · A 项"
+                }
+              },
+              {
+                "optionId": "cet6-2024-12-s1-listening-a:q-3:B",
+                "letter": "B",
+                "text": "Her inability to interact with colleagues properly.",
+                "region": {
+                  "page": 1,
+                  "x": 0.08324934601139981,
+                  "y": 0.5399082043468166,
+                  "width": 0.38831957370288966,
+                  "height": 0.013113418704227567,
+                  "label": "第 1 页 · B 项"
+                }
+              },
+              {
+                "optionId": "cet6-2024-12-s1-listening-a:q-3:C",
+                "letter": "C",
+                "text": "Her inappropriate behavior at company meetings.",
+                "region": {
+                  "page": 1,
+                  "x": 0.5440435254309695,
+                  "y": 0.5189561324018371,
+                  "width": 0.39064951494122174,
+                  "height": 0.013113418704227567,
+                  "label": "第 1 页 · C 项"
+                }
+              },
+              {
+                "optionId": "cet6-2024-12-s1-listening-a:q-3:D",
+                "letter": "D",
+                "text": "Her simplistic approach to dealing with others.",
+                "region": {
+                  "page": 1,
+                  "x": 0.5440435254309695,
+                  "y": 0.5399082043468166,
+                  "width": 0.37207099481451195,
+                  "height": 0.013113418704227567,
+                  "label": "第 1 页 · D 项"
+                }
+              }
+            ],
+            "region": {
+              "page": 1,
+              "x": 0.05704494839674547,
+              "y": 0.5189561324018371,
+              "width": 0.8776480919754457,
+              "height": 0.03406549064920702,
+              "label": "第 1 页 · 第 3 题"
+            }
+          },
+          {
+            "itemId": "cet6-2024-12-s1-listening-a:q-4",
+            "number": 4,
+            "stem": "",
+            "layout": "double-column",
+            "status": "reliable",
+            "options": [
+              {
+                "optionId": "cet6-2024-12-s1-listening-a:q-4:A",
+                "letter": "A",
+                "text": "To avoid offending the recipients.",
+                "region": {
+                  "page": 1,
+                  "x": 0.08324934601139981,
+                  "y": 0.5608603297410524,
+                  "width": 0.27425141874312875,
+                  "height": 0.013113418704227567,
+                  "label": "第 1 页 · A 项"
+                }
+              },
+              {
+                "optionId": "cet6-2024-12-s1-listening-a:q-4:B",
+                "letter": "B",
+                "text": "To show her unique writing style.",
+                "region": {
+                  "page": 1,
+                  "x": 0.08324934601139981,
+                  "y": 0.5818124560261091,
+                  "width": 0.2723171265394713,
+                  "height": 0.013113418704227567,
+                  "label": "第 1 页 · B 项"
+                }
+              },
+              {
+                "optionId": "cet6-2024-12-s1-listening-a:q-4:C",
+                "letter": "C",
+                "text": "To save time.",
+                "region": {
+                  "page": 1,
+                  "x": 0.5440435254309695,
+                  "y": 0.5608603297410524,
+                  "width": 0.12173395532318683,
+                  "height": 0.013113418704227567,
+                  "label": "第 1 页 · C 项"
+                }
+              },
+              {
+                "optionId": "cet6-2024-12-s1-listening-a:q-4:D",
+                "letter": "D",
+                "text": "To be frank.",
+                "region": {
+                  "page": 1,
+                  "x": 0.5440435254309695,
+                  "y": 0.5818124560261091,
+                  "width": 0.1135508343807153,
+                  "height": 0.013113418704227567,
+                  "label": "第 1 页 · D 项"
+                }
+              }
+            ],
+            "region": {
+              "page": 1,
+              "x": 0.05704494839674547,
+              "y": 0.5608603297410524,
+              "width": 0.6087325323574108,
+              "height": 0.03406554498928422,
+              "label": "第 1 页 · 第 4 题"
+            }
+          },
+          {
+            "itemId": "cet6-2024-12-s1-listening-a:q-5",
+            "number": 5,
+            "stem": "",
+            "layout": "double-column",
+            "status": "reliable",
+            "options": [
+              {
+                "optionId": "cet6-2024-12-s1-listening-a:q-5:A",
+                "letter": "A",
+                "text": "Provide medical service to the community.",
+                "region": {
+                  "page": 1,
+                  "x": 0.08324934601139981,
+                  "y": 0.6285627210512771,
+                  "width": 0.34120114624285497,
+                  "height": 0.0131134187042275,
+                  "label": "第 1 页 · A 项"
+                }
+              },
+              {
+                "optionId": "cet6-2024-12-s1-listening-a:q-5:B",
+                "letter": "B",
+                "text": "Make healthcare in her hometown the best.",
+                "region": {
+                  "page": 1,
+                  "x": 0.08324934601139981,
+                  "y": 0.6495148473363337,
+                  "width": 0.34343283940844543,
+                  "height": 0.0131134187042275,
+                  "label": "第 1 页 · B 项"
+                }
+              },
+              {
+                "optionId": "cet6-2024-12-s1-listening-a:q-5:C",
+                "letter": "C",
+                "text": "Obtain a doctoral degree in internal medicine.",
+                "region": {
+                  "page": 1,
+                  "x": 0.5440435254309695,
+                  "y": 0.6285627210512771,
+                  "width": 0.3638894647490649,
+                  "height": 0.0131134187042275,
+                  "label": "第 1 页 · C 项"
+                }
+              },
+              {
+                "optionId": "cet6-2024-12-s1-listening-a:q-5:D",
+                "letter": "D",
+                "text": "Have a profound impact on people around her.",
+                "region": {
+                  "page": 1,
+                  "x": 0.5440435254309695,
+                  "y": 0.6495148473363337,
+                  "width": 0.3699184641047087,
+                  "height": 0.0131134187042275,
+                  "label": "第 1 页 · D 项"
+                }
+              }
+            ],
+            "region": {
+              "page": 1,
+              "x": 0.05704494839674547,
+              "y": 0.6285627210512771,
+              "width": 0.8569170411389326,
+              "height": 0.03406554498928415,
+              "label": "第 1 页 · 第 5 题"
+            }
+          },
+          {
+            "itemId": "cet6-2024-12-s1-listening-a:q-6",
+            "number": 6,
+            "stem": "",
+            "layout": "single-column",
+            "status": "reliable",
+            "options": [
+              {
+                "optionId": "cet6-2024-12-s1-listening-a:q-6:A",
+                "letter": "A",
+                "text": "They have constantly urged her to study hard.",
+                "region": {
+                  "page": 1,
+                  "x": 0.05704494839674547,
+                  "y": 0.6704669183904924,
+                  "width": 0.3906559824169791,
+                  "height": 0.0131134187042275,
+                  "label": "第 1 页 · A 项"
+                }
+              },
+              {
+                "optionId": "cet6-2024-12-s1-listening-a:q-6:B",
+                "letter": "B",
+                "text": "They have worked hard to finance her education.",
+                "region": {
+                  "page": 1,
+                  "x": 0.08324934601139981,
+                  "y": 0.691419044675549,
+                  "width": 0.387246537791228,
+                  "height": 0.0131134187042275,
+                  "label": "第 1 页 · B 项"
+                }
+              },
+              {
+                "optionId": "cet6-2024-12-s1-listening-a:q-6:C",
+                "letter": "C",
+                "text": "They have tried to create a positive learning environment.",
+                "region": {
+                  "page": 1,
+                  "x": 0.08324934601139981,
+                  "y": 0.7123711700697849,
+                  "width": 0.45284772244148774,
+                  "height": 0.0131134187042275,
+                  "label": "第 1 页 · C 项"
+                }
+              },
+              {
+                "optionId": "cet6-2024-12-s1-listening-a:q-6:D",
+                "letter": "D",
+                "text": "They have pursued the family’s dreams together with her.",
+                "region": {
+                  "page": 1,
+                  "x": 0.08324934601139981,
+                  "y": 0.7331807347168029,
+                  "width": 0.4519583866330984,
+                  "height": 0.0131134187042275,
+                  "label": "第 1 页 · D 项"
+                }
+              }
+            ],
+            "region": {
+              "page": 1,
+              "x": 0.05704494839674547,
+              "y": 0.6704669183904924,
+              "width": 0.47905212005614206,
+              "height": 0.07582723503053794,
+              "label": "第 1 页 · 第 6 题"
+            }
+          },
+          {
+            "itemId": "cet6-2024-12-s1-listening-a:q-7",
+            "number": 7,
+            "stem": "",
+            "layout": "single-column",
+            "status": "reliable",
+            "options": [
+              {
+                "optionId": "cet6-2024-12-s1-listening-a:q-7:A",
+                "letter": "A",
+                "text": "It is a key medical branch conducive to realizing her dreams.",
+                "region": {
+                  "page": 1,
+                  "x": 0.05704494839674547,
+                  "y": 0.7541328601110386,
+                  "width": 0.5034473769018456,
+                  "height": 0.0131134187042275,
+                  "label": "第 1 页 · A 项"
+                }
+              },
+              {
+                "optionId": "cet6-2024-12-s1-listening-a:q-7:B",
+                "letter": "B",
+                "text": "It connects many other specialties with its broad coverage.",
+                "region": {
+                  "page": 1,
+                  "x": 0.08324934601139981,
+                  "y": 0.7750849320560181,
+                  "width": 0.4582138799036945,
+                  "height": 0.0131134187042275,
+                  "label": "第 1 页 · B 项"
+                }
+              },
+              {
+                "optionId": "cet6-2024-12-s1-listening-a:q-7:C",
+                "letter": "C",
+                "text": "It has a long history in the man’s prestigious institution.",
+                "region": {
+                  "page": 1,
+                  "x": 0.08324934601139981,
+                  "y": 0.7960370574502539,
+                  "width": 0.4375852408090097,
+                  "height": 0.0131134187042275,
+                  "label": "第 1 页 · C 项"
+                }
+              },
+              {
+                "optionId": "cet6-2024-12-s1-listening-a:q-7:D",
+                "letter": "D",
+                "text": "It is a medical branch both of her parents specialize in.",
+                "region": {
+                  "page": 1,
+                  "x": 0.08324934601139981,
+                  "y": 0.816846622097272,
+                  "width": 0.43087367397016263,
+                  "height": 0.0131134187042275,
+                  "label": "第 1 页 · D 项"
+                }
+              }
+            ],
+            "region": {
+              "page": 1,
+              "x": 0.05704494839674547,
+              "y": 0.7541328601110386,
+              "width": 0.5034473769018456,
+              "height": 0.07582718069046081,
+              "label": "第 1 页 · 第 7 题"
+            }
+          },
+          {
+            "itemId": "cet6-2024-12-s1-listening-a:q-8",
+            "number": 8,
+            "stem": "",
+            "layout": "double-column",
+            "status": "reliable",
+            "options": [
+              {
+                "optionId": "cet6-2024-12-s1-listening-a:q-8:A",
+                "letter": "A",
+                "text": "Problematic.",
+                "region": {
+                  "page": 1,
+                  "x": 0.08324934601139981,
+                  "y": 0.8377987474915076,
+                  "width": 0.11709336175901072,
+                  "height": 0.0131134187042275,
+                  "label": "第 1 页 · A 项"
+                }
+              },
+              {
+                "optionId": "cet6-2024-12-s1-listening-a:q-8:B",
+                "letter": "B",
+                "text": "Competitive.",
+                "region": {
+                  "page": 1,
+                  "x": 0.3136551252381183,
+                  "y": 0.8377987474915076,
+                  "width": 0.11818814783948746,
+                  "height": 0.0131134187042275,
+                  "label": "第 1 页 · B 项"
+                }
+              },
+              {
+                "optionId": "cet6-2024-12-s1-listening-a:q-8:C",
+                "letter": "C",
+                "text": "Inconsistent.",
+                "region": {
+                  "page": 1,
+                  "x": 0.5438575122764528,
+                  "y": 0.8377987474915076,
+                  "width": 0.11606993251457201,
+                  "height": 0.0131134187042275,
+                  "label": "第 1 页 · C 项"
+                }
+              },
+              {
+                "optionId": "cet6-2024-12-s1-listening-a:q-8:D",
+                "letter": "D",
+                "text": "Trustworthy.",
+                "region": {
+                  "page": 1,
+                  "x": 0.7741671324507762,
+                  "y": 0.8377987474915076,
+                  "width": 0.1173014902132528,
+                  "height": 0.0131134187042275,
+                  "label": "第 1 页 · D 项"
+                }
+              }
+            ],
+            "region": {
+              "page": 1,
+              "x": 0.05704494839674547,
+              "y": 0.8377987474915076,
+              "width": 0.8344236742672836,
+              "height": 0.0131134187042275,
+              "label": "第 1 页 · 第 8 题"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "cet6-2024-12-s1-listening-b",
+      "ordinal": 2,
+      "unitKind": "listening",
+      "partLabel": "Part II Listening · Section B",
+      "label": "听力 Section B",
+      "status": "reliable",
+      "articleId": null,
+      "pageStart": 1,
+      "pageEnd": 2,
+      "region": {
+        "page": 1,
+        "x": 0.05704494839674547,
+        "y": 0.889822670689725,
+        "width": 0.8859355548119408,
+        "height": 0.06912823039584616,
+        "label": "Part II Listening · Section B"
+      },
+      "contentSha256": "cfdb8b1845baf3485599dcb6c3424a12611fc37f18654c502d3723024544681d",
+      "content": {
+        "directions": "Directions: In this section, you will hear two passages. At the end of each passage, you will hear three or four questions. Both the passage and the questions will be spoken only once. After you hear a question, you must choose the best answer from the four choices marked A), B), C and D). Then mark the corresponding letter on Answer Sheet 1 with a single line through the centre.",
+        "omissionNotice": null,
+        "givenSentence": null,
+        "chinesePassage": null,
+        "passageTitle": null,
+        "paragraphs": [],
+        "wordBank": [],
+        "questionGroups": [
+          {
+            "groupId": "cet6-2024-12-s1-listening-b:g-1",
+            "prompt": "Questions 9 to 11 are based on the passage you have just heard.",
+            "questionItemIds": [
+              "cet6-2024-12-s1-listening-b:q-1",
+              "cet6-2024-12-s1-listening-b:q-2",
+              "cet6-2024-12-s1-listening-b:q-3"
+            ],
+            "questionNumbers": [
+              9,
+              10,
+              11
+            ],
+            "region": {
+              "page": 2,
+              "x": 0.05704494839674547,
+              "y": 0.03791279899929692,
+              "width": 0.5023201387099351,
+              "height": 0.013113418704227543,
+              "label": "第 2 页 · part-2-section-b:group-1"
+            }
+          },
+          {
+            "groupId": "cet6-2024-12-s1-listening-b:g-2",
+            "prompt": "Questions 12 to 15 are based on the passage you have just heard.",
+            "questionItemIds": [
+              "cet6-2024-12-s1-listening-b:q-4",
+              "cet6-2024-12-s1-listening-b:q-5",
+              "cet6-2024-12-s1-listening-b:q-6",
+              "cet6-2024-12-s1-listening-b:q-7"
+            ],
+            "questionNumbers": [
+              12,
+              13,
+              14,
+              15
+            ],
+            "region": {
+              "page": 2,
+              "x": 0.05704494839674547,
+              "y": 0.2310427677312445,
+              "width": 0.5128019050627911,
+              "height": 0.013113418704227534,
+              "label": "第 2 页 · part-2-section-b:group-2"
+            }
+          }
+        ],
+        "questions": [
+          {
+            "itemId": "cet6-2024-12-s1-listening-b:q-1",
+            "number": 9,
+            "stem": "",
+            "layout": "double-column",
+            "status": "reliable",
+            "options": [
+              {
+                "optionId": "cet6-2024-12-s1-listening-b:q-1:A",
+                "letter": "A",
+                "text": "To prevent hackers from cracking our secret codes.",
+                "region": {
+                  "page": 2,
+                  "x": 0.08324934601139981,
+                  "y": 0.06128793863844841,
+                  "width": 0.4035886709127837,
+                  "height": 0.013113418704227543,
+                  "label": "第 2 页 · A 项"
+                }
+              },
+              {
+                "optionId": "cet6-2024-12-s1-listening-b:q-1:B",
+                "letter": "B",
+                "text": "To show that all the guidelines are being followed.",
+                "region": {
+                  "page": 2,
+                  "x": 0.08324934601139981,
+                  "y": 0.0822400506703701,
+                  "width": 0.403541254818035,
+                  "height": 0.013113418704227534,
+                  "label": "第 2 页 · B 项"
+                }
+              },
+              {
+                "optionId": "cet6-2024-12-s1-listening-b:q-1:C",
+                "letter": "C",
+                "text": "To provide evidence that passwords are forgotten.",
+                "region": {
+                  "page": 2,
+                  "x": 0.5440435254309695,
+                  "y": 0.06128793863844841,
+                  "width": 0.39314970412855416,
+                  "height": 0.013113418704227543,
+                  "label": "第 2 页 · C 项"
+                }
+              },
+              {
+                "optionId": "cet6-2024-12-s1-listening-b:q-1:D",
+                "letter": "D",
+                "text": "To convince our computer that we are human.",
+                "region": {
+                  "page": 2,
+                  "x": 0.5440435254309695,
+                  "y": 0.0822400506703701,
+                  "width": 0.36564637084289164,
+                  "height": 0.013113418704227534,
+                  "label": "第 2 页 · D 项"
+                }
+              }
+            ],
+            "region": {
+              "page": 2,
+              "x": 0.05704494839674547,
+              "y": 0.06128793863844841,
+              "width": 0.8801482811627781,
+              "height": 0.03406553073614922,
+              "label": "第 2 页 · 第 9 题"
+            }
+          },
+          {
+            "itemId": "cet6-2024-12-s1-listening-b:q-2",
+            "number": 10,
+            "stem": "",
+            "layout": "double-column",
+            "status": "reliable",
+            "options": [
+              {
+                "optionId": "cet6-2024-12-s1-listening-b:q-2:A",
+                "letter": "A",
+                "text": "Put an end to the hacking phenomenon.",
+                "region": {
+                  "page": 2,
+                  "x": 0.08324934601139981,
+                  "y": 0.10319215646654525,
+                  "width": 0.3177707744892599,
+                  "height": 0.013113418704227534,
+                  "label": "第 2 页 · A 项"
+                }
+              },
+              {
+                "optionId": "cet6-2024-12-s1-listening-b:q-2:B",
+                "letter": "B",
+                "text": "Help people remember their passwords.",
+                "region": {
+                  "page": 2,
+                  "x": 0.08324934601139981,
+                  "y": 0.1240017335850564,
+                  "width": 0.3178515263445731,
+                  "height": 0.013113418704227534,
+                  "label": "第 2 页 · B 项"
+                }
+              },
+              {
+                "optionId": "cet6-2024-12-s1-listening-b:q-2:C",
+                "letter": "C",
+                "text": "Reduce the intricacy of the password itself.",
+                "region": {
+                  "page": 2,
+                  "x": 0.5440435254309695,
+                  "y": 0.10319215646654525,
+                  "width": 0.344376593418417,
+                  "height": 0.013113418704227534,
+                  "label": "第 2 页 · C 项"
+                }
+              },
+              {
+                "optionId": "cet6-2024-12-s1-listening-b:q-2:D",
+                "letter": "D",
+                "text": "Explain the need for different email accounts.",
+                "region": {
+                  "page": 2,
+                  "x": 0.5440435254309695,
+                  "y": 0.1240017335850564,
+                  "width": 0.3633708324435869,
+                  "height": 0.013113418704227534,
+                  "label": "第 2 页 · D 项"
+                }
+              }
+            ],
+            "region": {
+              "page": 2,
+              "x": 0.05704494839674547,
+              "y": 0.10319215646654525,
+              "width": 0.8503694094778109,
+              "height": 0.03392299582273867,
+              "label": "第 2 页 · 第 10 题"
+            }
+          },
+          {
+            "itemId": "cet6-2024-12-s1-listening-b:q-3",
+            "number": 11,
+            "stem": "",
+            "layout": "single-column",
+            "status": "reliable",
+            "options": [
+              {
+                "optionId": "cet6-2024-12-s1-listening-b:q-3:A",
+                "letter": "A",
+                "text": "Innovate technologies to ensure the safety of users’ accounts.",
+                "region": {
+                  "page": 2,
+                  "x": 0.05704494839674547,
+                  "y": 0.14495384561697808,
+                  "width": 0.5056491005540609,
+                  "height": 0.013113418704227534,
+                  "label": "第 2 页 · A 项"
+                }
+              },
+              {
+                "optionId": "cet6-2024-12-s1-listening-b:q-3:B",
+                "letter": "B",
+                "text": "Provide incentives for the application of creative passwords.",
+                "region": {
+                  "page": 2,
+                  "x": 0.08324934601139981,
+                  "y": 0.1659059585397207,
+                  "width": 0.4714736498531479,
+                  "height": 0.013113418704227534,
+                  "label": "第 2 页 · B 项"
+                }
+              },
+              {
+                "optionId": "cet6-2024-12-s1-listening-b:q-3:C",
+                "letter": "C",
+                "text": "Explore the possibility of using simpler secret codes.",
+                "region": {
+                  "page": 2,
+                  "x": 0.08324934601139981,
+                  "y": 0.18685805720932838,
+                  "width": 0.4159992358468014,
+                  "height": 0.013113418704227534,
+                  "label": "第 2 页 · C 项"
+                }
+              },
+              {
+                "optionId": "cet6-2024-12-s1-listening-b:q-3:D",
+                "letter": "D",
+                "text": "Take steps to encourage users to log in more often.",
+                "region": {
+                  "page": 2,
+                  "x": 0.08324934601139981,
+                  "y": 0.20781016924125006,
+                  "width": 0.4023884496955744,
+                  "height": 0.013113418704227534,
+                  "label": "第 2 页 · D 项"
+                }
+              }
+            ],
+            "region": {
+              "page": 2,
+              "x": 0.05704494839674547,
+              "y": 0.14495384561697808,
+              "width": 0.5056491005540609,
+              "height": 0.07596974232849953,
+              "label": "第 2 页 · 第 11 题"
+            }
+          },
+          {
+            "itemId": "cet6-2024-12-s1-listening-b:q-4",
+            "number": 12,
+            "stem": "",
+            "layout": "double-column",
+            "status": "reliable",
+            "options": [
+              {
+                "optionId": "cet6-2024-12-s1-listening-b:q-4:A",
+                "letter": "A",
+                "text": "Her work no longer interested her.",
+                "region": {
+                  "page": 2,
+                  "x": 0.08324934601139981,
+                  "y": 0.25456046188186704,
+                  "width": 0.2788078112811965,
+                  "height": 0.013113418704227534,
+                  "label": "第 2 页 · A 项"
+                }
+              },
+              {
+                "optionId": "cet6-2024-12-s1-listening-b:q-4:B",
+                "letter": "B",
+                "text": "Her training app did not fit her.",
+                "region": {
+                  "page": 2,
+                  "x": 0.08324934601139981,
+                  "y": 0.2755125605514747,
+                  "width": 0.25502227827013574,
+                  "height": 0.013113418704227534,
+                  "label": "第 2 页 · B 项"
+                }
+              },
+              {
+                "optionId": "cet6-2024-12-s1-listening-b:q-4:C",
+                "letter": "C",
+                "text": "Her fitness fell into a slump.",
+                "region": {
+                  "page": 2,
+                  "x": 0.5440435254309695,
+                  "y": 0.25456046188186704,
+                  "width": 0.2346168290859534,
+                  "height": 0.013113418704227534,
+                  "label": "第 2 页 · C 项"
+                }
+              },
+              {
+                "optionId": "cet6-2024-12-s1-listening-b:q-4:D",
+                "letter": "D",
+                "text": "Her business deteriorated.",
+                "region": {
+                  "page": 2,
+                  "x": 0.5440435254309695,
+                  "y": 0.2755125605514747,
+                  "width": 0.21635259035954132,
+                  "height": 0.013113418704227534,
+                  "label": "第 2 页 · D 项"
+                }
+              }
+            ],
+            "region": {
+              "page": 2,
+              "x": 0.05704494839674547,
+              "y": 0.25456046188186704,
+              "width": 0.7216154061201774,
+              "height": 0.0340655173738352,
+              "label": "第 2 页 · 第 12 题"
+            }
+          },
+          {
+            "itemId": "cet6-2024-12-s1-listening-b:q-5",
+            "number": 13,
+            "stem": "",
+            "layout": "double-column",
+            "status": "reliable",
+            "options": [
+              {
+                "optionId": "cet6-2024-12-s1-listening-b:q-5:A",
+                "letter": "A",
+                "text": "Help users keep track of their fitness levels.",
+                "region": {
+                  "page": 2,
+                  "x": 0.08324934601139981,
+                  "y": 0.2964646592210824,
+                  "width": 0.3493273401661135,
+                  "height": 0.013113418704227534,
+                  "label": "第 2 页 · A 项"
+                }
+              },
+              {
+                "optionId": "cet6-2024-12-s1-listening-b:q-5:B",
+                "letter": "B",
+                "text": "Design personalised training programmes.",
+                "region": {
+                  "page": 2,
+                  "x": 0.08324934601139981,
+                  "y": 0.317416785506139,
+                  "width": 0.3364597617752667,
+                  "height": 0.013113418704227567,
+                  "label": "第 2 页 · B 项"
+                }
+              },
+              {
+                "optionId": "cet6-2024-12-s1-listening-b:q-5:C",
+                "letter": "C",
+                "text": "Strengthen ties among users worldwide.",
+                "region": {
+                  "page": 2,
+                  "x": 0.5440435254309695,
+                  "y": 0.2964646592210824,
+                  "width": 0.32016388750712754,
+                  "height": 0.013113418704227534,
+                  "label": "第 2 页 · C 项"
+                }
+              },
+              {
+                "optionId": "cet6-2024-12-s1-listening-b:q-5:D",
+                "letter": "D",
+                "text": "Select well-qualified human coaches.",
+                "region": {
+                  "page": 2,
+                  "x": 0.5440435254309695,
+                  "y": 0.317416785506139,
+                  "width": 0.3005033881783444,
+                  "height": 0.013113418704227567,
+                  "label": "第 2 页 · D 项"
+                }
+              }
+            ],
+            "region": {
+              "page": 2,
+              "x": 0.05704494839674547,
+              "y": 0.2964646592210824,
+              "width": 0.8071624645413515,
+              "height": 0.034065544989284186,
+              "label": "第 2 页 · 第 13 题"
+            }
+          },
+          {
+            "itemId": "cet6-2024-12-s1-listening-b:q-6",
+            "number": 14,
+            "stem": "",
+            "layout": "double-column",
+            "status": "reliable",
+            "options": [
+              {
+                "optionId": "cet6-2024-12-s1-listening-b:q-6:A",
+                "letter": "A",
+                "text": "They are never repeated.",
+                "region": {
+                  "page": 2,
+                  "x": 0.08324934601139981,
+                  "y": 0.33822634926233613,
+                  "width": 0.20679623041347045,
+                  "height": 0.013113418704227567,
+                  "label": "第 2 页 · A 项"
+                }
+              },
+              {
+                "optionId": "cet6-2024-12-s1-listening-b:q-6:B",
+                "letter": "B",
+                "text": "They help enrich her life.",
+                "region": {
+                  "page": 2,
+                  "x": 0.08324934601139981,
+                  "y": 0.3591784746565718,
+                  "width": 0.21106359652962778,
+                  "height": 0.013113418704227567,
+                  "label": "第 2 页 · B 项"
+                }
+              },
+              {
+                "optionId": "cet6-2024-12-s1-listening-b:q-6:C",
+                "letter": "C",
+                "text": "They are of no extreme intensity.",
+                "region": {
+                  "page": 2,
+                  "x": 0.5440435254309695,
+                  "y": 0.33822634926233613,
+                  "width": 0.26826330202919607,
+                  "height": 0.013113418704227567,
+                  "label": "第 2 页 · C 项"
+                }
+              },
+              {
+                "optionId": "cet6-2024-12-s1-listening-b:q-6:D",
+                "letter": "D",
+                "text": "They keep her focused on her goal.",
+                "region": {
+                  "page": 2,
+                  "x": 0.5440435254309695,
+                  "y": 0.3591784746565718,
+                  "width": 0.28582298224219593,
+                  "height": 0.013113418704227567,
+                  "label": "第 2 页 · D 项"
+                }
+              }
+            ],
+            "region": {
+              "page": 2,
+              "x": 0.05704494839674547,
+              "y": 0.33822634926233613,
+              "width": 0.7728215592764199,
+              "height": 0.03406554409846325,
+              "label": "第 2 页 · 第 14 题"
+            }
+          },
+          {
+            "itemId": "cet6-2024-12-s1-listening-b:q-7",
+            "number": 15,
+            "stem": "",
+            "layout": "single-column",
+            "status": "reliable",
+            "options": [
+              {
+                "optionId": "cet6-2024-12-s1-listening-b:q-7:A",
+                "letter": "A",
+                "text": "They will not be able to take the place of human personal trainers.",
+                "region": {
+                  "page": 2,
+                  "x": 0.05704494839674547,
+                  "y": 0.3801305733261795,
+                  "width": 0.5434166258602717,
+                  "height": 0.013113418704227567,
+                  "label": "第 2 页 · A 项"
+                }
+              },
+              {
+                "optionId": "cet6-2024-12-s1-listening-b:q-7:B",
+                "letter": "B",
+                "text": "They will not be able to comprehend some of the profiles users put in.",
+                "region": {
+                  "page": 2,
+                  "x": 0.08324934601139981,
+                  "y": 0.4010826719957872,
+                  "width": 0.5457698787021353,
+                  "height": 0.013113418704227567,
+                  "label": "第 2 页 · B 项"
+                }
+              },
+              {
+                "optionId": "cet6-2024-12-s1-listening-b:q-7:C",
+                "letter": "C",
+                "text": "They cannot lead to optimal results with their mathematical approach.",
+                "region": {
+                  "page": 2,
+                  "x": 0.08324934601139981,
+                  "y": 0.42203479828084384,
+                  "width": 0.5430379492183303,
+                  "height": 0.013113418704227567,
+                  "label": "第 2 页 · C 项"
+                }
+              },
+              {
+                "optionId": "cet6-2024-12-s1-listening-b:q-7:D",
+                "letter": "D",
+                "text": "They cannot match humans in arranging meticulous workout schedules.",
+                "region": {
+                  "page": 2,
+                  "x": 0.08324934601139981,
+                  "y": 0.442844362037041,
+                  "width": 0.5577695831898973,
+                  "height": 0.013113418704227567,
+                  "label": "第 2 页 · D 项"
+                }
+              }
+            ],
+            "region": {
+              "page": 2,
+              "x": 0.05704494839674547,
+              "y": 0.3801305733261795,
+              "width": 0.5839739808045517,
+              "height": 0.07582720741508903,
+              "label": "第 2 页 · 第 15 题"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "cet6-2024-12-s1-listening-c",
+      "ordinal": 3,
+      "unitKind": "listening",
+      "partLabel": "Part II Listening · Section C",
+      "label": "听力 Section C",
+      "status": "reliable",
+      "articleId": null,
+      "pageStart": 2,
+      "pageEnd": 3,
+      "region": {
+        "page": 2,
+        "x": 0.05704494839674547,
+        "y": 0.4988591728378387,
+        "width": 0.8906277969731593,
+        "height": 0.43614645786314804,
+        "label": "Part II Listening · Section C"
+      },
+      "contentSha256": "e9a44195fdb70978b085b5e310b336e58fb561f44b95f0353f9a3b65932eed98",
+      "content": {
+        "directions": "Directions: In this section, you will hear three recordings of lectures or talks followed by three or four questions. The recordings will be played only once. After you hear a question, you must choose the best answer from the four choices marked A), B), C) and D). Then mark the corresponding letter on Answer Sheet 1 with a single line through the centre.",
+        "omissionNotice": null,
+        "givenSentence": null,
+        "chinesePassage": null,
+        "passageTitle": null,
+        "paragraphs": [],
+        "wordBank": [],
+        "questionGroups": [
+          {
+            "groupId": "cet6-2024-12-s1-listening-c:g-1",
+            "prompt": "Questions 16 to 18 are based on the recording you have just heard.",
+            "questionItemIds": [
+              "cet6-2024-12-s1-listening-c:q-1",
+              "cet6-2024-12-s1-listening-c:q-2",
+              "cet6-2024-12-s1-listening-c:q-3"
+            ],
+            "questionNumbers": [
+              16,
+              17,
+              18
+            ],
+            "region": {
+              "page": 2,
+              "x": 0.05704494839674547,
+              "y": 0.5585798308114865,
+              "width": 0.5289277098211429,
+              "height": 0.013113418704227567,
+              "label": "第 2 页 · part-2-section-c:group-1"
+            }
+          },
+          {
+            "groupId": "cet6-2024-12-s1-listening-c:g-2",
+            "prompt": "Questions 19 to 21 are based on the recording you have just heard.",
+            "questionItemIds": [
+              "cet6-2024-12-s1-listening-c:q-4",
+              "cet6-2024-12-s1-listening-c:q-5",
+              "cet6-2024-12-s1-listening-c:q-6"
+            ],
+            "questionNumbers": [
+              19,
+              20,
+              21
+            ],
+            "region": {
+              "page": 2,
+              "x": 0.05704494839674547,
+              "y": 0.8356607558599034,
+              "width": 0.5289277098211429,
+              "height": 0.0131134187042275,
+              "label": "第 2 页 · part-2-section-c:group-2"
+            }
+          },
+          {
+            "groupId": "cet6-2024-12-s1-listening-c:g-3",
+            "prompt": "Questions 22 to 25 are based on the recording you have just heard.",
+            "questionItemIds": [
+              "cet6-2024-12-s1-listening-c:q-7",
+              "cet6-2024-12-s1-listening-c:q-8",
+              "cet6-2024-12-s1-listening-c:q-9",
+              "cet6-2024-12-s1-listening-c:q-10"
+            ],
+            "questionNumbers": [
+              22,
+              23,
+              24,
+              25
+            ],
+            "region": {
+              "page": 3,
+              "x": 0.05704494839674547,
+              "y": 0.1252845184086603,
+              "width": 0.5289277098211429,
+              "height": 0.013113418704227534,
+              "label": "第 3 页 · part-2-section-c:group-3"
+            }
+          }
+        ],
+        "questions": [
+          {
+            "itemId": "cet6-2024-12-s1-listening-c:q-1",
+            "number": 16,
+            "stem": "",
+            "layout": "single-column",
+            "status": "reliable",
+            "options": [
+              {
+                "optionId": "cet6-2024-12-s1-listening-c:q-1:A",
+                "letter": "A",
+                "text": "All societies are built upon the cornerstones of basic values.",
+                "region": {
+                  "page": 2,
+                  "x": 0.05704494839674547,
+                  "y": 0.582097470622032,
+                  "width": 0.4967090765031803,
+                  "height": 0.013113418704227567,
+                  "label": "第 2 页 · A 项"
+                }
+              },
+              {
+                "optionId": "cet6-2024-12-s1-listening-c:q-1:B",
+                "letter": "B",
+                "text": "Everyone everywhere demonstrates seven character traits.",
+                "region": {
+                  "page": 2,
+                  "x": 0.08324934601139981,
+                  "y": 0.6030495969070887,
+                  "width": 0.4534266545875183,
+                  "height": 0.013113418704227567,
+                  "label": "第 2 页 · B 项"
+                }
+              },
+              {
+                "optionId": "cet6-2024-12-s1-listening-c:q-1:C",
+                "letter": "C",
+                "text": "All societies are kept together by seven basic moral rules.",
+                "region": {
+                  "page": 2,
+                  "x": 0.08324934601139981,
+                  "y": 0.6240017223013246,
+                  "width": 0.451935406372388,
+                  "height": 0.0131134187042275,
+                  "label": "第 2 页 · C 项"
+                }
+              },
+              {
+                "optionId": "cet6-2024-12-s1-listening-c:q-1:D",
+                "letter": "D",
+                "text": "Everyone everywhere shares a universal moral standard.",
+                "region": {
+                  "page": 2,
+                  "x": 0.08324934601139981,
+                  "y": 0.6448112869483426,
+                  "width": 0.4431213249464512,
+                  "height": 0.0131134187042275,
+                  "label": "第 2 页 · D 项"
+                }
+              }
+            ],
+            "region": {
+              "page": 2,
+              "x": 0.05704494839674547,
+              "y": 0.582097470622032,
+              "width": 0.4967090765031803,
+              "height": 0.07582723503053808,
+              "label": "第 2 页 · 第 16 题"
+            }
+          },
+          {
+            "itemId": "cet6-2024-12-s1-listening-c:q-2",
+            "number": 17,
+            "stem": "",
+            "layout": "single-column",
+            "status": "reliable",
+            "options": [
+              {
+                "optionId": "cet6-2024-12-s1-listening-c:q-2:A",
+                "letter": "A",
+                "text": "Ascertain whether deferring to authority was confined to right-wing people.",
+                "region": {
+                  "page": 2,
+                  "x": 0.05704494839674547,
+                  "y": 0.6657634123425783,
+                  "width": 0.6136030798018787,
+                  "height": 0.0131134187042275,
+                  "label": "第 2 页 · A 项"
+                }
+              },
+              {
+                "optionId": "cet6-2024-12-s1-listening-c:q-2:B",
+                "letter": "B",
+                "text": "Find out whether different societies had different versions of morality.",
+                "region": {
+                  "page": 2,
+                  "x": 0.08324934601139981,
+                  "y": 0.6867154842875578,
+                  "width": 0.5444726909039173,
+                  "height": 0.0131134187042275,
+                  "label": "第 2 页 · B 项"
+                }
+              },
+              {
+                "optionId": "cet6-2024-12-s1-listening-c:q-2:C",
+                "letter": "C",
+                "text": "Make clear whether all societies faced the same moral issues.",
+                "region": {
+                  "page": 2,
+                  "x": 0.08324934601139981,
+                  "y": 0.7076676096817937,
+                  "width": 0.479533781746475,
+                  "height": 0.0131134187042275,
+                  "label": "第 2 页 · C 项"
+                }
+              },
+              {
+                "optionId": "cet6-2024-12-s1-listening-c:q-2:D",
+                "letter": "D",
+                "text": "Find out whether left-wing people still had a group loyalty.",
+                "region": {
+                  "page": 2,
+                  "x": 0.08324934601139981,
+                  "y": 0.7286197359668503,
+                  "width": 0.4632143963103928,
+                  "height": 0.0131134187042275,
+                  "label": "第 2 页 · D 项"
+                }
+              }
+            ],
+            "region": {
+              "page": 2,
+              "x": 0.05704494839674547,
+              "y": 0.6657634123425783,
+              "width": 0.6136030798018787,
+              "height": 0.0759697423284995,
+              "label": "第 2 页 · 第 17 题"
+            }
+          },
+          {
+            "itemId": "cet6-2024-12-s1-listening-c:q-3",
+            "number": 18,
+            "stem": "",
+            "layout": "single-column",
+            "status": "reliable",
+            "options": [
+              {
+                "optionId": "cet6-2024-12-s1-listening-c:q-3:A",
+                "letter": "A",
+                "text": "Make independent descriptions of cultures around the world.",
+                "region": {
+                  "page": 2,
+                  "x": 0.05704494839674547,
+                  "y": 0.7494292997230474,
+                  "width": 0.5016420846647432,
+                  "height": 0.0131134187042275,
+                  "label": "第 2 页 · A 项"
+                }
+              },
+              {
+                "optionId": "cet6-2024-12-s1-listening-c:q-3:B",
+                "letter": "B",
+                "text": "Strive to understand the basic differences between peoples.",
+                "region": {
+                  "page": 2,
+                  "x": 0.08324934601139981,
+                  "y": 0.7703814260081042,
+                  "width": 0.46195663908615997,
+                  "height": 0.0131134187042275,
+                  "label": "第 2 页 · B 项"
+                }
+              },
+              {
+                "optionId": "cet6-2024-12-s1-listening-c:q-3:C",
+                "letter": "C",
+                "text": "Appreciate the foundational value of the existing data.",
+                "region": {
+                  "page": 2,
+                  "x": 0.08324934601139981,
+                  "y": 0.7913334970622627,
+                  "width": 0.42660104251603076,
+                  "height": 0.0131134187042275,
+                  "label": "第 2 页 · C 项"
+                }
+              },
+              {
+                "optionId": "cet6-2024-12-s1-listening-c:q-3:D",
+                "letter": "D",
+                "text": "Carry out systematic field studies to gather new data.",
+                "region": {
+                  "page": 2,
+                  "x": 0.08324934601139981,
+                  "y": 0.8122856233473194,
+                  "width": 0.41914285250827354,
+                  "height": 0.0131134187042275,
+                  "label": "第 2 页 · D 项"
+                }
+              }
+            ],
+            "region": {
+              "page": 2,
+              "x": 0.05704494839674547,
+              "y": 0.7494292997230474,
+              "width": 0.5016420846647432,
+              "height": 0.0759697423284995,
+              "label": "第 2 页 · 第 18 题"
+            }
+          },
+          {
+            "itemId": "cet6-2024-12-s1-listening-c:q-4",
+            "number": 19,
+            "stem": "",
+            "layout": "single-column",
+            "status": "reliable",
+            "options": [
+              {
+                "optionId": "cet6-2024-12-s1-listening-c:q-4:A",
+                "letter": "A",
+                "text": "They might be the most important part of our eating experience.",
+                "region": {
+                  "page": 2,
+                  "x": 0.05704494839674547,
+                  "y": 0.859178450010526,
+                  "width": 0.527345786618293,
+                  "height": 0.0131134187042275,
+                  "label": "第 2 页 · A 项"
+                }
+              },
+              {
+                "optionId": "cet6-2024-12-s1-listening-c:q-4:B",
+                "letter": "B",
+                "text": "They can activate our brain functions in a most direct fashion.",
+                "region": {
+                  "page": 2,
+                  "x": 0.08324934601139981,
+                  "y": 0.8799880146575441,
+                  "width": 0.48449287131243807,
+                  "height": 0.0131134187042275,
+                  "label": "第 2 页 · B 项"
+                }
+              },
+              {
+                "optionId": "cet6-2024-12-s1-listening-c:q-4:C",
+                "letter": "C",
+                "text": "They can be viewed as the windows to our soul.",
+                "region": {
+                  "page": 2,
+                  "x": 0.08324934601139981,
+                  "y": 0.9009400857117026,
+                  "width": 0.3808446786308496,
+                  "height": 0.0131134187042275,
+                  "label": "第 2 页 · C 项"
+                }
+              },
+              {
+                "optionId": "cet6-2024-12-s1-listening-c:q-4:D",
+                "letter": "D",
+                "text": "They could mislead us in more ways than one.",
+                "region": {
+                  "page": 2,
+                  "x": 0.08324934601139981,
+                  "y": 0.9218922119967593,
+                  "width": 0.36976543422419145,
+                  "height": 0.0131134187042275,
+                  "label": "第 2 页 · D 项"
+                }
+              }
+            ],
+            "region": {
+              "page": 2,
+              "x": 0.05704494839674547,
+              "y": 0.859178450010526,
+              "width": 0.527345786618293,
+              "height": 0.07582718069046081,
+              "label": "第 2 页 · 第 19 题"
+            }
+          },
+          {
+            "itemId": "cet6-2024-12-s1-listening-c:q-5",
+            "number": 20,
+            "stem": "",
+            "layout": "double-column",
+            "status": "reliable",
+            "options": [
+              {
+                "optionId": "cet6-2024-12-s1-listening-c:q-5:A",
+                "letter": "A",
+                "text": "It attracts food companies’ growing attention.",
+                "region": {
+                  "page": 3,
+                  "x": 0.08324934601139981,
+                  "y": 0.03919558293207987,
+                  "width": 0.3630591147719286,
+                  "height": 0.013113418704227543,
+                  "label": "第 3 页 · A 项"
+                }
+              },
+              {
+                "optionId": "cet6-2024-12-s1-listening-c:q-5:B",
+                "letter": "B",
+                "text": "It adversely impacts one’s eating experience.",
+                "region": {
+                  "page": 3,
+                  "x": 0.08324934601139981,
+                  "y": 0.06014768872825503,
+                  "width": 0.3557655758366678,
+                  "height": 0.013113418704227543,
+                  "label": "第 3 页 · B 项"
+                }
+              },
+              {
+                "optionId": "cet6-2024-12-s1-listening-c:q-5:C",
+                "letter": "C",
+                "text": "It invariably determines how food sells.",
+                "region": {
+                  "page": 3,
+                  "x": 0.5440435254309695,
+                  "y": 0.03919558293207987,
+                  "width": 0.3179306174930594,
+                  "height": 0.013113418704227543,
+                  "label": "第 3 页 · C 项"
+                }
+              },
+              {
+                "optionId": "cet6-2024-12-s1-listening-c:q-5:D",
+                "letter": "D",
+                "text": "It changes the way people taste food.",
+                "region": {
+                  "page": 3,
+                  "x": 0.5440435254309695,
+                  "y": 0.06014768872825503,
+                  "width": 0.2991912568166489,
+                  "height": 0.013113418704227543,
+                  "label": "第 3 页 · D 项"
+                }
+              }
+            ],
+            "region": {
+              "page": 3,
+              "x": 0.05704494839674547,
+              "y": 0.03919558293207987,
+              "width": 0.8049291945272834,
+              "height": 0.0340655245004027,
+              "label": "第 3 页 · 第 20 题"
+            }
+          },
+          {
+            "itemId": "cet6-2024-12-s1-listening-c:q-6",
+            "number": 21,
+            "stem": "",
+            "layout": "double-column",
+            "status": "reliable",
+            "options": [
+              {
+                "optionId": "cet6-2024-12-s1-listening-c:q-6:A",
+                "letter": "A",
+                "text": "Enhance the taste.",
+                "region": {
+                  "page": 3,
+                  "x": 0.08324934601139981,
+                  "y": 0.08109980076017671,
+                  "width": 0.15809012533385083,
+                  "height": 0.013113418704227534,
+                  "label": "第 3 页 · A 项"
+                }
+              },
+              {
+                "optionId": "cet6-2024-12-s1-listening-c:q-6:B",
+                "letter": "B",
+                "text": "Make predictions.",
+                "region": {
+                  "page": 3,
+                  "x": 0.08324934601139981,
+                  "y": 0.10190937164294134,
+                  "width": 0.15592217812675638,
+                  "height": 0.013113418704227534,
+                  "label": "第 3 页 · B 项"
+                }
+              },
+              {
+                "optionId": "cet6-2024-12-s1-listening-c:q-6:C",
+                "letter": "C",
+                "text": "Identify distinct flavors.",
+                "region": {
+                  "page": 3,
+                  "x": 0.5440435254309695,
+                  "y": 0.08109980076017671,
+                  "width": 0.20112304011081364,
+                  "height": 0.013113418704227534,
+                  "label": "第 3 页 · C 项"
+                }
+              },
+              {
+                "optionId": "cet6-2024-12-s1-listening-c:q-6:D",
+                "letter": "D",
+                "text": "Enrich the eating experience.",
+                "region": {
+                  "page": 3,
+                  "x": 0.5440435254309695,
+                  "y": 0.10190937164294134,
+                  "width": 0.2401455228531732,
+                  "height": 0.013113418704227534,
+                  "label": "第 3 页 · D 项"
+                }
+              }
+            ],
+            "region": {
+              "page": 3,
+              "x": 0.05704494839674547,
+              "y": 0.08109980076017671,
+              "width": 0.7271440998873971,
+              "height": 0.03392298958699215,
+              "label": "第 3 页 · 第 21 题"
+            }
+          },
+          {
+            "itemId": "cet6-2024-12-s1-listening-c:q-7",
+            "number": 22,
+            "stem": "",
+            "layout": "double-column",
+            "status": "reliable",
+            "options": [
+              {
+                "optionId": "cet6-2024-12-s1-listening-c:q-7:A",
+                "letter": "A",
+                "text": "Social status.",
+                "region": {
+                  "page": 3,
+                  "x": 0.08324934601139981,
+                  "y": 0.14880218583465485,
+                  "width": 0.12122813264913461,
+                  "height": 0.013113418704227534,
+                  "label": "第 3 页 · A 项"
+                }
+              },
+              {
+                "optionId": "cet6-2024-12-s1-listening-c:q-7:B",
+                "letter": "B",
+                "text": "Financial resources.",
+                "region": {
+                  "page": 3,
+                  "x": 0.08324934601139981,
+                  "y": 0.16975429786657653,
+                  "width": 0.17022545520684046,
+                  "height": 0.013113418704227534,
+                  "label": "第 3 页 · B 项"
+                }
+              },
+              {
+                "optionId": "cet6-2024-12-s1-listening-c:q-7:C",
+                "letter": "C",
+                "text": "Meaning.",
+                "region": {
+                  "page": 3,
+                  "x": 0.5440435254309695,
+                  "y": 0.14880218583465485,
+                  "width": 0.09244336671070293,
+                  "height": 0.013113418704227534,
+                  "label": "第 3 页 · C 项"
+                }
+              },
+              {
+                "optionId": "cet6-2024-12-s1-listening-c:q-7:D",
+                "letter": "D",
+                "text": "Happiness.",
+                "region": {
+                  "page": 3,
+                  "x": 0.5440435254309695,
+                  "y": 0.16975429786657653,
+                  "width": 0.10478857764634127,
+                  "height": 0.013113418704227534,
+                  "label": "第 3 页 · D 项"
+                }
+              }
+            ],
+            "region": {
+              "page": 3,
+              "x": 0.05704494839674547,
+              "y": 0.14880218583465485,
+              "width": 0.5917871546805652,
+              "height": 0.03406553073614921,
+              "label": "第 3 页 · 第 22 题"
+            }
+          },
+          {
+            "itemId": "cet6-2024-12-s1-listening-c:q-8",
+            "number": 23,
+            "stem": "",
+            "layout": "single-column",
+            "status": "reliable",
+            "options": [
+              {
+                "optionId": "cet6-2024-12-s1-listening-c:q-8:A",
+                "letter": "A",
+                "text": "Their effect on people’s happiness has long been overstated.",
+                "region": {
+                  "page": 3,
+                  "x": 0.05704494839674547,
+                  "y": 0.1907064098984982,
+                  "width": 0.4973535204206207,
+                  "height": 0.013113418704227534,
+                  "label": "第 3 页 · A 项"
+                }
+              },
+              {
+                "optionId": "cet6-2024-12-s1-listening-c:q-8:B",
+                "letter": "B",
+                "text": "Their influence on people’s life varies with social contexts.",
+                "region": {
+                  "page": 3,
+                  "x": 0.08324934601139981,
+                  "y": 0.2116585219304199,
+                  "width": 0.46211059241003727,
+                  "height": 0.013113418704227534,
+                  "label": "第 3 页 · B 项"
+                }
+              },
+              {
+                "optionId": "cet6-2024-12-s1-listening-c:q-8:C",
+                "letter": "C",
+                "text": "They can affect people’s experience of meaning.",
+                "region": {
+                  "page": 3,
+                  "x": 0.08324934601139981,
+                  "y": 0.232468086577438,
+                  "width": 0.38299029717362926,
+                  "height": 0.013113418704227534,
+                  "label": "第 3 页 · C 项"
+                }
+              },
+              {
+                "optionId": "cet6-2024-12-s1-listening-c:q-8:D",
+                "letter": "D",
+                "text": "They can ensure people’s overall well-being.",
+                "region": {
+                  "page": 3,
+                  "x": 0.08324934601139981,
+                  "y": 0.2534202119716737,
+                  "width": 0.35684099608775965,
+                  "height": 0.013113418704227534,
+                  "label": "第 3 页 · D 项"
+                }
+              }
+            ],
+            "region": {
+              "page": 3,
+              "x": 0.05704494839674547,
+              "y": 0.1907064098984982,
+              "width": 0.4973535204206207,
+              "height": 0.07582722077740299,
+              "label": "第 3 页 · 第 23 题"
+            }
+          },
+          {
+            "itemId": "cet6-2024-12-s1-listening-c:q-9",
+            "number": 24,
+            "stem": "",
+            "layout": "single-column",
+            "status": "reliable",
+            "options": [
+              {
+                "optionId": "cet6-2024-12-s1-listening-c:q-9:A",
+                "letter": "A",
+                "text": "It used questions totally different from those in their first study.",
+                "region": {
+                  "page": 3,
+                  "x": 0.05704494839674547,
+                  "y": 0.27437231064128137,
+                  "width": 0.5216392212164415,
+                  "height": 0.013113418704227534,
+                  "label": "第 3 页 · A 项"
+                }
+              },
+              {
+                "optionId": "cet6-2024-12-s1-listening-c:q-9:B",
+                "letter": "B",
+                "text": "It focused on the sense of meaning of French participants.",
+                "region": {
+                  "page": 3,
+                  "x": 0.08324934601139981,
+                  "y": 0.295324409310889,
+                  "width": 0.45380503521799015,
+                  "height": 0.013113418704227534,
+                  "label": "第 3 页 · B 项"
+                }
+              },
+              {
+                "optionId": "cet6-2024-12-s1-listening-c:q-9:C",
+                "letter": "C",
+                "text": "It analysed cases from a daily poll of US residents.",
+                "region": {
+                  "page": 3,
+                  "x": 0.08324934601139981,
+                  "y": 0.3161340006825351,
+                  "width": 0.4015094404312811,
+                  "height": 0.013113418704227567,
+                  "label": "第 3 页 · C 项"
+                }
+              },
+              {
+                "optionId": "cet6-2024-12-s1-listening-c:q-9:D",
+                "letter": "D",
+                "text": "It examined data collected from multiple countries.",
+                "region": {
+                  "page": 3,
+                  "x": 0.08324934601139981,
+                  "y": 0.3370860993521428,
+                  "width": 0.40376709511861547,
+                  "height": 0.013113418704227567,
+                  "label": "第 3 页 · D 项"
+                }
+              }
+            ],
+            "region": {
+              "page": 3,
+              "x": 0.05704494839674547,
+              "y": 0.27437231064128137,
+              "width": 0.5216392212164415,
+              "height": 0.07582720741508898,
+              "label": "第 3 页 · 第 24 题"
+            }
+          },
+          {
+            "itemId": "cet6-2024-12-s1-listening-c:q-10",
+            "number": 25,
+            "stem": "",
+            "layout": "single-column",
+            "status": "reliable",
+            "options": [
+              {
+                "optionId": "cet6-2024-12-s1-listening-c:q-10:A",
+                "letter": "A",
+                "text": "They might have more access to external sources of happiness.",
+                "region": {
+                  "page": 3,
+                  "x": 0.05704494839674547,
+                  "y": 0.3580382256371994,
+                  "width": 0.51806873397547,
+                  "height": 0.013113418704227567,
+                  "label": "第 3 页 · A 项"
+                }
+              },
+              {
+                "optionId": "cet6-2024-12-s1-listening-c:q-10:B",
+                "letter": "B",
+                "text": "They might focus on an individual sense of satisfaction or meaning.",
+                "region": {
+                  "page": 3,
+                  "x": 0.08324934601139981,
+                  "y": 0.37899032430680707,
+                  "width": 0.5277593922076531,
+                  "height": 0.013113418704227567,
+                  "label": "第 3 页 · B 项"
+                }
+              },
+              {
+                "optionId": "cet6-2024-12-s1-listening-c:q-10:C",
+                "letter": "C",
+                "text": "They might be less easily affected by a community’s overall feeling.",
+                "region": {
+                  "page": 3,
+                  "x": 0.08324934601139981,
+                  "y": 0.39994242297641475,
+                  "width": 0.5316024487468922,
+                  "height": 0.013113418704227567,
+                  "label": "第 3 页 · C 项"
+                }
+              },
+              {
+                "optionId": "cet6-2024-12-s1-listening-c:q-10:D",
+                "letter": "D",
+                "text": "They might be less adversely impacted by failure to achieve a purpose.",
+                "region": {
+                  "page": 3,
+                  "x": 0.08324934601139981,
+                  "y": 0.42075201434806087,
+                  "width": 0.5522937744827279,
+                  "height": 0.013113418704227567,
+                  "label": "第 3 页 · D 项"
+                }
+              }
+            ],
+            "region": {
+              "page": 3,
+              "x": 0.05704494839674547,
+              "y": 0.3580382256371994,
+              "width": 0.5784981720973822,
+              "height": 0.07582720741508903,
+              "label": "第 3 页 · 第 25 题"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "cet6-2024-12-s1-cloze",
+      "ordinal": 4,
+      "unitKind": "banked_cloze",
+      "partLabel": "Part III Reading · Section A",
+      "label": "选词填空",
+      "status": "reliable",
+      "articleId": null,
+      "pageStart": 3,
+      "pageEnd": 4,
+      "region": {
+        "page": 3,
+        "x": 0.05704494839674547,
+        "y": 0.5099766555622076,
+        "width": 0.8859307561283826,
+        "height": 0.38782833818755513,
+        "label": "Part III Section A"
+      },
+      "contentSha256": "891f862555af9d2f3dc253002d6ad8001816a8c7e3d39d693e249de78ffb9c1c",
+      "content": {
+        "directions": "Directions: In this section, there is a passage with ten blanks. You are required to select one word for each blank from a list of choices given in a word bank following the passage. Read the passage through carefully before making your choices. Each choice in the bank is identified by a letter. Please mark the corresponding letter for each item on Answer Sheet 2 with a single line through the centre. You may not use any of the words in the bank more than once.",
+        "omissionNotice": null,
+        "givenSentence": null,
+        "chinesePassage": null,
+        "passageTitle": null,
+        "paragraphs": [
+          {
+            "id": "part-3-section-a-p1",
+            "letter": null,
+            "text": "With the rapid progress in the economy, it is natural that people’s ideology is bound for change. Being ___26___ is no longer a virtue to some people, and they are not alone in holding this view. Each might have different viewpoints on how to lead one’s lifestyle: some prefer simplicity, some love luxuries, some spend ___27___, some accumulate as much as they can like a country mouse. As I was born poor and in the countryside, the simple rural life seldom loses its ___28___ to me, but as my station changes, I have an opportunity to ___29___ with the newly rich, an experience which has revolutionized my view of lifestyle.",
+            "region": {
+              "page": 3,
+              "x": 0.05704494839674547,
+              "y": 0.5916470995867968,
+              "width": 0.8858626660250408,
+              "height": 0.11773143147893238,
+              "label": "第 3 页"
+            }
+          },
+          {
+            "id": "part-3-section-a-p2",
+            "letter": null,
+            "text": "It is evil or sinful to spend little and to save much, an idea only recently being revealed to me. Actually the whole world is in a ___30___ to borrow and to spend, with the USA leading the trend. The USA is still the richest and most powerful country in the world, but the ___31___ is that they borrow money from us. Though a ___32___ of economics, at least I know that investing with borrowed money will turn the borrower into the ___33___ rather than the decent and kind lender. An apparent case is real estate. Those who are ___34___ and have got loans from the bank become relatively rich by selling their purchased home at a price several folds higher. Even education is not immune from this theory. Many of those poor parents who have the vision to send their children to college have benefited from this investment, even though they have to ___35___ a living. It is reasonable to conclude that spending is praiseworthy, supposing it is not beyond your means.",
+            "region": {
+              "page": 3,
+              "x": 0.05704494839674547,
+              "y": 0.7172172386465584,
+              "width": 0.8859307561283826,
+              "height": 0.1805877551032043,
+              "label": "第 3 页"
+            }
+          }
+        ],
+        "wordBank": [
+          {
+            "itemId": "cet6-2024-12-s1-cloze:wb-A",
+            "letter": "A",
+            "word": "appeal",
+            "column": 1,
+            "region": {
+              "page": 4,
+              "x": 0.22918765740798802,
+              "y": 0.039765708332587045,
+              "width": 0.07201930312015752,
+              "height": 0.013113418704227543,
+              "label": "第 4 页 · 词库 A 项"
+            }
+          },
+          {
+            "itemId": "cet6-2024-12-s1-cloze:wb-B",
+            "letter": "B",
+            "word": "extravagantly",
+            "column": 1,
+            "region": {
+              "page": 4,
+              "x": 0.22918765740798802,
+              "y": 0.06071781323794124,
+              "width": 0.12449106021717511,
+              "height": 0.013113418704227543,
+              "label": "第 4 页 · 词库 B 项"
+            }
+          },
+          {
+            "itemId": "cet6-2024-12-s1-cloze:wb-C",
+            "letter": "C",
+            "word": "intrinsically",
+            "column": 1,
+            "region": {
+              "page": 4,
+              "x": 0.22918765740798802,
+              "y": 0.08166992616068389,
+              "width": 0.11236772687677211,
+              "height": 0.013113418704227534,
+              "label": "第 4 页 · 词库 C 项"
+            }
+          },
+          {
+            "itemId": "cet6-2024-12-s1-cloze:wb-D",
+            "letter": "D",
+            "word": "irony",
+            "column": 1,
+            "region": {
+              "page": 4,
+              "x": 0.22918765740798802,
+              "y": 0.10262203106603808,
+              "width": 0.0630615832930829,
+              "height": 0.013113418704227534,
+              "label": "第 4 页 · 词库 D 项"
+            }
+          },
+          {
+            "itemId": "cet6-2024-12-s1-cloze:wb-E",
+            "letter": "E",
+            "word": "layman",
+            "column": 1,
+            "region": {
+              "page": 4,
+              "x": 0.22918765740798802,
+              "y": 0.12343160907537018,
+              "width": 0.07841406262038446,
+              "height": 0.013113418704227534,
+              "label": "第 4 页 · 词库 E 项"
+            }
+          },
+          {
+            "itemId": "cet6-2024-12-s1-cloze:wb-F",
+            "letter": "F",
+            "word": "literally",
+            "column": 2,
+            "region": {
+              "page": 4,
+              "x": 0.4333803595817315,
+              "y": 0.039765708332587045,
+              "width": 0.081428052954808,
+              "height": 0.013113418704227543,
+              "label": "第 4 页 · 词库 F 项"
+            }
+          },
+          {
+            "itemId": "cet6-2024-12-s1-cloze:wb-G",
+            "letter": "G",
+            "word": "majestic",
+            "column": 2,
+            "region": {
+              "page": 4,
+              "x": 0.4333803595817315,
+              "y": 0.06071781323794124,
+              "width": 0.08536264872676959,
+              "height": 0.013113418704227543,
+              "label": "第 4 页 · 词库 G 项"
+            }
+          },
+          {
+            "itemId": "cet6-2024-12-s1-cloze:wb-H",
+            "letter": "H",
+            "word": "malicious",
+            "column": 2,
+            "region": {
+              "page": 4,
+              "x": 0.4333803595817315,
+              "y": 0.08166992616068389,
+              "width": 0.095705043736034,
+              "height": 0.013113418704227534,
+              "label": "第 4 页 · 词库 H 项"
+            }
+          },
+          {
+            "itemId": "cet6-2024-12-s1-cloze:wb-I",
+            "letter": "I",
+            "word": "meadow",
+            "column": 2,
+            "region": {
+              "page": 4,
+              "x": 0.4333803595817315,
+              "y": 0.10262203106603808,
+              "width": 0.0866513369786681,
+              "height": 0.013113418704227534,
+              "label": "第 4 页 · 词库 I 项"
+            }
+          },
+          {
+            "itemId": "cet6-2024-12-s1-cloze:wb-J",
+            "letter": "J",
+            "word": "mingle",
+            "column": 2,
+            "region": {
+              "page": 4,
+              "x": 0.4333803595817315,
+              "y": 0.12343160907537018,
+              "width": 0.07531698017895945,
+              "height": 0.013113418704227534,
+              "label": "第 4 页 · 词库 J 项"
+            }
+          },
+          {
+            "itemId": "cet6-2024-12-s1-cloze:wb-K",
+            "letter": "K",
+            "word": "predator",
+            "column": 3,
+            "region": {
+              "page": 4,
+              "x": 0.6252771601781031,
+              "y": 0.039765708332587045,
+              "width": 0.08548326630862826,
+              "height": 0.013113418704227543,
+              "label": "第 4 页 · 词库 K 项"
+            }
+          },
+          {
+            "itemId": "cet6-2024-12-s1-cloze:wb-L",
+            "letter": "L",
+            "word": "rage",
+            "column": 3,
+            "region": {
+              "page": 4,
+              "x": 0.6252771601781031,
+              "y": 0.06071781323794124,
+              "width": 0.05581062016323845,
+              "height": 0.013113418704227543,
+              "label": "第 4 页 · 词库 L 项"
+            }
+          },
+          {
+            "itemId": "cet6-2024-12-s1-cloze:wb-M",
+            "letter": "M",
+            "word": "scrape",
+            "column": 3,
+            "region": {
+              "page": 4,
+              "x": 0.6252771601781031,
+              "y": 0.08166992616068389,
+              "width": 0.07105805717337017,
+              "height": 0.013113418704227534,
+              "label": "第 4 页 · 词库 M 项"
+            }
+          },
+          {
+            "itemId": "cet6-2024-12-s1-cloze:wb-N",
+            "letter": "N",
+            "word": "shrewd",
+            "column": 3,
+            "region": {
+              "page": 4,
+              "x": 0.6252771601781031,
+              "y": 0.10262203106603808,
+              "width": 0.07747773706000839,
+              "height": 0.013113418704227534,
+              "label": "第 4 页 · 词库 N 项"
+            }
+          },
+          {
+            "itemId": "cet6-2024-12-s1-cloze:wb-O",
+            "letter": "O",
+            "word": "thrifty",
+            "column": 3,
+            "region": {
+              "page": 4,
+              "x": 0.6252771601781031,
+              "y": 0.12343160907537018,
+              "width": 0.07013998724489959,
+              "height": 0.013113418704227534,
+              "label": "第 4 页 · 词库 O 项"
+            }
+          }
+        ],
+        "questionGroups": [],
+        "questions": []
+      }
+    },
+    {
+      "id": "cet6-2024-12-s1-b",
+      "ordinal": 5,
+      "unitKind": "long_match",
+      "partLabel": "Part III Reading · Section B",
+      "label": "长篇匹配",
+      "status": "reliable",
+      "articleId": "cet6-2024-12-s1-b",
+      "pageStart": 4,
+      "pageEnd": 6,
+      "region": {
+        "page": 4,
+        "x": 0.05704494839674547,
+        "y": 0.18129934257177202,
+        "width": 0.8860013023751073,
+        "height": 0.7596925781099118,
+        "label": "Part III Section B"
+      },
+      "contentSha256": "9bb55fa6679617ccbbd486856cea911bcf046b02523c0eab901f7148a63111ad",
+      "content": {
+        "directions": "Directions: In this section, you are going to read a passage with ten statements attached to it. Each statement contains information given in one of the paragraphs. Identify the paragraph from which the information is derived. You may choose a paragraph more than once. Each paragraph is marked with a letter. Answer the questions by marking the corresponding letter on Answer Sheet 2.",
+        "omissionNotice": null,
+        "givenSentence": null,
+        "chinesePassage": null,
+        "passageTitle": "Are Forgotten Crops the Future of Food?",
+        "paragraphs": [],
+        "wordBank": [],
+        "questionGroups": [],
+        "questions": [
+          {
+            "itemId": "cet6-2024-12-s1-b:q-1",
+            "number": 36,
+            "stem": "According to a senior researcher, we will have secure food supply if we rid ourselves of ignorance about native crops.",
+            "layout": "statement",
+            "status": "reliable",
+            "options": [],
+            "region": {
+              "page": 5,
+              "x": 0.05704494839674547,
+              "y": 0.8969492257245713,
+              "width": 0.885782311253586,
+              "height": 0.03406554409846332,
+              "label": "第 5 页 · 第 36 题"
+            }
+          },
+          {
+            "itemId": "cet6-2024-12-s1-b:q-2",
+            "number": 37,
+            "stem": "Most of the world’s food supply comes from a tiny number out of thousands of crops that have been grown for centuries.",
+            "layout": "statement",
+            "status": "reliable",
+            "options": [],
+            "region": {
+              "page": 6,
+              "x": 0.05704494839674547,
+              "y": 0.03919558293207987,
+              "width": 0.8859101390695735,
+              "height": 0.0340655245004027,
+              "label": "第 6 页 · 第 37 题"
+            }
+          },
+          {
+            "itemId": "cet6-2024-12-s1-b:q-3",
+            "number": 38,
+            "stem": "To provide their family with food when the staple crops failed, some African women farmers grew local crops in their backyards.",
+            "layout": "statement",
+            "status": "reliable",
+            "options": [],
+            "region": {
+              "page": 6,
+              "x": 0.05704494839674547,
+              "y": 0.08109980076017671,
+              "width": 0.8858221192609563,
+              "height": 0.03392298958699215,
+              "label": "第 6 页 · 第 38 题"
+            }
+          },
+          {
+            "itemId": "cet6-2024-12-s1-b:q-4",
+            "number": 39,
+            "stem": "High-yielding crops have occupied a dominant position in modern agriculture since the green revolution in the last century.",
+            "layout": "statement",
+            "status": "reliable",
+            "options": [],
+            "region": {
+              "page": 6,
+              "x": 0.05704494839674547,
+              "y": 0.122861483674863,
+              "width": 0.8858785456419302,
+              "height": 0.03406553162697018,
+              "label": "第 6 页 · 第 39 题"
+            }
+          },
+          {
+            "itemId": "cet6-2024-12-s1-b:q-5",
+            "number": 40,
+            "stem": "Growing alternative crops proved feasible in a variety of environments, but the critical question was whether they would be marketable.",
+            "layout": "statement",
+            "status": "reliable",
+            "options": [],
+            "region": {
+              "page": 6,
+              "x": 0.05704494839674547,
+              "y": 0.16476569526721332,
+              "width": 0.8860070124307415,
+              "height": 0.03406553073614921,
+              "label": "第 6 页 · 第 40 题"
+            }
+          },
+          {
+            "itemId": "cet6-2024-12-s1-b:q-6",
+            "number": 41,
+            "stem": "According to a professor, when the yields of staple crops fall, we will have to adapt to eating foods from alternative crops.",
+            "layout": "statement",
+            "status": "reliable",
+            "options": [],
+            "region": {
+              "page": 6,
+              "x": 0.05704494839674547,
+              "y": 0.20652738530846712,
+              "width": 0.8858069129224057,
+              "height": 0.0340655173738352,
+              "label": "第 6 页 · 第 41 题"
+            }
+          },
+          {
+            "itemId": "cet6-2024-12-s1-b:q-7",
+            "number": 42,
+            "stem": "Urgent measures have to be taken to provide food for the projected world population without aggravating the climate.",
+            "layout": "statement",
+            "status": "reliable",
+            "options": [],
+            "region": {
+              "page": 6,
+              "x": 0.05704494839674547,
+              "y": 0.24843160937231046,
+              "width": 0.8857732730110213,
+              "height": 0.0340655173738352,
+              "label": "第 6 页 · 第 42 题"
+            }
+          },
+          {
+            "itemId": "cet6-2024-12-s1-b:q-8",
+            "number": 43,
+            "stem": "Colonial rule marginalised local crops by punishing Africans who grew them.",
+            "layout": "statement",
+            "status": "reliable",
+            "options": [],
+            "region": {
+              "page": 6,
+              "x": 0.05704494839674547,
+              "y": 0.29019329941356425,
+              "width": 0.6078471065390659,
+              "height": 0.013113418704227534,
+              "label": "第 6 页 · 第 43 题"
+            }
+          },
+          {
+            "itemId": "cet6-2024-12-s1-b:q-9",
+            "number": 44,
+            "stem": "As existing crops are endangered by global warming, we can increase food security by bringing back the many forgotten food crops.",
+            "layout": "statement",
+            "status": "reliable",
+            "options": [],
+            "region": {
+              "page": 6,
+              "x": 0.05704494839674547,
+              "y": 0.3111453980831719,
+              "width": 0.8859199687352249,
+              "height": 0.03406551737383524,
+              "label": "第 6 页 · 第 44 题"
+            }
+          },
+          {
+            "itemId": "cet6-2024-12-s1-b:q-10",
+            "number": 45,
+            "stem": "Researchers are trying to find out how higher temperatures and CO₂ levels affect the nutritional composition of alternative crops.",
+            "layout": "statement",
+            "status": "reliable",
+            "options": [],
+            "region": {
+              "page": 6,
+              "x": 0.05704494839674547,
+              "y": 0.3530496230378362,
+              "width": 0.8858534695482518,
+              "height": 0.03406551737383524,
+              "label": "第 6 页 · 第 45 题"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "cet6-2024-12-s1-c1",
+      "ordinal": 6,
+      "unitKind": "careful_reading",
+      "partLabel": "Part III Reading · Section C Passage One",
+      "label": "仔细阅读 Passage One",
+      "status": "reliable",
+      "articleId": "cet6-2024-12-s1-c1",
+      "pageStart": 6,
+      "pageEnd": 7,
+      "region": {
+        "page": 6,
+        "x": 0.05704494839674547,
+        "y": 0.5149652180746286,
+        "width": 0.8859918514397589,
+        "height": 0.43144296339590643,
+        "label": "Part III Reading · Section C Passage One"
+      },
+      "contentSha256": "bbb5c20407763b5af1aac308d8f1c1aadabb49c3a343cd696172933927bde48f",
+      "content": {
+        "directions": "Directions: There are 2 passages in this section. Each passage is followed by some questions or unfinished statements. For each of them there are four choices marked A), B), C) and D). You should decide on the best choice and mark the corresponding letter on Answer Sheet 2 with a single line through the centre.",
+        "omissionNotice": null,
+        "givenSentence": null,
+        "chinesePassage": null,
+        "passageTitle": null,
+        "paragraphs": [],
+        "wordBank": [],
+        "questionGroups": [],
+        "questions": [
+          {
+            "itemId": "cet6-2024-12-s1-c1:q-1",
+            "number": 46,
+            "stem": "The alien finds the audience in the movie theatre clearly in a state of _____",
+            "layout": "double-column",
+            "status": "reliable",
+            "options": [
+              {
+                "optionId": "cet6-2024-12-s1-c1:q-1:A",
+                "letter": "A",
+                "text": "total mindfulness.",
+                "region": {
+                  "page": 7,
+                  "x": 0.08566821061499344,
+                  "y": 0.2519948931254802,
+                  "width": 0.1559725384447499,
+                  "height": 0.013113418704227534,
+                  "label": "第 7 页 · A 项"
+                }
+              },
+              {
+                "optionId": "cet6-2024-12-s1-c1:q-1:B",
+                "letter": "B",
+                "text": "extreme excitement.",
+                "region": {
+                  "page": 7,
+                  "x": 0.08566821061499344,
+                  "y": 0.27294699179508786,
+                  "width": 0.1724020191269537,
+                  "height": 0.013113418704227534,
+                  "label": "第 7 页 · B 项"
+                }
+              },
+              {
+                "optionId": "cet6-2024-12-s1-c1:q-1:C",
+                "letter": "C",
+                "text": "spiritual elevation.",
+                "region": {
+                  "page": 7,
+                  "x": 0.5464624101917891,
+                  "y": 0.2519948931254802,
+                  "width": 0.1600421271751627,
+                  "height": 0.013113418704227534,
+                  "label": "第 7 页 · C 项"
+                }
+              },
+              {
+                "optionId": "cet6-2024-12-s1-c1:q-1:D",
+                "letter": "D",
+                "text": "intense curiosity.",
+                "region": {
+                  "page": 7,
+                  "x": 0.5464624101917891,
+                  "y": 0.27294699179508786,
+                  "width": 0.1487392493995992,
+                  "height": 0.013113418704227534,
+                  "label": "第 7 页 · D 项"
+                }
+              }
+            ],
+            "region": {
+              "page": 7,
+              "x": 0.05704494839674547,
+              "y": 0.2310427677312445,
+              "width": 0.6494595889702064,
+              "height": 0.05501764276807089,
+              "label": "第 7 页 · 第 46 题"
+            }
+          },
+          {
+            "itemId": "cet6-2024-12-s1-c1:q-2",
+            "number": 47,
+            "stem": "Why do many people seek out scary entertainment, according to the author’s research?",
+            "layout": "single-column",
+            "status": "reliable",
+            "options": [
+              {
+                "optionId": "cet6-2024-12-s1-c1:q-2:A",
+                "letter": "A",
+                "text": "They gain experience in overcoming horror in real life.",
+                "region": {
+                  "page": 7,
+                  "x": 0.08566821061499344,
+                  "y": 0.3147086818363416,
+                  "width": 0.4336390498711606,
+                  "height": 0.013113418704227567,
+                  "label": "第 7 页 · A 项"
+                }
+              },
+              {
+                "optionId": "cet6-2024-12-s1-c1:q-2:B",
+                "letter": "B",
+                "text": "They find joy in going through simulated horrible experiences.",
+                "region": {
+                  "page": 7,
+                  "x": 0.08566821061499344,
+                  "y": 0.3356607805059493,
+                  "width": 0.4900159772080909,
+                  "height": 0.013113418704227567,
+                  "label": "第 7 页 · B 项"
+                }
+              },
+              {
+                "optionId": "cet6-2024-12-s1-c1:q-2:C",
+                "letter": "C",
+                "text": "They have learned from hide-and-seek as kids the thrill involved.",
+                "region": {
+                  "page": 7,
+                  "x": 0.08566821061499344,
+                  "y": 0.35661290679100593,
+                  "width": 0.5083992343048223,
+                  "height": 0.013113418704227567,
+                  "label": "第 7 页 · C 项"
+                }
+              },
+              {
+                "optionId": "cet6-2024-12-s1-c1:q-2:D",
+                "letter": "D",
+                "text": "They have evolved to gain pleasure in escaping life-threatening situations.",
+                "region": {
+                  "page": 7,
+                  "x": 0.08566821061499344,
+                  "y": 0.3775650054606136,
+                  "width": 0.5760576064492241,
+                  "height": 0.013113418704227567,
+                  "label": "第 7 页 · D 项"
+                }
+              }
+            ],
+            "region": {
+              "page": 7,
+              "x": 0.05704494839674547,
+              "y": 0.293756583166734,
+              "width": 0.6730307358022233,
+              "height": 0.0969218409981072,
+              "label": "第 7 页 · 第 47 题"
+            }
+          },
+          {
+            "itemId": "cet6-2024-12-s1-c1:q-3",
+            "number": 48,
+            "stem": "What do children learn from hide-and-seek?",
+            "layout": "double-column",
+            "status": "reliable",
+            "options": [
+              {
+                "optionId": "cet6-2024-12-s1-c1:q-3:A",
+                "letter": "A",
+                "text": "How to avoid falling prey to an attacker.",
+                "region": {
+                  "page": 7,
+                  "x": 0.08566821061499344,
+                  "y": 0.41932669461104644,
+                  "width": 0.32466311487381005,
+                  "height": 0.013113418704227567,
+                  "label": "第 7 页 · A 项"
+                }
+              },
+              {
+                "optionId": "cet6-2024-12-s1-c1:q-3:B",
+                "letter": "B",
+                "text": "How to simulate a predator-prey interaction.",
+                "region": {
+                  "page": 7,
+                  "x": 0.08566821061499344,
+                  "y": 0.44027879328065406,
+                  "width": 0.3524219765500985,
+                  "height": 0.013113418704227567,
+                  "label": "第 7 页 · B 项"
+                }
+              },
+              {
+                "optionId": "cet6-2024-12-s1-c1:q-3:C",
+                "letter": "C",
+                "text": "How to keep themselves from catastrophic errors.",
+                "region": {
+                  "page": 7,
+                  "x": 0.5464624101917891,
+                  "y": 0.41932669461104644,
+                  "width": 0.3926316624438373,
+                  "height": 0.013113418704227567,
+                  "label": "第 7 页 · C 项"
+                }
+              },
+              {
+                "optionId": "cet6-2024-12-s1-c1:q-3:D",
+                "letter": "D",
+                "text": "How to turn a dangerous scenario into a safe one.",
+                "region": {
+                  "page": 7,
+                  "x": 0.5464624101917891,
+                  "y": 0.44027879328065406,
+                  "width": 0.39234148580021705,
+                  "height": 0.013113418704227567,
+                  "label": "第 7 页 · D 项"
+                }
+              }
+            ],
+            "region": {
+              "page": 7,
+              "x": 0.05704494839674547,
+              "y": 0.3983745959414388,
+              "width": 0.8820491242388809,
+              "height": 0.05501761604344284,
+              "label": "第 7 页 · 第 48 题"
+            }
+          },
+          {
+            "itemId": "cet6-2024-12-s1-c1:q-4",
+            "number": 49,
+            "stem": "Why is horror gratifying to many people?",
+            "layout": "single-column",
+            "status": "reliable",
+            "options": [
+              {
+                "optionId": "cet6-2024-12-s1-c1:q-4:A",
+                "letter": "A",
+                "text": "It reminds them of an ancient set of biological defence mechanisms.",
+                "region": {
+                  "page": 7,
+                  "x": 0.08566821061499344,
+                  "y": 0.4821830182353184,
+                  "width": 0.5306549736820698,
+                  "height": 0.013113418704227567,
+                  "label": "第 7 页 · A 项"
+                }
+              },
+              {
+                "optionId": "cet6-2024-12-s1-c1:q-4:B",
+                "letter": "B",
+                "text": "It triggers their imagination to travel into dangerous virtual worlds.",
+                "region": {
+                  "page": 7,
+                  "x": 0.08566821061499344,
+                  "y": 0.5029925819915155,
+                  "width": 0.5219608595199678,
+                  "height": 0.013113418704227567,
+                  "label": "第 7 页 · B 项"
+                }
+              },
+              {
+                "optionId": "cet6-2024-12-s1-c1:q-4:C",
+                "letter": "C",
+                "text": "It allows them to learn what fear feels like and how to tackle it.",
+                "region": {
+                  "page": 7,
+                  "x": 0.08566821061499344,
+                  "y": 0.5239447082765722,
+                  "width": 0.4945058740704078,
+                  "height": 0.013113418704227567,
+                  "label": "第 7 页 · C 项"
+                }
+              },
+              {
+                "optionId": "cet6-2024-12-s1-c1:q-4:D",
+                "letter": "D",
+                "text": "It activates their evolved fear system and their unique fantasy.",
+                "region": {
+                  "page": 7,
+                  "x": 0.08566821061499344,
+                  "y": 0.544896833670808,
+                  "width": 0.48435452824495934,
+                  "height": 0.013113418704227567,
+                  "label": "第 7 页 · D 项"
+                }
+              }
+            ],
+            "region": {
+              "page": 7,
+              "x": 0.05704494839674547,
+              "y": 0.4612308919502616,
+              "width": 0.5592782359003178,
+              "height": 0.09677936042477396,
+              "label": "第 7 页 · 第 49 题"
+            }
+          },
+          {
+            "itemId": "cet6-2024-12-s1-c1:q-5",
+            "number": 50,
+            "stem": "What will one experience if they watch a horror film through without being hurt?",
+            "layout": "double-column",
+            "status": "reliable",
+            "options": [
+              {
+                "optionId": "cet6-2024-12-s1-c1:q-5:A",
+                "letter": "A",
+                "text": "A strong sense of clear relevance.",
+                "region": {
+                  "page": 7,
+                  "x": 0.08566821061499344,
+                  "y": 0.5868010310100232,
+                  "width": 0.2747914772141795,
+                  "height": 0.013113418704227567,
+                  "label": "第 7 页 · A 项"
+                }
+              },
+              {
+                "optionId": "cet6-2024-12-s1-c1:q-5:B",
+                "letter": "B",
+                "text": "A profound sense of good fortune.",
+                "region": {
+                  "page": 7,
+                  "x": 0.08566821061499344,
+                  "y": 0.6076105956570413,
+                  "width": 0.2787681872236913,
+                  "height": 0.013113418704227567,
+                  "label": "第 7 页 · B 项"
+                }
+              },
+              {
+                "optionId": "cet6-2024-12-s1-c1:q-5:C",
+                "letter": "C",
+                "text": "A profound sense of intense relief.",
+                "region": {
+                  "page": 7,
+                  "x": 0.5464624101917891,
+                  "y": 0.5868010310100232,
+                  "width": 0.27978108482034764,
+                  "height": 0.013113418704227567,
+                  "label": "第 7 页 · C 项"
+                }
+              },
+              {
+                "optionId": "cet6-2024-12-s1-c1:q-5:D",
+                "letter": "D",
+                "text": "A strong sense of being in control.",
+                "region": {
+                  "page": 7,
+                  "x": 0.5464624101917891,
+                  "y": 0.6076105956570413,
+                  "width": 0.28076852530676377,
+                  "height": 0.013113418704227567,
+                  "label": "第 7 页 · D 项"
+                }
+              }
+            ],
+            "region": {
+              "page": 7,
+              "x": 0.05704494839674547,
+              "y": 0.5658489056157875,
+              "width": 0.7701859871018074,
+              "height": 0.05487510874548142,
+              "label": "第 7 页 · 第 50 题"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "cet6-2024-12-s1-c2",
+      "ordinal": 7,
+      "unitKind": "careful_reading",
+      "partLabel": "Part III Reading · Section C Passage Two",
+      "label": "仔细阅读 Passage Two",
+      "status": "reliable",
+      "articleId": "cet6-2024-12-s1-c2",
+      "pageStart": 7,
+      "pageEnd": 8,
+      "region": {
+        "page": 7,
+        "x": 0.05704494839674547,
+        "y": 0.6613449208905873,
+        "width": 0.8859986945458008,
+        "height": 0.2850632605799477,
+        "label": "Part III Reading · Section C Passage Two"
+      },
+      "contentSha256": "98e27d58902beb4471560d3156730d5c58784a3fb27a2f8f7a590973daa51c0e",
+      "content": {
+        "directions": null,
+        "omissionNotice": null,
+        "givenSentence": null,
+        "chinesePassage": null,
+        "passageTitle": null,
+        "paragraphs": [],
+        "wordBank": [],
+        "questionGroups": [],
+        "questions": [
+          {
+            "itemId": "cet6-2024-12-s1-c2:q-1",
+            "number": 51,
+            "stem": "What do we learn about beauty in the digital arena?",
+            "layout": "double-column",
+            "status": "reliable",
+            "options": [
+              {
+                "optionId": "cet6-2024-12-s1-c2:q-1:A",
+                "letter": "A",
+                "text": "It dictates the taste of digital media.",
+                "region": {
+                  "page": 8,
+                  "x": 0.08566821061499344,
+                  "y": 0.35661290679100593,
+                  "width": 0.28542858494426876,
+                  "height": 0.013113418704227567,
+                  "label": "第 8 页 · A 项"
+                }
+              },
+              {
+                "optionId": "cet6-2024-12-s1-c2:q-1:B",
+                "letter": "B",
+                "text": "It has been in the making for years.",
+                "region": {
+                  "page": 8,
+                  "x": 0.08566821061499344,
+                  "y": 0.3775650054606136,
+                  "width": 0.2857654275841176,
+                  "height": 0.013113418704227567,
+                  "label": "第 8 页 · B 项"
+                }
+              },
+              {
+                "optionId": "cet6-2024-12-s1-c2:q-1:C",
+                "letter": "C",
+                "text": "It has ushered in a new awakening.",
+                "region": {
+                  "page": 8,
+                  "x": 0.5464624101917891,
+                  "y": 0.35661290679100593,
+                  "width": 0.28373544549651386,
+                  "height": 0.013113418704227567,
+                  "label": "第 8 页 · C 项"
+                }
+              },
+              {
+                "optionId": "cet6-2024-12-s1-c2:q-1:D",
+                "letter": "D",
+                "text": "It is defined by social media.",
+                "region": {
+                  "page": 8,
+                  "x": 0.5464624101917891,
+                  "y": 0.3775650054606136,
+                  "width": 0.23890557096619985,
+                  "height": 0.013113418704227567,
+                  "label": "第 8 页 · D 项"
+                }
+              }
+            ],
+            "region": {
+              "page": 8,
+              "x": 0.05704494839674547,
+              "y": 0.3356607805059493,
+              "width": 0.7731529072915575,
+              "height": 0.05501764365889189,
+              "label": "第 8 页 · 第 51 题"
+            }
+          },
+          {
+            "itemId": "cet6-2024-12-s1-c2:q-2",
+            "number": 52,
+            "stem": "What does the passage say about beauty in the physical world?",
+            "layout": "single-column",
+            "status": "reliable",
+            "options": [
+              {
+                "optionId": "cet6-2024-12-s1-c2:q-2:A",
+                "letter": "A",
+                "text": "Women are under constant pressure to keep up with beauty models.",
+                "region": {
+                  "page": 8,
+                  "x": 0.08566821061499344,
+                  "y": 0.41932669461104644,
+                  "width": 0.5262587119174833,
+                  "height": 0.013113418704227567,
+                  "label": "第 8 页 · A 项"
+                }
+              },
+              {
+                "optionId": "cet6-2024-12-s1-c2:q-2:B",
+                "letter": "B",
+                "text": "Women are encouraged to pursue a beauty ideal that has never existed.",
+                "region": {
+                  "page": 8,
+                  "x": 0.08566821061499344,
+                  "y": 0.44027879328065406,
+                  "width": 0.5496659242871879,
+                  "height": 0.013113418704227567,
+                  "label": "第 8 页 · B 项"
+                }
+              },
+              {
+                "optionId": "cet6-2024-12-s1-c2:q-2:C",
+                "letter": "C",
+                "text": "A fight is going on to remove pressure on women to conform to an absurd beauty ideal.",
+                "region": {
+                  "page": 8,
+                  "x": 0.08566821061499344,
+                  "y": 0.4612308919502616,
+                  "width": 0.6760013580768754,
+                  "height": 0.013113418704227567,
+                  "label": "第 8 页 · C 项"
+                }
+              },
+              {
+                "optionId": "cet6-2024-12-s1-c2:q-2:D",
+                "letter": "D",
+                "text": "Media outlets have begun to present as beauty models trendy women without any makeup.",
+                "region": {
+                  "page": 8,
+                  "x": 0.08566821061499344,
+                  "y": 0.4821830182353184,
+                  "width": 0.6989423867117348,
+                  "height": 0.013113418704227567,
+                  "label": "第 8 页 · D 项"
+                }
+              }
+            ],
+            "region": {
+              "page": 8,
+              "x": 0.05704494839674547,
+              "y": 0.3983745959414388,
+              "width": 0.7275656489299828,
+              "height": 0.09692184099810716,
+              "label": "第 8 页 · 第 52 题"
+            }
+          },
+          {
+            "itemId": "cet6-2024-12-s1-c2:q-3",
+            "number": 53,
+            "stem": "What do we learn from the passage about the Instagram face?",
+            "layout": "double-column",
+            "status": "reliable",
+            "options": [
+              {
+                "optionId": "cet6-2024-12-s1-c2:q-3:A",
+                "letter": "A",
+                "text": "It is now regarded as the new beauty ideal.",
+                "region": {
+                  "page": 8,
+                  "x": 0.08566821061499344,
+                  "y": 0.5239447082765722,
+                  "width": 0.33761928402727104,
+                  "height": 0.013113418704227567,
+                  "label": "第 8 页 · A 项"
+                }
+              },
+              {
+                "optionId": "cet6-2024-12-s1-c2:q-3:B",
+                "letter": "B",
+                "text": "It is what most women will go after in 2050.",
+                "region": {
+                  "page": 8,
+                  "x": 0.08566821061499344,
+                  "y": 0.544896833670808,
+                  "width": 0.3543657393609195,
+                  "height": 0.013113418704227567,
+                  "label": "第 8 页 · B 项"
+                }
+              },
+              {
+                "optionId": "cet6-2024-12-s1-c2:q-3:C",
+                "letter": "C",
+                "text": "It is being much talked about on social media.",
+                "region": {
+                  "page": 8,
+                  "x": 0.5464624101917891,
+                  "y": 0.5239447082765722,
+                  "width": 0.36569454031396287,
+                  "height": 0.013113418704227567,
+                  "label": "第 8 页 · C 项"
+                }
+              },
+              {
+                "optionId": "cet6-2024-12-s1-c2:q-3:D",
+                "letter": "D",
+                "text": "It is a perfect illustration of the ultimate beauty.",
+                "region": {
+                  "page": 8,
+                  "x": 0.5464624101917891,
+                  "y": 0.544896833670808,
+                  "width": 0.3780216286537038,
+                  "height": 0.013113418704227567,
+                  "label": "第 8 页 · D 项"
+                }
+              }
+            ],
+            "region": {
+              "page": 8,
+              "x": 0.05704494839674547,
+              "y": 0.5029925819915155,
+              "width": 0.8674390904487475,
+              "height": 0.05501767038352004,
+              "label": "第 8 页 · 第 53 题"
+            }
+          },
+          {
+            "itemId": "cet6-2024-12-s1-c2:q-4",
+            "number": 54,
+            "stem": "What has obsessive filtering resulted in?",
+            "layout": "single-column",
+            "status": "reliable",
+            "options": [
+              {
+                "optionId": "cet6-2024-12-s1-c2:q-4:A",
+                "letter": "A",
+                "text": "A good many women striving to reach an impossible level of perfection.",
+                "region": {
+                  "page": 8,
+                  "x": 0.08566821061499344,
+                  "y": 0.5868010310100232,
+                  "width": 0.5634442213066567,
+                  "height": 0.013113418704227567,
+                  "label": "第 8 页 · A 项"
+                }
+              },
+              {
+                "optionId": "cet6-2024-12-s1-c2:q-4:B",
+                "letter": "B",
+                "text": "An urge to turn the entire game played on the network to one’s advantage.",
+                "region": {
+                  "page": 8,
+                  "x": 0.08566821061499344,
+                  "y": 0.6076105956570413,
+                  "width": 0.5753123578090787,
+                  "height": 0.013113418704227567,
+                  "label": "第 8 页 · B 项"
+                }
+              },
+              {
+                "optionId": "cet6-2024-12-s1-c2:q-4:C",
+                "letter": "C",
+                "text": "A tendency to regard one’s body as an object of observation and judgment.",
+                "region": {
+                  "page": 8,
+                  "x": 0.08566821061499344,
+                  "y": 0.6285627210512771,
+                  "width": 0.5808366743688778,
+                  "height": 0.0131134187042275,
+                  "label": "第 8 页 · C 项"
+                }
+              },
+              {
+                "optionId": "cet6-2024-12-s1-c2:q-4:D",
+                "letter": "D",
+                "text": "An increasing number of women filtering their images before uploading them.",
+                "region": {
+                  "page": 8,
+                  "x": 0.08566821061499344,
+                  "y": 0.6495148473363337,
+                  "width": 0.6067251235969594,
+                  "height": 0.0131134187042275,
+                  "label": "第 8 页 · D 项"
+                }
+              }
+            ],
+            "region": {
+              "page": 8,
+              "x": 0.05704494839674547,
+              "y": 0.5658489056157875,
+              "width": 0.6353483858152074,
+              "height": 0.09677936042477375,
+              "label": "第 8 页 · 第 54 题"
+            }
+          },
+          {
+            "itemId": "cet6-2024-12-s1-c2:q-5",
+            "number": 55,
+            "stem": "What does the author want to emphasize at the end of the passage regarding Americans’ obsession with looks?",
+            "layout": "single-column",
+            "status": "reliable",
+            "options": [
+              {
+                "optionId": "cet6-2024-12-s1-c2:q-5:A",
+                "letter": "A",
+                "text": "Cosmetic surgery should be made more accessible to the masses.",
+                "region": {
+                  "page": 8,
+                  "x": 0.08566821061499344,
+                  "y": 0.6912764830375103,
+                  "width": 0.5069416428405865,
+                  "height": 0.0131134187042275,
+                  "label": "第 8 页 · A 项"
+                }
+              },
+              {
+                "optionId": "cet6-2024-12-s1-c2:q-5:B",
+                "letter": "B",
+                "text": "Psychological intervention should be introduced to alleviate it.",
+                "region": {
+                  "page": 8,
+                  "x": 0.08566821061499344,
+                  "y": 0.7122286084317462,
+                  "width": 0.4880555289862572,
+                  "height": 0.0131134187042275,
+                  "label": "第 8 页 · B 项"
+                }
+              },
+              {
+                "optionId": "cet6-2024-12-s1-c2:q-5:C",
+                "letter": "C",
+                "text": "Their time spent on social media should be strictly controlled.",
+                "region": {
+                  "page": 8,
+                  "x": 0.08566821061499344,
+                  "y": 0.7331807347168029,
+                  "width": 0.48382320243648635,
+                  "height": 0.0131134187042275,
+                  "label": "第 8 页 · C 项"
+                }
+              },
+              {
+                "optionId": "cet6-2024-12-s1-c2:q-5:D",
+                "letter": "D",
+                "text": "Its root cause should be meticulously examined and analyzed.",
+                "region": {
+                  "page": 8,
+                  "x": 0.08566821061499344,
+                  "y": 0.7541328601110386,
+                  "width": 0.4837820516969089,
+                  "height": 0.0131134187042275,
+                  "label": "第 8 页 · D 项"
+                }
+              }
+            ],
+            "region": {
+              "page": 8,
+              "x": 0.05704494839674547,
+              "y": 0.6704669183904924,
+              "width": 0.8544908229121413,
+              "height": 0.09677936042477375,
+              "label": "第 8 页 · 第 55 题"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "cet6-2024-12-s1-translation",
+      "ordinal": 8,
+      "unitKind": "translation",
+      "partLabel": "Part IV Translation",
+      "label": "翻译",
+      "status": "reliable",
+      "articleId": null,
+      "pageStart": 8,
+      "pageEnd": 8,
+      "region": {
+        "page": 8,
+        "x": 0.05704494839674547,
+        "y": 0.8224053358440074,
+        "width": 0.8860853786856581,
+        "height": 0.12015443859728049,
+        "label": "Part IV Translation"
+      },
+      "contentSha256": "2df481b224d876a5ce80bc2c765b8b95deec87ca74a2c2fbf7190e35919a7711",
+      "content": {
+        "directions": "Directions: For this part, you are allowed 30 minutes to translate a passage from Chinese into English. You should write your answer on Answer Sheet 2.",
+        "omissionNotice": null,
+        "givenSentence": null,
+        "chinesePassage": "北斗（ Beidou ）卫星导航系统的成功研制是中国自改革开放以来取得的一项重大科技成就。研发人员经过不懈努力，攻克了一系列技术难题，北斗系统最终实现了全球覆盖和高精度定位，使中国成为世界上少数几个独立拥有全球卫星导航系统的国家之一。北斗系统已广泛应用于交通运输、灾害救援、天气预报、公共安全等诸多领域。北斗系统现在已经在国际上得到广泛认可，开始为越来越多的国家和地区提供优质服务。",
+        "passageTitle": null,
+        "paragraphs": [],
+        "wordBank": [],
+        "questionGroups": [],
+        "questions": []
+      }
+    }
+  ],
+  "contentSha256": "84e22b72b63e9e731a0da197d53e1ec9a92042d253a0784ff183a66a424297ca"
+}

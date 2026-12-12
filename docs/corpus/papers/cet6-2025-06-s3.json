@@ -1,0 +1,1381 @@
+{
+  "schema": 1,
+  "id": "cet6-2025-06-s3",
+  "examType": "cet6",
+  "examLabel": "六级",
+  "sessionKey": "2025-06",
+  "sessionLabel": "2025年6月",
+  "examYear": 2025,
+  "examMonth": 6,
+  "examSet": 3,
+  "setLabel": "第3套",
+  "title": "六级 · 2025年6月 · 第3套",
+  "source": {
+    "pdf": "真题PDF/六级/2025年6月英语六级真题(第3套).pdf",
+    "sha256": "1310d1f9e49ae67a9cd0faa6f0c9a1a02c24e28819a05dec18a8e4004a10ab49",
+    "pages": 6
+  },
+  "units": [
+    {
+      "id": "cet6-2025-06-s3-writing",
+      "ordinal": 0,
+      "unitKind": "writing",
+      "partLabel": "Part I Writing",
+      "label": "写作",
+      "status": "reliable",
+      "articleId": null,
+      "pageStart": 1,
+      "pageEnd": 1,
+      "region": {
+        "page": 1,
+        "x": 0.06188268264323921,
+        "y": 0.13412146033487934,
+        "width": 0.8765017767502895,
+        "height": 0.08708719654659836,
+        "label": "Part I Writing"
+      },
+      "contentSha256": "25f8ed6a5105459df64c025c508d258c651daf46a8edb578b0258b852496cbc2",
+      "content": {
+        "directions": "Directions: For this part, you are allowed 30 minutes to write an essay that begins with the sentence “With the increasing application of AI technology, there is a growing concern that it may negatively impact human creativity.” You can make comments, cite examples or use your personal experiences to develop your essay. You should write at least 150 words but no more than 200 words. You should copy the sentence given in quotes at the beginning of your essay.",
+        "omissionNotice": null,
+        "givenSentence": "With the increasing application of AI technology, there is a growing concern that it may negatively impact human creativity.",
+        "chinesePassage": null,
+        "passageTitle": null,
+        "paragraphs": [],
+        "wordBank": [],
+        "questionGroups": [],
+        "questions": []
+      }
+    },
+    {
+      "id": "cet6-2025-06-s3-listening",
+      "ordinal": 1,
+      "unitKind": "listening",
+      "partLabel": "Part II Listening Comprehension",
+      "label": "听力（原卷省略）",
+      "status": "omitted",
+      "articleId": null,
+      "pageStart": 1,
+      "pageEnd": 1,
+      "region": {
+        "page": 1,
+        "x": 0.06188268264323921,
+        "y": 0.27907584430464444,
+        "width": 0.7816994111284784,
+        "height": 0.013113418704227534,
+        "label": "第 1 页 · 听力省略说明"
+      },
+      "contentSha256": "7d4acfb3da807102ab3c0228ee56d9f40ffdd7eaad8df5994a6c335f18c37bf6",
+      "content": {
+        "directions": null,
+        "omissionNotice": "提示： 2025 年 6 月六级全国只考两套听力，本套听力内容与第一二套相同，故本套未重复显示。",
+        "givenSentence": null,
+        "chinesePassage": null,
+        "passageTitle": null,
+        "paragraphs": [],
+        "wordBank": [],
+        "questionGroups": [],
+        "questions": []
+      }
+    },
+    {
+      "id": "cet6-2025-06-s3-cloze",
+      "ordinal": 2,
+      "unitKind": "banked_cloze",
+      "partLabel": "Part III Reading · Section A",
+      "label": "选词填空",
+      "status": "reliable",
+      "articleId": null,
+      "pageStart": 1,
+      "pageEnd": 1,
+      "region": {
+        "page": 1,
+        "x": 0.06188268264323921,
+        "y": 0.3712936180376465,
+        "width": 0.881099620086622,
+        "height": 0.5664201430577659,
+        "label": "Part III Section A"
+      },
+      "contentSha256": "3bc35883c05848d9c0e3d653a385f01c162c62ce0dddcec46b6ff18531c294b8",
+      "content": {
+        "directions": "Directions: In this section, there is a passage with ten blanks. You are required to select one word for each blank from a list of choices given in a word bank following the passage. Read the passage through carefully before making your choices. Each choice in the bank is identified by a letter. Please mark the corresponding letter for each item on Answer Sheet 2 with a single line through the centre. You may not use any of the words in the bank more than once.",
+        "omissionNotice": null,
+        "givenSentence": null,
+        "chinesePassage": null,
+        "passageTitle": null,
+        "paragraphs": [
+          {
+            "id": "part-3-section-a-p1",
+            "letter": null,
+            "text": "No beast on Earth is tougher than the tiny tardigrade. It can ___26___ being frozen at −272º Celsius, being exposed to the vacuum of outer space and even being ___27___ with 500 times the dose of X-rays that would kill a human. In other words, the creature can endure conditions that don’t even exist on Earth. And researchers are looking to the microscopic animals to learn how to prepare humans and crops to handle the ___28___ of space travel.",
+            "region": {
+              "page": 1,
+              "x": 0.06188268264323921,
+              "y": 0.4503985333927911,
+              "width": 0.881099620086622,
+              "height": 0.07710996462324382,
+              "label": "第 1 页"
+            }
+          },
+          {
+            "id": "part-3-section-a-p2",
+            "letter": null,
+            "text": "The tardigrade’s indestructibility stems from its ___29___ to its environment — which may seem surprising, since it lives in ___30___ comfortable places, like the cool, wet patches of moss that dot a garden wall.",
+            "region": {
+              "page": 1,
+              "x": 0.06188268264323921,
+              "y": 0.5356322745328642,
+              "width": 0.8762272892523806,
+              "height": 0.03449312122324588,
+              "label": "第 1 页"
+            }
+          },
+          {
+            "id": "part-3-section-a-p3",
+            "letter": null,
+            "text": "But it turns out that a tardigrade’s damp, mossy home can dry out many times each year. Drying is pretty ___31___ for most living things. It does damage to cells in some of the same ways that freezing, vacuum and radiation do. Tardigrades, however, have ___32___ special strategies for dealing with these kinds of damage.",
+            "region": {
+              "page": 1,
+              "x": 0.06188268264323921,
+              "y": 0.5782491722729394,
+              "width": 0.8764371640220862,
+              "height": 0.055730262104225575,
+              "label": "第 1 页"
+            }
+          },
+          {
+            "id": "part-3-section-a-p4",
+            "letter": null,
+            "text": "As a tardigrade dries out, its cells produce several strange proteins that are unlike anything found in other animals. In water, the proteins are shapeless. But as water disappears, the proteins self-assemble into long fibers that fill the cell’s ___33___. The fibers support the cell’s membranes and proteins, preventing them from breaking or ___34___.",
+            "region": {
+              "page": 1,
+              "x": 0.06188268264323921,
+              "y": 0.6422457181919558,
+              "width": 0.8765102274215265,
+              "height": 0.07696745643446137,
+              "label": "第 1 页"
+            }
+          },
+          {
+            "id": "part-3-section-a-p5",
+            "letter": null,
+            "text": "Emulating tardigrades could one day help humans colonize outer space. Food crops could be engineered to produce tardigrade proteins, allowing these organisms to grow more efficiently on spacecraft where levels of radiation are elevated compared with on Earth.",
+            "region": {
+              "page": 1,
+              "x": 0.06188268264323921,
+              "y": 0.7274794584412079,
+              "width": 0.876363421078354,
+              "height": 0.055730316444302576,
+              "label": "第 1 页"
+            }
+          },
+          {
+            "id": "part-3-section-a-p6",
+            "letter": null,
+            "text": "So if humans ever succeed in reaching the stars, they may accomplish this ___35___, in part, by standing on the shoulders of the tiny eight-legged endurance specialists in your backyard.",
+            "region": {
+              "page": 1,
+              "x": 0.06188268264323921,
+              "y": 0.7913334970622627,
+              "width": 0.8760977717625416,
+              "height": 0.03449312122324581,
+              "label": "第 1 页"
+            }
+          }
+        ],
+        "wordBank": [
+          {
+            "itemId": "cet6-2025-06-s3-cloze:wb-A",
+            "letter": "A",
+            "word": "adaptations",
+            "column": 1,
+            "region": {
+              "page": 1,
+              "x": 0.22918765740798802,
+              "y": 0.8393666012511117,
+              "width": 0.1082912877518939,
+              "height": 0.0131134187042275,
+              "label": "第 1 页 · 词库 A 项"
+            }
+          },
+          {
+            "itemId": "cet6-2025-06-s3-cloze:wb-B",
+            "letter": "B",
+            "word": "blasted",
+            "column": 1,
+            "region": {
+              "page": 1,
+              "x": 0.22918765740798802,
+              "y": 0.8606037421320915,
+              "width": 0.07637406819788886,
+              "height": 0.0131134187042275,
+              "label": "第 1 页 · 词库 B 项"
+            }
+          },
+          {
+            "itemId": "cet6-2025-06-s3-cloze:wb-C",
+            "letter": "C",
+            "word": "catastrophic",
+            "column": 1,
+            "region": {
+              "page": 1,
+              "x": 0.22918765740798802,
+              "y": 0.8819834446511098,
+              "width": 0.11329231668305297,
+              "height": 0.0131134187042275,
+              "label": "第 1 页 · 词库 C 项"
+            }
+          },
+          {
+            "itemId": "cet6-2025-06-s3-cloze:wb-D",
+            "letter": "D",
+            "word": "evolved",
+            "column": 1,
+            "region": {
+              "page": 1,
+              "x": 0.22918765740798802,
+              "y": 0.9032206398721665,
+              "width": 0.08253425732599501,
+              "height": 0.0131134187042275,
+              "label": "第 1 页 · 词库 D 项"
+            }
+          },
+          {
+            "itemId": "cet6-2025-06-s3-cloze:wb-E",
+            "letter": "E",
+            "word": "feat",
+            "column": 1,
+            "region": {
+              "page": 1,
+              "x": 0.22918765740798802,
+              "y": 0.9246003423911848,
+              "width": 0.05143390485679326,
+              "height": 0.0131134187042275,
+              "label": "第 1 页 · 词库 E 项"
+            }
+          },
+          {
+            "itemId": "cet6-2025-06-s3-cloze:wb-F",
+            "letter": "F",
+            "word": "interior",
+            "column": 2,
+            "region": {
+              "page": 1,
+              "x": 0.4333803595817315,
+              "y": 0.8393666012511117,
+              "width": 0.07837117637400236,
+              "height": 0.0131134187042275,
+              "label": "第 1 页 · 词库 F 项"
+            }
+          },
+          {
+            "itemId": "cet6-2025-06-s3-cloze:wb-G",
+            "letter": "G",
+            "word": "probing",
+            "column": 2,
+            "region": {
+              "page": 1,
+              "x": 0.4333803595817315,
+              "y": 0.8606037421320915,
+              "width": 0.0814617389561625,
+              "height": 0.0131134187042275,
+              "label": "第 1 页 · 词库 G 项"
+            }
+          },
+          {
+            "itemId": "cet6-2025-06-s3-cloze:wb-H",
+            "letter": "H",
+            "word": "recurrence",
+            "column": 2,
+            "region": {
+              "page": 1,
+              "x": 0.4333803595817315,
+              "y": 0.8819834446511098,
+              "width": 0.10194593435731392,
+              "height": 0.0131134187042275,
+              "label": "第 1 页 · 词库 H 项"
+            }
+          },
+          {
+            "itemId": "cet6-2025-06-s3-cloze:wb-I",
+            "letter": "I",
+            "word": "rigors",
+            "column": 2,
+            "region": {
+              "page": 1,
+              "x": 0.4333803595817315,
+              "y": 0.9032206398721665,
+              "width": 0.06712302673423311,
+              "height": 0.0131134187042275,
+              "label": "第 1 页 · 词库 I 项"
+            }
+          },
+          {
+            "itemId": "cet6-2025-06-s3-cloze:wb-J",
+            "letter": "J",
+            "word": "seemingly",
+            "column": 2,
+            "region": {
+              "page": 1,
+              "x": 0.4333803595817315,
+              "y": 0.9246003423911848,
+              "width": 0.0999111558296488,
+              "height": 0.0131134187042275,
+              "label": "第 1 页 · 词库 J 项"
+            }
+          },
+          {
+            "itemId": "cet6-2025-06-s3-cloze:wb-K",
+            "letter": "K",
+            "word": "survive",
+            "column": 3,
+            "region": {
+              "page": 1,
+              "x": 0.6252771601781031,
+              "y": 0.8393666012511117,
+              "width": 0.07830887540797471,
+              "height": 0.0131134187042275,
+              "label": "第 1 页 · 词库 K 项"
+            }
+          },
+          {
+            "itemId": "cet6-2025-06-s3-cloze:wb-L",
+            "letter": "L",
+            "word": "tempt",
+            "column": 3,
+            "region": {
+              "page": 1,
+              "x": 0.6252771601781031,
+              "y": 0.8606037421320915,
+              "width": 0.06600436216984064,
+              "height": 0.0131134187042275,
+              "label": "第 1 页 · 词库 L 项"
+            }
+          },
+          {
+            "itemId": "cet6-2025-06-s3-cloze:wb-M",
+            "letter": "M",
+            "word": "thrill",
+            "column": 3,
+            "region": {
+              "page": 1,
+              "x": 0.6252771601781031,
+              "y": 0.8819834446511098,
+              "width": 0.059683349636347194,
+              "height": 0.0131134187042275,
+              "label": "第 1 页 · 词库 M 项"
+            }
+          },
+          {
+            "itemId": "cet6-2025-06-s3-cloze:wb-N",
+            "letter": "N",
+            "word": "unanimously",
+            "column": 3,
+            "region": {
+              "page": 1,
+              "x": 0.6252771601781031,
+              "y": 0.9032206398721665,
+              "width": 0.11960948976158897,
+              "height": 0.0131134187042275,
+              "label": "第 1 页 · 词库 N 项"
+            }
+          },
+          {
+            "itemId": "cet6-2025-06-s3-cloze:wb-O",
+            "letter": "O",
+            "word": "unfolding",
+            "column": 3,
+            "region": {
+              "page": 1,
+              "x": 0.6252771601781031,
+              "y": 0.9246003423911848,
+              "width": 0.09570149405301188,
+              "height": 0.0131134187042275,
+              "label": "第 1 页 · 词库 O 项"
+            }
+          }
+        ],
+        "questionGroups": [],
+        "questions": []
+      }
+    },
+    {
+      "id": "cet6-2025-06-s3-b",
+      "ordinal": 3,
+      "unitKind": "long_match",
+      "partLabel": "Part III Reading · Section B",
+      "label": "长篇匹配",
+      "status": "reliable",
+      "articleId": "cet6-2025-06-s3-b",
+      "pageStart": 2,
+      "pageEnd": 4,
+      "region": {
+        "page": 2,
+        "x": 0.06188268264323921,
+        "y": 0.06257072257123136,
+        "width": 0.8765179390660831,
+        "height": 0.876995906879708,
+        "label": "Part III Section B"
+      },
+      "contentSha256": "399237a9d0f60a241fb2762c40363cbe62bbe69b795d3b3fff28e510d76291ae",
+      "content": {
+        "directions": "Directions: In this section, you are going to read a passage with ten statements attached to it. Each statement contains information given in one of the paragraphs. Identify the paragraph from which the information is derived. You may choose a paragraph more than once. Each paragraph is marked with a letter. Answer the questions by marking the corresponding letter on Answer Sheet 2.",
+        "omissionNotice": null,
+        "givenSentence": null,
+        "chinesePassage": null,
+        "passageTitle": "Yes, Eating Meat Affects the Environment, but Cows Are Not Killing the Climate",
+        "paragraphs": [],
+        "wordBank": [],
+        "questionGroups": [],
+        "questions": [
+          {
+            "itemId": "cet6-2025-06-s3-b:q-1",
+            "number": 36,
+            "stem": "The FAO concluded that farm animals were producing more greenhouse gases than all modes of transportation combined.",
+            "layout": "statement",
+            "status": "reliable",
+            "options": [],
+            "region": {
+              "page": 3,
+              "x": 0.06188268264323921,
+              "y": 0.8784201608979401,
+              "width": 0.8764939706288621,
+              "height": 0.034493175563322945,
+              "label": "第 3 页 · 第 36 题"
+            }
+          },
+          {
+            "itemId": "cet6-2025-06-s3-b:q-2",
+            "number": 37,
+            "stem": "Consumption of meat per person in developing countries is much less than that in countries like the US.",
+            "layout": "statement",
+            "status": "reliable",
+            "options": [],
+            "region": {
+              "page": 3,
+              "x": 0.06188268264323921,
+              "y": 0.9210370586380151,
+              "width": 0.803476108762657,
+              "height": 0.0131134187042275,
+              "label": "第 3 页 · 第 37 题"
+            }
+          },
+          {
+            "itemId": "cet6-2025-06-s3-b:q-3",
+            "number": 38,
+            "stem": "The FAO was worthy of praise in that it admitted its mistake once it was pointed out.",
+            "layout": "statement",
+            "status": "reliable",
+            "options": [],
+            "region": {
+              "page": 3,
+              "x": 0.06188268264323921,
+              "y": 0.9424167611570334,
+              "width": 0.6636900301682349,
+              "height": 0.0131134187042275,
+              "label": "第 3 页 · 第 38 题"
+            }
+          },
+          {
+            "itemId": "cet6-2025-06-s3-b:q-4",
+            "number": 39,
+            "stem": "Environmentalists try hard to make people consume less meat to combat climate change.",
+            "layout": "statement",
+            "status": "reliable",
+            "options": [],
+            "region": {
+              "page": 4,
+              "x": 0.06188268264323921,
+              "y": 0.042616335335122796,
+              "width": 0.6899426698317856,
+              "height": 0.013113418704227543,
+              "label": "第 4 页 · 第 39 题"
+            }
+          },
+          {
+            "itemId": "cet6-2025-06-s3-b:q-5",
+            "number": 40,
+            "stem": "Recent research has shown that even if Americans quit eating meat altogether, the resulting reduction of greenhouse gases in the US would be slight.",
+            "layout": "statement",
+            "status": "reliable",
+            "options": [],
+            "region": {
+              "page": 4,
+              "x": 0.06188268264323921,
+              "y": 0.06399603518167833,
+              "width": 0.8759602677390267,
+              "height": 0.03435059343640281,
+              "label": "第 4 页 · 第 40 题"
+            }
+          },
+          {
+            "itemId": "cet6-2025-06-s3-b:q-6",
+            "number": 41,
+            "stem": "More than half of the world’s farmland is suitable only for animals like cows to graze on.",
+            "layout": "statement",
+            "status": "reliable",
+            "options": [],
+            "region": {
+              "page": 4,
+              "x": 0.06188268264323921,
+              "y": 0.10661290530630443,
+              "width": 0.6946189764392431,
+              "height": 0.013113418704227534,
+              "label": "第 4 页 · 第 41 题"
+            }
+          },
+          {
+            "itemId": "cet6-2025-06-s3-b:q-7",
+            "number": 42,
+            "stem": "The allegation that farm animals produce the world’s largest portion of greenhouse gases is responsible for meat’s bad reputation.",
+            "layout": "statement",
+            "status": "reliable",
+            "options": [],
+            "region": {
+              "page": 4,
+              "x": 0.06188268264323921,
+              "y": 0.12785008627422623,
+              "width": 0.8764362529154699,
+              "height": 0.03449312122324585,
+              "label": "第 4 页 · 第 42 题"
+            }
+          },
+          {
+            "itemId": "cet6-2025-06-s3-b:q-8",
+            "number": 43,
+            "stem": "Raising farm animals makes it easier to meet people’s nutritional needs.",
+            "layout": "statement",
+            "status": "reliable",
+            "options": [],
+            "region": {
+              "page": 4,
+              "x": 0.06188268264323921,
+              "y": 0.1704669572896733,
+              "width": 0.5642100651009453,
+              "height": 0.013113418704227534,
+              "label": "第 4 页 · 第 43 题"
+            }
+          },
+          {
+            "itemId": "cet6-2025-06-s3-b:q-9",
+            "number": 44,
+            "stem": "The author doesn’t believe giving up meat and meat products will be a cure-all for the environmental problem.",
+            "layout": "statement",
+            "status": "reliable",
+            "options": [],
+            "region": {
+              "page": 4,
+              "x": 0.06188268264323921,
+              "y": 0.1918466598086916,
+              "width": 0.8533778983850031,
+              "height": 0.013113418704227534,
+              "label": "第 4 页 · 第 44 题"
+            }
+          },
+          {
+            "itemId": "cet6-2025-06-s3-b:q-10",
+            "number": 45,
+            "stem": "Changes in America’s farming technology and management in the past decades have increased efficiency and reduced greenhouse gas emissions in meat production.",
+            "layout": "statement",
+            "status": "reliable",
+            "options": [],
+            "region": {
+              "page": 4,
+              "x": 0.06188268264323921,
+              "y": 0.21308382741429938,
+              "width": 0.8765179390660831,
+              "height": 0.03449313458555985,
+              "label": "第 4 页 · 第 45 题"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "cet6-2025-06-s3-c1",
+      "ordinal": 4,
+      "unitKind": "careful_reading",
+      "partLabel": "Part III Reading · Section C Passage One",
+      "label": "仔细阅读 Passage One",
+      "status": "reliable",
+      "articleId": "cet6-2025-06-s3-c1",
+      "pageStart": 4,
+      "pageEnd": 5,
+      "region": {
+        "page": 4,
+        "x": 0.06188268264323921,
+        "y": 0.3895376406529057,
+        "width": 0.8764764587760892,
+        "height": 0.5457531133241584,
+        "label": "Part III Reading · Section C Passage One"
+      },
+      "contentSha256": "12cc572b32fe5e1d79398374821090a85f110e00c4a64a40115fa231d46696dc",
+      "content": {
+        "directions": "Directions: There are 2 passages in this section. Each passage is followed by some questions or unfinished statements. For each of them there are four choices marked A, B, C and D. You should decide on the best choice and mark the corresponding letter on Answer Sheet 2 with a single line through the centre.",
+        "omissionNotice": null,
+        "givenSentence": null,
+        "chinesePassage": null,
+        "passageTitle": null,
+        "paragraphs": [],
+        "wordBank": [],
+        "questionGroups": [],
+        "questions": [
+          {
+            "itemId": "cet6-2025-06-s3-c1:q-1",
+            "number": 46,
+            "stem": "What gives rise to our worry about careers apart from money?",
+            "layout": "double-column",
+            "status": "reliable",
+            "options": [
+              {
+                "optionId": "cet6-2025-06-s3-c1:q-1:A",
+                "letter": "A",
+                "text": "Fear of being judged in a snobbish manner.",
+                "region": {
+                  "page": 5,
+                  "x": 0.09050593982218068,
+                  "y": 0.06399603518167833,
+                  "width": 0.34535225835371125,
+                  "height": 0.013113418704227543,
+                  "label": "第 5 页 · A 项"
+                }
+              },
+              {
+                "optionId": "cet6-2025-06-s3-c1:q-1:B",
+                "letter": "B",
+                "text": "The prospect of facing fault-finding managers.",
+                "region": {
+                  "page": 5,
+                  "x": 0.09050593982218068,
+                  "y": 0.08523320991385361,
+                  "width": 0.3690986674393225,
+                  "height": 0.013113418704227534,
+                  "label": "第 5 页 · B 项"
+                }
+              },
+              {
+                "optionId": "cet6-2025-06-s3-c1:q-1:C",
+                "letter": "C",
+                "text": "The ruthless way employees are often treated.",
+                "region": {
+                  "page": 5,
+                  "x": 0.5464624101917891,
+                  "y": 0.06399603518167833,
+                  "width": 0.36380813412152574,
+                  "height": 0.013113418704227543,
+                  "label": "第 5 页 · C 项"
+                }
+              },
+              {
+                "optionId": "cet6-2025-06-s3-c1:q-1:D",
+                "letter": "D",
+                "text": "Fright at the difficulty in hunting for a job.",
+                "region": {
+                  "page": 5,
+                  "x": 0.5464624101917891,
+                  "y": 0.08523320991385361,
+                  "width": 0.34157757211395245,
+                  "height": 0.013113418704227534,
+                  "label": "第 5 页 · D 项"
+                }
+              }
+            ],
+            "region": {
+              "page": 5,
+              "x": 0.06188268264323921,
+              "y": 0.042616335335122796,
+              "width": 0.8483878616700756,
+              "height": 0.055730293282958344,
+              "label": "第 5 页 · 第 46 题"
+            }
+          },
+          {
+            "itemId": "cet6-2025-06-s3-c1:q-2",
+            "number": 47,
+            "stem": "What do we learn from the passage about today’s snobs?",
+            "layout": "double-column",
+            "status": "reliable",
+            "options": [
+              {
+                "optionId": "cet6-2025-06-s3-c1:q-2:A",
+                "letter": "A",
+                "text": "They try hard to dig into a person’s past.",
+                "region": {
+                  "page": 5,
+                  "x": 0.09050593982218068,
+                  "y": 0.12785008627422623,
+                  "width": 0.3256944792448084,
+                  "height": 0.013113418704227534,
+                  "label": "第 5 页 · A 项"
+                }
+              },
+              {
+                "optionId": "cet6-2025-06-s3-c1:q-2:B",
+                "letter": "B",
+                "text": "They draw a rigid conclusion about people.",
+                "region": {
+                  "page": 5,
+                  "x": 0.09050593982218068,
+                  "y": 0.14922978879324453,
+                  "width": 0.3455697598618496,
+                  "height": 0.013113418704227534,
+                  "label": "第 5 页 · B 项"
+                }
+              },
+              {
+                "optionId": "cet6-2025-06-s3-c1:q-2:C",
+                "letter": "C",
+                "text": "They judge a person by their occupation.",
+                "region": {
+                  "page": 5,
+                  "x": 0.5464624101917891,
+                  "y": 0.12785008627422623,
+                  "width": 0.3269365687825496,
+                  "height": 0.013113418704227534,
+                  "label": "第 5 页 · C 项"
+                }
+              },
+              {
+                "optionId": "cet6-2025-06-s3-c1:q-2:D",
+                "letter": "D",
+                "text": "They tend to place people in a social context.",
+                "region": {
+                  "page": 5,
+                  "x": 0.5464624101917891,
+                  "y": 0.14922978879324453,
+                  "width": 0.3605013270879188,
+                  "height": 0.013113418704227534,
+                  "label": "第 5 页 · D 项"
+                }
+              }
+            ],
+            "region": {
+              "page": 5,
+              "x": 0.06188268264323921,
+              "y": 0.10661290530630443,
+              "width": 0.8450810546364688,
+              "height": 0.05573030219116763,
+              "label": "第 5 页 · 第 47 题"
+            }
+          },
+          {
+            "itemId": "cet6-2025-06-s3-c1:q-3",
+            "number": 48,
+            "stem": "What does the author say about people’s interest in material goods?",
+            "layout": "single-column",
+            "status": "reliable",
+            "options": [
+              {
+                "optionId": "cet6-2025-06-s3-c1:q-3:A",
+                "letter": "A",
+                "text": "It is the cause for condemnation of their greed.",
+                "region": {
+                  "page": 5,
+                  "x": 0.09050593982218068,
+                  "y": 0.1918466598086916,
+                  "width": 0.3718369731998175,
+                  "height": 0.013113418704227534,
+                  "label": "第 5 页 · A 项"
+                }
+              },
+              {
+                "optionId": "cet6-2025-06-s3-c1:q-3:B",
+                "letter": "B",
+                "text": "It has a lot to do with the comforts they provide.",
+                "region": {
+                  "page": 5,
+                  "x": 0.09050593982218068,
+                  "y": 0.21308382741429938,
+                  "width": 0.3830544284017163,
+                  "height": 0.013113418704227534,
+                  "label": "第 5 页 · B 项"
+                }
+              },
+              {
+                "optionId": "cet6-2025-06-s3-c1:q-3:C",
+                "letter": "C",
+                "text": "It arouses pity rather than respect from the wealthy.",
+                "region": {
+                  "page": 5,
+                  "x": 0.09050593982218068,
+                  "y": 0.23446354329563168,
+                  "width": 0.40556351189567835,
+                  "height": 0.013113418704227534,
+                  "label": "第 5 页 · C 项"
+                }
+              },
+              {
+                "optionId": "cet6-2025-06-s3-c1:q-3:D",
+                "letter": "D",
+                "text": "It arises from their craving for social recognition.",
+                "region": {
+                  "page": 5,
+                  "x": 0.09050593982218068,
+                  "y": 0.25570071179206044,
+                  "width": 0.39039057900528523,
+                  "height": 0.013113418704227534,
+                  "label": "第 5 页 · D 项"
+                }
+              }
+            ],
+            "region": {
+              "page": 5,
+              "x": 0.06188268264323921,
+              "y": 0.1704669572896733,
+              "width": 0.5294435140762532,
+              "height": 0.0983471732066147,
+              "label": "第 5 页 · 第 48 题"
+            }
+          },
+          {
+            "itemId": "cet6-2025-06-s3-c1:q-4",
+            "number": 49,
+            "stem": "What kind of people do snobs deem worth respect and esteem?",
+            "layout": "double-column",
+            "status": "reliable",
+            "options": [
+              {
+                "optionId": "cet6-2025-06-s3-c1:q-4:A",
+                "letter": "A",
+                "text": "Those with fame and fortune.",
+                "region": {
+                  "page": 5,
+                  "x": 0.09050593982218068,
+                  "y": 0.29831758191668656,
+                  "width": 0.2428883311946624,
+                  "height": 0.013113418704227534,
+                  "label": "第 5 页 · A 项"
+                }
+              },
+              {
+                "optionId": "cet6-2025-06-s3-c1:q-4:B",
+                "letter": "B",
+                "text": "Those with regimented minds.",
+                "region": {
+                  "page": 5,
+                  "x": 0.09050593982218068,
+                  "y": 0.31969728443570483,
+                  "width": 0.24816233984972907,
+                  "height": 0.013113418704227567,
+                  "label": "第 5 页 · B 项"
+                }
+              },
+              {
+                "optionId": "cet6-2025-06-s3-c1:q-4:C",
+                "letter": "C",
+                "text": "Those with intelligence and imagination.",
+                "region": {
+                  "page": 5,
+                  "x": 0.5464624101917891,
+                  "y": 0.29831758191668656,
+                  "width": 0.32613750610756775,
+                  "height": 0.013113418704227534,
+                  "label": "第 5 页 · C 项"
+                }
+              },
+              {
+                "optionId": "cet6-2025-06-s3-c1:q-4:D",
+                "letter": "D",
+                "text": "Those with qualities lying hidden in disguise.",
+                "region": {
+                  "page": 5,
+                  "x": 0.5464624101917891,
+                  "y": 0.31969728443570483,
+                  "width": 0.3621077244505255,
+                  "height": 0.013113418704227567,
+                  "label": "第 5 页 · D 项"
+                }
+              }
+            ],
+            "region": {
+              "page": 5,
+              "x": 0.06188268264323921,
+              "y": 0.27708041431107877,
+              "width": 0.8466874519990755,
+              "height": 0.05573028882885363,
+              "label": "第 5 页 · 第 49 题"
+            }
+          },
+          {
+            "itemId": "cet6-2025-06-s3-c1:q-5",
+            "number": 50,
+            "stem": "What does the author imply we should do to avoid being snobbish?",
+            "layout": "single-column",
+            "status": "reliable",
+            "options": [
+              {
+                "optionId": "cet6-2025-06-s3-c1:q-5:A",
+                "letter": "A",
+                "text": "Be aware there has never been such a thing as a better or worse person.",
+                "region": {
+                  "page": 5,
+                  "x": 0.09050593982218068,
+                  "y": 0.3623141545603309,
+                  "width": 0.5549144053688806,
+                  "height": 0.013113418704227567,
+                  "label": "第 5 页 · A 项"
+                }
+              },
+              {
+                "optionId": "cet6-2025-06-s3-c1:q-5:B",
+                "letter": "B",
+                "text": "Be kind to and curious about those who we happen to meet in our lives.",
+                "region": {
+                  "page": 5,
+                  "x": 0.09050593982218068,
+                  "y": 0.38355132305675965,
+                  "width": 0.5571226108201022,
+                  "height": 0.013113418704227567,
+                  "label": "第 5 页 · B 项"
+                }
+              },
+              {
+                "optionId": "cet6-2025-06-s3-c1:q-5:C",
+                "letter": "C",
+                "text": "Realize that better or worse keeps changing in unexpected ways.",
+                "region": {
+                  "page": 5,
+                  "x": 0.09050593982218068,
+                  "y": 0.404931025575778,
+                  "width": 0.5029398847207259,
+                  "height": 0.013113418704227567,
+                  "label": "第 5 页 · C 项"
+                }
+              },
+              {
+                "optionId": "cet6-2025-06-s3-c1:q-5:D",
+                "letter": "D",
+                "text": "Judge people on the basis of their distinctive character traits.",
+                "region": {
+                  "page": 5,
+                  "x": 0.09050593982218068,
+                  "y": 0.42616819318138577,
+                  "width": 0.4745917456954082,
+                  "height": 0.013113418704227567,
+                  "label": "第 5 页 · D 项"
+                }
+              }
+            ],
+            "region": {
+              "page": 5,
+              "x": 0.06188268264323921,
+              "y": 0.3409344520413126,
+              "width": 0.5857458679990436,
+              "height": 0.09834715984430072,
+              "label": "第 5 页 · 第 50 题"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "cet6-2025-06-s3-c2",
+      "ordinal": 5,
+      "unitKind": "careful_reading",
+      "partLabel": "Part III Reading · Section C Passage Two",
+      "label": "仔细阅读 Passage Two",
+      "status": "reliable",
+      "articleId": "cet6-2025-06-s3-c2",
+      "pageStart": 5,
+      "pageEnd": 6,
+      "region": {
+        "page": 5,
+        "x": 0.06188268264323921,
+        "y": 0.48873944697883664,
+        "width": 0.8764862103324901,
+        "height": 0.4592365882513023,
+        "label": "Part III Reading · Section C Passage Two"
+      },
+      "contentSha256": "d54f7960d6d6cc652e451fddd3a6f2030a4e82dffc265ad8a61cc3cac21e9981",
+      "content": {
+        "directions": null,
+        "omissionNotice": null,
+        "givenSentence": null,
+        "chinesePassage": null,
+        "passageTitle": null,
+        "paragraphs": [],
+        "wordBank": [],
+        "questionGroups": [],
+        "questions": [
+          {
+            "itemId": "cet6-2025-06-s3-c2:q-1",
+            "number": 51,
+            "stem": "What do we learn about the gender pay gap in the US during the 1980s?",
+            "layout": "double-column",
+            "status": "reliable",
+            "options": [
+              {
+                "optionId": "cet6-2025-06-s3-c2:q-1:A",
+                "letter": "A",
+                "text": "It was being slowly closed.",
+                "region": {
+                  "page": 6,
+                  "x": 0.09050593982218068,
+                  "y": 0.2391670769589948,
+                  "width": 0.22562610762345103,
+                  "height": 0.013113418704227534,
+                  "label": "第 6 页 · A 项"
+                }
+              },
+              {
+                "optionId": "cet6-2025-06-s3-c2:q-1:B",
+                "letter": "B",
+                "text": "It was shrinking rapidly.",
+                "region": {
+                  "page": 6,
+                  "x": 0.09050593982218068,
+                  "y": 0.26054677947801314,
+                  "width": 0.20298444781041233,
+                  "height": 0.013113418704227534,
+                  "label": "第 6 页 · B 项"
+                }
+              },
+              {
+                "optionId": "cet6-2025-06-s3-c2:q-1:C",
+                "letter": "C",
+                "text": "It started to yawn.",
+                "region": {
+                  "page": 6,
+                  "x": 0.5464624101917891,
+                  "y": 0.2391670769589948,
+                  "width": 0.15656701258874187,
+                  "height": 0.013113418704227534,
+                  "label": "第 6 页 · C 项"
+                }
+              },
+              {
+                "optionId": "cet6-2025-06-s3-c2:q-1:D",
+                "letter": "D",
+                "text": "It remained substantial.",
+                "region": {
+                  "page": 6,
+                  "x": 0.5464624101917891,
+                  "y": 0.26054677947801314,
+                  "width": 0.19689822056536058,
+                  "height": 0.013113418704227534,
+                  "label": "第 6 页 · D 项"
+                }
+              }
+            ],
+            "region": {
+              "page": 6,
+              "x": 0.06188268264323921,
+              "y": 0.21778737443997648,
+              "width": 0.6814779481139105,
+              "height": 0.05587282374226416,
+              "label": "第 6 页 · 第 51 题"
+            }
+          },
+          {
+            "itemId": "cet6-2025-06-s3-c2:q-2",
+            "number": 52,
+            "stem": "What happened with the introduction of state and federal family leave policies?",
+            "layout": "single-column",
+            "status": "reliable",
+            "options": [
+              {
+                "optionId": "cet6-2025-06-s3-c2:q-2:A",
+                "letter": "A",
+                "text": "The process towards salary equity at work began to reverse.",
+                "region": {
+                  "page": 6,
+                  "x": 0.09050593982218068,
+                  "y": 0.30316365049346017,
+                  "width": 0.4695509868745731,
+                  "height": 0.013113418704227534,
+                  "label": "第 6 页 · A 项"
+                }
+              },
+              {
+                "optionId": "cet6-2025-06-s3-c2:q-2:B",
+                "letter": "B",
+                "text": "The rate of gender wage convergence started to fall noticeably.",
+                "region": {
+                  "page": 6,
+                  "x": 0.09050593982218068,
+                  "y": 0.3244008180990679,
+                  "width": 0.4904910056648896,
+                  "height": 0.013113418704227567,
+                  "label": "第 6 页 · B 项"
+                }
+              },
+              {
+                "optionId": "cet6-2025-06-s3-c2:q-2:C",
+                "letter": "C",
+                "text": "The trend of women returning to work after childbirth started.",
+                "region": {
+                  "page": 6,
+                  "x": 0.09050593982218068,
+                  "y": 0.34578052061808623,
+                  "width": 0.4837905341090167,
+                  "height": 0.013113418704227567,
+                  "label": "第 6 页 · C 项"
+                }
+              },
+              {
+                "optionId": "cet6-2025-06-s3-c2:q-2:D",
+                "letter": "D",
+                "text": "The narrowing of the gender pay gap attracted more attention.",
+                "region": {
+                  "page": 6,
+                  "x": 0.09050593982218068,
+                  "y": 0.367017688223694,
+                  "width": 0.48565523471983046,
+                  "height": 0.013113418704227567,
+                  "label": "第 6 页 · D 项"
+                }
+              }
+            ],
+            "region": {
+              "page": 6,
+              "x": 0.06188268264323921,
+              "y": 0.28178394797444184,
+              "width": 0.6209660573830941,
+              "height": 0.09834715895347972,
+              "label": "第 6 页 · 第 52 题"
+            }
+          },
+          {
+            "itemId": "cet6-2025-06-s3-c2:q-3",
+            "number": 53,
+            "stem": "What partly accounts for the slip in women’s salaries?",
+            "layout": "single-column",
+            "status": "reliable",
+            "options": [
+              {
+                "optionId": "cet6-2025-06-s3-c2:q-3:A",
+                "letter": "A",
+                "text": "The insufficient motivation women generally have for career advancement.",
+                "region": {
+                  "page": 6,
+                  "x": 0.09050593982218068,
+                  "y": 0.40963455923914105,
+                  "width": 0.5829234325715165,
+                  "height": 0.013113418704227567,
+                  "label": "第 6 页 · A 项"
+                }
+              },
+              {
+                "optionId": "cet6-2025-06-s3-c2:q-3:B",
+                "letter": "B",
+                "text": "The opportunities numerous women give up for pay raise and promotion.",
+                "region": {
+                  "page": 6,
+                  "x": 0.09050593982218068,
+                  "y": 0.4310142617581594,
+                  "width": 0.5679212112266375,
+                  "height": 0.013113418704227567,
+                  "label": "第 6 页 · B 项"
+                }
+              },
+              {
+                "optionId": "cet6-2025-06-s3-c2:q-3:C",
+                "letter": "C",
+                "text": "The huge amounts of time and energy women spend taking care of the family.",
+                "region": {
+                  "page": 6,
+                  "x": 0.09050593982218068,
+                  "y": 0.4522514560883953,
+                  "width": 0.6037827395448156,
+                  "height": 0.013113418704227567,
+                  "label": "第 6 页 · C 项"
+                }
+              },
+              {
+                "optionId": "cet6-2025-06-s3-c2:q-3:D",
+                "letter": "D",
+                "text": "The lack of policy support from government and business corporations.",
+                "region": {
+                  "page": 6,
+                  "x": 0.09050593982218068,
+                  "y": 0.4736311586074136,
+                  "width": 0.555553232201955,
+                  "height": 0.013113418704227567,
+                  "label": "第 6 页 · D 项"
+                }
+              }
+            ],
+            "region": {
+              "page": 6,
+              "x": 0.06188268264323921,
+              "y": 0.38839739074271235,
+              "width": 0.6324059967237571,
+              "height": 0.09834718656892887,
+              "label": "第 6 页 · 第 53 题"
+            }
+          },
+          {
+            "itemId": "cet6-2025-06-s3-c2:q-4",
+            "number": 54,
+            "stem": "What does the new study say about wage parity ？",
+            "layout": "single-column",
+            "status": "reliable",
+            "options": [
+              {
+                "optionId": "cet6-2025-06-s3-c2:q-4:A",
+                "letter": "A",
+                "text": "It would have stalled if those controllable problems had not been addressed.",
+                "region": {
+                  "page": 6,
+                  "x": 0.09050593982218068,
+                  "y": 0.5162480020074116,
+                  "width": 0.5892056462322364,
+                  "height": 0.013113418704227567,
+                  "label": "第 6 页 · A 项"
+                }
+              },
+              {
+                "optionId": "cet6-2025-06-s3-c2:q-4:B",
+                "letter": "B",
+                "text": "It would have halted if company and government had not worked together.",
+                "region": {
+                  "page": 6,
+                  "x": 0.09050593982218068,
+                  "y": 0.5374851972284684,
+                  "width": 0.5788700119340989,
+                  "height": 0.013113418704227567,
+                  "label": "第 6 页 · B 项"
+                }
+              },
+              {
+                "optionId": "cet6-2025-06-s3-c2:q-4:C",
+                "letter": "C",
+                "text": "It would have been achieved with the complete erasure of gender biases.",
+                "region": {
+                  "page": 6,
+                  "x": 0.09050593982218068,
+                  "y": 0.5588648997474868,
+                  "width": 0.5623868780226865,
+                  "height": 0.013113418704227567,
+                  "label": "第 6 页 · C 项"
+                }
+              },
+              {
+                "optionId": "cet6-2025-06-s3-c2:q-4:D",
+                "letter": "D",
+                "text": "It would have been attained with the continuation of the 1980s trend.",
+                "region": {
+                  "page": 6,
+                  "x": 0.09050593982218068,
+                  "y": 0.5801020406284664,
+                  "width": 0.5368371687130993,
+                  "height": 0.013113418704227567,
+                  "label": "第 6 页 · D 项"
+                }
+              }
+            ],
+            "region": {
+              "page": 6,
+              "x": 0.06188268264323921,
+              "y": 0.4948682994883933,
+              "width": 0.6178289034111778,
+              "height": 0.09834715984430065,
+              "label": "第 6 页 · 第 54 题"
+            }
+          },
+          {
+            "itemId": "cet6-2025-06-s3-c2:q-5",
+            "number": 55,
+            "stem": "What prevents women from achieving parity with men in the final analysis?",
+            "layout": "double-column",
+            "status": "reliable",
+            "options": [
+              {
+                "optionId": "cet6-2025-06-s3-c2:q-5:A",
+                "letter": "A",
+                "text": "Ignoring biases against women in the workplace.",
+                "region": {
+                  "page": 6,
+                  "x": 0.09050593982218068,
+                  "y": 0.6227189383685415,
+                  "width": 0.3876547483597794,
+                  "height": 0.0131134187042275,
+                  "label": "第 6 页 · A 项"
+                }
+              },
+              {
+                "optionId": "cet6-2025-06-s3-c2:q-5:B",
+                "letter": "B",
+                "text": "Giving birth to children and taking care of them.",
+                "region": {
+                  "page": 6,
+                  "x": 0.09050593982218068,
+                  "y": 0.6440986408875599,
+                  "width": 0.38430346737934745,
+                  "height": 0.0131134187042275,
+                  "label": "第 6 页 · B 项"
+                }
+              },
+              {
+                "optionId": "cet6-2025-06-s3-c2:q-5:C",
+                "letter": "C",
+                "text": "Failing to mandate breaks for childbirth and care.",
+                "region": {
+                  "page": 6,
+                  "x": 0.5464624101917891,
+                  "y": 0.6227189383685415,
+                  "width": 0.39050145939613373,
+                  "height": 0.0131134187042275,
+                  "label": "第 6 页 · C 项"
+                }
+              },
+              {
+                "optionId": "cet6-2025-06-s3-c2:q-5:D",
+                "letter": "D",
+                "text": "Lacking resources to address biological problems.",
+                "region": {
+                  "page": 6,
+                  "x": 0.5464624101917891,
+                  "y": 0.6440986408875599,
+                  "width": 0.39641485904924656,
+                  "height": 0.0131134187042275,
+                  "label": "第 6 页 · D 项"
+                }
+              }
+            ],
+            "region": {
+              "page": 6,
+              "x": 0.06188268264323921,
+              "y": 0.6014817431474847,
+              "width": 0.8809945865977965,
+              "height": 0.055730316444302645,
+              "label": "第 6 页 · 第 55 题"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "cet6-2025-06-s3-translation",
+      "ordinal": 6,
+      "unitKind": "translation",
+      "partLabel": "Part IV Translation",
+      "label": "翻译",
+      "status": "reliable",
+      "articleId": null,
+      "pageStart": 6,
+      "pageEnd": 6,
+      "region": {
+        "page": 6,
+        "x": 0.06188268264323921,
+        "y": 0.7209230296976896,
+        "width": 0.8766412395578637,
+        "height": 0.14267441775112033,
+        "label": "Part IV Translation"
+      },
+      "contentSha256": "87fbb59deadcfbeb1dc581123082d749035047b3bfc720c2732a86d1225b6455",
+      "content": {
+        "directions": "Directions: For this part, you are allowed 30 minutes to translate a passage from Chinese into English. You should write your answer on Answer Sheet 2.",
+        "omissionNotice": null,
+        "givenSentence": null,
+        "chinesePassage": "粵港澳大湾区 (Guangdong-Hong Kong-Macao Greater Bay Area) 具有得天独厚的地理位置，拥有完善的交通基础设施和丰富的产业资源。大湾区是中国开放程度最高、 经济活力最强的区域之一， 在国家经济发展中具有重要的战略地位。 大湾区不仅将建成充满活力的世界级城市群和具有全球影响力的国际科技创新中心， 还将打造成适合工作、购物、旅游的优质生活圈。随着改革开放的不断深入，大湾区的建设将进一步推动区域经济发展。到 2035 年，大湾区将实现成为国际一流湾区的目标。",
+        "passageTitle": null,
+        "paragraphs": [],
+        "wordBank": [],
+        "questionGroups": [],
+        "questions": []
+      }
+    }
+  ],
+  "contentSha256": "c520c44ae11b198fc0b7cc1f2ada3525c85b9d9fbbcf2513592a75c9be808a3c"
+}

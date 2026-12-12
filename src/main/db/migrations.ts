@@ -617,6 +617,30 @@ export const migrations: readonly Migration[] = [
         )
       }
     }
+  },
+  {
+    version: 16,
+    up: (database) => {
+      // 为完整试卷单元补充题面负载、原页区域、状态与人工修正保护标记。
+      // 非文章单元（写作、听力、选词填空、翻译）的 article_id 为 NULL，不计作独立文章；
+      // 既有 63 篇阅读正文与句锚点保持原位不动，manual_override = 1 时随包升级绝不覆盖。
+      const addColumnIfMissing = (table: string, column: string, definition: string): void => {
+        const columns = database.pragma(`table_info(${table})`) as { name: string }[]
+        if (!columns.some((c) => c.name === column)) {
+          database.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${definition}`)
+        }
+      }
+
+      addColumnIfMissing('exam_paper', 'page_count', 'INTEGER')
+      addColumnIfMissing('exam_paper', 'content_sha256', 'TEXT')
+
+      addColumnIfMissing('paper_unit', 'part_label', 'TEXT')
+      addColumnIfMissing('paper_unit', 'status', "TEXT NOT NULL DEFAULT 'reliable'")
+      addColumnIfMissing('paper_unit', 'region_json', 'TEXT')
+      addColumnIfMissing('paper_unit', 'content_json', 'TEXT')
+      addColumnIfMissing('paper_unit', 'content_sha256', 'TEXT')
+      addColumnIfMissing('paper_unit', 'manual_override', 'INTEGER NOT NULL DEFAULT 0')
+    }
   }
 ]
 

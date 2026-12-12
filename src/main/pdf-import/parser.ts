@@ -10,6 +10,7 @@ import type {
   PdfPreviewOption,
   PdfPreviewParagraph,
   PdfPreviewQuestion,
+  PdfPreviewQuestionGroup,
   PdfPreviewSection,
   PdfPreviewStartResult,
   PdfPreviewWordBankItem
@@ -135,11 +136,33 @@ function mergeRowRegions(rows: VisualRow[], label?: string): PdfPageRegion {
   )
 }
 
-function joinRowItemsText(items: ExtractedTextItem[]): string {
+function joinRowItemsText(
+  items: ExtractedTextItem[],
+  options?: { markBlanks?: boolean }
+): string {
+  const markBlanks = options?.markBlanks ?? false
   const parts: string[] = []
   let i = 0
   while (i < items.length) {
-    const token = items[i]!.text
+    let token = items[i]!.text
+    if (markBlanks) {
+      const blankMatch = token.match(/^(\d{1,3})\s*([.,;:?!]?)$/)
+      if (blankMatch) {
+        const cur = items[i]!
+        const prev = i > 0 ? items[i - 1]! : null
+        const next = i + 1 < items.length ? items[i + 1]! : null
+        const gapBefore = prev ? cur.x - (prev.x + prev.width) : 0
+        const gapAfter = next ? next.x - (cur.x + cur.width) : 0
+        const isWideBlank =
+          cur.width >= Math.max(22, cur.height * 2.1) ||
+          (prev !== null && next !== null
+            ? gapBefore >= 8 && gapAfter >= 8
+            : gapBefore >= 11 || gapAfter >= 11)
+        if (isWideBlank) {
+          token = `___${blankMatch[1]!}___${blankMatch[2]!}`
+        }
+      }
+    }
     if (OPEN_QUOTES.has(token) && i + 1 < items.length) {
       parts.push(token + items[i + 1]!.text)
       i += 2
@@ -174,8 +197,8 @@ function joinRowItemsText(items: ExtractedTextItem[]): string {
 function isPageNoise(row: VisualRow): boolean {
   const text = row.text.trim()
   if (text === '') return true
-  if (/^https?:\/\//i.test(text)) return true
-  if (/^\d{1,2}$/.test(text) && (row.y < 55 || row.y > row.pageHeight - 55)) return true
+  if (/^(?:\d{1,3}\s+)?https?:\/\/\S+(?:\s+\d{1,3})?$/i.test(text)) return true
+  if (/^\d{1,3}$/.test(text) && (row.y < 55 || row.y > row.pageHeight - 55)) return true
   if (/^第\s*\d+\s*页(?:\s*共\s*\d+\s*页)?$/.test(text)) return true
   return false
 }
@@ -412,10 +435,11 @@ function buildParagraphsFromRows(
   sectionId: string,
   sectionLabel: string,
   anomalies: PdfPreviewAnomaly[],
-  options?: { lettered?: boolean }
+  options?: { lettered?: boolean; markBlanks?: boolean }
 ): PdfPreviewParagraph[] {
   if (rows.length === 0) return []
   const lettered = options?.lettered ?? false
+  const markBlanks = options?.markBlanks ?? false
   const groups: Array<{ letter: string | null; rows: VisualRow[] }> = []
 
   for (const row of rows) {
@@ -456,7 +480,7 @@ function buildParagraphsFromRows(
 
     for (let k = 0; k < group.rows.length; k++) {
       const row = group.rows[k]!
-      let lineText = row.text
+      let lineText = markBlanks ? joinRowItemsText(row.items, { markBlanks: true }) : row.text
       if (k === 0 && group.letter !== null) {
         lineText = lineText.replace(/^[A-P]\.\s*/, '')
       }
@@ -514,9 +538,32 @@ function parseQuestions(
   sectionLabel: string,
   anomalies: PdfPreviewAnomaly[],
   options?: { statementOnly?: boolean }
-): PdfPreviewQuestion[] {
+): { questions: PdfPreviewQuestion[]; questionGroups: PdfPreviewQuestionGroup[] } {
   const statementOnly = options?.statementOnly ?? false
   const questions: PdfPreviewQuestion[] = []
+  const questionGroups: PdfPreviewQuestionGroup[] = []
+  let activeGroup: {
+    id: string
+    prompt: string
+    questionNumbers: number[]
+    rows: VisualRow[]
+    expectingContinuation: boolean
+  } | null = null
+
+  const flushGroup = (): void => {
+    if (!activeGroup) return
+    questionGroups.push({
+      id: activeGroup.id,
+      prompt: activeGroup.prompt.replace(/[ \t]+/g, ' ').trim(),
+      questionNumbers: activeGroup.questionNumbers,
+      region: mergeRowRegions(
+        activeGroup.rows,
+        `第 ${activeGroup.rows[0]!.page} 页 · ${activeGroup.id}`
+      )
+    })
+    activeGroup = null
+  }
+
   let current: {
     number: number
     stem: string
@@ -527,9 +574,16 @@ function parseQuestions(
 
   const flush = (): void => {
     if (!current) return
+    const sortedOptions = [...current.options].sort((a, b) => a.letter.localeCompare(b.letter))
+    const itemId = `${sectionId}:q-${questions.length + 1}`
+    const optionsWithIds: PdfPreviewOption[] = sortedOptions.map((opt) => ({
+      ...opt,
+      optionId: `${itemId}:${opt.letter}`
+    }))
+
     let status: 'reliable' | 'needs-review' = 'reliable'
     if (!statementOnly) {
-      const letters = current.options.map((o) => o.letter)
+      const letters = optionsWithIds.map((o) => o.letter)
       if (letters.length < 4) {
         status = 'needs-review'
         const missing = ['A', 'B', 'C', 'D'].filter((l) => !letters.includes(l))
@@ -546,29 +600,53 @@ function parseQuestions(
       }
     }
     questions.push({
+      itemId,
       number: current.number,
       stem: current.stem.trim(),
       layout: current.layout,
-      options: current.options,
+      options: optionsWithIds,
       status,
       region: mergeRowRegions(current.rows, `第 ${current.rows[0]!.page} 页 · 第 ${current.number} 题`)
     })
+    if (activeGroup) {
+      activeGroup.questionNumbers.push(current.number)
+    }
     current = null
   }
 
-  /** 把一行内可能存在的双栏选项（例如左侧 A. ... 右侧 B. ...）拆开并各自保留原页位置。 */
+  /** 把一行内可能存在的双栏选项（例如左侧 A. ... 右侧 B. ... 或原卷偶发漏句点的 A ... C. ...）拆开并各自保留原页位置。 */
   const splitRowOptions = (
-    row: VisualRow
+    row: VisualRow,
+    allowBareFirstOption: boolean
   ): Array<{ letter: string; text: string; region: PdfPageRegion }> => {
     const markerIndices: number[] = []
     for (let i = 0; i < row.items.length; i++) {
       const token = row.items[i]!.text
-    if (
-      /^(?:\d{1,2}\.\s*)?[A-D]\.(?:\s|$)/.test(token) ||
-      /^[A-D]\.$/.test(token)
-    ) {
-      markerIndices.push(i)
+      if (
+        /^(?:\d{1,3}\.\s*)?[A-D]\.(?:\s|$)/.test(token) ||
+        /^[A-D]\.$/.test(token)
+      ) {
+        markerIndices.push(i)
+      }
     }
+
+    // 原卷偶发漏句点（如 2024-12-s1 第 51/53 题：行首 "A" 缺句点，同行右侧有 "C."）
+    if (
+      markerIndices.length >= 1 &&
+      markerIndices[0]! > 0 &&
+      row.items.length >= 2 &&
+      /^[A-D]$/.test(row.items[0]!.text) &&
+      row.items[1]!.x - (row.items[0]!.x + row.items[0]!.width) >= 2
+    ) {
+      markerIndices.unshift(0)
+    } else if (
+      markerIndices.length === 0 &&
+      allowBareFirstOption &&
+      row.items.length >= 2 &&
+      /^[A-D]$/.test(row.items[0]!.text) &&
+      row.items[1]!.x - (row.items[0]!.x + row.items[0]!.width) >= 4
+    ) {
+      markerIndices.push(0)
     }
 
     if (markerIndices.length >= 2) {
@@ -578,7 +656,7 @@ function parseQuestions(
         const end = m + 1 < markerIndices.length ? markerIndices[m + 1]! : row.items.length
         const slice = row.items.slice(start, end)
         const joined = joinRowItemsText(slice)
-        const optMatch = joined.match(/^(?:\d{1,2}\.\s*)?([A-D])\.\s*(.*)$/)
+        const optMatch = joined.match(/^(?:\d{1,3}\.\s*)?([A-D])\.?\s+(.*)$/)
         if (optMatch) {
           out.push({
             letter: optMatch[1]!,
@@ -596,8 +674,8 @@ function parseQuestions(
       return out
     }
 
-    // 单项整行文本（支持 "1. A. ..." 或 "A. ..."）
-    const single = row.text.match(/^(?:\d{1,2}\.\s*)?([A-D])\.\s*(.*)$/)
+    // 单项整行文本（支持 "1. A. ..." / "A. ..." / 偶发漏句点的 "A  ..."）
+    const single = row.text.match(/^(?:\d{1,3}\.\s*)?([A-D])\.\s*(.*)$/)
     if (single) {
       return [
         {
@@ -607,22 +685,44 @@ function parseQuestions(
         }
       ]
     }
+    if (markerIndices.length === 1 && markerIndices[0] === 0) {
+      const bare = row.text.match(/^([A-D])\s+(.*)$/)
+      if (bare) {
+        return [
+          {
+            letter: bare[1]!,
+            text: bare[2]!.trim(),
+            region: regionOfRow(row, `第 ${row.page} 页 · ${bare[1]!} 项`)
+          }
+        ]
+      }
+    }
     return []
   }
 
   for (const row of rows) {
     const text = row.text.trim()
     if (/^Questions\s+\d+\s+(?:to|and)\s+\d+/i.test(text)) {
+      flush()
+      flushGroup()
+      activeGroup = {
+        id: `${sectionId}:group-${questionGroups.length + 1}`,
+        prompt: text,
+        questionNumbers: [],
+        rows: [row],
+        expectingContinuation: !/[.?!。]$/.test(text)
+      }
       continue
     }
 
-    const qStart = text.match(/^(\d{1,2})\.\s*(.*)$/)
+    const qStart = text.match(/^(\d{1,3})\.\s*(.*)$/)
     if (qStart) {
       const num = Number(qStart[1]!)
-      if (num >= 1 && num <= 60) {
+      if (num >= 1 && num <= 999) {
+        if (activeGroup) activeGroup.expectingContinuation = false
         flush()
         const rest = qStart[2]!.trim()
-        const opts = statementOnly ? [] : splitRowOptions(row)
+        const opts = statementOnly ? [] : splitRowOptions(row, false)
         current = {
           number: num,
           stem: opts.length > 0 ? '' : rest,
@@ -634,7 +734,16 @@ function parseQuestions(
       }
     }
 
-    if (!current) continue
+    if (!current) {
+      if (activeGroup && activeGroup.expectingContinuation) {
+        activeGroup.prompt = `${activeGroup.prompt} ${text}`.trim()
+        activeGroup.rows.push(row)
+        if (/[.?!。]$/.test(text)) {
+          activeGroup.expectingContinuation = false
+        }
+      }
+      continue
+    }
     current.rows.push(row)
 
     if (statementOnly) {
@@ -642,7 +751,8 @@ function parseQuestions(
       continue
     }
 
-    const opts = splitRowOptions(row)
+    const allowBareFirstOption = current.options.length < 4
+    const opts = splitRowOptions(row, allowBareFirstOption)
     if (opts.length > 0) {
       if (opts.length >= 2) {
         current.layout = 'double-column'
@@ -656,6 +766,7 @@ function parseQuestions(
     }
   }
   flush()
+  flushGroup()
 
   // 检查连续题号中是否缺失题号
   if (questions.length >= 2) {
@@ -681,7 +792,7 @@ function parseQuestions(
     }
   }
 
-  return questions
+  return { questions, questionGroups }
 }
 
 /** 按坐标解析选词填空的多列词库（如 3 列 A–E / F–J / K–O），保留每项精确原页位置。 */
@@ -912,22 +1023,33 @@ function parseExamStructure(
 
   // 2. Part II Listening Comprehension
   if (part2Idx >= 0) {
-    const beforeCount = anomalies.length
     const rawRows = sliceForPart(part2Idx)
-    const cleanRows = filterQuarantinedRows(
-      rawRows,
-      'part-2-listening',
-      'Part II Listening Comprehension',
-      excludedBlocks,
-      anomalies
-    )
-    const omissionRow = cleanRows.find(
+    const omissionStartIdx = rawRows.findIndex(
       (r) =>
         /提示[:：].*听力/.test(r.text) ||
         /本套听力内容与.*相同/.test(r.text) ||
         /未重复显示/.test(r.text)
     )
-    if (omissionRow) {
+    if (omissionStartIdx >= 0) {
+      const cleanRows = filterQuarantinedRows(
+        rawRows,
+        'part-2-listening',
+        'Part II Listening Comprehension',
+        excludedBlocks,
+        anomalies
+      )
+      const noticeIdx = cleanRows.findIndex(
+        (r) =>
+          /提示[:：].*听力/.test(r.text) ||
+          /本套听力内容与.*相同/.test(r.text) ||
+          /未重复显示/.test(r.text)
+      )
+      const noticeRows = noticeIdx >= 0 ? cleanRows.slice(noticeIdx) : cleanRows
+      const noticeText = noticeRows
+        .map((r) => r.text.trim())
+        .join('')
+        .replace(/[ \t]+/g, ' ')
+        .trim()
       sections.push({
         id: 'part-2-listening',
         kind: 'listening',
@@ -936,63 +1058,150 @@ function parseExamStructure(
         status: 'omitted',
         itemCount: 0,
         itemCountLabel: '原卷省略',
-        pageRange: formatPageRange([omissionRow]),
-        region: regionOfRow(omissionRow, `第 ${omissionRow.page} 页 · 听力省略说明`),
+        pageRange: formatPageRange(noticeRows.length > 0 ? noticeRows : [examRows[part2Idx]!]),
+        region: mergeRowRegions(
+          noticeRows.length > 0 ? noticeRows : [examRows[part2Idx]!],
+          `第 ${(noticeRows[0] ?? examRows[part2Idx]!).page} 页 · 听力省略说明`
+        ),
         directions: null,
-        omissionNotice: omissionRow.text,
+        omissionNotice: noticeText,
         givenSentence: null,
         chinesePassage: null,
         passageTitle: null,
         paragraphs: [],
         wordBank: [],
+        questionGroups: [],
         questions: []
       })
     } else {
-      const { directions, rest } = collectDirections(cleanRows)
-      const questions = parseQuestions(
-        rest,
-        'part-2-listening',
-        'Part II Listening Comprehension',
-        anomalies
-      )
-      if (questions.length === 0) {
-        anomalies.push({
-          id: `anomaly-${anomalies.length + 1}`,
-          kind: 'structure-warning',
-          severity: 'review',
-          sectionId: 'part-2-listening',
-          sectionLabel: 'Part II Listening Comprehension',
-          message: '听力部分未识别出选项题，也未检测到原卷省略说明，请核对原页',
-          excerpt: cleanRows[0]?.text.slice(0, 100) ?? 'Part II Listening',
+      // 按真实 Section（如 Section A / B / C）拆分听力；若无子节标题则退回单节。
+      const subHeadings: Array<{ idx: number; letter: string }> = []
+      for (let i = 0; i < rawRows.length; i++) {
+        const m = rawRows[i]!.text.match(/^Section\s+([A-Z])\b/i)
+        if (m) {
+          subHeadings.push({ idx: i, letter: m[1]!.toUpperCase() })
+        }
+      }
+
+      if (subHeadings.length > 0) {
+        for (let s = 0; s < subHeadings.length; s++) {
+          const { idx, letter } = subHeadings[s]!
+          const nextIdx = s + 1 < subHeadings.length ? subHeadings[s + 1]!.idx : rawRows.length
+          const sectionId = `part-2-section-${letter.toLowerCase()}`
+          const partLabel = `Part II Listening · Section ${letter}`
+          const title = `听力 · Section ${letter}`
+          const beforeCount = anomalies.length
+          const subRows = rawRows.slice(idx + 1, nextIdx)
+          const cleanRows = filterQuarantinedRows(
+            subRows,
+            sectionId,
+            partLabel,
+            excludedBlocks,
+            anomalies
+          )
+          const { directions, rest } = collectDirections(cleanRows)
+          const { questions, questionGroups } = parseQuestions(
+            rest,
+            sectionId,
+            partLabel,
+            anomalies
+          )
+          if (questions.length === 0) {
+            anomalies.push({
+              id: `anomaly-${anomalies.length + 1}`,
+              kind: 'structure-warning',
+              severity: 'review',
+              sectionId,
+              sectionLabel: partLabel,
+              message: `${title} 未识别出选项题，请核对原页`,
+              excerpt: cleanRows[0]?.text.slice(0, 100) ?? title,
+              region: mergeRowRegions(
+                cleanRows.length > 0 ? cleanRows : [rawRows[idx]!],
+                partLabel
+              )
+            })
+          }
+          const hasNewAnomaly = anomalies.length > beforeCount
+          sections.push({
+            id: sectionId,
+            kind: 'listening',
+            partLabel,
+            title,
+            status: hasNewAnomaly ? 'needs-review' : 'reliable',
+            itemCount: questions.length,
+            itemCountLabel: `${questions.length} 题`,
+            pageRange: formatPageRange(cleanRows.length > 0 ? cleanRows : [rawRows[idx]!]),
+            region: mergeRowRegions(
+              cleanRows.length > 0 ? cleanRows : [rawRows[idx]!],
+              partLabel
+            ),
+            directions,
+            omissionNotice: null,
+            givenSentence: null,
+            chinesePassage: null,
+            passageTitle: null,
+            paragraphs: [],
+            wordBank: [],
+            questionGroups,
+            questions
+          })
+        }
+      } else {
+        const beforeCount = anomalies.length
+        const cleanRows = filterQuarantinedRows(
+          rawRows,
+          'part-2-listening',
+          'Part II Listening Comprehension',
+          excludedBlocks,
+          anomalies
+        )
+        const { directions, rest } = collectDirections(cleanRows)
+        const { questions, questionGroups } = parseQuestions(
+          rest,
+          'part-2-listening',
+          'Part II Listening Comprehension',
+          anomalies
+        )
+        if (questions.length === 0) {
+          anomalies.push({
+            id: `anomaly-${anomalies.length + 1}`,
+            kind: 'structure-warning',
+            severity: 'review',
+            sectionId: 'part-2-listening',
+            sectionLabel: 'Part II Listening Comprehension',
+            message: '听力部分未识别出选项题，也未检测到原卷省略说明，请核对原页',
+            excerpt: cleanRows[0]?.text.slice(0, 100) ?? 'Part II Listening',
+            region: mergeRowRegions(
+              cleanRows.length > 0 ? cleanRows : [examRows[part2Idx]!],
+              'Part II Listening'
+            )
+          })
+        }
+        const hasNewAnomaly = anomalies.length > beforeCount
+        sections.push({
+          id: 'part-2-listening',
+          kind: 'listening',
+          partLabel: 'Part II Listening Comprehension',
+          title: '听力 · Part II Listening',
+          status: hasNewAnomaly ? 'needs-review' : 'reliable',
+          itemCount: questions.length,
+          itemCountLabel: `${questions.length} 题`,
+          pageRange: formatPageRange(cleanRows.length > 0 ? cleanRows : [examRows[part2Idx]!]),
           region: mergeRowRegions(
             cleanRows.length > 0 ? cleanRows : [examRows[part2Idx]!],
             'Part II Listening'
-          )
+          ),
+          directions,
+          omissionNotice: null,
+          givenSentence: null,
+          chinesePassage: null,
+          passageTitle: null,
+          paragraphs: [],
+          wordBank: [],
+          questionGroups,
+          questions
         })
       }
-      const hasNewAnomaly = anomalies.length > beforeCount
-      sections.push({
-        id: 'part-2-listening',
-        kind: 'listening',
-        partLabel: 'Part II Listening Comprehension',
-        title: '听力 · Part II Listening',
-        status: hasNewAnomaly ? 'needs-review' : 'reliable',
-        itemCount: questions.length,
-        itemCountLabel: `${questions.length} 题`,
-        pageRange: formatPageRange(cleanRows.length > 0 ? cleanRows : [examRows[part2Idx]!]),
-        region: mergeRowRegions(
-          cleanRows.length > 0 ? cleanRows : [examRows[part2Idx]!],
-          'Part II Listening'
-        ),
-        directions,
-        omissionNotice: null,
-        givenSentence: null,
-        chinesePassage: null,
-        passageTitle: null,
-        paragraphs: [],
-        wordBank: [],
-        questions
-      })
     }
   }
 
@@ -1031,7 +1240,8 @@ function parseExamStructure(
         passageRows,
         'part-3-section-a',
         'Part III Section A 选词填空',
-        anomalies
+        anomalies,
+        { markBlanks: true }
       )
       const wordBank = parseWordBank(
         bankRows,
@@ -1039,6 +1249,11 @@ function parseExamStructure(
         'Part III Section A 选词填空',
         anomalies
       )
+      const blankMatches = paragraphs
+        .map((p) => p.text)
+        .join(' ')
+        .match(/_{2,}\s*\d{1,3}\s*_{2,}|\b\d{1,3}\s*_{2,}|_{2,}\s*\d{1,3}\b/g)
+      const blankCount = blankMatches?.length ?? 0
       const hasNewAnomaly = anomalies.length > beforeCount
       sections.push({
         id: 'part-3-section-a',
@@ -1047,7 +1262,7 @@ function parseExamStructure(
         title: '选词填空 · Section A',
         status: hasNewAnomaly ? 'needs-review' : 'reliable',
         itemCount: wordBank.length,
-        itemCountLabel: `10 空 · ${wordBank.length} 词`,
+        itemCountLabel: blankCount > 0 ? `${blankCount} 空 · ${wordBank.length} 词` : `${wordBank.length} 词`,
         pageRange: formatPageRange(cleanRows),
         region: mergeRowRegions(cleanRows, 'Part III Section A'),
         directions,
@@ -1057,6 +1272,7 @@ function parseExamStructure(
         passageTitle: null,
         paragraphs,
         wordBank,
+        questionGroups: [],
         questions: []
       })
     }
@@ -1075,7 +1291,7 @@ function parseExamStructure(
       const firstParaIdx = findRowIndex(rest, (r) => /^A\.\s+/.test(r.text))
       const firstStmtIdx = findRowIndex(
         rest,
-        (r) => /^(?:3[6-9]|4[0-5])\.\s+/.test(r.text),
+        (r) => /^\d{1,3}\.\s+/.test(r.text),
         Math.max(0, firstParaIdx)
       )
       const titleRows = firstParaIdx > 0 ? rest.slice(0, firstParaIdx) : []
@@ -1091,7 +1307,7 @@ function parseExamStructure(
         anomalies,
         { lettered: true }
       )
-      const questions = parseQuestions(
+      const { questions, questionGroups } = parseQuestions(
         stmtRows,
         'part-3-section-b',
         'Part III Section B 长篇匹配',
@@ -1116,16 +1332,29 @@ function parseExamStructure(
         passageTitle: titleRows.map((r) => r.text).join(' ').trim() || null,
         paragraphs,
         wordBank: [],
+        questionGroups,
         questions
       })
     }
 
-    // Section C: Careful Reading (Passage One & Passage Two)
+    // Section C: Careful Reading (动态识别所有 Passage，不写死篇数与题号)
     if (secCIdx >= 0) {
       const secCRows = sliceSec(secCIdx)
-      const p1Idx = findRowIndex(secCRows, (r) => /^Passage\s+One\b/i.test(r.text))
-      const p2Idx = findRowIndex(secCRows, (r) => /^Passage\s+Two\b/i.test(r.text))
-      const dirRows = p1Idx > 0 ? secCRows.slice(0, p1Idx) : []
+      const passageHeadings: Array<{ idx: number; labelWord: string; ordinal: number }> = []
+      for (let i = 0; i < secCRows.length; i++) {
+        const m = secCRows[i]!.text.match(/^Passage\s+([A-Za-z0-9]+)\b/i)
+        if (m) {
+          passageHeadings.push({
+            idx: i,
+            labelWord: m[1]!,
+            ordinal: passageHeadings.length + 1
+          })
+        }
+      }
+      const dirRows =
+        passageHeadings.length > 0 && passageHeadings[0]!.idx > 0
+          ? secCRows.slice(0, passageHeadings[0]!.idx)
+          : []
       const { directions: secCDirections } = collectDirections(dirRows)
 
       const parsePassage = (
@@ -1137,13 +1366,13 @@ function parseExamStructure(
       ): void => {
         const beforeCount = anomalies.length
         const cleanRows = filterQuarantinedRows(rows, id, label, excludedBlocks, anomalies)
-        const qStart = findRowIndex(cleanRows, (r) => /^(?:4[6-9]|5[0-5])\.\s+/.test(r.text))
+        const qStart = findRowIndex(cleanRows, (r) => /^\d{1,3}\.\s+/.test(r.text))
         const bodyRows = (qStart >= 0 ? cleanRows.slice(0, qStart) : cleanRows).filter(
-          (r) => !/^Questions\s+\d+\s+to\s+\d+/i.test(r.text)
+          (r) => !/^Questions\s+\d+\s+(?:to|and)\s+\d+/i.test(r.text)
         )
         const qRows = qStart >= 0 ? cleanRows.slice(qStart) : []
         const paragraphs = buildParagraphsFromRows(bodyRows, id, label, anomalies)
-        const questions = parseQuestions(qRows, id, label, anomalies)
+        const { questions, questionGroups } = parseQuestions(qRows, id, label, anomalies)
         if (paragraphs.length === 0 || questions.length === 0) {
           anomalies.push({
             id: `anomaly-${anomalies.length + 1}`,
@@ -1175,28 +1404,23 @@ function parseExamStructure(
           passageTitle: null,
           paragraphs,
           wordBank: [],
+          questionGroups,
           questions
         })
       }
 
-      if (p1Idx >= 0) {
-        const p1Rows = secCRows.slice(p1Idx + 1, p2Idx >= 0 ? p2Idx : secCRows.length)
+      for (let p = 0; p < passageHeadings.length; p++) {
+        const heading = passageHeadings[p]!
+        const nextIdx =
+          p + 1 < passageHeadings.length ? passageHeadings[p + 1]!.idx : secCRows.length
+        const pRows = secCRows.slice(heading.idx + 1, nextIdx)
+        const passageName = `Passage ${heading.labelWord}`
         parsePassage(
-          'part-3-section-c-p1',
-          'Part III Reading · Section C Passage One',
-          '仔细阅读 Passage One',
-          p1Rows,
-          secCDirections
-        )
-      }
-      if (p2Idx >= 0) {
-        const p2Rows = secCRows.slice(p2Idx + 1)
-        parsePassage(
-          'part-3-section-c-p2',
-          'Part III Reading · Section C Passage Two',
-          '仔细阅读 Passage Two',
-          p2Rows,
-          null
+          `part-3-section-c-p${heading.ordinal}`,
+          `Part III Reading · Section C ${passageName}`,
+          `仔细阅读 ${passageName}`,
+          pRows,
+          p === 0 ? secCDirections : null
         )
       }
     }

@@ -1,0 +1,1381 @@
+{
+  "schema": 1,
+  "id": "cet6-2026-06-s3",
+  "examType": "cet6",
+  "examLabel": "六级",
+  "sessionKey": "2026-06",
+  "sessionLabel": "2026年6月",
+  "examYear": 2026,
+  "examMonth": 6,
+  "examSet": 3,
+  "setLabel": "第3套",
+  "title": "六级 · 2026年6月 · 第3套",
+  "source": {
+    "pdf": "真题PDF/六级/2026年6月英语六级真题(第3套).pdf",
+    "sha256": "dbd77e981aa91b5e3d4b8c8e4dd799f83d869951c44f841d9f981305847ba6dd",
+    "pages": 6
+  },
+  "units": [
+    {
+      "id": "cet6-2026-06-s3-writing",
+      "ordinal": 0,
+      "unitKind": "writing",
+      "partLabel": "Part I Writing",
+      "label": "写作",
+      "status": "reliable",
+      "articleId": null,
+      "pageStart": 1,
+      "pageEnd": 1,
+      "region": {
+        "page": 1,
+        "x": 0.05704494839674547,
+        "y": 0.12585464291834653,
+        "width": 0.8859176156484835,
+        "height": 0.08708718318428435,
+        "label": "Part I Writing"
+      },
+      "contentSha256": "98a55b104cd33db48f777c493f1506f595d4d39b8085cb5d2689cea15c8175b0",
+      "content": {
+        "directions": "Directions: For this part, you are allowed 30 minutes to write an essay that begins with the sentence “In an era of rapid social development, it is vitally important to enhance young people’s sense of responsibility.” You can make comments, cite examples or use your personal experiences to develop your essay. You should write at least 150 words but no more than 200 words. You should copy the sentence given in quotes at the beginning of your essay.",
+        "omissionNotice": null,
+        "givenSentence": "In an era of rapid social development, it is vitally important to enhance young people’s sense of responsibility.",
+        "chinesePassage": null,
+        "passageTitle": null,
+        "paragraphs": [],
+        "wordBank": [],
+        "questionGroups": [],
+        "questions": []
+      }
+    },
+    {
+      "id": "cet6-2026-06-s3-listening",
+      "ordinal": 1,
+      "unitKind": "listening",
+      "partLabel": "Part II Listening Comprehension",
+      "label": "听力（原卷省略）",
+      "status": "omitted",
+      "articleId": null,
+      "pageStart": 1,
+      "pageEnd": 1,
+      "region": {
+        "page": 1,
+        "x": 0.05704494839674547,
+        "y": 0.26439511880486893,
+        "width": 0.8148298668811749,
+        "height": 0.01368354410473471,
+        "label": "第 1 页 · 听力省略说明"
+      },
+      "contentSha256": "66a6c5c4c2eba70439e8daea3057365466b6ede096fee010a6c3d09a51c39d17",
+      "content": {
+        "directions": null,
+        "omissionNotice": "提示： 2026 年 6 月六级全国只考两套听力，本套听力内容与第一二套相同，故本套未重复显示。",
+        "givenSentence": null,
+        "chinesePassage": null,
+        "passageTitle": null,
+        "paragraphs": [],
+        "wordBank": [],
+        "questionGroups": [],
+        "questions": []
+      }
+    },
+    {
+      "id": "cet6-2026-06-s3-cloze",
+      "ordinal": 2,
+      "unitKind": "banked_cloze",
+      "partLabel": "Part III Reading · Section A",
+      "label": "选词填空",
+      "status": "reliable",
+      "articleId": null,
+      "pageStart": 1,
+      "pageEnd": 1,
+      "region": {
+        "page": 1,
+        "x": 0.05704494839674547,
+        "y": 0.35062657405090397,
+        "width": 0.8907095357841223,
+        "height": 0.5895101932720357,
+        "label": "Part III Section A"
+      },
+      "contentSha256": "41db8987979636153574b140f9b96c4ec7bf826aaf89003f2e3ff2dd4f04a213",
+      "content": {
+        "directions": "Directions: In this section, there is a passage with ten blanks. You are required to select one word for each blank from a list of choices given in a word bank following the passage. Read the passage through carefully before making your choices. Each choice in the bank is identified by a letter. Please mark the corresponding letter for each item on Answer Sheet 2 with a single line through the centre. You may not use any of the words in the bank more than once.",
+        "omissionNotice": null,
+        "givenSentence": null,
+        "chinesePassage": null,
+        "passageTitle": null,
+        "paragraphs": [
+          {
+            "id": "part-3-section-a-p1",
+            "letter": null,
+            "text": "Imagine you and a stranger are sitting on a couch. How close would you sit to them? It turns out that how much of a ___26___ zone you prefer may reveal a lot about your personality.",
+            "region": {
+              "page": 1,
+              "x": 0.05704494839674547,
+              "y": 0.43201198922643536,
+              "width": 0.8859742987641217,
+              "height": 0.03520575392171441,
+              "label": "第 1 页"
+            }
+          },
+          {
+            "id": "part-3-section-a-p2",
+            "letter": null,
+            "text": "In one study, researchers sought to ___27___ how our personality may be linked to our preferred amount of personal space. The researchers found that people who scored higher in the ___28___ of agreeableness tended to sit closer to others, as did people who were more open and outgoing.",
+            "region": {
+              "page": 1,
+              "x": 0.05704494839674547,
+              "y": 0.474771394264472,
+              "width": 0.885904255679227,
+              "height": 0.05630038750473262,
+              "label": "第 1 页"
+            }
+          },
+          {
+            "id": "part-3-section-a-p3",
+            "letter": null,
+            "text": "Other individual differences, such as gender and age, can also affect how much personal space we ___29___. Women tend to prefer more physical distance from strangers or acquaintances and older adults also generally tend to prefer to keep more distance between themselves and others.",
+            "region": {
+              "page": 1,
+              "x": 0.05704494839674547,
+              "y": 0.5387679401834883,
+              "width": 0.8886864104399916,
+              "height": 0.05630044184480982,
+              "label": "第 1 页"
+            }
+          },
+          {
+            "id": "part-3-section-a-p4",
+            "letter": null,
+            "text": "Beyond reflecting our personality and ___30___, the amount of personal space we prefer is also linked to our cultural backgrounds. In a study involving participants from 42 countries, researchers found that around the world people’s desired amount of personal space varied ___31___. For example, in Romania, the average amount of personal space people said they would prefer from a stranger was more than 4 feet, whereas in Argentina it was roughly half that.",
+            "region": {
+              "page": 1,
+              "x": 0.05704494839674547,
+              "y": 0.6026220331446202,
+              "width": 0.8859123538447834,
+              "height": 0.09891728524480796,
+              "label": "第 1 页"
+            }
+          },
+          {
+            "id": "part-3-section-a-p5",
+            "letter": null,
+            "text": "What might ___32___ this variation? The researchers looked at a number of ___33___ factors, but the only one that was significantly ___34___ with preferred interpersonal distance was average temperature. The warmer the place, it seems, the “warmer” the people and the less space they needed between them and others.",
+            "region": {
+              "page": 1,
+              "x": 0.05704494839674547,
+              "y": 0.7092354768037118,
+              "width": 0.8907095357841223,
+              "height": 0.05630038661391165,
+              "label": "第 1 页"
+            }
+          },
+          {
+            "id": "part-3-section-a-p6",
+            "letter": null,
+            "text": "Personal space may also reflect interpersonal attraction. Researchers have found that our chosen physical ___35___ also appears to reflect how much we like others. The more people would like to be friends with the other person, the closer they sat to them.",
+            "region": {
+              "page": 1,
+              "x": 0.05704494839674547,
+              "y": 0.7730895145339456,
+              "width": 0.8860118830518817,
+              "height": 0.056300387504732756,
+              "label": "第 1 页"
+            }
+          }
+        ],
+        "wordBank": [
+          {
+            "itemId": "cet6-2026-06-s3-cloze:wb-A",
+            "letter": "A",
+            "word": "ascertain",
+            "column": 1,
+            "region": {
+              "page": 1,
+              "x": 0.22918765740798802,
+              "y": 0.8412194829689529,
+              "width": 0.09259365193027509,
+              "height": 0.013683544104734676,
+              "label": "第 1 页 · 词库 A 项"
+            }
+          },
+          {
+            "itemId": "cet6-2026-06-s3-cloze:wb-B",
+            "letter": "B",
+            "word": "buffer",
+            "column": 1,
+            "region": {
+              "page": 1,
+              "x": 0.22918765740798802,
+              "y": 0.8624566781900097,
+              "width": 0.07074914352125534,
+              "height": 0.013683544104734676,
+              "label": "第 1 页 · 词库 B 项"
+            }
+          },
+          {
+            "itemId": "cet6-2026-06-s3-cloze:wb-C",
+            "letter": "C",
+            "word": "correlated",
+            "column": 1,
+            "region": {
+              "page": 1,
+              "x": 0.22918765740798802,
+              "y": 0.883836380709028,
+              "width": 0.10118965881411719,
+              "height": 0.013683544104734676,
+              "label": "第 1 页 · 词库 C 项"
+            }
+          },
+          {
+            "itemId": "cet6-2026-06-s3-cloze:wb-D",
+            "letter": "D",
+            "word": "crave",
+            "column": 1,
+            "region": {
+              "page": 1,
+              "x": 0.22918765740798802,
+              "y": 0.9050735206991867,
+              "width": 0.06570145098814303,
+              "height": 0.013683544104734676,
+              "label": "第 1 页 · 词库 D 项"
+            }
+          },
+          {
+            "itemId": "cet6-2026-06-s3-cloze:wb-E",
+            "letter": "E",
+            "word": "demographics",
+            "column": 1,
+            "region": {
+              "page": 1,
+              "x": 0.22918765740798802,
+              "y": 0.926453223218205,
+              "width": 0.13228722451565833,
+              "height": 0.013683544104734676,
+              "label": "第 1 页 · 词库 E 项"
+            }
+          },
+          {
+            "itemId": "cet6-2026-06-s3-cloze:wb-F",
+            "letter": "F",
+            "word": "entail",
+            "column": 2,
+            "region": {
+              "page": 1,
+              "x": 0.4333803595817315,
+              "y": 0.8412194829689529,
+              "width": 0.06687230397586191,
+              "height": 0.013683544104734676,
+              "label": "第 1 页 · 词库 F 项"
+            }
+          },
+          {
+            "itemId": "cet6-2026-06-s3-cloze:wb-G",
+            "letter": "G",
+            "word": "legitimately",
+            "column": 2,
+            "region": {
+              "page": 1,
+              "x": 0.4333803595817315,
+              "y": 0.8624566781900097,
+              "width": 0.11623522203321708,
+              "height": 0.013683544104734676,
+              "label": "第 1 页 · 词库 G 项"
+            }
+          },
+          {
+            "itemId": "cet6-2026-06-s3-cloze:wb-H",
+            "letter": "H",
+            "word": "mandated",
+            "column": 2,
+            "region": {
+              "page": 1,
+              "x": 0.4333803595817315,
+              "y": 0.883836380709028,
+              "width": 0.09917322751013845,
+              "height": 0.013683544104734676,
+              "label": "第 1 页 · 词库 H 项"
+            }
+          },
+          {
+            "itemId": "cet6-2026-06-s3-cloze:wb-I",
+            "letter": "I",
+            "word": "potential",
+            "column": 2,
+            "region": {
+              "page": 1,
+              "x": 0.4333803595817315,
+              "y": 0.9050735206991867,
+              "width": 0.09144895393593966,
+              "height": 0.013683544104734676,
+              "label": "第 1 页 · 词库 I 项"
+            }
+          },
+          {
+            "itemId": "cet6-2026-06-s3-cloze:wb-J",
+            "letter": "J",
+            "word": "proximity",
+            "column": 2,
+            "region": {
+              "page": 1,
+              "x": 0.4333803595817315,
+              "y": 0.926453223218205,
+              "width": 0.10019901842765822,
+              "height": 0.013683544104734676,
+              "label": "第 1 页 · 词库 J 项"
+            }
+          },
+          {
+            "itemId": "cet6-2026-06-s3-cloze:wb-K",
+            "letter": "K",
+            "word": "rigid",
+            "column": 3,
+            "region": {
+              "page": 1,
+              "x": 0.6252771601781031,
+              "y": 0.8412194829689529,
+              "width": 0.060334531090839354,
+              "height": 0.013683544104734676,
+              "label": "第 1 页 · 词库 K 项"
+            }
+          },
+          {
+            "itemId": "cet6-2026-06-s3-cloze:wb-L",
+            "letter": "L",
+            "word": "statistics",
+            "column": 3,
+            "region": {
+              "page": 1,
+              "x": 0.6252771601781031,
+              "y": 0.8624566781900097,
+              "width": 0.0905227184023534,
+              "height": 0.013683544104734676,
+              "label": "第 1 页 · 词库 L 项"
+            }
+          },
+          {
+            "itemId": "cet6-2026-06-s3-cloze:wb-M",
+            "letter": "M",
+            "word": "substantially",
+            "column": 3,
+            "region": {
+              "page": 1,
+              "x": 0.6252771601781031,
+              "y": 0.883836380709028,
+              "width": 0.12152103110951365,
+              "height": 0.013683544104734676,
+              "label": "第 1 页 · 词库 M 项"
+            }
+          },
+          {
+            "itemId": "cet6-2026-06-s3-cloze:wb-N",
+            "letter": "N",
+            "word": "trait",
+            "column": 3,
+            "region": {
+              "page": 1,
+              "x": 0.6252771601781031,
+              "y": 0.9050735206991867,
+              "width": 0.054916208259317895,
+              "height": 0.013683544104734676,
+              "label": "第 1 页 · 词库 N 项"
+            }
+          },
+          {
+            "itemId": "cet6-2026-06-s3-cloze:wb-O",
+            "letter": "O",
+            "word": "underlie",
+            "column": 3,
+            "region": {
+              "page": 1,
+              "x": 0.6252771601781031,
+              "y": 0.926453223218205,
+              "width": 0.08713987621684302,
+              "height": 0.013683544104734676,
+              "label": "第 1 页 · 词库 O 项"
+            }
+          }
+        ],
+        "questionGroups": [],
+        "questions": []
+      }
+    },
+    {
+      "id": "cet6-2026-06-s3-b",
+      "ordinal": 3,
+      "unitKind": "long_match",
+      "partLabel": "Part III Reading · Section B",
+      "label": "长篇匹配",
+      "status": "reliable",
+      "articleId": "cet6-2026-06-s3-b",
+      "pageStart": 2,
+      "pageEnd": 4,
+      "region": {
+        "page": 2,
+        "x": 0.05704494839674547,
+        "y": 0.06356844380376075,
+        "width": 0.8860392963637042,
+        "height": 0.8872581747786881,
+        "label": "Part III Section B"
+      },
+      "contentSha256": "5c3639a4bfcdf996f527bb6b9706b7459af82b684a1a2c36432f8c0066928747",
+      "content": {
+        "directions": "Directions: In this section, you are going to read a passage with ten statements attached to it. Each statement contains information given in one of the paragraphs. Identify the paragraph from which the information is derived. You may choose a paragraph more than once. Each paragraph is marked with a letter. Answer the questions by marking the corresponding letter on Answer Sheet 2.",
+        "omissionNotice": null,
+        "givenSentence": null,
+        "chinesePassage": null,
+        "passageTitle": "It’s Never Too Early to Teach Children about Money",
+        "paragraphs": [],
+        "wordBank": [],
+        "questionGroups": [],
+        "questions": [
+          {
+            "itemId": "cet6-2026-06-s3-b:q-1",
+            "number": 36,
+            "stem": "Most parents realise the importance of teaching their children how to handle money, but many of them actually don’t do much in this respect.",
+            "layout": "statement",
+            "status": "reliable",
+            "options": [],
+            "region": {
+              "page": 3,
+              "x": 0.05704494839674547,
+              "y": 0.8151362735111995,
+              "width": 0.8858931107373123,
+              "height": 0.03506324662375299,
+              "label": "第 3 页 · 第 36 题"
+            }
+          },
+          {
+            "itemId": "cet6-2026-06-s3-b:q-2",
+            "number": 37,
+            "stem": "People differ substantially in their way of managing finance.",
+            "layout": "statement",
+            "status": "reliable",
+            "options": [],
+            "region": {
+              "page": 3,
+              "x": 0.05704494839674547,
+              "y": 0.8578956785492362,
+              "width": 0.4918506999083406,
+              "height": 0.013683544104734676,
+              "label": "第 3 页 · 第 37 题"
+            }
+          },
+          {
+            "itemId": "cet6-2026-06-s3-b:q-3",
+            "number": 38,
+            "stem": "Parents can easily teach children how to spend responsibly by helping them draw lessons from bad decisions on spending.",
+            "layout": "statement",
+            "status": "reliable",
+            "options": [],
+            "region": {
+              "page": 3,
+              "x": 0.05704494839674547,
+              "y": 0.8791328194302158,
+              "width": 0.8859108347458369,
+              "height": 0.03506324662375299,
+              "label": "第 3 页 · 第 38 题"
+            }
+          },
+          {
+            "itemId": "cet6-2026-06-s3-b:q-4",
+            "number": 39,
+            "stem": "Many young British people badly lack money management skills and they don’t learn them early enough.",
+            "layout": "statement",
+            "status": "reliable",
+            "options": [],
+            "region": {
+              "page": 3,
+              "x": 0.05704494839674547,
+              "y": 0.9217496628302138,
+              "width": 0.8357613508573313,
+              "height": 0.013683544104734676,
+              "label": "第 3 页 · 第 39 题"
+            }
+          },
+          {
+            "itemId": "cet6-2026-06-s3-b:q-5",
+            "number": 40,
+            "stem": "The majority of adults believe that their spending habits have been influenced the most by their parents.",
+            "layout": "statement",
+            "status": "reliable",
+            "options": [],
+            "region": {
+              "page": 4,
+              "x": 0.05704494839674547,
+              "y": 0.04218874128474244,
+              "width": 0.8207079653358365,
+              "height": 0.013683544104734694,
+              "label": "第 4 页 · 第 40 题"
+            }
+          },
+          {
+            "itemId": "cet6-2026-06-s3-b:q-6",
+            "number": 41,
+            "stem": "There are apps designed specifically for children under 7 to help them track pocket money spending.",
+            "layout": "statement",
+            "status": "reliable",
+            "options": [],
+            "region": {
+              "page": 4,
+              "x": 0.05704494839674547,
+              "y": 0.06356844380376075,
+              "width": 0.7971487324427231,
+              "height": 0.013683544104734694,
+              "label": "第 4 页 · 第 41 题"
+            }
+          },
+          {
+            "itemId": "cet6-2026-06-s3-b:q-7",
+            "number": 42,
+            "stem": "According to experts, the age a person learns to manage finance responsibly determines the way they handle money thereafter.",
+            "layout": "statement",
+            "status": "reliable",
+            "options": [],
+            "region": {
+              "page": 4,
+              "x": 0.05704494839674547,
+              "y": 0.0848056123001895,
+              "width": 0.8858411698608958,
+              "height": 0.03506324662375301,
+              "label": "第 4 页 · 第 42 题"
+            }
+          },
+          {
+            "itemId": "cet6-2026-06-s3-b:q-8",
+            "number": 43,
+            "stem": "Most teachers are of the opinion that children today need to make financial decisions at a younger age.",
+            "layout": "statement",
+            "status": "reliable",
+            "options": [],
+            "region": {
+              "page": 4,
+              "x": 0.05704494839674547,
+              "y": 0.1274224824248156,
+              "width": 0.8110070716420228,
+              "height": 0.013683544104734694,
+              "label": "第 4 页 · 第 43 题"
+            }
+          },
+          {
+            "itemId": "cet6-2026-06-s3-b:q-9",
+            "number": 44,
+            "stem": "Parents serve as effective role models in shaping children’s money management habits.",
+            "layout": "statement",
+            "status": "reliable",
+            "options": [],
+            "region": {
+              "page": 4,
+              "x": 0.05704494839674547,
+              "y": 0.1488021849438339,
+              "width": 0.6954067899754588,
+              "height": 0.013683544104734694,
+              "label": "第 4 页 · 第 44 题"
+            }
+          },
+          {
+            "itemId": "cet6-2026-06-s3-b:q-10",
+            "number": 45,
+            "stem": "According to one study, about 30% of parents allow their children to participate in discussions on their family finances.",
+            "layout": "statement",
+            "status": "reliable",
+            "options": [],
+            "region": {
+              "page": 4,
+              "x": 0.05704494839674547,
+              "y": 0.17003936591175567,
+              "width": 0.8858990516959138,
+              "height": 0.03506324662375303,
+              "label": "第 4 页 · 第 45 题"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "cet6-2026-06-s3-c1",
+      "ordinal": 4,
+      "unitKind": "careful_reading",
+      "partLabel": "Part III Reading · Section C Passage One",
+      "label": "仔细阅读 Passage One",
+      "status": "reliable",
+      "articleId": "cet6-2026-06-s3-c1",
+      "pageStart": 4,
+      "pageEnd": 5,
+      "region": {
+        "page": 4,
+        "x": 0.05704494839674547,
+        "y": 0.3335228289612871,
+        "width": 0.8860746894406679,
+        "height": 0.6103197846436819,
+        "label": "Part III Reading · Section C Passage One"
+      },
+      "contentSha256": "1efb1bdf11a7e5f3d9710ee48e8bfeb090299b7624373e8a1f8b9fcb76ee0b2f",
+      "content": {
+        "directions": "Directions: There are 2 passages in this section. Each passage is followed by some questions or unfinished statements. For each of them there are four choices marked A, B, C and D. You should decide on the best choice and mark the corresponding letter on Answer Sheet 2 with a single line through the centre.",
+        "omissionNotice": null,
+        "givenSentence": null,
+        "chinesePassage": null,
+        "passageTitle": null,
+        "paragraphs": [],
+        "wordBank": [],
+        "questionGroups": [],
+        "questions": [
+          {
+            "itemId": "cet6-2026-06-s3-c1:q-1",
+            "number": 46,
+            "stem": "Why have three artists brought a lawsuit against Stability AI, DeviantArt, and Midjourney?",
+            "layout": "single-column",
+            "status": "reliable",
+            "options": [
+              {
+                "optionId": "cet6-2026-06-s3-c1:q-1:A",
+                "letter": "A",
+                "text": "They claim that the use of the Stable Diffusion tool is a violation of law.",
+                "region": {
+                  "page": 5,
+                  "x": 0.08566821061499344,
+                  "y": 0.06356844380376075,
+                  "width": 0.5723116182026771,
+                  "height": 0.013683544104734694,
+                  "label": "第 5 页 · A 项"
+                }
+              },
+              {
+                "optionId": "cet6-2026-06-s3-c1:q-1:B",
+                "letter": "B",
+                "text": "They claim these companies infringed their intellectual property rights.",
+                "region": {
+                  "page": 5,
+                  "x": 0.08566821061499344,
+                  "y": 0.0848056123001895,
+                  "width": 0.5667569770946114,
+                  "height": 0.013683544104734694,
+                  "label": "第 5 页 · B 项"
+                }
+              },
+              {
+                "optionId": "cet6-2026-06-s3-c1:q-1:C",
+                "letter": "C",
+                "text": "They want to stop the use of all AI tools in the creation of art works.",
+                "region": {
+                  "page": 5,
+                  "x": 0.08566821061499344,
+                  "y": 0.10618531481920782,
+                  "width": 0.5411785815627833,
+                  "height": 0.013683544104734694,
+                  "label": "第 5 页 · C 项"
+                }
+              },
+              {
+                "optionId": "cet6-2026-06-s3-c1:q-1:D",
+                "letter": "D",
+                "text": "They want to prevent artists from being compelled to rely on AI tools.",
+                "region": {
+                  "page": 5,
+                  "x": 0.08566821061499344,
+                  "y": 0.1274224824248156,
+                  "width": 0.5576922501097487,
+                  "height": 0.013683544104734694,
+                  "label": "第 5 页 · D 项"
+                }
+              }
+            ],
+            "region": {
+              "page": 5,
+              "x": 0.05704494839674547,
+              "y": 0.04218874128474244,
+              "width": 0.7247611334966269,
+              "height": 0.09891728524480785,
+              "label": "第 5 页 · 第 46 题"
+            }
+          },
+          {
+            "itemId": "cet6-2026-06-s3-c1:q-2",
+            "number": 47,
+            "stem": "What will happen if Stable Diffusion and similar products are allowed to continue to operate as they do now, according to the law firm?",
+            "layout": "double-column",
+            "status": "reliable",
+            "options": [
+              {
+                "optionId": "cet6-2026-06-s3-c1:q-2:A",
+                "letter": "A",
+                "text": "Intellectual property laws will be hard to enforce.",
+                "region": {
+                  "page": 5,
+                  "x": 0.08566821061499344,
+                  "y": 0.191419068430774,
+                  "width": 0.40125574137605713,
+                  "height": 0.01368354410473471,
+                  "label": "第 5 页 · A 项"
+                }
+              },
+              {
+                "optionId": "cet6-2026-06-s3-c1:q-2:B",
+                "letter": "B",
+                "text": "Fewer artists will invest talent in artistic creation.",
+                "region": {
+                  "page": 5,
+                  "x": 0.08566821061499344,
+                  "y": 0.21265623692720273,
+                  "width": 0.40141135112610327,
+                  "height": 0.01368354410473471,
+                  "label": "第 5 页 · B 项"
+                }
+              },
+              {
+                "optionId": "cet6-2026-06-s3-c1:q-2:C",
+                "letter": "C",
+                "text": "Artists will lose their means of subsistence.",
+                "region": {
+                  "page": 5,
+                  "x": 0.5464624101917891,
+                  "y": 0.191419068430774,
+                  "width": 0.3535900696189401,
+                  "height": 0.01368354410473471,
+                  "label": "第 5 页 · C 项"
+                }
+              },
+              {
+                "optionId": "cet6-2026-06-s3-c1:q-2:D",
+                "letter": "D",
+                "text": "Copied works will flood the art market.",
+                "region": {
+                  "page": 5,
+                  "x": 0.5464624101917891,
+                  "y": 0.21265623692720273,
+                  "width": 0.32467722847472147,
+                  "height": 0.01368354410473471,
+                  "label": "第 5 页 · D 项"
+                }
+              }
+            ],
+            "region": {
+              "page": 5,
+              "x": 0.05704494839674547,
+              "y": 0.1488021849438339,
+              "width": 0.8857824949475492,
+              "height": 0.07753759608810354,
+              "label": "第 5 页 · 第 47 题"
+            }
+          },
+          {
+            "itemId": "cet6-2026-06-s3-c1:q-3",
+            "number": 48,
+            "stem": "What makes artists furious aside from copyright infringement?",
+            "layout": "single-column",
+            "status": "reliable",
+            "options": [
+              {
+                "optionId": "cet6-2026-06-s3-c1:q-3:A",
+                "letter": "A",
+                "text": "Art works produced with AI tools are not banned from art-sharing platforms.",
+                "region": {
+                  "page": 5,
+                  "x": 0.08566821061499344,
+                  "y": 0.25527312041414285,
+                  "width": 0.6107539160892508,
+                  "height": 0.01368354410473471,
+                  "label": "第 5 页 · A 项"
+                }
+              },
+              {
+                "optionId": "cet6-2026-06-s3-c1:q-3:B",
+                "letter": "B",
+                "text": "Text-to-image generators have won such great popularity in the past year.",
+                "region": {
+                  "page": 5,
+                  "x": 0.08566821061499344,
+                  "y": 0.2766528229331611,
+                  "width": 0.5836096001543775,
+                  "height": 0.01368354410473471,
+                  "label": "第 5 页 · B 项"
+                }
+              },
+              {
+                "optionId": "cet6-2026-06-s3-c1:q-3:C",
+                "letter": "C",
+                "text": "Their distorted signatures appear more and more frequently in AI art.",
+                "region": {
+                  "page": 5,
+                  "x": 0.08566821061499344,
+                  "y": 0.2978899914295899,
+                  "width": 0.550462692965435,
+                  "height": 0.01368354410473471,
+                  "label": "第 5 页 · C 项"
+                }
+              },
+              {
+                "optionId": "cet6-2026-06-s3-c1:q-3:D",
+                "letter": "D",
+                "text": "AI tools can bypass the considerable labor involved in creating art works.",
+                "region": {
+                  "page": 5,
+                  "x": 0.08566821061499344,
+                  "y": 0.31926969394860827,
+                  "width": 0.5847181872615735,
+                  "height": 0.013683544104734676,
+                  "label": "第 5 页 · D 项"
+                }
+              }
+            ],
+            "region": {
+              "page": 5,
+              "x": 0.05704494839674547,
+              "y": 0.23403592608390705,
+              "width": 0.6393771783074987,
+              "height": 0.09891731196943587,
+              "label": "第 5 页 · 第 48 题"
+            }
+          },
+          {
+            "itemId": "cet6-2026-06-s3-c1:q-4",
+            "number": 49,
+            "stem": "What do we learn from the passage about many AI enthusiasts?",
+            "layout": "single-column",
+            "status": "reliable",
+            "options": [
+              {
+                "optionId": "cet6-2026-06-s3-c1:q-4:A",
+                "letter": "A",
+                "text": "They look forward to AI tools creating good-quality art works.",
+                "region": {
+                  "page": 5,
+                  "x": 0.08566821061499344,
+                  "y": 0.36188656407323433,
+                  "width": 0.5022751290314297,
+                  "height": 0.013683544104734676,
+                  "label": "第 5 页 · A 项"
+                }
+              },
+              {
+                "optionId": "cet6-2026-06-s3-c1:q-4:B",
+                "letter": "B",
+                "text": "They claim artists can use copyrighted materials just as teachers do.",
+                "region": {
+                  "page": 5,
+                  "x": 0.08566821061499344,
+                  "y": 0.3831237316788421,
+                  "width": 0.5398114566147373,
+                  "height": 0.013683544104734676,
+                  "label": "第 5 页 · B 项"
+                }
+              },
+              {
+                "optionId": "cet6-2026-06-s3-c1:q-4:C",
+                "letter": "C",
+                "text": "They support AI’s limited use of copyrighted images without permission.",
+                "region": {
+                  "page": 5,
+                  "x": 0.08566821061499344,
+                  "y": 0.40450343419786045,
+                  "width": 0.5831325187813831,
+                  "height": 0.013683544104734676,
+                  "label": "第 5 页 · C 项"
+                }
+              },
+              {
+                "optionId": "cet6-2026-06-s3-c1:q-4:D",
+                "letter": "D",
+                "text": "They wish the “fair use” clause would be applicable to all works in a dataset.",
+                "region": {
+                  "page": 5,
+                  "x": 0.08566821061499344,
+                  "y": 0.42574060269428915,
+                  "width": 0.6092390700810943,
+                  "height": 0.013683544104734676,
+                  "label": "第 5 页 · D 项"
+                }
+              }
+            ],
+            "region": {
+              "page": 5,
+              "x": 0.05704494839674547,
+              "y": 0.340506861554216,
+              "width": 0.6378623322993423,
+              "height": 0.09891728524480783,
+              "label": "第 5 页 · 第 49 题"
+            }
+          },
+          {
+            "itemId": "cet6-2026-06-s3-c1:q-5",
+            "number": 50,
+            "stem": "What does the author think of the “fair use” clause in copyright law?",
+            "layout": "double-column",
+            "status": "reliable",
+            "options": [
+              {
+                "optionId": "cet6-2026-06-s3-c1:q-5:A",
+                "letter": "A",
+                "text": "It may determine the final verdict of the case.",
+                "region": {
+                  "page": 5,
+                  "x": 0.08566821061499344,
+                  "y": 0.46835747281891527,
+                  "width": 0.36949958182994713,
+                  "height": 0.013683544104734676,
+                  "label": "第 5 页 · A 项"
+                }
+              },
+              {
+                "optionId": "cet6-2026-06-s3-c1:q-5:B",
+                "letter": "B",
+                "text": "It may not apply to the present legal case.",
+                "region": {
+                  "page": 5,
+                  "x": 0.08566821061499344,
+                  "y": 0.4897371753379336,
+                  "width": 0.3384574348508796,
+                  "height": 0.013683544104734676,
+                  "label": "第 5 页 · B 项"
+                }
+              },
+              {
+                "optionId": "cet6-2026-06-s3-c1:q-5:C",
+                "letter": "C",
+                "text": "It does not cover the works of all artists.",
+                "region": {
+                  "page": 5,
+                  "x": 0.5464624101917891,
+                  "y": 0.46835747281891527,
+                  "width": 0.3277389910214139,
+                  "height": 0.013683544104734676,
+                  "label": "第 5 页 · C 项"
+                }
+              },
+              {
+                "optionId": "cet6-2026-06-s3-c1:q-5:D",
+                "letter": "D",
+                "text": "It is subject to different interpretations.",
+                "region": {
+                  "page": 5,
+                  "x": 0.5464624101917891,
+                  "y": 0.4897371753379336,
+                  "width": 0.32108353962708724,
+                  "height": 0.013683544104734676,
+                  "label": "第 5 页 · D 项"
+                }
+              }
+            ],
+            "region": {
+              "page": 5,
+              "x": 0.05704494839674547,
+              "y": 0.44712033193793566,
+              "width": 0.8171564528164575,
+              "height": 0.05630038750473262,
+              "label": "第 5 页 · 第 50 题"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "cet6-2026-06-s3-c2",
+      "ordinal": 5,
+      "unitKind": "careful_reading",
+      "partLabel": "Part III Reading · Section C Passage Two",
+      "label": "仔细阅读 Passage Two",
+      "status": "reliable",
+      "articleId": "cet6-2026-06-s3-c2",
+      "pageStart": 5,
+      "pageEnd": 6,
+      "region": {
+        "page": 5,
+        "x": 0.05704494839674547,
+        "y": 0.5487451453822147,
+        "width": 0.8860235856859964,
+        "height": 0.3958100590526388,
+        "label": "Part III Reading · Section C Passage Two"
+      },
+      "contentSha256": "e2dc0367f30d12cd54d5d66d62feda73828c6c184ce2d5a8d5d7860863bb34a5",
+      "content": {
+        "directions": null,
+        "omissionNotice": null,
+        "givenSentence": null,
+        "chinesePassage": null,
+        "passageTitle": null,
+        "paragraphs": [],
+        "wordBank": [],
+        "questionGroups": [],
+        "questions": [
+          {
+            "itemId": "cet6-2026-06-s3-c2:q-1",
+            "number": 51,
+            "stem": "What do we learn about the current electric supply system in Africa?",
+            "layout": "single-column",
+            "status": "reliable",
+            "options": [
+              {
+                "optionId": "cet6-2026-06-s3-c2:q-1:A",
+                "letter": "A",
+                "text": "It curbs the economic development of the continent.",
+                "region": {
+                  "page": 6,
+                  "x": 0.08566821061499344,
+                  "y": 0.3027360591155426,
+                  "width": 0.4210521766993302,
+                  "height": 0.01368354410473471,
+                  "label": "第 6 页 · A 项"
+                }
+              },
+              {
+                "optionId": "cet6-2026-06-s3-c2:q-1:B",
+                "letter": "B",
+                "text": "It mainly depends on the polluting diesel generators.",
+                "region": {
+                  "page": 6,
+                  "x": 0.08566821061499344,
+                  "y": 0.32397322761197134,
+                  "width": 0.4231760788621904,
+                  "height": 0.013683544104734676,
+                  "label": "第 6 页 · B 项"
+                }
+              },
+              {
+                "optionId": "cet6-2026-06-s3-c2:q-1:C",
+                "letter": "C",
+                "text": "It is the primary cause of inequitable distribution of wealth.",
+                "region": {
+                  "page": 6,
+                  "x": 0.08566821061499344,
+                  "y": 0.34535293013098967,
+                  "width": 0.47580171293099854,
+                  "height": 0.013683544104734676,
+                  "label": "第 6 页 · C 项"
+                }
+              },
+              {
+                "optionId": "cet6-2026-06-s3-c2:q-1:D",
+                "letter": "D",
+                "text": "It deprives many Africans of the opportunity to use computers.",
+                "region": {
+                  "page": 6,
+                  "x": 0.08566821061499344,
+                  "y": 0.36659009773659745,
+                  "width": 0.5033937692603346,
+                  "height": 0.013683544104734676,
+                  "label": "第 6 页 · D 项"
+                }
+              }
+            ],
+            "region": {
+              "page": 6,
+              "x": 0.05704494839674547,
+              "y": 0.28135635659652425,
+              "width": 0.5534925834570078,
+              "height": 0.09891728524480786,
+              "label": "第 6 页 · 第 51 题"
+            }
+          },
+          {
+            "itemId": "cet6-2026-06-s3-c2:q-2",
+            "number": 52,
+            "stem": "What do we learn from the passage about Africa’s past electrification efforts?",
+            "layout": "single-column",
+            "status": "reliable",
+            "options": [
+              {
+                "optionId": "cet6-2026-06-s3-c2:q-2:A",
+                "letter": "A",
+                "text": "They have failed to meet most Africans’ need of a reliable power supply.",
+                "region": {
+                  "page": 6,
+                  "x": 0.08566821061499344,
+                  "y": 0.4092069678612235,
+                  "width": 0.5791739347728697,
+                  "height": 0.013683544104734676,
+                  "label": "第 6 页 · A 项"
+                }
+              },
+              {
+                "optionId": "cet6-2026-06-s3-c2:q-2:B",
+                "letter": "B",
+                "text": "They have failed to build a national grid to provide electric power.",
+                "region": {
+                  "page": 6,
+                  "x": 0.08566821061499344,
+                  "y": 0.43058667038024184,
+                  "width": 0.5280845854770297,
+                  "height": 0.013683544104734676,
+                  "label": "第 6 页 · B 项"
+                }
+              },
+              {
+                "optionId": "cet6-2026-06-s3-c2:q-2:C",
+                "letter": "C",
+                "text": "They have unleashed the true economic potential of the continent.",
+                "region": {
+                  "page": 6,
+                  "x": 0.08566821061499344,
+                  "y": 0.45182383887667055,
+                  "width": 0.5259968858002974,
+                  "height": 0.013683544104734676,
+                  "label": "第 6 页 · C 项"
+                }
+              },
+              {
+                "optionId": "cet6-2026-06-s3-c2:q-2:D",
+                "letter": "D",
+                "text": "They have aimed at wiring Africa with clean, dependable energy.",
+                "region": {
+                  "page": 6,
+                  "x": 0.08566821061499344,
+                  "y": 0.4732035413956888,
+                  "width": 0.521751838141641,
+                  "height": 0.013683544104734676,
+                  "label": "第 6 页 · D 项"
+                }
+              }
+            ],
+            "region": {
+              "page": 6,
+              "x": 0.05704494839674547,
+              "y": 0.3879698002556157,
+              "width": 0.6205337965362119,
+              "height": 0.09891728524480776,
+              "label": "第 6 页 · 第 52 题"
+            }
+          },
+          {
+            "itemId": "cet6-2026-06-s3-c2:q-3",
+            "number": 53,
+            "stem": "What is essential to tackling the power supply shortage in Africa?",
+            "layout": "single-column",
+            "status": "reliable",
+            "options": [
+              {
+                "optionId": "cet6-2026-06-s3-c2:q-3:A",
+                "letter": "A",
+                "text": "Replacing temporary solutions with long-term strategies.",
+                "region": {
+                  "page": 6,
+                  "x": 0.08566821061499344,
+                  "y": 0.5158204382449432,
+                  "width": 0.45983145997016917,
+                  "height": 0.013683544104734676,
+                  "label": "第 6 页 · A 项"
+                }
+              },
+              {
+                "optionId": "cet6-2026-06-s3-c2:q-3:B",
+                "letter": "B",
+                "text": "Accelerating economic growth with sustainable policies.",
+                "region": {
+                  "page": 6,
+                  "x": 0.08566821061499344,
+                  "y": 0.5370575791259228,
+                  "width": 0.45660088036072766,
+                  "height": 0.013683544104734676,
+                  "label": "第 6 页 · B 项"
+                }
+              },
+              {
+                "optionId": "cet6-2026-06-s3-c2:q-3:C",
+                "letter": "C",
+                "text": "Restructuring national power generation companies.",
+                "region": {
+                  "page": 6,
+                  "x": 0.08566821061499344,
+                  "y": 0.5584372816449411,
+                  "width": 0.42344865708702445,
+                  "height": 0.013683544104734676,
+                  "label": "第 6 页 · C 项"
+                }
+              },
+              {
+                "optionId": "cet6-2026-06-s3-c2:q-3:D",
+                "letter": "D",
+                "text": "Putting in place a large-scale modern power grid speedily.",
+                "region": {
+                  "page": 6,
+                  "x": 0.08566821061499344,
+                  "y": 0.5796744768659979,
+                  "width": 0.46665077199420735,
+                  "height": 0.013683544104734676,
+                  "label": "第 6 页 · D 项"
+                }
+              }
+            ],
+            "region": {
+              "page": 6,
+              "x": 0.05704494839674547,
+              "y": 0.49444073572592484,
+              "width": 0.5311180890233332,
+              "height": 0.09891728524480776,
+              "label": "第 6 页 · 第 53 题"
+            }
+          },
+          {
+            "itemId": "cet6-2026-06-s3-c2:q-4",
+            "number": 54,
+            "stem": "What are many governments in Africa doing to solve the electricity supply problem?",
+            "layout": "double-column",
+            "status": "reliable",
+            "options": [
+              {
+                "optionId": "cet6-2026-06-s3-c2:q-4:A",
+                "letter": "A",
+                "text": "Focusing on building world-class infrastructures.",
+                "region": {
+                  "page": 6,
+                  "x": 0.08566821061499344,
+                  "y": 0.622291320265996,
+                  "width": 0.40135128332088005,
+                  "height": 0.013683544104734676,
+                  "label": "第 6 页 · A 项"
+                }
+              },
+              {
+                "optionId": "cet6-2026-06-s3-c2:q-4:B",
+                "letter": "B",
+                "text": "Relying on the private sector for scale economy.",
+                "region": {
+                  "page": 6,
+                  "x": 0.08566821061499344,
+                  "y": 0.6436710227850142,
+                  "width": 0.3909278817238656,
+                  "height": 0.013683544104734676,
+                  "label": "第 6 页 · B 项"
+                }
+              },
+              {
+                "optionId": "cet6-2026-06-s3-c2:q-4:C",
+                "letter": "C",
+                "text": "Launching sustainable business models.",
+                "region": {
+                  "page": 6,
+                  "x": 0.5464624101917891,
+                  "y": 0.622291320265996,
+                  "width": 0.3291503017213515,
+                  "height": 0.013683544104734676,
+                  "label": "第 6 页 · C 项"
+                }
+              },
+              {
+                "optionId": "cet6-2026-06-s3-c2:q-4:D",
+                "letter": "D",
+                "text": "Cooperating with private companies.",
+                "region": {
+                  "page": 6,
+                  "x": 0.5464624101917891,
+                  "y": 0.6436710227850142,
+                  "width": 0.30666401279247785,
+                  "height": 0.013683544104734676,
+                  "label": "第 6 页 · D 项"
+                }
+              }
+            ],
+            "region": {
+              "page": 6,
+              "x": 0.05704494839674547,
+              "y": 0.6010541793850162,
+              "width": 0.8185677635163952,
+              "height": 0.056300387504732756,
+              "label": "第 6 页 · 第 54 题"
+            }
+          },
+          {
+            "itemId": "cet6-2026-06-s3-c2:q-5",
+            "number": 55,
+            "stem": "Why will private companies be motivated to join the effort of electrifying sub-Saharan Africa?",
+            "layout": "double-column",
+            "status": "reliable",
+            "options": [
+              {
+                "optionId": "cet6-2026-06-s3-c2:q-5:A",
+                "letter": "A",
+                "text": "There is big money to be made.",
+                "region": {
+                  "page": 6,
+                  "x": 0.08566821061499344,
+                  "y": 0.6862879205250894,
+                  "width": 0.26347126232416396,
+                  "height": 0.013683544104734676,
+                  "label": "第 6 页 · A 项"
+                }
+              },
+              {
+                "optionId": "cet6-2026-06-s3-c2:q-5:B",
+                "letter": "B",
+                "text": "They have enough funding in place.",
+                "region": {
+                  "page": 6,
+                  "x": 0.08566821061499344,
+                  "y": 0.707525061406069,
+                  "width": 0.2969725543435605,
+                  "height": 0.013683544104734676,
+                  "label": "第 6 页 · B 项"
+                }
+              },
+              {
+                "optionId": "cet6-2026-06-s3-c2:q-5:C",
+                "letter": "C",
+                "text": "South Africa has set a successful example.",
+                "region": {
+                  "page": 6,
+                  "x": 0.5464624101917891,
+                  "y": 0.6862879205250894,
+                  "width": 0.347156911492919,
+                  "height": 0.013683544104734676,
+                  "label": "第 6 页 · C 项"
+                }
+              },
+              {
+                "optionId": "cet6-2026-06-s3-c2:q-5:D",
+                "letter": "D",
+                "text": "Governments are turning to them for help.",
+                "region": {
+                  "page": 6,
+                  "x": 0.5464624101917891,
+                  "y": 0.707525061406069,
+                  "width": 0.34587363319357234,
+                  "height": 0.013683544104734676,
+                  "label": "第 6 页 · D 项"
+                }
+              }
+            ],
+            "region": {
+              "page": 6,
+              "x": 0.05704494839674547,
+              "y": 0.664908218006071,
+              "width": 0.8365743732879627,
+              "height": 0.05630038750473262,
+              "label": "第 6 页 · 第 55 题"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "cet6-2026-06-s3-translation",
+      "ordinal": 6,
+      "unitKind": "translation",
+      "partLabel": "Part IV Translation",
+      "label": "翻译",
+      "status": "reliable",
+      "articleId": null,
+      "pageStart": 6,
+      "pageEnd": 6,
+      "region": {
+        "page": 6,
+        "x": 0.05704494839674547,
+        "y": 0.777650500812405,
+        "width": 0.8861140170645356,
+        "height": 0.1429594323470433,
+        "label": "Part IV Translation"
+      },
+      "contentSha256": "03894694ca747f1bc7b0a4787f0db2308307a678f56c2d682a586ef153a1e1e7",
+      "content": {
+        "directions": "Directions: For this part, you are allowed 30 minutes to translate a passage from Chinese into English. You should write your answer on Answer Sheet 2.",
+        "omissionNotice": null,
+        "givenSentence": null,
+        "chinesePassage": "近年来，中国无人机 (drone) 产业蓬勃发展，出口量跃升为全球第一。中国的无人机以出色的稳定性、高清 (high-definition) 拍摄能力和便捷的操作，受到全球消费者的喜爱，在民用领域得到广泛应用。无人机已被国家纳入战略性新兴产业，逐步成为能满足多种场景需求的智能助手。在农村，无人机可精准识别农作物病虫害，高效喷洒农药。在城市，无人机可快速运送生鲜食品。在不久的将来，无人机能够在更多领域实现其独特价值，为经济社会发展注入新动能。",
+        "passageTitle": null,
+        "paragraphs": [],
+        "wordBank": [],
+        "questionGroups": [],
+        "questions": []
+      }
+    }
+  ],
+  "contentSha256": "73c411205c2bc82a501592f11befb664abac15a3028ca6969f05f36ce655acff"
+}

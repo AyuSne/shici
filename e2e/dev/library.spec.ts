@@ -23,7 +23,7 @@ test.describe('语料导入与文章库', () => {
     const { page } = await launch()
     await openLibrary(page)
 
-    await expect(page.getByText('7 个场次 · 21 套卷 · 63 个单元 · 63 篇')).toBeVisible()
+    await expect(page.getByText('7 个场次 · 21 套卷 · 175 个单元 · 63 篇')).toBeVisible()
     const sessions = page.locator('.library-session')
     await expect(sessions).toHaveCount(7)
 
@@ -133,7 +133,7 @@ test.describe('语料导入与文章库', () => {
       .getByRole('button', { name: '文章库' })
       .click()
     await expect(second.page.getByRole('heading', { name: '文章库', level: 1 })).toBeVisible()
-    await expect(second.page.getByText('7 个场次 · 21 套卷 · 63 个单元 · 63 篇')).toBeVisible()
+    await expect(second.page.getByText('7 个场次 · 21 套卷 · 175 个单元 · 63 篇')).toBeVisible()
     await expect(second.page.locator('.library-row')).toHaveCount(3)
     await expect(second.page.locator('.library-detail-title')).toHaveText(selectedTitle)
     await expect(second.page.locator('.library-row[aria-current="true"]')).toHaveCount(1)

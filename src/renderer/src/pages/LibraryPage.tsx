@@ -285,10 +285,11 @@ export function LibraryPage({
     navigate('reading', { articleId, readingFrom: 'library' })
   }
 
-  function openPaper(nextPaperId: string, unitId?: string): void {
+  function openPaper(nextPaperId: string, unitId?: string, standalone = false): void {
     navigate('reading', {
       paperId: nextPaperId,
       paperUnitId: unitId ?? null,
+      paperUnitStandalone: standalone && Boolean(unitId),
       readingFrom: 'library'
     })
   }
@@ -582,34 +583,61 @@ export function LibraryPage({
                 </button>
               </div>
               <section className="library-paper-units" aria-label="卷内单元">
-                <h3 className="library-collected-title">卷内正文</h3>
+                <h3 className="library-collected-title">卷内单元</h3>
                 <ul className="library-paper-unit-list">
-                  {paperDetail.articles.map((article) => (
-                    <li key={article.id} className="library-paper-unit-item">
-                      <div>
-                        <p className="library-paper-unit-name">{librarySetRowTitle(article)}</p>
-                        <p className="library-paper-unit-meta">
-                          {article.wordCount} 词 · {progressText(article.progress)}
-                        </p>
-                      </div>
-                      <div className="library-paper-unit-actions">
-                        <button
-                          type="button"
-                          className="button button-small"
-                          onClick={() => openPaper(paperDetail.id, article.unitId ?? article.id)}
-                        >
-                          卷内定位
-                        </button>
-                        <button
-                          type="button"
-                          className="button button-small"
-                          onClick={() => open(article.id)}
-                        >
-                          单篇
-                        </button>
-                      </div>
-                    </li>
-                  ))}
+                  {paperDetail.units.map((unit) => {
+                    const article =
+                      unit.articleId === null
+                        ? null
+                        : (paperDetail.articles.find((a) => a.id === unit.articleId) ?? null)
+                    const pageLabel =
+                      unit.pageStart === null
+                        ? ''
+                        : unit.pageEnd !== null && unit.pageEnd !== unit.pageStart
+                          ? `第 ${unit.pageStart}–${unit.pageEnd} 页`
+                          : `第 ${unit.pageStart} 页`
+                    const metaParts: string[] = []
+                    if (pageLabel) metaParts.push(pageLabel)
+                    if (unit.status === 'omitted') {
+                      metaParts.push('原卷省略')
+                    } else if (unit.unitKind === 'banked_cloze' && unit.wordBankCount > 0) {
+                      metaParts.push(`${unit.wordBankCount} 词词库`)
+                    } else if (unit.questionCount > 0) {
+                      metaParts.push(`${unit.questionCount} 题`)
+                    }
+                    if (article !== null) {
+                      metaParts.push(`${article.wordCount} 词`)
+                      metaParts.push(progressText(article.progress))
+                    }
+                    return (
+                      <li key={unit.unitId} className="library-paper-unit-item">
+                        <div>
+                          <p className="library-paper-unit-name">
+                            {article !== null ? librarySetRowTitle(article) : unit.label}
+                          </p>
+                          <p className="library-paper-unit-meta">{metaParts.join(' · ')}</p>
+                        </div>
+                        <div className="library-paper-unit-actions">
+                          <button
+                            type="button"
+                            className="button button-small"
+                            onClick={() => openPaper(paperDetail.id, unit.unitId, true)}
+                          >
+                            打开单元
+                          </button>
+                          {article !== null ? (
+                            <button
+                              type="button"
+                              className="button button-small"
+                              onClick={() => open(article.id)}
+                            >
+                              单篇
+                            </button>
+                          ) : null}
+                        </div>
+                      </li>
+                    )
+                  })}
                 </ul>
               </section>
             </div>

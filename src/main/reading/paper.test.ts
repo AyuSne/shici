@@ -58,7 +58,7 @@ describe('按卷组织与整卷连读查询', () => {
     const listing = readLibrary(database)
     expect(listing.sessionCount).toBe(7)
     expect(listing.paperCount).toBe(21)
-    expect(listing.unitCount).toBe(63)
+    expect(listing.unitCount).toBe(175)
     expect(listing.articleCount).toBe(64)
     expect(listing.aiArticles).toHaveLength(1)
     expect(listing.aiArticles[0]?.paperId).toBeNull()
@@ -69,7 +69,7 @@ describe('按卷组织与整卷连读查询', () => {
       examType: 'cet6',
       examLabel: '六级',
       label: '第1套',
-      unitCount: 3
+      unitCount: 9
     })
     expect(firstSet?.articles.map((article) => article.kindLabel)).toEqual([
       '长篇匹配',
@@ -212,7 +212,7 @@ describe('按卷组织与整卷连读查询', () => {
     // 重跑语料导入，已删正文不复活
     importCorpus(database, { directory })
     const paperView = readPaperReadingView(database, 'cet6-2026-06-s1')
-    expect(paperView?.units.map((u) => u.article.id)).toEqual([unit2.id])
+    expect(paperView?.units.map((u) => u.article?.id)).toEqual([unit2.id])
 
     // 删掉最后一篇后，整卷详情与整卷阅读都返回 null
     const preview2 = readArticleDeletionPreview(database, unit2.id)!

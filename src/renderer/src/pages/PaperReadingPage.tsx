@@ -32,6 +32,7 @@ import {
   type PanelState
 } from '../reading/entry-panel'
 import { ReadingParagraphView } from '../reading/paragraph'
+import { PaperUnitDirectionsBlock, PaperUnitQuestionsBlock } from '../reading/paper-unit-content'
 import { readingProgress } from '../reading/progress'
 import { scrollTargetIntoReading } from '../reading/scroll'
 import { readParagraphSelection, type ReadingSelection } from '../reading/selection'
@@ -41,6 +42,8 @@ type PaperReadingPageProps = {
   paperId: string
   /** 显式指定要跳转的单元 id；存在时优先于整卷上次阅读位置。 */
   paperUnitId: string | null
+  /** 仅展示单个独立单元（写作/听力/选词填空/长篇匹配/仔细阅读/翻译均可独立打开）。 */
+  paperUnitStandalone?: boolean
   readingFrom: ReadingSource | null
   focusRevision: number
   focusMode: boolean
@@ -67,6 +70,7 @@ function entryIdOf(target: EventTarget | null): string | null {
 export function PaperReadingPage({
   paperId,
   paperUnitId,
+  paperUnitStandalone = false,
   focusRevision,
   focusMode,
   onToggleFocusMode,
@@ -120,7 +124,9 @@ export function PaperReadingPage({
         setAnnotationsVisible(loaded.settings.annotationsVisible)
         const map: Record<string, ReadingCollectionMark[]> = {}
         for (const unit of loaded.units) {
-          map[unit.article.id] = unit.collected
+          if (unit.article !== null) {
+            map[unit.article.id] = unit.collected
+          }
         }
         setCollectedByArticle(map)
         setActiveUnitId(
@@ -161,9 +167,16 @@ export function PaperReadingPage({
       }
       if (target === null && view.paper.readingPoint !== null) {
         const rp = view.paper.readingPoint
-        target = container.querySelector<HTMLElement>(
-          `[data-paper-unit="${CSS.escape(rp.unitId)}"] [data-paragraph-id="${CSS.escape(rp.paragraphId)}"] [data-sentence-ordinal="${rp.sentenceOrdinal - 1}"]`
-        )
+        if (rp.paragraphId) {
+          target = container.querySelector<HTMLElement>(
+            `[data-paper-unit="${CSS.escape(rp.unitId)}"] [data-paragraph-id="${CSS.escape(rp.paragraphId)}"] [data-sentence-ordinal="${rp.sentenceOrdinal - 1}"]`
+          )
+        }
+        if (target === null) {
+          target = container.querySelector<HTMLElement>(
+            `[data-paper-unit="${CSS.escape(rp.unitId)}"]`
+          )
+        }
         setActiveUnitId(rp.unitId)
       }
       if (target !== null) {
@@ -281,6 +294,18 @@ export function PaperReadingPage({
 
   function persistUnitPoint(unit: PaperReadingUnit): void {
     if (view === null) return
+    if (unit.article === null) {
+      const key = `${unit.unitId}:unit`
+      if (key === lastSavedKey.current) return
+      lastSavedKey.current = key
+      void savePaperReadingProgress({
+        paperId: view.paper.id,
+        unitId: unit.unitId,
+        paragraphId: null,
+        sentenceOrdinal: null
+      })
+      return
+    }
     const firstParagraph = unit.paragraphs[0]
     if (!firstParagraph) return
     const key = `${unit.unitId}:${firstParagraph.id}:0`
@@ -295,6 +320,14 @@ export function PaperReadingPage({
   }
 
   function jumpToUnit(unitId: string): void {
+    if (paperUnitStandalone && view !== null) {
+      navigate('reading', {
+        paperId: view.paper.id,
+        paperUnitId: unitId,
+        paperUnitStandalone: true
+      })
+      return
+    }
     const container = scrollRef.current
     if (!container) return
     const target = container.querySelector<HTMLElement>(
@@ -318,6 +351,8 @@ export function PaperReadingPage({
   }
 
   function handleUnitMouseUp(unit: PaperReadingUnit): void {
+    if (unit.article === null) return
+    const article = unit.article
     const picked = readParagraphSelection(unit.paragraphs)
     if (picked === null) return
 
@@ -336,13 +371,13 @@ export function PaperReadingPage({
 
     setActiveSelection({
       ...sel,
-      articleId: unit.article.id,
+      articleId: article.id,
       entryId: null,
       entryMainForm: sel.surface
     })
 
     collectSelection({
-      articleId: unit.article.id,
+      articleId: article.id,
       paragraphId: sel.paragraphId,
       sentenceOrdinal: sel.sentenceOrdinal,
       start: sel.start,
@@ -357,16 +392,16 @@ export function PaperReadingPage({
         }
         setCollectedByArticle((prev) => ({
           ...prev,
-          [unit.article.id]: result.marks
+          [article.id]: result.marks
         }))
         setActiveSelection({
           ...sel,
-          articleId: unit.article.id,
+          articleId: article.id,
           entryId: result.entry.id,
           entryMainForm: result.entry.mainForm,
           ink: result.status === 'collected'
         })
-        setPanelArticleId(unit.article.id)
+        setPanelArticleId(article.id)
         setPanel({
           kind: 'collected',
           entryId: result.entry.id,
@@ -399,6 +434,7 @@ export function PaperReadingPage({
   }
 
   function handleUnitClick(unit: PaperReadingUnit, event: ReactMouseEvent<HTMLElement>): void {
+    if (unit.article === null) return
     const entryId = entryIdOf(event.target)
     if (entryId === null) return
     const markEl = (event.target as Element | null)?.closest<HTMLElement>('[data-mark-id]')
@@ -540,10 +576,17 @@ export function PaperReadingPage({
     ) : null
   }
 
+  const standaloneUnit =
+    paperUnitStandalone && paperUnitId !== null
+      ? (view.units.find((u) => u.unitId === paperUnitId) ?? null)
+      : null
+  const renderedUnits = standaloneUnit !== null ? [standaloneUnit] : view.units
+
   return (
     <div
       className="reading paper-reading"
       data-annotations={annotationsVisible ? 'visible' : 'hidden'}
+      data-paper-mode={standaloneUnit !== null ? 'unit' : 'paper'}
     >
       <div className="reading-progress-track" aria-hidden="true">
         <div
@@ -554,13 +597,34 @@ export function PaperReadingPage({
 
       <header className="reading-bar">
         <div className="reading-bar-title">
-          <span className="reading-bar-label">{view.paper.title}</span>
+          <span className="reading-bar-label">
+            {standaloneUnit !== null
+              ? `${view.paper.title} · ${standaloneUnit.label}`
+              : view.paper.title}
+          </span>
           <span className="paper-bar-meta">
-            {view.units.length} 个单元 · 已拾 {totalCollectedCount} 处
+            {standaloneUnit !== null
+              ? `独立单元 · 第 ${standaloneUnit.ordinal + 1} / ${view.units.length} 单元`
+              : `${view.units.length} 个单元 · 已拾 ${totalCollectedCount} 处`}
           </span>
         </div>
 
         <div className="reading-bar-tools">
+          {standaloneUnit !== null ? (
+            <button
+              type="button"
+              className="reading-tool"
+              onClick={() =>
+                navigate('reading', {
+                  paperId: view.paper.id,
+                  paperUnitId: standaloneUnit.unitId,
+                  paperUnitStandalone: false
+                })
+              }
+            >
+              查看整卷
+            </button>
+          ) : null}
           <button
             type="button"
             className="reading-tool"
@@ -590,8 +654,12 @@ export function PaperReadingPage({
 
       <nav className="paper-toc" aria-label="整卷目录">
         {view.units.map((unit, index) => {
-          const unitCollected = collectedByArticle[unit.article.id]?.length ?? 0
-          const active = activeUnitId === unit.unitId
+          const unitCollected =
+            unit.article !== null ? (collectedByArticle[unit.article.id]?.length ?? 0) : 0
+          const active =
+            standaloneUnit !== null
+              ? standaloneUnit.unitId === unit.unitId
+              : activeUnitId === unit.unitId
           return (
             <button
               key={unit.unitId}
@@ -616,23 +684,60 @@ export function PaperReadingPage({
             <p className="eyebrow">
               {view.paper.examLabel}整卷 · {view.paper.sessionLabel} · {view.paper.setLabel}
             </p>
-            <h1 className="reading-title">{view.paper.title}</h1>
+            <h1 className="reading-title">
+              {standaloneUnit !== null ? standaloneUnit.label : view.paper.title}
+            </h1>
             <p className="reading-meta">
-              {view.units.length} 个单元 · {view.paper.articleCount} 篇 · {view.paper.wordCount} 词
+              {standaloneUnit !== null
+                ? `${standaloneUnit.partLabel}${
+                    standaloneUnit.pageStart !== null
+                      ? ` · 第 ${standaloneUnit.pageStart}${
+                          standaloneUnit.pageEnd !== null &&
+                          standaloneUnit.pageEnd !== standaloneUnit.pageStart
+                            ? `–${standaloneUnit.pageEnd}`
+                            : ''
+                        } 页`
+                      : ''
+                  }`
+                : `${view.units.length} 个单元 · ${view.paper.articleCount} 篇 · ${view.paper.wordCount} 词`}
             </p>
           </header>
 
-          {view.units.map((unit, index) => {
-            const marks = collectedByArticle[unit.article.id] ?? []
+          {renderedUnits.map((unit) => {
+            const article = unit.article
+            const marks = article !== null ? (collectedByArticle[article.id] ?? []) : []
             const showCustomTitle =
-              unit.article.title !==
-              [unit.article.sessionLabel, unit.article.setLabel, unit.article.kindLabel].join(' · ')
+              article !== null &&
+              article.title !==
+                [article.sessionLabel, article.setLabel, article.kindLabel].join(' · ')
+            const pageLabel =
+              unit.pageStart === null
+                ? ''
+                : unit.pageEnd !== null && unit.pageEnd !== unit.pageStart
+                  ? `第 ${unit.pageStart}–${unit.pageEnd} 页`
+                  : `第 ${unit.pageStart} 页`
+            const unitMetaParts: string[] = []
+            if (pageLabel) unitMetaParts.push(pageLabel)
+            if (unit.status === 'omitted') {
+              unitMetaParts.push('原卷省略')
+            } else if (unit.content && unit.content.questions.length > 0) {
+              unitMetaParts.push(`${unit.content.questions.length} 题`)
+            } else if (unit.content && unit.content.wordBank.length > 0) {
+              unitMetaParts.push(`${unit.content.wordBank.length} 词词库`)
+            }
+            if (article !== null) {
+              unitMetaParts.push(`${article.wordCount} 词`)
+              unitMetaParts.push(progressText(article.progress))
+              unitMetaParts.push(`已拾 ${marks.length} 处`)
+            }
+
             return (
               <section
                 key={unit.unitId}
                 className="paper-unit"
                 data-paper-unit={unit.unitId}
-                data-article-id={unit.article.id}
+                data-unit-kind={unit.unitKind}
+                data-article-id={article?.id ?? undefined}
                 aria-label={unit.label}
                 onMouseUp={() => handleUnitMouseUp(unit)}
                 onClick={(event) => handleUnitClick(unit, event)}
@@ -640,100 +745,130 @@ export function PaperReadingPage({
                 <header className="paper-unit-head">
                   <div>
                     <p className="eyebrow">
-                      第 {index + 1} 单元 · {unit.label}
+                      第 {unit.ordinal + 1} 单元 · {unit.partLabel}
                     </p>
-                    {showCustomTitle ? (
-                      <h2 className="paper-unit-title">{unit.article.title}</h2>
+                    {showCustomTitle && article !== null ? (
+                      <h2 className="paper-unit-title">{article.title}</h2>
                     ) : null}
-                    <p className="paper-unit-meta">
-                      {unit.article.wordCount} 词 · {progressText(unit.article.progress)} · 已拾{' '}
-                      {marks.length} 处
-                    </p>
+                    <p className="paper-unit-meta">{unitMetaParts.join(' · ')}</p>
                   </div>
                   <div className="paper-unit-actions">
-                    <button
-                      type="button"
-                      className="button button-small"
-                      onClick={(event) => {
-                        event.stopPropagation()
-                        persistUnitPoint(unit)
-                        navigate('reading', {
-                          articleId: unit.article.id,
-                          readingFrom: 'paper',
-                          fromPaperId: view.paper.id
-                        })
-                      }}
-                    >
-                      单独阅读此篇
-                    </button>
-                    <button
-                      type="button"
-                      className="button button-small"
-                      onClick={(event) => {
-                        event.stopPropagation()
-                        navigate('reading', {
-                          articleId: unit.article.id,
-                          words: true,
-                          wordsFrom: 'reader',
-                          readingFrom: 'paper',
-                          fromPaperId: view.paper.id
-                        })
-                      }}
-                    >
-                      查看本篇选词
-                    </button>
+                    {standaloneUnit === null ? (
+                      <button
+                        type="button"
+                        className="button button-small"
+                        onClick={(event) => {
+                          event.stopPropagation()
+                          persistUnitPoint(unit)
+                          navigate('reading', {
+                            paperId: view.paper.id,
+                            paperUnitId: unit.unitId,
+                            paperUnitStandalone: true
+                          })
+                        }}
+                      >
+                        独立打开
+                      </button>
+                    ) : null}
+                    {article !== null ? (
+                      <>
+                        <button
+                          type="button"
+                          className="button button-small"
+                          onClick={(event) => {
+                            event.stopPropagation()
+                            persistUnitPoint(unit)
+                            navigate('reading', {
+                              articleId: article.id,
+                              readingFrom: 'paper',
+                              fromPaperId: view.paper.id
+                            })
+                          }}
+                        >
+                          单独阅读此篇
+                        </button>
+                        <button
+                          type="button"
+                          className="button button-small"
+                          onClick={(event) => {
+                            event.stopPropagation()
+                            navigate('reading', {
+                              articleId: article.id,
+                              words: true,
+                              wordsFrom: 'reader',
+                              readingFrom: 'paper',
+                              fromPaperId: view.paper.id
+                            })
+                          }}
+                        >
+                          查看本篇选词
+                        </button>
+                      </>
+                    ) : null}
                   </div>
                 </header>
 
-                <div className="paper-unit-paragraphs">
-                  {unit.paragraphs.map((paragraph) => {
-                    const highlights: ReadingHighlight[] = []
-                    if (view.settings.weakHighlight) {
-                      for (const mark of marks) {
-                        if (mark.paragraphId !== paragraph.id) continue
+                <PaperUnitDirectionsBlock
+                  content={unit.content}
+                  unitKind={unit.unitKind}
+                  status={unit.status}
+                />
+
+                {article !== null && unit.paragraphs.length > 0 ? (
+                  <div className="paper-unit-paragraphs">
+                    {unit.paragraphs.map((paragraph) => {
+                      const highlights: ReadingHighlight[] = []
+                      if (view.settings.weakHighlight) {
+                        for (const mark of marks) {
+                          if (mark.paragraphId !== paragraph.id) continue
+                          highlights.push({
+                            entryId: mark.entryId,
+                            markId: mark.id,
+                            label: mark.entryMainForm,
+                            start: mark.start,
+                            end: mark.end
+                          })
+                        }
+                      }
+                      if (
+                        activeSelection !== null &&
+                        activeSelection.articleId === article.id &&
+                        activeSelection.paragraphId === paragraph.id
+                      ) {
                         highlights.push({
-                          entryId: mark.entryId,
-                          markId: mark.id,
-                          label: mark.entryMainForm,
-                          start: mark.start,
-                          end: mark.end
+                          entryId: activeSelection.entryId,
+                          label: activeSelection.entryMainForm,
+                          start: activeSelection.start,
+                          end: activeSelection.end,
+                          selected: true,
+                          ink: activeSelection.ink
                         })
                       }
-                    }
-                    if (
-                      activeSelection !== null &&
-                      activeSelection.articleId === unit.article.id &&
-                      activeSelection.paragraphId === paragraph.id
-                    ) {
-                      highlights.push({
-                        entryId: activeSelection.entryId,
-                        label: activeSelection.entryMainForm,
-                        start: activeSelection.start,
-                        end: activeSelection.end,
-                        selected: true,
-                        ink: activeSelection.ink
-                      })
-                    }
-                    const blocks = buildReadingBlocks(paragraph, highlights)
-                    return (
-                      <ReadingParagraphView
-                        key={paragraph.id}
-                        paragraph={paragraph}
-                        blocks={blocks}
-                        showAnnotationRows={
-                          annotationsVisible && view.globalPreferences.marginNoteMode === 'all'
-                        }
-                      />
-                    )
-                  })}
-                </div>
+                      const blocks = buildReadingBlocks(paragraph, highlights)
+                      return (
+                        <ReadingParagraphView
+                          key={paragraph.id}
+                          paragraph={paragraph}
+                          blocks={blocks}
+                          showAnnotationRows={
+                            annotationsVisible && view.globalPreferences.marginNoteMode === 'all'
+                          }
+                        />
+                      )
+                    })}
+                  </div>
+                ) : null}
+
+                <PaperUnitQuestionsBlock content={unit.content} />
               </section>
             )
           })}
 
           <footer className="paper-footer">
             <p className="paper-footer-note">
-              已到卷末。翻到卷末不会自动标记任何一篇为「已读完」，如需整理并标记完成请进入单篇操作。
+              {standaloneUnit !== null
+                ? '独立单元视图。切换「查看整卷」可按原卷顺序连续阅读全部题面。'
+                : '已到卷末。翻到卷末不会自动标记任何一篇为「已读完」，如需整理并标记完成请进入单篇操作。'}
             </p>
           </footer>
         </div>

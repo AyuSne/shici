@@ -14,6 +14,8 @@ import type {
   ReadingSettingsResult,
   ReadingView
 } from '../../shared/reading'
+import type { PaperUnitContent, PaperUnitKind, PaperUnitStatus } from '../../shared/paper'
+import type { PdfPageRegion } from '../../shared/pdf-preview'
 import {
   DEFAULT_READING_PREFERENCES,
   isReadingFontSize,
@@ -389,9 +391,19 @@ export function saveReadingPoint(
   return { saved: updated.changes > 0 }
 }
 
+function parseJsonOrNull<T>(raw: string | null): T | null {
+  if (!raw) return null
+  try {
+    return JSON.parse(raw) as T
+  } catch {
+    return null
+  }
+}
+
 /**
- * 整卷连读只读视图：按卷内单元顺序拼装既有文章的段落、句子、原文注释与已收记录。
- * 不复制正文，不修改单篇的阅读位置、最近打开或完成状态。
+ * 整卷连读只读视图：按原卷单元顺序拼装写作、听力、选词填空、长篇匹配、仔细阅读与翻译。
+ * 阅读单元直接引用既有文章的段落、句子、原文注释与已收记录（不复制正文）；
+ * 非文章单元直接返回结构化题面，不修改单篇的阅读位置、最近打开或完成状态。
  */
 export function readPaperReadingView(
   database: AppDatabase,
@@ -404,37 +416,70 @@ export function readPaperReadingView(
 
   const unitRows = database
     .prepare(
-      `SELECT id, ordinal, unit_kind, label, article_id, page_start, page_end
+      `SELECT id, ordinal, unit_kind, part_label, label, status,
+              article_id, page_start, page_end, region_json, content_json
          FROM paper_unit
-        WHERE paper_id = ? AND article_id IS NOT NULL
+        WHERE paper_id = ?
         ORDER BY ordinal ASC, id ASC`
     )
     .all(paperId) as {
     id: string
     ordinal: number
     unit_kind: string
+    part_label: string | null
     label: string
-    article_id: string
+    status: string | null
+    article_id: string | null
     page_start: number | null
     page_end: number | null
+    region_json: string | null
+    content_json: string | null
   }[]
 
   const units: PaperReadingUnit[] = []
   for (const row of unitRows) {
-    const view = readReadingView(database, row.article_id)
-    if (!view) continue
-    units.push({
-      unitId: row.id,
-      ordinal: row.ordinal,
-      unitKind: row.unit_kind,
-      label: row.label,
-      pageStart: row.page_start,
-      pageEnd: row.page_end,
-      article: view.article,
-      paragraphs: view.paragraphs,
-      knownWordCount: view.knownWordCount,
-      collected: view.collected
-    })
+    const region = parseJsonOrNull<PdfPageRegion>(row.region_json)
+    const content = parseJsonOrNull<PaperUnitContent>(row.content_json)
+    const status = (row.status as PaperUnitStatus) ?? 'reliable'
+    const partLabel = row.part_label ?? row.label
+
+    if (row.article_id !== null) {
+      const view = readReadingView(database, row.article_id)
+      if (!view) continue
+      units.push({
+        unitId: row.id,
+        ordinal: row.ordinal,
+        unitKind: row.unit_kind as PaperUnitKind,
+        partLabel,
+        label: row.label,
+        status,
+        pageStart: row.page_start,
+        pageEnd: row.page_end,
+        region,
+        article: view.article,
+        paragraphs: view.paragraphs,
+        knownWordCount: view.knownWordCount,
+        collected: view.collected,
+        content
+      })
+    } else {
+      units.push({
+        unitId: row.id,
+        ordinal: row.ordinal,
+        unitKind: row.unit_kind as PaperUnitKind,
+        partLabel,
+        label: row.label,
+        status,
+        pageStart: row.page_start,
+        pageEnd: row.page_end,
+        region,
+        article: null,
+        paragraphs: [],
+        knownWordCount: 0,
+        collected: [],
+        content
+      })
+    }
   }
 
   if (units.length === 0) {
@@ -467,11 +512,11 @@ export function openPaperReadingView(
   const firstUnit = database
     .prepare(
       `SELECT id, article_id FROM paper_unit
-        WHERE paper_id = ? AND article_id IS NOT NULL
+        WHERE paper_id = ?
         ORDER BY ordinal ASC, id ASC
         LIMIT 1`
     )
-    .get(paperId) as { id: string; article_id: string } | undefined
+    .get(paperId) as { id: string; article_id: string | null } | undefined
   if (!firstUnit) {
     return null
   }
@@ -480,20 +525,25 @@ export function openPaperReadingView(
   if (row.last_unit_id !== null) {
     database.prepare('UPDATE exam_paper SET last_opened_at = ? WHERE id = ?').run(now, paperId)
   } else {
-    const firstParagraph = database
-      .prepare('SELECT id FROM paragraph WHERE article_id = ? ORDER BY ordinal LIMIT 1')
-      .get(firstUnit.article_id) as { id: string } | undefined
-    if (firstParagraph) {
-      database
-        .prepare(
-          `UPDATE exam_paper
-              SET last_opened_at = ?, last_unit_id = ?, last_paragraph_id = ?, last_sentence_index = 0
-            WHERE id = ?`
-        )
-        .run(now, firstUnit.id, firstParagraph.id, paperId)
-    } else {
-      database.prepare('UPDATE exam_paper SET last_opened_at = ? WHERE id = ?').run(now, paperId)
-    }
+    const firstParagraph =
+      firstUnit.article_id !== null
+        ? (database
+            .prepare('SELECT id FROM paragraph WHERE article_id = ? ORDER BY ordinal LIMIT 1')
+            .get(firstUnit.article_id) as { id: string } | undefined)
+        : undefined
+    database
+      .prepare(
+        `UPDATE exam_paper
+            SET last_opened_at = ?, last_unit_id = ?, last_paragraph_id = ?, last_sentence_index = ?
+          WHERE id = ?`
+      )
+      .run(
+        now,
+        firstUnit.id,
+        firstParagraph?.id ?? null,
+        firstParagraph ? 0 : null,
+        paperId
+      )
   }
 
   return readPaperReadingView(database, paperId)
@@ -507,27 +557,33 @@ export function savePaperReadingPoint(
   request: PaperReadingProgressRequest,
   options: { now?: string } = {}
 ): ReadingProgressResult {
-  if (!Number.isInteger(request.sentenceOrdinal) || request.sentenceOrdinal < 0) {
-    return { saved: false }
-  }
-
   const unit = database
     .prepare(
       `SELECT article_id FROM paper_unit
-        WHERE paper_id = ? AND id = ? AND article_id IS NOT NULL`
+        WHERE paper_id = ? AND id = ?`
     )
-    .get(request.paperId, request.unitId) as { article_id: string } | undefined
+    .get(request.paperId, request.unitId) as { article_id: string | null } | undefined
   if (!unit) {
     return { saved: false }
   }
 
-  const sentence = database
-    .prepare(
-      'SELECT 1 FROM sentence WHERE article_id = ? AND paragraph_id = ? AND ordinal = ?'
-    )
-    .get(unit.article_id, request.paragraphId, request.sentenceOrdinal)
-  if (sentence === undefined) {
-    return { saved: false }
+  if (unit.article_id !== null) {
+    if (
+      request.paragraphId === null ||
+      request.sentenceOrdinal === null ||
+      !Number.isInteger(request.sentenceOrdinal) ||
+      request.sentenceOrdinal < 0
+    ) {
+      return { saved: false }
+    }
+    const sentence = database
+      .prepare(
+        'SELECT 1 FROM sentence WHERE article_id = ? AND paragraph_id = ? AND ordinal = ?'
+      )
+      .get(unit.article_id, request.paragraphId, request.sentenceOrdinal)
+    if (sentence === undefined) {
+      return { saved: false }
+    }
   }
 
   const now = options.now ?? new Date().toISOString()
@@ -537,7 +593,13 @@ export function savePaperReadingPoint(
           SET last_unit_id = ?, last_paragraph_id = ?, last_sentence_index = ?, last_opened_at = ?
         WHERE id = ?`
     )
-    .run(request.unitId, request.paragraphId, request.sentenceOrdinal, now, request.paperId)
+    .run(
+      request.unitId,
+      unit.article_id !== null ? request.paragraphId : null,
+      unit.article_id !== null ? request.sentenceOrdinal : null,
+      now,
+      request.paperId
+    )
 
   return { saved: updated.changes > 0 }
 }

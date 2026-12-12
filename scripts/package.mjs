@@ -78,6 +78,13 @@ if (!entries.includes('/out/renderer/assets/pdfjs/pdf.worker.min.mjs')) {
 if (!entries.includes('/out/main/corpus/first-batch-pdfs.json')) {
   throw new Error('打包产物缺少首批已验证样本清单（out/main/corpus/first-batch-pdfs.json）')
 }
+if (!entries.includes('/out/main/corpus/papers/manifest.json')) {
+  throw new Error('打包产物缺少首批 21 套完整试卷清单（out/main/corpus/papers/manifest.json）')
+}
+const leakedPdf = entries.find((entry) => entry.toLowerCase().endsWith('.pdf'))
+if (leakedPdf) {
+  throw new Error(`打包产物混入了原始 PDF 文件：${leakedPdf}`)
+}
 
 const executablePath =
   process.platform === 'win32'

@@ -98,12 +98,23 @@ export type PdfPreviewWordBankItem = {
 }
 
 export type PdfPreviewOption = {
+  /** 稳定选项标识，不依赖题号单独辨认。 */
+  optionId?: string
   letter: string
   text: string
   region: PdfPageRegion
 }
 
+export type PdfPreviewQuestionGroup = {
+  id: string
+  prompt: string
+  questionNumbers: number[]
+  region: PdfPageRegion
+}
+
 export type PdfPreviewQuestion = {
+  /** 稳定题目标识，不靠题号单独辨认。 */
+  itemId?: string
   number: number
   stem: string
   layout: 'single-column' | 'double-column' | 'statement'
@@ -140,6 +151,8 @@ export type PdfPreviewSection = {
   passageTitle: string | null
   paragraphs: PdfPreviewParagraph[]
   wordBank: PdfPreviewWordBankItem[]
+  /** 听力或阅读内的题组说明（如 Questions 1 to 4 are based on...）。 */
+  questionGroups?: PdfPreviewQuestionGroup[]
   questions: PdfPreviewQuestion[]
 }
 

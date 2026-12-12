@@ -1,0 +1,1342 @@
+{
+  "schema": 1,
+  "id": "cet6-2024-12-s3",
+  "examType": "cet6",
+  "examLabel": "六级",
+  "sessionKey": "2024-12",
+  "sessionLabel": "2024年12月",
+  "examYear": 2024,
+  "examMonth": 12,
+  "examSet": 3,
+  "setLabel": "第3套",
+  "title": "六级 · 2024年12月 · 第3套",
+  "source": {
+    "pdf": "真题PDF/六级/2024年12月英语六级真题(第3套).pdf",
+    "sha256": "7953f0d194687f5ab7397b0c21758e1c42e5c528f04ca1b56b918aea6685aa67",
+    "pages": 6
+  },
+  "units": [
+    {
+      "id": "cet6-2024-12-s3-writing",
+      "ordinal": 0,
+      "unitKind": "writing",
+      "partLabel": "Part I Writing",
+      "label": "写作",
+      "status": "reliable",
+      "articleId": null,
+      "pageStart": 1,
+      "pageEnd": 1,
+      "region": {
+        "page": 1,
+        "x": 0.07155815113622671,
+        "y": 0.13511917533166218,
+        "width": 0.8573628990587825,
+        "height": 0.0872297314600089,
+        "label": "Part I Writing"
+      },
+      "contentSha256": "15a12f30af1f1f34da3befcec92d8ad29852bc31a0a190b18edc8b446f53af1d",
+      "content": {
+        "directions": "Directions: For this part, you are allowed 30 minutes to write an essay that begins with the sentence “College provides a great opportunity for students to explore various possibilities and find the right path for themselves.” You can make comments, cite examples or use your personal experiences to develop your essay. You should write at least 150 words but no more than 200 words. You should copy the sentence given in quotes at the beginning of your essay.",
+        "omissionNotice": null,
+        "givenSentence": "College provides a great opportunity for students to explore various possibilities and find the right path for themselves.",
+        "chinesePassage": null,
+        "passageTitle": null,
+        "paragraphs": [],
+        "wordBank": [],
+        "questionGroups": [],
+        "questions": []
+      }
+    },
+    {
+      "id": "cet6-2024-12-s3-listening",
+      "ordinal": 1,
+      "unitKind": "listening",
+      "partLabel": "Part II Listening Comprehension",
+      "label": "听力（原卷省略）",
+      "status": "omitted",
+      "articleId": null,
+      "pageStart": 1,
+      "pageEnd": 1,
+      "region": {
+        "page": 1,
+        "x": 0.07155815113622671,
+        "y": 0.2773654689939439,
+        "width": 0.8263114240860133,
+        "height": 0.01368354410473471,
+        "label": "第 1 页 · 听力省略说明"
+      },
+      "contentSha256": "ab60bf0feb4127fc357a14802de1fd0714911426dc44086d9f80784ddd4de515",
+      "content": {
+        "directions": null,
+        "omissionNotice": "提示： 2024 年 12 月六级全国只考两套听力，本套听力内容与第一二套相同，故本套未重复显示。",
+        "givenSentence": null,
+        "chinesePassage": null,
+        "passageTitle": null,
+        "paragraphs": [],
+        "wordBank": [],
+        "questionGroups": [],
+        "questions": []
+      }
+    },
+    {
+      "id": "cet6-2024-12-s3-cloze",
+      "ordinal": 2,
+      "unitKind": "banked_cloze",
+      "partLabel": "Part III Reading · Section A",
+      "label": "选词填空",
+      "status": "reliable",
+      "articleId": null,
+      "pageStart": 1,
+      "pageEnd": 1,
+      "region": {
+        "page": 1,
+        "x": 0.07155815113622671,
+        "y": 0.36716020888396966,
+        "width": 0.8584562544773189,
+        "height": 0.5639971225771037,
+        "label": "Part III Section A"
+      },
+      "contentSha256": "e72a79685f7908a5000799940c6c04f1b3161512b966d82a1df7bd836a681bd3",
+      "content": {
+        "directions": "Directions: In this section, there is a passage with ten blanks. You are required to select one word for each blank from a list of choices given in a word bank following the passage. Read the passage through carefully before making your choices. Each choice in the bank is identified by a letter. Please mark the corresponding letter for each item on Answer Sheet 2 with a single line through the centre. You may not use any of the words in the bank more than once.",
+        "omissionNotice": null,
+        "givenSentence": null,
+        "chinesePassage": null,
+        "passageTitle": null,
+        "paragraphs": [
+          {
+            "id": "part-3-section-a-p1",
+            "letter": null,
+            "text": "About 23% of the global population lives in absolute poverty. In developing countries there is a low life expectancy, a high infant ___26___ rate, high levels of unemployment and illiteracy, nutritional levels below acceptable standards and widespread disease with very little or poor quality medical assistance. Others live ___27___ wealthy and luxurious lives and so the wealth is distributed in a very ___28___ manner. These are the central problems to questions of charity though charity also includes many other areas such as assisting the elderly.",
+            "region": {
+              "page": 1,
+              "x": 0.07155815113622671,
+              "y": 0.46522180716829115,
+              "width": 0.8573662265218567,
+              "height": 0.09834715984430065,
+              "label": "第 1 页"
+            }
+          },
+          {
+            "id": "part-3-section-a-p2",
+            "letter": null,
+            "text": "We all ___29___ when very rich people pledge to give away most of their billions, but they are usually left with millions to pass on, still much more than most people would expect to earn in their lifetime. Even comparatively ___30___ salaries in the west are very high when compared globally. Someone on £20,000 could easily afford to give away £2,000 per year and still have plenty to live on plus some luxuries.",
+            "region": {
+              "page": 1,
+              "x": 0.07155815113622671,
+              "y": 0.5716926882985229,
+              "width": 0.8572946487375336,
+              "height": 0.07711001896332109,
+              "label": "第 1 页"
+            }
+          },
+          {
+            "id": "part-3-section-a-p3",
+            "letter": null,
+            "text": "Most people agree that giving to charity is morally ___31___ but charitable behaviour tends to be regarded as above and beyond the call of duty. Some argue, however, that charitable behaviour is morally required. This means that to fail to behave charitably would be wrong. The majority of arguments in this vein refer to giving aid to poorer nations but they may also refer to giving time within one’s ___32___ community. Arguments tend to place different requirements on people in different income brackets and ___33___ entirely people who are merely making ends meet. Some argue that people should all contribute a certain percentage of their earnings. I will ___34___ together all those arguments that place a moral requirement on people to give to charity, despite the fact that there is wide disagreement as to the ___35___ of that moral requirement.",
+            "region": {
+              "page": 1,
+              "x": 0.07155815113622671,
+              "y": 0.6569264294385962,
+              "width": 0.8584562544773189,
+              "height": 0.16234376010339405,
+              "label": "第 1 页"
+            }
+          }
+        ],
+        "wordBank": [
+          {
+            "itemId": "cet6-2024-12-s3-cloze:wb-A",
+            "letter": "A",
+            "word": "applaud",
+            "column": 1,
+            "region": {
+              "page": 1,
+              "x": 0.22918765740798802,
+              "y": 0.8328101181675163,
+              "width": 0.08242015962194703,
+              "height": 0.0131134187042275,
+              "label": "第 1 页 · 词库 A 项"
+            }
+          },
+          {
+            "itemId": "cet6-2024-12-s3-cloze:wb-B",
+            "letter": "B",
+            "word": "casualty",
+            "column": 1,
+            "region": {
+              "page": 1,
+              "x": 0.22918765740798802,
+              "y": 0.8540473124977522,
+              "width": 0.08448478465891873,
+              "height": 0.0131134187042275,
+              "label": "第 1 页 · 词库 B 项"
+            }
+          },
+          {
+            "itemId": "cet6-2024-12-s3-cloze:wb-C",
+            "letter": "C",
+            "word": "exclude",
+            "column": 1,
+            "region": {
+              "page": 1,
+              "x": 0.22918765740798802,
+              "y": 0.8754270150167706,
+              "width": 0.08136307160301758,
+              "height": 0.0131134187042275,
+              "label": "第 1 页 · 词库 C 项"
+            }
+          },
+          {
+            "itemId": "cet6-2024-12-s3-cloze:wb-D",
+            "letter": "D",
+            "word": "extent",
+            "column": 1,
+            "region": {
+              "page": 1,
+              "x": 0.22918765740798802,
+              "y": 0.8966642102378274,
+              "width": 0.06912593034904684,
+              "height": 0.0131134187042275,
+              "label": "第 1 页 · 词库 D 项"
+            }
+          },
+          {
+            "itemId": "cet6-2024-12-s3-cloze:wb-E",
+            "letter": "E",
+            "word": "group",
+            "column": 1,
+            "region": {
+              "page": 1,
+              "x": 0.22918765740798802,
+              "y": 0.9180439127568457,
+              "width": 0.06718177799869349,
+              "height": 0.0131134187042275,
+              "label": "第 1 页 · 词库 E 项"
+            }
+          },
+          {
+            "itemId": "cet6-2024-12-s3-cloze:wb-F",
+            "letter": "F",
+            "word": "hierarchical",
+            "column": 2,
+            "region": {
+              "page": 1,
+              "x": 0.4333803595817315,
+              "y": 0.8328101181675163,
+              "width": 0.1112370368048944,
+              "height": 0.0131134187042275,
+              "label": "第 1 页 · 词库 F 项"
+            }
+          },
+          {
+            "itemId": "cet6-2024-12-s3-cloze:wb-G",
+            "letter": "G",
+            "word": "immediate",
+            "column": 2,
+            "region": {
+              "page": 1,
+              "x": 0.4333803595817315,
+              "y": 0.8540473124977522,
+              "width": 0.10197310046231234,
+              "height": 0.0131134187042275,
+              "label": "第 1 页 · 词库 G 项"
+            }
+          },
+          {
+            "itemId": "cet6-2024-12-s3-cloze:wb-H",
+            "letter": "H",
+            "word": "incredibly",
+            "column": 2,
+            "region": {
+              "page": 1,
+              "x": 0.4333803595817315,
+              "y": 0.8754270150167706,
+              "width": 0.09894114428646351,
+              "height": 0.0131134187042275,
+              "label": "第 1 页 · 词库 H 项"
+            }
+          },
+          {
+            "itemId": "cet6-2024-12-s3-cloze:wb-I",
+            "letter": "I",
+            "word": "moderate",
+            "column": 2,
+            "region": {
+              "page": 1,
+              "x": 0.4333803595817315,
+              "y": 0.8966642102378274,
+              "width": 0.09273154905271024,
+              "height": 0.0131134187042275,
+              "label": "第 1 页 · 词库 I 项"
+            }
+          },
+          {
+            "itemId": "cet6-2024-12-s3-cloze:wb-J",
+            "letter": "J",
+            "word": "mortality",
+            "column": 2,
+            "region": {
+              "page": 1,
+              "x": 0.4333803595817315,
+              "y": 0.9180439127568457,
+              "width": 0.09162802506728579,
+              "height": 0.0131134187042275,
+              "label": "第 1 页 · 词库 J 项"
+            }
+          },
+          {
+            "itemId": "cet6-2024-12-s3-cloze:wb-K",
+            "letter": "K",
+            "word": "overt",
+            "column": 3,
+            "region": {
+              "page": 1,
+              "x": 0.6252771601781031,
+              "y": 0.8328101181675163,
+              "width": 0.06174797467331908,
+              "height": 0.0131134187042275,
+              "label": "第 1 页 · 词库 K 项"
+            }
+          },
+          {
+            "itemId": "cet6-2024-12-s3-cloze:wb-L",
+            "letter": "L",
+            "word": "praiseworthy",
+            "column": 3,
+            "region": {
+              "page": 1,
+              "x": 0.6252771601781031,
+              "y": 0.8540473124977522,
+              "width": 0.12046286811020442,
+              "height": 0.0131134187042275,
+              "label": "第 1 页 · 词库 L 项"
+            }
+          },
+          {
+            "itemId": "cet6-2024-12-s3-cloze:wb-M",
+            "letter": "M",
+            "word": "probe",
+            "column": 3,
+            "region": {
+              "page": 1,
+              "x": 0.6252771601781031,
+              "y": 0.8754270150167706,
+              "width": 0.06612468997976399,
+              "height": 0.0131134187042275,
+              "label": "第 1 页 · 词库 M 项"
+            }
+          },
+          {
+            "itemId": "cet6-2024-12-s3-cloze:wb-N",
+            "letter": "N",
+            "word": "sceptically",
+            "column": 3,
+            "region": {
+              "page": 1,
+              "x": 0.6252771601781031,
+              "y": 0.8966642102378274,
+              "width": 0.1029497767785488,
+              "height": 0.0131134187042275,
+              "label": "第 1 页 · 词库 N 项"
+            }
+          },
+          {
+            "itemId": "cet6-2024-12-s3-cloze:wb-O",
+            "letter": "O",
+            "word": "unequal",
+            "column": 3,
+            "region": {
+              "page": 1,
+              "x": 0.6252771601781031,
+              "y": 0.9180439127568457,
+              "width": 0.08233337293668339,
+              "height": 0.0131134187042275,
+              "label": "第 1 页 · 词库 O 项"
+            }
+          }
+        ],
+        "questionGroups": [],
+        "questions": []
+      }
+    },
+    {
+      "id": "cet6-2024-12-s3-b",
+      "ordinal": 3,
+      "unitKind": "long_match",
+      "partLabel": "Part III Reading · Section B",
+      "label": "长篇匹配",
+      "status": "reliable",
+      "articleId": "cet6-2024-12-s3-b",
+      "pageStart": 2,
+      "pageEnd": 4,
+      "region": {
+        "page": 2,
+        "x": 0.07155815113622671,
+        "y": 0.06556388092389394,
+        "width": 0.8620134628903123,
+        "height": 0.8774235793223308,
+        "label": "Part III Section B"
+      },
+      "contentSha256": "c3d5b6079070e64d87c2e143f98feaa3c78332427e27acaddcec7d6a00aebe3e",
+      "content": {
+        "directions": "Directions: In this section, you are going to read a passage with ten statements attached to it. Each statement contains information given in one of the paragraphs. Identify the paragraph from which the information is derived. You may choose a paragraph more than once. Each paragraph is marked with a letter. Answer the questions by marking the corresponding letter on Answer Sheet 2.",
+        "omissionNotice": null,
+        "givenSentence": null,
+        "chinesePassage": null,
+        "passageTitle": "The Free-Trade Paradox",
+        "paragraphs": [],
+        "wordBank": [],
+        "questionGroups": [],
+        "questions": [
+          {
+            "itemId": "cet6-2024-12-s3-b:q-1",
+            "number": 36,
+            "stem": "People became more and more reliant on others for basic needs as they entered the modern world even though they might feel less so.",
+            "layout": "statement",
+            "status": "reliable",
+            "options": [],
+            "region": {
+              "page": 3,
+              "x": 0.07155815113622671,
+              "y": 0.753990298473,
+              "width": 0.857216435403631,
+              "height": 0.03435061392528426,
+              "label": "第 3 页 · 第 36 题"
+            }
+          },
+          {
+            "itemId": "cet6-2024-12-s3-b:q-2",
+            "number": 37,
+            "stem": "On the topic of trade, productive debates might be possible, in contrast to the familiar mutual condemnation in discussing other issues.",
+            "layout": "statement",
+            "status": "reliable",
+            "options": [],
+            "region": {
+              "page": 3,
+              "x": 0.07155815113622671,
+              "y": 0.7966071962130751,
+              "width": 0.8571988431846158,
+              "height": 0.03435055958520726,
+              "label": "第 3 页 · 第 37 题"
+            }
+          },
+          {
+            "itemId": "cet6-2024-12-s3-b:q-3",
+            "number": 38,
+            "stem": "We feel greater independence than we actually possess because money allows us to buy things without building any relationships.",
+            "layout": "statement",
+            "status": "reliable",
+            "options": [],
+            "region": {
+              "page": 3,
+              "x": 0.07155815113622671,
+              "y": 0.8392240396130731,
+              "width": 0.857104708177553,
+              "height": 0.03435061392528426,
+              "label": "第 3 页 · 第 38 题"
+            }
+          },
+          {
+            "itemId": "cet6-2024-12-s3-b:q-4",
+            "number": 39,
+            "stem": "The trouble with today’s trade stems from misconceptions rather than money.",
+            "layout": "statement",
+            "status": "reliable",
+            "options": [],
+            "region": {
+              "page": 3,
+              "x": 0.07155815113622671,
+              "y": 0.8818409373531482,
+              "width": 0.6052109215960233,
+              "height": 0.0131134187042275,
+              "label": "第 3 页 · 第 39 题"
+            }
+          },
+          {
+            "itemId": "cet6-2024-12-s3-b:q-5",
+            "number": 40,
+            "stem": "For their arguments to prevail, advocates of free trade must try to forge bonds of affection between consumers at home and producers overseas.",
+            "layout": "statement",
+            "status": "reliable",
+            "options": [],
+            "region": {
+              "page": 3,
+              "x": 0.07155815113622671,
+              "y": 0.903078077343307,
+              "width": 0.857270945830713,
+              "height": 0.03449312122324581,
+              "label": "第 3 页 · 第 40 题"
+            }
+          },
+          {
+            "itemId": "cet6-2024-12-s3-b:q-6",
+            "number": 41,
+            "stem": "According to Tocqueville, unlike our ancestors, we and the people we do trade with are strangers to each other.",
+            "layout": "statement",
+            "status": "reliable",
+            "options": [],
+            "region": {
+              "page": 4,
+              "x": 0.07155815113622671,
+              "y": 0.04603708862898669,
+              "width": 0.8566435934963017,
+              "height": 0.013113418704227543,
+              "label": "第 4 页 · 第 41 题"
+            }
+          },
+          {
+            "itemId": "cet6-2024-12-s3-b:q-7",
+            "number": 42,
+            "stem": "In primitive societies, people had to rely mostly on themselves to meet their personal needs.",
+            "layout": "statement",
+            "status": "reliable",
+            "options": [],
+            "region": {
+              "page": 4,
+              "x": 0.07155815113622671,
+              "y": 0.067416791148005,
+              "width": 0.7141798657968766,
+              "height": 0.013113418704227543,
+              "label": "第 4 页 · 第 42 题"
+            }
+          },
+          {
+            "itemId": "cet6-2024-12-s3-b:q-8",
+            "number": 43,
+            "stem": "Few commodities in American homes are not reliant on people abroad in the process of manufacture and sale.",
+            "layout": "statement",
+            "status": "reliable",
+            "options": [],
+            "region": {
+              "page": 4,
+              "x": 0.07155815113622671,
+              "y": 0.08865395875361279,
+              "width": 0.848540491683305,
+              "height": 0.013113418704227534,
+              "label": "第 4 页 · 第 43 题"
+            }
+          },
+          {
+            "itemId": "cet6-2024-12-s3-b:q-9",
+            "number": 44,
+            "stem": "Protectionists argue against free trade by referring to the losses suffered by domestic producers and communities.",
+            "layout": "statement",
+            "status": "reliable",
+            "options": [],
+            "region": {
+              "page": 4,
+              "x": 0.07155815113622671,
+              "y": 0.11003366750837762,
+              "width": 0.8569976410670288,
+              "height": 0.03435058720065628,
+              "label": "第 4 页 · 第 44 题"
+            }
+          },
+          {
+            "itemId": "cet6-2024-12-s3-b:q-10",
+            "number": 45,
+            "stem": "It is extremely hard to make people feel dependent on and grateful to strangers overseas.",
+            "layout": "statement",
+            "status": "reliable",
+            "options": [],
+            "region": {
+              "page": 4,
+              "x": 0.07155815113622671,
+              "y": 0.15265053852382468,
+              "width": 0.6889282851290442,
+              "height": 0.013113418704227534,
+              "label": "第 4 页 · 第 45 题"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "cet6-2024-12-s3-c1",
+      "ordinal": 4,
+      "unitKind": "careful_reading",
+      "partLabel": "Part III Reading · Section C Passage One",
+      "label": "仔细阅读 Passage One",
+      "status": "reliable",
+      "articleId": "cet6-2024-12-s3-c1",
+      "pageStart": 4,
+      "pageEnd": 5,
+      "region": {
+        "page": 4,
+        "x": 0.07155815113622671,
+        "y": 0.28748519574376685,
+        "width": 0.8573122774757732,
+        "height": 0.6311293074221158,
+        "label": "Part III Reading · Section C Passage One"
+      },
+      "contentSha256": "228f8f6eefc515f374d32b37fa75392d2715c7b78ea770d50966c4410bbe6c60",
+      "content": {
+        "directions": "Directions: There are 2 passages in this section. Each passage is followed by some questions or unfinished statements. For each of them there are four choices marked A), B), C) and D). You should decide on the best choice and mark the corresponding letter on Answer Sheet 2 with a single line through the centre.",
+        "omissionNotice": null,
+        "givenSentence": null,
+        "chinesePassage": null,
+        "passageTitle": null,
+        "paragraphs": [],
+        "wordBank": [],
+        "questionGroups": [],
+        "questions": [
+          {
+            "itemId": "cet6-2024-12-s3-c1:q-1",
+            "number": 46,
+            "stem": "What do numerous personality quizzes online claim they are able to do?",
+            "layout": "single-column",
+            "status": "reliable",
+            "options": [
+              {
+                "optionId": "cet6-2024-12-s3-c1:q-1:A",
+                "letter": "A",
+                "text": "Distinguish between the two hemispheres of one’s brain.",
+                "region": {
+                  "page": 5,
+                  "x": 0.1001814095749948,
+                  "y": 0.067416791148005,
+                  "width": 0.4448624494474578,
+                  "height": 0.013113418704227543,
+                  "label": "第 5 页 · A 项"
+                }
+              },
+              {
+                "optionId": "cet6-2024-12-s3-c1:q-1:B",
+                "letter": "B",
+                "text": "Determine whether one is left-brained or right-brained.",
+                "region": {
+                  "page": 5,
+                  "x": 0.1001814095749948,
+                  "y": 0.08865395875361279,
+                  "width": 0.43158559468486046,
+                  "height": 0.013113418704227534,
+                  "label": "第 5 页 · B 项"
+                }
+              },
+              {
+                "optionId": "cet6-2024-12-s3-c1:q-1:C",
+                "letter": "C",
+                "text": "Tell if one is more of a linguist or of a mathematician.",
+                "region": {
+                  "page": 5,
+                  "x": 0.1001814095749948,
+                  "y": 0.11003366750837762,
+                  "width": 0.42573024304075585,
+                  "height": 0.013113418704227534,
+                  "label": "第 5 页 · C 项"
+                }
+              },
+              {
+                "optionId": "cet6-2024-12-s3-c1:q-1:D",
+                "letter": "D",
+                "text": "Ascertain how one’s brain performs different tasks.",
+                "region": {
+                  "page": 5,
+                  "x": 0.1001814095749948,
+                  "y": 0.13127083600480638,
+                  "width": 0.40450143594360966,
+                  "height": 0.013113418704227534,
+                  "label": "第 5 页 · D 项"
+                }
+              }
+            ],
+            "region": {
+              "page": 5,
+              "x": 0.07155815113622671,
+              "y": 0.04603708862898669,
+              "width": 0.5639511077411962,
+              "height": 0.0983471660800472,
+              "label": "第 5 页 · 第 46 题"
+            }
+          },
+          {
+            "itemId": "cet6-2024-12-s3-c1:q-2",
+            "number": 47,
+            "stem": "What does the author say is sometimes stranger than fiction?",
+            "layout": "single-column",
+            "status": "reliable",
+            "options": [
+              {
+                "optionId": "cet6-2024-12-s3-c1:q-2:A",
+                "letter": "A",
+                "text": "How one hemisphere of the brain impacts creativity.",
+                "region": {
+                  "page": 5,
+                  "x": 0.1001814095749948,
+                  "y": 0.17388770612943247,
+                  "width": 0.41263718743302036,
+                  "height": 0.013113418704227534,
+                  "label": "第 5 页 · A 项"
+                }
+              },
+              {
+                "optionId": "cet6-2024-12-s3-c1:q-2:B",
+                "letter": "B",
+                "text": "How the two halves of our brains work alternately.",
+                "region": {
+                  "page": 5,
+                  "x": 0.1001814095749948,
+                  "y": 0.19526740864845077,
+                  "width": 0.4005916096268922,
+                  "height": 0.013113418704227534,
+                  "label": "第 5 页 · B 项"
+                }
+              },
+              {
+                "optionId": "cet6-2024-12-s3-c1:q-2:C",
+                "letter": "C",
+                "text": "How the two hemispheres of our brains cooperate.",
+                "region": {
+                  "page": 5,
+                  "x": 0.1001814095749948,
+                  "y": 0.21650459050719353,
+                  "width": 0.39776848102869083,
+                  "height": 0.013113418704227534,
+                  "label": "第 5 页 · C 项"
+                }
+              },
+              {
+                "optionId": "cet6-2024-12-s3-c1:q-2:D",
+                "letter": "D",
+                "text": "How one half of the brain dominates the other.",
+                "region": {
+                  "page": 5,
+                  "x": 0.1001814095749948,
+                  "y": 0.23788429302621183,
+                  "width": 0.3708544424647408,
+                  "height": 0.013113418704227534,
+                  "label": "第 5 页 · D 项"
+                }
+              }
+            ],
+            "region": {
+              "page": 5,
+              "x": 0.07155815113622671,
+              "y": 0.15265053852382468,
+              "width": 0.4791055263655476,
+              "height": 0.0983471732066147,
+              "label": "第 5 页 · 第 47 题"
+            }
+          },
+          {
+            "itemId": "cet6-2024-12-s3-c1:q-3",
+            "number": 48,
+            "stem": "Why did many scientists have difficulty endorsing the idea that different areas of the brain do different things?",
+            "layout": "single-column",
+            "status": "reliable",
+            "options": [
+              {
+                "optionId": "cet6-2024-12-s3-c1:q-3:A",
+                "letter": "A",
+                "text": "It contradicts the assumption that the two hemispheres of the brain are symmetrical.",
+                "region": {
+                  "page": 5,
+                  "x": 0.1001814095749948,
+                  "y": 0.28050116315083795,
+                  "width": 0.6477433349619693,
+                  "height": 0.013113418704227534,
+                  "label": "第 5 页 · A 项"
+                }
+              },
+              {
+                "optionId": "cet6-2024-12-s3-c1:q-3:B",
+                "letter": "B",
+                "text": "It dismisses the view that the universe has been evolving in a consistent manner.",
+                "region": {
+                  "page": 5,
+                  "x": 0.1001814095749948,
+                  "y": 0.30173833075644574,
+                  "width": 0.6209015280649713,
+                  "height": 0.013113418704227534,
+                  "label": "第 5 页 · B 项"
+                }
+              },
+              {
+                "optionId": "cet6-2024-12-s3-c1:q-3:C",
+                "letter": "C",
+                "text": "It is in conflict with the suggestion that the left and right halves of the brain work together.",
+                "region": {
+                  "page": 5,
+                  "x": 0.1001814095749948,
+                  "y": 0.323118033275464,
+                  "width": 0.6984023194404433,
+                  "height": 0.013113418704227567,
+                  "label": "第 5 页 · C 项"
+                }
+              },
+              {
+                "optionId": "cet6-2024-12-s3-c1:q-3:D",
+                "letter": "D",
+                "text": "It disrupts the idea that the right hemisphere of the brain controls the left side of the body.",
+                "region": {
+                  "page": 5,
+                  "x": 0.1001814095749948,
+                  "y": 0.3443552017718927,
+                  "width": 0.6931199326728492,
+                  "height": 0.013113418704227567,
+                  "label": "第 5 页 · D 项"
+                }
+              }
+            ],
+            "region": {
+              "page": 5,
+              "x": 0.07155815113622671,
+              "y": 0.2591214606318196,
+              "width": 0.8500236767560589,
+              "height": 0.09834715984430069,
+              "label": "第 5 页 · 第 48 题"
+            }
+          },
+          {
+            "itemId": "cet6-2024-12-s3-c1:q-4",
+            "number": 49,
+            "stem": "What belief have neuroscientists long rejected according to the passage?",
+            "layout": "single-column",
+            "status": "reliable",
+            "options": [
+              {
+                "optionId": "cet6-2024-12-s3-c1:q-4:A",
+                "letter": "A",
+                "text": "There are left-dominant people and right-dominant people with different personalities.",
+                "region": {
+                  "page": 5,
+                  "x": 0.1001814095749948,
+                  "y": 0.38697207189651883,
+                  "width": 0.6651676236248053,
+                  "height": 0.013113418704227567,
+                  "label": "第 5 页 · A 项"
+                }
+              },
+              {
+                "optionId": "cet6-2024-12-s3-c1:q-4:B",
+                "letter": "B",
+                "text": "There are noticeable differences between the left and right hemispheres of the brain.",
+                "region": {
+                  "page": 5,
+                  "x": 0.1001814095749948,
+                  "y": 0.40835177441553716,
+                  "width": 0.6492567478181779,
+                  "height": 0.013113418704227567,
+                  "label": "第 5 页 · B 项"
+                }
+              },
+              {
+                "optionId": "cet6-2024-12-s3-c1:q-4:C",
+                "letter": "C",
+                "text": "One’s personality is hardly related to the different halves of the brain.",
+                "region": {
+                  "page": 5,
+                  "x": 0.1001814095749948,
+                  "y": 0.42958894202114495,
+                  "width": 0.5405529452140188,
+                  "height": 0.013113418704227567,
+                  "label": "第 5 页 · C 项"
+                }
+              },
+              {
+                "optionId": "cet6-2024-12-s3-c1:q-4:D",
+                "letter": "D",
+                "text": "Different areas of the brain are responsible for different activities.",
+                "region": {
+                  "page": 5,
+                  "x": 0.1001814095749948,
+                  "y": 0.4509686721556123,
+                  "width": 0.5125455119299924,
+                  "height": 0.013113418704227567,
+                  "label": "第 5 页 · D 项"
+                }
+              }
+            ],
+            "region": {
+              "page": 5,
+              "x": 0.07155815113622671,
+              "y": 0.36573490429091104,
+              "width": 0.6937908820635734,
+              "height": 0.0983471865689288,
+              "label": "第 5 页 · 第 49 题"
+            }
+          },
+          {
+            "itemId": "cet6-2024-12-s3-c1:q-5",
+            "number": 50,
+            "stem": "What are we advised to do with an online quiz that tells us something about ourselves?",
+            "layout": "double-column",
+            "status": "reliable",
+            "options": [
+              {
+                "optionId": "cet6-2024-12-s3-c1:q-5:A",
+                "letter": "A",
+                "text": "Challenge its authority.",
+                "region": {
+                  "page": 5,
+                  "x": 0.1001814095749948,
+                  "y": 0.49358551555561025,
+                  "width": 0.19564039079140588,
+                  "height": 0.013113418704227567,
+                  "label": "第 5 页 · A 项"
+                }
+              },
+              {
+                "optionId": "cet6-2024-12-s3-c1:q-5:B",
+                "letter": "B",
+                "text": "Scrutinize its originality.",
+                "region": {
+                  "page": 5,
+                  "x": 0.1001814095749948,
+                  "y": 0.5148227107766671,
+                  "width": 0.20502702610864643,
+                  "height": 0.013113418704227567,
+                  "label": "第 5 页 · B 项"
+                }
+              },
+              {
+                "optionId": "cet6-2024-12-s3-c1:q-5:C",
+                "letter": "C",
+                "text": "Evaluate its popularity.",
+                "region": {
+                  "page": 5,
+                  "x": 0.5464624101917891,
+                  "y": 0.49358551555561025,
+                  "width": 0.1936964037308755,
+                  "height": 0.013113418704227567,
+                  "label": "第 5 页 · C 项"
+                }
+              },
+              {
+                "optionId": "cet6-2024-12-s3-c1:q-5:D",
+                "letter": "D",
+                "text": "Question its reliability.",
+                "region": {
+                  "page": 5,
+                  "x": 0.5464624101917891,
+                  "y": 0.5148227107766671,
+                  "width": 0.19267422522881697,
+                  "height": 0.013113418704227567,
+                  "label": "第 5 页 · D 项"
+                }
+              }
+            ],
+            "region": {
+              "page": 5,
+              "x": 0.07155815113622671,
+              "y": 0.4722058130365919,
+              "width": 0.6744297896190979,
+              "height": 0.05573031644430271,
+              "label": "第 5 页 · 第 50 题"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "cet6-2024-12-s3-c2",
+      "ordinal": 5,
+      "unitKind": "careful_reading",
+      "partLabel": "Part III Reading · Section C Passage Two",
+      "label": "仔细阅读 Passage Two",
+      "status": "reliable",
+      "articleId": "cet6-2024-12-s3-c2",
+      "pageStart": 5,
+      "pageEnd": 6,
+      "region": {
+        "page": 5,
+        "x": 0.07155815113622671,
+        "y": 0.5678443356093531,
+        "width": 0.8574486237248085,
+        "height": 0.3740028471112293,
+        "label": "Part III Reading · Section C Passage Two"
+      },
+      "contentSha256": "4ec041ce13835d0e4ae03e4c3ac33bfc1237a38a96d982f6eddb9b1222520953",
+      "content": {
+        "directions": null,
+        "omissionNotice": null,
+        "givenSentence": null,
+        "chinesePassage": null,
+        "passageTitle": null,
+        "paragraphs": [],
+        "wordBank": [],
+        "questionGroups": [],
+        "questions": [
+          {
+            "itemId": "cet6-2024-12-s3-c2:q-1",
+            "number": 51,
+            "stem": "What do we learn about team teaching from the passage?",
+            "layout": "single-column",
+            "status": "reliable",
+            "options": [
+              {
+                "optionId": "cet6-2024-12-s3-c2:q-1:A",
+                "letter": "A",
+                "text": "It is generally conducted in classrooms without walls.",
+                "region": {
+                  "page": 6,
+                  "x": 0.1001814095749948,
+                  "y": 0.3278215669388271,
+                  "width": 0.42354431232764894,
+                  "height": 0.013113418704227567,
+                  "label": "第 6 页 · A 项"
+                }
+              },
+              {
+                "optionId": "cet6-2024-12-s3-c2:q-1:B",
+                "letter": "B",
+                "text": "It allows students to choose teachers they favor most.",
+                "region": {
+                  "page": 6,
+                  "x": 0.1001814095749948,
+                  "y": 0.34905873543525584,
+                  "width": 0.4202800314797211,
+                  "height": 0.013113418704227567,
+                  "label": "第 6 页 · B 项"
+                }
+              },
+              {
+                "optionId": "cet6-2024-12-s3-c2:q-1:C",
+                "letter": "C",
+                "text": "It prioritizes peer work over classroom instruction.",
+                "region": {
+                  "page": 6,
+                  "x": 0.1001814095749948,
+                  "y": 0.37043843795427417,
+                  "width": 0.39999556800267455,
+                  "height": 0.013113418704227567,
+                  "label": "第 6 页 · C 项"
+                }
+              },
+              {
+                "optionId": "cet6-2024-12-s3-c2:q-1:D",
+                "letter": "D",
+                "text": "It is closely coordinated despite seeming confusion.",
+                "region": {
+                  "page": 6,
+                  "x": 0.1001814095749948,
+                  "y": 0.39167560555988196,
+                  "width": 0.408026411947692,
+                  "height": 0.013113418704227567,
+                  "label": "第 6 页 · D 项"
+                }
+              }
+            ],
+            "region": {
+              "page": 6,
+              "x": 0.07155815113622671,
+              "y": 0.3064418644198088,
+              "width": 0.45470968645690285,
+              "height": 0.09834715984430072,
+              "label": "第 6 页 · 第 51 题"
+            }
+          },
+          {
+            "itemId": "cet6-2024-12-s3-c2:q-2",
+            "number": 52,
+            "stem": "What does initial research suggest regarding Westwood’s innovative teaching model?",
+            "layout": "double-column",
+            "status": "reliable",
+            "options": [
+              {
+                "optionId": "cet6-2024-12-s3-c2:q-2:A",
+                "letter": "A",
+                "text": "It could help raise teachers’ pay.",
+                "region": {
+                  "page": 6,
+                  "x": 0.1001814095749948,
+                  "y": 0.43429247568450796,
+                  "width": 0.2640528276548271,
+                  "height": 0.013113418704227567,
+                  "label": "第 6 页 · A 项"
+                }
+              },
+              {
+                "optionId": "cet6-2024-12-s3-c2:q-2:B",
+                "letter": "B",
+                "text": "It could turn out to be a success.",
+                "region": {
+                  "page": 6,
+                  "x": 0.1001814095749948,
+                  "y": 0.45567217820352635,
+                  "width": 0.2632960369370175,
+                  "height": 0.013113418704227567,
+                  "label": "第 6 页 · B 项"
+                }
+              },
+              {
+                "optionId": "cet6-2024-12-s3-c2:q-2:C",
+                "letter": "C",
+                "text": "It could cut down overall costs.",
+                "region": {
+                  "page": 6,
+                  "x": 0.5464624101917891,
+                  "y": 0.43429247568450796,
+                  "width": 0.2563141286570802,
+                  "height": 0.013113418704227567,
+                  "label": "第 6 页 · C 项"
+                }
+              },
+              {
+                "optionId": "cet6-2024-12-s3-c2:q-2:D",
+                "letter": "D",
+                "text": "It could end up like a gamble.",
+                "region": {
+                  "page": 6,
+                  "x": 0.5464624101917891,
+                  "y": 0.45567217820352635,
+                  "width": 0.24594488121884867,
+                  "height": 0.013113418704227567,
+                  "label": "第 6 页 · D 项"
+                }
+              }
+            ],
+            "region": {
+              "page": 6,
+              "x": 0.07155815113622671,
+              "y": 0.41305530807890023,
+              "width": 0.7312183877126426,
+              "height": 0.05573028882885366,
+              "label": "第 6 页 · 第 52 题"
+            }
+          },
+          {
+            "itemId": "cet6-2024-12-s3-c2:q-3",
+            "number": 53,
+            "stem": "What did superintendent Andi Fourlis say about the teaching profession?",
+            "layout": "single-column",
+            "status": "reliable",
+            "options": [
+              {
+                "optionId": "cet6-2024-12-s3-c2:q-3:A",
+                "letter": "A",
+                "text": "Morale cannot be boosted until teaching models are overhauled.",
+                "region": {
+                  "page": 6,
+                  "x": 0.1001814095749948,
+                  "y": 0.4982890759436015,
+                  "width": 0.5001266276312818,
+                  "height": 0.013113418704227567,
+                  "label": "第 6 页 · A 项"
+                }
+              },
+              {
+                "optionId": "cet6-2024-12-s3-c2:q-3:B",
+                "letter": "B",
+                "text": "Teachers are simply too busy to visit classes of their colleagues.",
+                "region": {
+                  "page": 6,
+                  "x": 0.1001814095749948,
+                  "y": 0.5195262168245811,
+                  "width": 0.4986028111082449,
+                  "height": 0.013113418704227567,
+                  "label": "第 6 页 · B 项"
+                }
+              },
+              {
+                "optionId": "cet6-2024-12-s3-c2:q-3:C",
+                "letter": "C",
+                "text": "Progress is slow due to lack of collaboration among teachers.",
+                "region": {
+                  "page": 6,
+                  "x": 0.1001814095749948,
+                  "y": 0.5409059193435994,
+                  "width": 0.4784596556112068,
+                  "height": 0.013113418704227567,
+                  "label": "第 6 页 · C 项"
+                }
+              },
+              {
+                "optionId": "cet6-2024-12-s3-c2:q-3:D",
+                "letter": "D",
+                "text": "Teachers often do fantastic things without being noticed.",
+                "region": {
+                  "page": 6,
+                  "x": 0.1001814095749948,
+                  "y": 0.5621431145646563,
+                  "width": 0.4447112543666287,
+                  "height": 0.013113418704227567,
+                  "label": "第 6 页 · D 项"
+                }
+              }
+            ],
+            "region": {
+              "page": 6,
+              "x": 0.07155815113622671,
+              "y": 0.47690937342458317,
+              "width": 0.5720312991053085,
+              "height": 0.09834715984430065,
+              "label": "第 6 页 · 第 53 题"
+            }
+          },
+          {
+            "itemId": "cet6-2024-12-s3-c2:q-4",
+            "number": 54,
+            "stem": "What does the author want to show by citing English teacher Jeff Hall’s experience?",
+            "layout": "single-column",
+            "status": "reliable",
+            "options": [
+              {
+                "optionId": "cet6-2024-12-s3-c2:q-4:A",
+                "letter": "A",
+                "text": "English teachers and science teachers are complementary in performing their tasks.",
+                "region": {
+                  "page": 6,
+                  "x": 0.1001814095749948,
+                  "y": 0.6047599579646542,
+                  "width": 0.6425828945991926,
+                  "height": 0.013113418704227567,
+                  "label": "第 6 页 · A 项"
+                }
+              },
+              {
+                "optionId": "cet6-2024-12-s3-c2:q-4:B",
+                "letter": "B",
+                "text": "A teacher of arts and letters is completely puzzled by what a science teacher teaches.",
+                "region": {
+                  "page": 6,
+                  "x": 0.1001814095749948,
+                  "y": 0.6261396604836725,
+                  "width": 0.6542770380108589,
+                  "height": 0.0131134187042275,
+                  "label": "第 6 页 · B 项"
+                }
+              },
+              {
+                "optionId": "cet6-2024-12-s3-c2:q-4:C",
+                "letter": "C",
+                "text": "The new teaching model helps inform the teacher how their instruction is received.",
+                "region": {
+                  "page": 6,
+                  "x": 0.1001814095749948,
+                  "y": 0.6473768548139085,
+                  "width": 0.6402167857772086,
+                  "height": 0.0131134187042275,
+                  "label": "第 6 页 · C 项"
+                }
+              },
+              {
+                "optionId": "cet6-2024-12-s3-c2:q-4:D",
+                "letter": "D",
+                "text": "Science teachers will hardly know the confusion they create without a performance appraisal.",
+                "region": {
+                  "page": 6,
+                  "x": 0.1001814095749948,
+                  "y": 0.6687565573329268,
+                  "width": 0.7193581079918814,
+                  "height": 0.0131134187042275,
+                  "label": "第 6 页 · D 项"
+                }
+              }
+            ],
+            "region": {
+              "page": 6,
+              "x": 0.07155815113622671,
+              "y": 0.5835228170836746,
+              "width": 0.7479813664306495,
+              "height": 0.09834715895347976,
+              "label": "第 6 页 · 第 54 题"
+            }
+          },
+          {
+            "itemId": "cet6-2024-12-s3-c2:q-5",
+            "number": 55,
+            "stem": "What does the author think is one of the difficult problems in implementing the new teaching model?",
+            "layout": "double-column",
+            "status": "reliable",
+            "options": [
+              {
+                "optionId": "cet6-2024-12-s3-c2:q-5:A",
+                "letter": "A",
+                "text": "What to do with teachers working alone.",
+                "region": {
+                  "page": 6,
+                  "x": 0.1001814095749948,
+                  "y": 0.711373455073002,
+                  "width": 0.32601685754969656,
+                  "height": 0.0131134187042275,
+                  "label": "第 6 页 · A 项"
+                }
+              },
+              {
+                "optionId": "cet6-2024-12-s3-c2:q-5:B",
+                "letter": "B",
+                "text": "What to include in teaching schedules.",
+                "region": {
+                  "page": 6,
+                  "x": 0.1001814095749948,
+                  "y": 0.7326105959539817,
+                  "width": 0.3094240663011635,
+                  "height": 0.0131134187042275,
+                  "label": "第 6 页 · B 项"
+                }
+              },
+              {
+                "optionId": "cet6-2024-12-s3-c2:q-5:C",
+                "letter": "C",
+                "text": "How to recruit volunteers for a team.",
+                "region": {
+                  "page": 6,
+                  "x": 0.5464624101917891,
+                  "y": 0.711373455073002,
+                  "width": 0.29811110085701265,
+                  "height": 0.0131134187042275,
+                  "label": "第 6 页 · C 项"
+                }
+              },
+              {
+                "optionId": "cet6-2024-12-s3-c2:q-5:D",
+                "letter": "D",
+                "text": "How to assess each teacher’s performance.",
+                "region": {
+                  "page": 6,
+                  "x": 0.5464624101917891,
+                  "y": 0.7326105959539817,
+                  "width": 0.3420789460842837,
+                  "height": 0.0131134187042275,
+                  "label": "第 6 页 · D 项"
+                }
+              }
+            ],
+            "region": {
+              "page": 6,
+              "x": 0.07155815113622671,
+              "y": 0.6899937525539838,
+              "width": 0.8169832051398461,
+              "height": 0.05573026210422544,
+              "label": "第 6 页 · 第 55 题"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "cet6-2024-12-s3-translation",
+      "ordinal": 6,
+      "unitKind": "translation",
+      "partLabel": "Part IV Translation",
+      "label": "翻译",
+      "status": "reliable",
+      "articleId": null,
+      "pageStart": 6,
+      "pageEnd": 6,
+      "region": {
+        "page": 6,
+        "x": 0.07155815113622671,
+        "y": 0.8011681949630276,
+        "width": 0.8573540195633603,
+        "height": 0.14153414111629894,
+        "label": "Part IV Translation"
+      },
+      "contentSha256": "ef00c890be0a7444a7abda4ae708f16d46718cc7fb395b942350005ad4f26fc8",
+      "content": {
+        "directions": "Directions: For this part, you are allowed 30 minutes to translate a passage from Chinese into English. You should write your answer on Answer Sheet 2.",
+        "omissionNotice": null,
+        "givenSentence": null,
+        "chinesePassage": "遨游太空历来是中华民族的梦想。 2003 年，神舟五号飞船发射成功，杨利伟成为第一个飞入太空的中国宇航员。 2008 年，神舟七号升空，翟志刚成为中国历史上首位进行太空行走的宇航员。近年来，中国航天进入创新发展“快车道” ，太空基础设施建设稳步推进，中国空间站于 2022 年全面建成。中国航天事业的迅速发展在中华民族的历史上写下了辉煌一页， 也为人类文明进步做出了巨大贡献。 未来， 中国探索太空的脚步将迈得更稳、更远。",
+        "passageTitle": null,
+        "paragraphs": [],
+        "wordBank": [],
+        "questionGroups": [],
+        "questions": []
+      }
+    }
+  ],
+  "contentSha256": "35d8d6b3fdc8bb9d8bc93c97a3462dd80ac5828ab5bea8ac8cbf6f3de4dbe1d8"
+}

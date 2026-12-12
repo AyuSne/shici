@@ -1,0 +1,1355 @@
+{
+  "schema": 1,
+  "id": "cet6-2023-12-s3",
+  "examType": "cet6",
+  "examLabel": "六级",
+  "sessionKey": "2023-12",
+  "sessionLabel": "2023年12月",
+  "examYear": 2023,
+  "examMonth": 12,
+  "examSet": 3,
+  "setLabel": "第3套",
+  "title": "六级 · 2023年12月 · 第3套",
+  "source": {
+    "pdf": "真题PDF/六级/2023年12月英语六级真题(第3套).pdf",
+    "sha256": "f4d786f50d1184e25fc1b27762db3bb462f9fedf12eb1cf497c7758644962e9c",
+    "pages": 7
+  },
+  "units": [
+    {
+      "id": "cet6-2023-12-s3-writing",
+      "ordinal": 0,
+      "unitKind": "writing",
+      "partLabel": "Part I Writing",
+      "label": "写作",
+      "status": "reliable",
+      "articleId": null,
+      "pageStart": 1,
+      "pageEnd": 1,
+      "region": {
+        "page": 1,
+        "x": 0.07155815113622671,
+        "y": 0.1331237453380965,
+        "width": 0.8570683725099515,
+        "height": 0.06870063990874956,
+        "label": "Part I Writing"
+      },
+      "contentSha256": "2e74582a44100c7a3a38d51732ca88a214dd6db3e073a71c10c94bf7e2badddd",
+      "content": {
+        "directions": "Directions: For this part, you are allowed 30 minutes to write an essay that begins with the sentence “With their valuable skills and experience, elderly people can continue to make significant contributions to society.” You can make comments, cite examples or use your personal observations to develop your essay. You should write at least 150 words but no more than 200 words (not including the sentence given).",
+        "omissionNotice": null,
+        "givenSentence": "With their valuable skills and experience, elderly people can continue to make significant contributions to society.",
+        "chinesePassage": null,
+        "passageTitle": null,
+        "paragraphs": [],
+        "wordBank": [],
+        "questionGroups": [],
+        "questions": []
+      }
+    },
+    {
+      "id": "cet6-2023-12-s3-listening",
+      "ordinal": 1,
+      "unitKind": "listening",
+      "partLabel": "Part II Listening Comprehension",
+      "label": "听力（原卷省略）",
+      "status": "omitted",
+      "articleId": null,
+      "pageStart": 1,
+      "pageEnd": 1,
+      "region": {
+        "page": 1,
+        "x": 0.07155815113622671,
+        "y": 0.26197208407107164,
+        "width": 0.825730873299555,
+        "height": 0.01368354410473471,
+        "label": "第 1 页 · 听力省略说明"
+      },
+      "contentSha256": "ccd2ef4d067a11989f6de2c13d3205c9a5bf960de7dea1b3da7de98fd9f66846",
+      "content": {
+        "directions": null,
+        "omissionNotice": "提示： 2023 年 12 月六级全国只考两套听力，本套听力内容与第一二套相同，故本套未重复显示。",
+        "givenSentence": null,
+        "chinesePassage": null,
+        "passageTitle": null,
+        "paragraphs": [],
+        "wordBank": [],
+        "questionGroups": [],
+        "questions": []
+      }
+    },
+    {
+      "id": "cet6-2023-12-s3-cloze",
+      "ordinal": 2,
+      "unitKind": "banked_cloze",
+      "partLabel": "Part III Reading · Section A",
+      "label": "选词填空",
+      "status": "reliable",
+      "articleId": null,
+      "pageStart": 1,
+      "pageEnd": 2,
+      "region": {
+        "page": 1,
+        "x": 0.07155815113622671,
+        "y": 0.35689796147387115,
+        "width": 0.857385506646792,
+        "height": 0.4961521429042121,
+        "label": "Part III Section A"
+      },
+      "contentSha256": "0d918ebbc6a8ac2c8684a2579624606cc95b3328efb5889d653beec56bc08122",
+      "content": {
+        "directions": "Directions: In this section, there is a passage with ten blanks. You are required to select one word for each blank from a list of choices given in a word bank following the passage. Read the passage through carefully before making your choices. Each choice in the bank is identified by a letter. Please mark the corresponding letter for each item on Answer Sheet 2 with a single line through the centre. You may not use any of the words in the bank more than once.",
+        "omissionNotice": null,
+        "givenSentence": null,
+        "chinesePassage": null,
+        "passageTitle": null,
+        "paragraphs": [
+          {
+            "id": "part-3-section-a-p1",
+            "letter": null,
+            "text": "Modern U.S. cities were designed to make exercise unnecessary. Cars and elevators once symbolized urban areas as machines for more efficient living. Now it is clear that these improvements provide great benefits but also ___26___ health costs. Recent studies show that urban ___27___ encourages more driving and is associated with heavier weight. This ___28___ suggests that the layout and design of cities can hinder or promote healthier lifestyle choices and it is ___29___ that urban planners bear this in mind.",
+            "region": {
+              "page": 1,
+              "x": 0.07155815113622671,
+              "y": 0.45567219156584043,
+              "width": 0.857385506646792,
+              "height": 0.09905979254276925,
+              "label": "第 1 页"
+            }
+          },
+          {
+            "id": "part-3-section-a-p2",
+            "letter": null,
+            "text": "Unfortunately, urban planning still centers in large part on solving the problems of the past. Of course cities still need to ___30___ standard public health practices, such as separating toxic facilities from homes and restricting heavy truck traffic through ___31___ residential areas. But it’s also important to create healthier cities — and the discussion is already underway. More and more city planners are paying increasing attention to encouraging physical activity by making it easier and safer for people to recreate, walk, bike and take public transportation. Many studies of ___32___ show that people live the longest in environments where physical activity is part of everyday life.",
+            "region": {
+              "page": 1,
+              "x": 0.07155815113622671,
+              "y": 0.5622856352249318,
+              "width": 0.8573282069756063,
+              "height": 0.14153418209406202,
+              "label": "第 1 页"
+            }
+          },
+          {
+            "id": "part-3-section-a-p3",
+            "letter": null,
+            "text": "Providing more walkable spaces, better protected bike lanes and more ___33___ spaces are important steps. But even smaller changes can be effective.",
+            "region": {
+              "page": 1,
+              "x": 0.07155815113622671,
+              "y": 0.7115159757332774,
+              "width": 0.8570287439031727,
+              "height": 0.03492068498571444,
+              "label": "第 1 页"
+            }
+          },
+          {
+            "id": "part-3-section-a-p4",
+            "letter": null,
+            "text": "Cities can close off streets on weekends to encourage communities to get out and walk. They also can provide more seating in public places, so that less-fit residents can rest during their journeys. Using public spaces in cities as places where people can exercise promotes ___34___, rather than allowing physical activity to become restricted to private gyms with often-expensive monthly fees that ___35___ less wealthy people from joining.",
+            "region": {
+              "page": 1,
+              "x": 0.07155815113622671,
+              "y": 0.7541328191332756,
+              "width": 0.857368545364366,
+              "height": 0.0989172852448077,
+              "label": "第 1 页"
+            }
+          }
+        ],
+        "wordBank": [
+          {
+            "itemId": "cet6-2023-12-s3-cloze:wb-A",
+            "letter": "A",
+            "word": "correlation",
+            "column": 1,
+            "region": {
+              "page": 2,
+              "x": 0.22918765740798802,
+              "y": 0.046179615525008794,
+              "width": 0.107727280523715,
+              "height": 0.013683544104734694,
+              "label": "第 2 页 · 词库 A 项"
+            }
+          },
+          {
+            "itemId": "cet6-2023-12-s3-cloze:wb-B",
+            "letter": "B",
+            "word": "dense",
+            "column": 1,
+            "region": {
+              "page": 2,
+              "x": 0.22918765740798802,
+              "y": 0.06755931804402711,
+              "width": 0.06777193093173535,
+              "height": 0.013683544104734694,
+              "label": "第 2 页 · 词库 B 项"
+            }
+          },
+          {
+            "itemId": "cet6-2023-12-s3-cloze:wb-C",
+            "letter": "C",
+            "word": "deter",
+            "column": 1,
+            "region": {
+              "page": 2,
+              "x": 0.22918765740798802,
+              "y": 0.08879649277620237,
+              "width": 0.06269853691216251,
+              "height": 0.013683544104734694,
+              "label": "第 2 页 · 词库 C 项"
+            }
+          },
+          {
+            "itemId": "cet6-2023-12-s3-cloze:wb-D",
+            "letter": "D",
+            "word": "equity",
+            "column": 1,
+            "region": {
+              "page": 2,
+              "x": 0.22918765740798802,
+              "y": 0.1101761881686532,
+              "width": 0.07227437440422653,
+              "height": 0.013683544104734694,
+              "label": "第 2 页 · 词库 D 项"
+            }
+          },
+          {
+            "itemId": "cet6-2023-12-s3-cloze:wb-E",
+            "letter": "E",
+            "word": "foster",
+            "column": 1,
+            "region": {
+              "page": 2,
+              "x": 0.22918765740798802,
+              "y": 0.13141337002739595,
+              "width": 0.06796544786055482,
+              "height": 0.013683544104734694,
+              "label": "第 2 页 · 词库 E 项"
+            }
+          },
+          {
+            "itemId": "cet6-2023-12-s3-cloze:wb-F",
+            "letter": "F",
+            "word": "imperative",
+            "column": 2,
+            "region": {
+              "page": 2,
+              "x": 0.4333803595817315,
+              "y": 0.046179615525008794,
+              "width": 0.10661743067088753,
+              "height": 0.013683544104734694,
+              "label": "第 2 页 · 词库 F 项"
+            }
+          },
+          {
+            "itemId": "cet6-2023-12-s3-cloze:wb-G",
+            "letter": "G",
+            "word": "impose",
+            "column": 2,
+            "region": {
+              "page": 2,
+              "x": 0.4333803595817315,
+              "y": 0.06755931804402711,
+              "width": 0.07968607277801369,
+              "height": 0.013683544104734694,
+              "label": "第 2 页 · 词库 G 项"
+            }
+          },
+          {
+            "itemId": "cet6-2023-12-s3-cloze:wb-H",
+            "letter": "H",
+            "word": "irrespective",
+            "column": 2,
+            "region": {
+              "page": 2,
+              "x": 0.4333803595817315,
+              "y": 0.08879649277620237,
+              "width": 0.11401302783629468,
+              "height": 0.013683544104734694,
+              "label": "第 2 页 · 词库 H 项"
+            }
+          },
+          {
+            "itemId": "cet6-2023-12-s3-cloze:wb-I",
+            "letter": "I",
+            "word": "longevity",
+            "column": 2,
+            "region": {
+              "page": 2,
+              "x": 0.4333803595817315,
+              "y": 0.1101761881686532,
+              "width": 0.09704454129312384,
+              "height": 0.013683544104734694,
+              "label": "第 2 页 · 词库 I 项"
+            }
+          },
+          {
+            "itemId": "cet6-2023-12-s3-cloze:wb-J",
+            "letter": "J",
+            "word": "navigate",
+            "column": 2,
+            "region": {
+              "page": 2,
+              "x": 0.4333803595817315,
+              "y": 0.13141337002739595,
+              "width": 0.08936191921898928,
+              "height": 0.013683544104734694,
+              "label": "第 2 页 · 词库 J 项"
+            }
+          },
+          {
+            "itemId": "cet6-2023-12-s3-cloze:wb-K",
+            "letter": "K",
+            "word": "recreational",
+            "column": 3,
+            "region": {
+              "page": 2,
+              "x": 0.6252771601781031,
+              "y": 0.046179615525008794,
+              "width": 0.11496466246678817,
+              "height": 0.013683544104734694,
+              "label": "第 2 页 · 词库 K 项"
+            }
+          },
+          {
+            "itemId": "cet6-2023-12-s3-cloze:wb-L",
+            "letter": "L",
+            "word": "rotten",
+            "column": 3,
+            "region": {
+              "page": 2,
+              "x": 0.6252771601781031,
+              "y": 0.06755931804402711,
+              "width": 0.06923630981653686,
+              "height": 0.013683544104734694,
+              "label": "第 2 页 · 词库 L 项"
+            }
+          },
+          {
+            "itemId": "cet6-2023-12-s3-cloze:wb-M",
+            "letter": "M",
+            "word": "sprawl",
+            "column": 3,
+            "region": {
+              "page": 2,
+              "x": 0.6252771601781031,
+              "y": 0.08879649277620237,
+              "width": 0.07536134739616349,
+              "height": 0.013683544104734694,
+              "label": "第 2 页 · 词库 M 项"
+            }
+          },
+          {
+            "itemId": "cet6-2023-12-s3-cloze:wb-N",
+            "letter": "N",
+            "word": "vibrate",
+            "column": 3,
+            "region": {
+              "page": 2,
+              "x": 0.6252771601781031,
+              "y": 0.1101761881686532,
+              "width": 0.07748028215967281,
+              "height": 0.013683544104734694,
+              "label": "第 2 页 · 词库 N 项"
+            }
+          },
+          {
+            "itemId": "cet6-2023-12-s3-cloze:wb-O",
+            "letter": "O",
+            "word": "vicinity",
+            "column": 3,
+            "region": {
+              "page": 2,
+              "x": 0.6252771601781031,
+              "y": 0.13141337002739595,
+              "width": 0.08306936854785349,
+              "height": 0.013683544104734694,
+              "label": "第 2 页 · 词库 O 项"
+            }
+          }
+        ],
+        "questionGroups": [],
+        "questions": []
+      }
+    },
+    {
+      "id": "cet6-2023-12-s3-b",
+      "ordinal": 3,
+      "unitKind": "long_match",
+      "partLabel": "Part III Reading · Section B",
+      "label": "长篇匹配",
+      "status": "reliable",
+      "articleId": "cet6-2023-12-s3-b",
+      "pageStart": 2,
+      "pageEnd": 4,
+      "region": {
+        "page": 2,
+        "x": 0.07155815113622671,
+        "y": 0.21821496403625215,
+        "width": 0.8620134628903123,
+        "height": 0.7311863633154522,
+        "label": "Part III Section B"
+      },
+      "contentSha256": "cbc8c5fd818f3a55a53e1a482456e14ebb54a438fe842409528c90fe74ecdfb1",
+      "content": {
+        "directions": "Directions: In this section, you are going to read a passage with ten statements attached to it. Each statement contains information given in one of the paragraphs. Identify the paragraph from which the information is derived. You may choose a paragraph more than once. Each paragraph is marked with a letter. Answer the questions by marking the corresponding letter on Answer Sheet 2.",
+        "omissionNotice": null,
+        "givenSentence": null,
+        "chinesePassage": null,
+        "passageTitle": "Can Learning a Foreign Language Prevent Dementia?",
+        "paragraphs": [],
+        "wordBank": [],
+        "questionGroups": [],
+        "questions": [
+          {
+            "itemId": "cet6-2023-12-s3-b:q-1",
+            "number": 36,
+            "stem": "Research indicates that brain training is likely to boost one’s ability at specific tasks, but not one’s other cognitive abilities.",
+            "layout": "statement",
+            "status": "reliable",
+            "options": [],
+            "region": {
+              "page": 4,
+              "x": 0.07155815113622671,
+              "y": 0.17930389832507135,
+              "width": 0.8573061270021812,
+              "height": 0.03506324662375303,
+              "label": "第 4 页 · 第 36 题"
+            }
+          },
+          {
+            "itemId": "cet6-2023-12-s3-b:q-2",
+            "number": 37,
+            "stem": "According to estimates, the number of people who speak two languages or more is greater than those who speak one language only.",
+            "layout": "statement",
+            "status": "reliable",
+            "options": [],
+            "region": {
+              "page": 4,
+              "x": 0.07155815113622671,
+              "y": 0.22206331761624296,
+              "width": 0.8573542731722827,
+              "height": 0.034920711710342486,
+              "label": "第 4 页 · 第 37 题"
+            }
+          },
+          {
+            "itemId": "cet6-2023-12-s3-b:q-3",
+            "number": 38,
+            "stem": "For the time being, we do not know what causes people to lose their cognitive abilities, or what we can do to prevent it.",
+            "layout": "statement",
+            "status": "reliable",
+            "options": [],
+            "region": {
+              "page": 4,
+              "x": 0.07155815113622671,
+              "y": 0.26468018774086904,
+              "width": 0.8572956568350525,
+              "height": 0.034920711710342486,
+              "label": "第 4 页 · 第 38 题"
+            }
+          },
+          {
+            "itemId": "cet6-2023-12-s3-b:q-4",
+            "number": 39,
+            "stem": "It is hard to determine whether people who are free from dementia tend to have more social activities, or more social activities keep people away from dementia.",
+            "layout": "statement",
+            "status": "reliable",
+            "options": [],
+            "region": {
+              "page": 4,
+              "x": 0.07155815113622671,
+              "y": 0.30729705786549516,
+              "width": 0.8572809783430595,
+              "height": 0.034920712601163424,
+              "label": "第 4 页 · 第 39 题"
+            }
+          },
+          {
+            "itemId": "cet6-2023-12-s3-b:q-5",
+            "number": 40,
+            "stem": "There is evidence that learning foreign languages might be beneficial to boosting one’s cognitive abilities.",
+            "layout": "statement",
+            "status": "reliable",
+            "options": [],
+            "region": {
+              "page": 4,
+              "x": 0.07155815113622671,
+              "y": 0.34991392888094225,
+              "width": 0.8508183326723734,
+              "height": 0.013683544104734676,
+              "label": "第 4 页 · 第 40 题"
+            }
+          },
+          {
+            "itemId": "cet6-2023-12-s3-b:q-6",
+            "number": 41,
+            "stem": "It was suggested that only those who always spoke two languages could benefit from bilingualism.",
+            "layout": "statement",
+            "status": "reliable",
+            "options": [],
+            "region": {
+              "page": 4,
+              "x": 0.07155815113622671,
+              "y": 0.37115109648655,
+              "width": 0.7950888870405872,
+              "height": 0.013683544104734676,
+              "label": "第 4 页 · 第 41 题"
+            }
+          },
+          {
+            "itemId": "cet6-2023-12-s3-b:q-7",
+            "number": 42,
+            "stem": "The brain is different from muscles in that it keeps working even when the body is at rest.",
+            "layout": "statement",
+            "status": "reliable",
+            "options": [],
+            "region": {
+              "page": 4,
+              "x": 0.07155815113622671,
+              "y": 0.3925307990055683,
+              "width": 0.7259275899877946,
+              "height": 0.013683544104734676,
+              "label": "第 4 页 · 第 42 题"
+            }
+          },
+          {
+            "itemId": "cet6-2023-12-s3-b:q-8",
+            "number": 43,
+            "stem": "People who speak two languages do better at a number of cognitive tasks than those who speak only one language.",
+            "layout": "statement",
+            "status": "reliable",
+            "options": [],
+            "region": {
+              "page": 4,
+              "x": 0.07155815113622671,
+              "y": 0.4137679666111761,
+              "width": 0.8569992281966132,
+              "height": 0.03506324662375299,
+              "label": "第 4 页 · 第 43 题"
+            }
+          },
+          {
+            "itemId": "cet6-2023-12-s3-b:q-9",
+            "number": 44,
+            "stem": "Dementia is different from being merely forgetful and entails more serious trouble.",
+            "layout": "statement",
+            "status": "reliable",
+            "options": [],
+            "region": {
+              "page": 4,
+              "x": 0.07155815113622671,
+              "y": 0.4563848376266231,
+              "width": 0.6720732380439687,
+              "height": 0.013683544104734676,
+              "label": "第 4 页 · 第 44 题"
+            }
+          },
+          {
+            "itemId": "cet6-2023-12-s3-b:q-10",
+            "number": 45,
+            "stem": "It is claimed that more monolinguals suffer from Alzheimer’s disease than bilinguals.",
+            "layout": "statement",
+            "status": "reliable",
+            "options": [],
+            "region": {
+              "page": 4,
+              "x": 0.07155815113622671,
+              "y": 0.4777645401456414,
+              "width": 0.6914457859485119,
+              "height": 0.013683544104734676,
+              "label": "第 4 页 · 第 45 题"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "cet6-2023-12-s3-c1",
+      "ordinal": 4,
+      "unitKind": "careful_reading",
+      "partLabel": "Part III Reading · Section C Passage One",
+      "label": "仔细阅读 Passage One",
+      "status": "reliable",
+      "articleId": "cet6-2023-12-s3-c1",
+      "pageStart": 4,
+      "pageEnd": 6,
+      "region": {
+        "page": 4,
+        "x": 0.07155815113622671,
+        "y": 0.6505125213553534,
+        "width": 0.8573589866759795,
+        "height": 0.29546808388121987,
+        "label": "Part III Reading · Section C Passage One"
+      },
+      "contentSha256": "17a443ed494f304c8945f651a781b9b20b8d8675bad691eabf3ea4a89ce0224b",
+      "content": {
+        "directions": "Directions: There are 2 passages in this section. Each passage is followed by some questions or unfinished statements. For each of them there are four choices marked A), B), C) and D). You should decide on the best choice and mark the corresponding letter on Answer Sheet 2 with a single line through the centre.",
+        "omissionNotice": null,
+        "givenSentence": null,
+        "chinesePassage": null,
+        "passageTitle": null,
+        "paragraphs": [],
+        "wordBank": [],
+        "questionGroups": [],
+        "questions": [
+          {
+            "itemId": "cet6-2023-12-s3-c1:q-1",
+            "number": 46,
+            "stem": "How can research serve its full purpose according to the author?",
+            "layout": "single-column",
+            "status": "reliable",
+            "options": [
+              {
+                "optionId": "cet6-2023-12-s3-c1:q-1:A",
+                "letter": "A",
+                "text": "With researchers being aware of public interests.",
+                "region": {
+                  "page": 5,
+                  "x": 0.1001814095749948,
+                  "y": 0.540478355581131,
+                  "width": 0.40151350814462305,
+                  "height": 0.013683544104734676,
+                  "label": "第 5 页 · A 项"
+                }
+              },
+              {
+                "optionId": "cet6-2023-12-s3-c1:q-1:B",
+                "letter": "B",
+                "text": "With its findings published in prominent journals.",
+                "region": {
+                  "page": 5,
+                  "x": 0.1001814095749948,
+                  "y": 0.5617154964621106,
+                  "width": 0.40917656122718593,
+                  "height": 0.013683544104734676,
+                  "label": "第 5 页 · B 项"
+                }
+              },
+              {
+                "optionId": "cet6-2023-12-s3-c1:q-1:C",
+                "letter": "C",
+                "text": "With researchers creating products that enhance social development.",
+                "region": {
+                  "page": 5,
+                  "x": 0.1001814095749948,
+                  "y": 0.5830951989811289,
+                  "width": 0.5534601601323661,
+                  "height": 0.013683544104734676,
+                  "label": "第 5 页 · C 项"
+                }
+              },
+              {
+                "optionId": "cet6-2023-12-s3-c1:q-1:D",
+                "letter": "D",
+                "text": "With its findings properly communicated beyond the academic circle.",
+                "region": {
+                  "page": 5,
+                  "x": 0.1001814095749948,
+                  "y": 0.6043323942021858,
+                  "width": 0.5640334345234082,
+                  "height": 0.013683544104734676,
+                  "label": "第 5 页 · D 项"
+                }
+              }
+            ],
+            "region": {
+              "page": 5,
+              "x": 0.07155815113622671,
+              "y": 0.5190986530621127,
+              "width": 0.5926566929621763,
+              "height": 0.09891728524480776,
+              "label": "第 5 页 · 第 46 题"
+            }
+          },
+          {
+            "itemId": "cet6-2023-12-s3-c1:q-2",
+            "number": 47,
+            "stem": "Why do ordinary readers find it difficult to access the results of researchers’ studies?",
+            "layout": "single-column",
+            "status": "reliable",
+            "options": [
+              {
+                "optionId": "cet6-2023-12-s3-c1:q-2:A",
+                "letter": "A",
+                "text": "They cannot understand the academic language used for reporting these results.",
+                "region": {
+                  "page": 5,
+                  "x": 0.1001814095749948,
+                  "y": 0.6469492376021837,
+                  "width": 0.6401313142167179,
+                  "height": 0.013683544104734676,
+                  "label": "第 5 页 · A 项"
+                }
+              },
+              {
+                "optionId": "cet6-2023-12-s3-c1:q-2:B",
+                "letter": "B",
+                "text": "They feel intimidated by the jargon researchers use to describe their findings.",
+                "region": {
+                  "page": 5,
+                  "x": 0.1001814095749948,
+                  "y": 0.668328940121202,
+                  "width": 0.6222143858432437,
+                  "height": 0.013683544104734676,
+                  "label": "第 5 页 · B 项"
+                }
+              },
+              {
+                "optionId": "cet6-2023-12-s3-c1:q-2:C",
+                "letter": "C",
+                "text": "They do not attend conferences where these results are freely available.",
+                "region": {
+                  "page": 5,
+                  "x": 0.1001814095749948,
+                  "y": 0.689566134451438,
+                  "width": 0.5771671613583655,
+                  "height": 0.013683544104734676,
+                  "label": "第 5 页 · C 项"
+                }
+              },
+              {
+                "optionId": "cet6-2023-12-s3-c1:q-2:D",
+                "letter": "D",
+                "text": "They have few chances to locate the journals that publish these findings.",
+                "region": {
+                  "page": 5,
+                  "x": 0.1001814095749948,
+                  "y": 0.7109458369704563,
+                  "width": 0.5863264883408565,
+                  "height": 0.013683544104734676,
+                  "label": "第 5 页 · D 项"
+                }
+              }
+            ],
+            "region": {
+              "page": 5,
+              "x": 0.07155815113622671,
+              "y": 0.6257120967212041,
+              "width": 0.6861122190928005,
+              "height": 0.09891728435398686,
+              "label": "第 5 页 · 第 47 题"
+            }
+          },
+          {
+            "itemId": "cet6-2023-12-s3-c1:q-3",
+            "number": 48,
+            "stem": "What is one of the reasons some researchers won’t prioritise communicating their findings to the public?",
+            "layout": "single-column",
+            "status": "reliable",
+            "options": [
+              {
+                "optionId": "cet6-2023-12-s3-c1:q-3:A",
+                "letter": "A",
+                "text": "They can thrive on the papers published.",
+                "region": {
+                  "page": 5,
+                  "x": 0.1001814095749948,
+                  "y": 0.7535627347105315,
+                  "width": 0.33922971724444156,
+                  "height": 0.013683544104734676,
+                  "label": "第 5 页 · A 项"
+                }
+              },
+              {
+                "optionId": "cet6-2023-12-s3-c1:q-3:B",
+                "letter": "B",
+                "text": "Their top consideration is to win tenure.",
+                "region": {
+                  "page": 5,
+                  "x": 0.1001814095749948,
+                  "y": 0.7747998755915111,
+                  "width": 0.3338139261954419,
+                  "height": 0.013683544104734676,
+                  "label": "第 5 页 · B 项"
+                }
+              },
+              {
+                "optionId": "cet6-2023-12-s3-c1:q-3:C",
+                "letter": "C",
+                "text": "Their main goal is gaining recognition in their field.",
+                "region": {
+                  "page": 5,
+                  "x": 0.1001814095749948,
+                  "y": 0.7961795781105294,
+                  "width": 0.4263111769599495,
+                  "height": 0.013683544104734676,
+                  "label": "第 5 页 · C 项"
+                }
+              },
+              {
+                "optionId": "cet6-2023-12-s3-c1:q-3:D",
+                "letter": "D",
+                "text": "They have to struggle to reach out to the community.",
+                "region": {
+                  "page": 5,
+                  "x": 0.1001814095749948,
+                  "y": 0.8174167733315862,
+                  "width": 0.4346529685178931,
+                  "height": 0.013683544104734676,
+                  "label": "第 5 页 · D 项"
+                }
+              }
+            ],
+            "region": {
+              "page": 5,
+              "x": 0.07155815113622671,
+              "y": 0.7321830321915132,
+              "width": 0.8409761350757685,
+              "height": 0.0989172852448077,
+              "label": "第 5 页 · 第 48 题"
+            }
+          },
+          {
+            "itemId": "cet6-2023-12-s3-c1:q-4",
+            "number": 49,
+            "stem": "How can sharing findings benefit researchers themselves?",
+            "layout": "single-column",
+            "status": "reliable",
+            "options": [
+              {
+                "optionId": "cet6-2023-12-s3-c1:q-4:A",
+                "letter": "A",
+                "text": "By helping them to identify new research directions.",
+                "region": {
+                  "page": 5,
+                  "x": 0.1001814095749948,
+                  "y": 0.8600336167315843,
+                  "width": 0.4308871779139455,
+                  "height": 0.013683544104734676,
+                  "label": "第 5 页 · A 项"
+                }
+              },
+              {
+                "optionId": "cet6-2023-12-s3-c1:q-4:B",
+                "letter": "B",
+                "text": "By enabling them to understand crises plaguing society.",
+                "region": {
+                  "page": 5,
+                  "x": 0.1001814095749948,
+                  "y": 0.8814133192506026,
+                  "width": 0.45579799677856997,
+                  "height": 0.013683544104734676,
+                  "label": "第 5 页 · B 项"
+                }
+              },
+              {
+                "optionId": "cet6-2023-12-s3-c1:q-4:C",
+                "letter": "C",
+                "text": "By enabling them to effectively address social discrepancies.",
+                "region": {
+                  "page": 5,
+                  "x": 0.1001814095749948,
+                  "y": 0.9026505144716593,
+                  "width": 0.49503538815798426,
+                  "height": 0.013683544104734676,
+                  "label": "第 5 页 · C 项"
+                }
+              },
+              {
+                "optionId": "cet6-2023-12-s3-c1:q-4:D",
+                "letter": "D",
+                "text": "By helping them to forge ties with government agencies.",
+                "region": {
+                  "page": 5,
+                  "x": 0.1001814095749948,
+                  "y": 0.9240302169906777,
+                  "width": 0.4635483170279548,
+                  "height": 0.013683544104734676,
+                  "label": "第 5 页 · D 项"
+                }
+              }
+            ],
+            "region": {
+              "page": 5,
+              "x": 0.07155815113622671,
+              "y": 0.8387964758506045,
+              "width": 0.5236586465967523,
+              "height": 0.09891728524480783,
+              "label": "第 5 页 · 第 49 题"
+            }
+          },
+          {
+            "itemId": "cet6-2023-12-s3-c1:q-5",
+            "number": 50,
+            "stem": "Why are researchers advised to engage the services of professional writers or communication officers?",
+            "layout": "single-column",
+            "status": "reliable",
+            "options": [
+              {
+                "optionId": "cet6-2023-12-s3-c1:q-5:A",
+                "letter": "A",
+                "text": "To satisfy ethics committees’ mandatory requirements of researchers.",
+                "region": {
+                  "page": 6,
+                  "x": 0.1001814095749948,
+                  "y": 0.06698919353434091,
+                  "width": 0.5613634460503135,
+                  "height": 0.013683544104734694,
+                  "label": "第 6 页 · A 项"
+                }
+              },
+              {
+                "optionId": "cet6-2023-12-s3-c1:q-5:B",
+                "letter": "B",
+                "text": "To translate their study into languages accessible to readers overseas.",
+                "region": {
+                  "page": 6,
+                  "x": 0.1001814095749948,
+                  "y": 0.08822636826651617,
+                  "width": 0.5586660972630094,
+                  "height": 0.013683544104734694,
+                  "label": "第 6 页 · B 项"
+                }
+              },
+              {
+                "optionId": "cet6-2023-12-s3-c1:q-5:C",
+                "letter": "C",
+                "text": "To make their publications correctly understood by the public.",
+                "region": {
+                  "page": 6,
+                  "x": 0.1001814095749948,
+                  "y": 0.109606063658967,
+                  "width": 0.5054533406210685,
+                  "height": 0.013683544104734694,
+                  "label": "第 6 页 · C 项"
+                }
+              },
+              {
+                "optionId": "cet6-2023-12-s3-c1:q-5:D",
+                "letter": "D",
+                "text": "To render their findings acceptable by prominent journals.",
+                "region": {
+                  "page": 6,
+                  "x": 0.1001814095749948,
+                  "y": 0.1308432446268888,
+                  "width": 0.47469573782816965,
+                  "height": 0.013683544104734694,
+                  "label": "第 6 页 · D 项"
+                }
+              }
+            ],
+            "region": {
+              "page": 6,
+              "x": 0.07155815113622671,
+              "y": 0.045609491015322585,
+              "width": 0.8245236221453559,
+              "height": 0.09891729771630088,
+              "label": "第 6 页 · 第 50 题"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "cet6-2023-12-s3-c2",
+      "ordinal": 5,
+      "unitKind": "careful_reading",
+      "partLabel": "Part III Reading · Section C Passage Two",
+      "label": "仔细阅读 Passage Two",
+      "status": "reliable",
+      "articleId": "cet6-2023-12-s3-c2",
+      "pageStart": 6,
+      "pageEnd": 7,
+      "region": {
+        "page": 6,
+        "x": 0.07155815113622671,
+        "y": 0.21607699912927592,
+        "width": 0.8573436627650464,
+        "height": 0.657640161707043,
+        "label": "Part III Reading · Section C Passage Two"
+      },
+      "contentSha256": "5370029d5cd37a2434c5741b8ed3eb61f3a222f1be8c1bb3e13cce77fd2c9124",
+      "content": {
+        "directions": null,
+        "omissionNotice": null,
+        "givenSentence": null,
+        "chinesePassage": null,
+        "passageTitle": null,
+        "paragraphs": [],
+        "wordBank": [],
+        "questionGroups": [],
+        "questions": [
+          {
+            "itemId": "cet6-2023-12-s3-c2:q-1",
+            "number": 51,
+            "stem": "What do we learn about spiders in the UK since the middle ages?",
+            "layout": "single-column",
+            "status": "reliable",
+            "options": [
+              {
+                "optionId": "cet6-2023-12-s3-c2:q-1:A",
+                "letter": "A",
+                "text": "They have been generally misconceived.",
+                "region": {
+                  "page": 7,
+                  "x": 0.1001814095749948,
+                  "y": 0.06698919353434091,
+                  "width": 0.33966039691983896,
+                  "height": 0.013683544104734694,
+                  "label": "第 7 页 · A 项"
+                }
+              },
+              {
+                "optionId": "cet6-2023-12-s3-c2:q-1:B",
+                "letter": "B",
+                "text": "They have adversely impacted crop growth.",
+                "region": {
+                  "page": 7,
+                  "x": 0.1001814095749948,
+                  "y": 0.08822636826651617,
+                  "width": 0.36302768465530966,
+                  "height": 0.013683544104734694,
+                  "label": "第 7 页 · B 项"
+                }
+              },
+              {
+                "optionId": "cet6-2023-12-s3-c2:q-1:C",
+                "letter": "C",
+                "text": "They have been a constant reminder of bad luck.",
+                "region": {
+                  "page": 7,
+                  "x": 0.1001814095749948,
+                  "y": 0.109606063658967,
+                  "width": 0.4002981875605591,
+                  "height": 0.013683544104734694,
+                  "label": "第 7 页 · C 项"
+                }
+              },
+              {
+                "optionId": "cet6-2023-12-s3-c2:q-1:D",
+                "letter": "D",
+                "text": "They have made their presence felt when spinning webs.",
+                "region": {
+                  "page": 7,
+                  "x": 0.1001814095749948,
+                  "y": 0.1308432446268888,
+                  "width": 0.46367779167413087,
+                  "height": 0.013683544104734694,
+                  "label": "第 7 页 · D 项"
+                }
+              }
+            ],
+            "region": {
+              "page": 7,
+              "x": 0.07155815113622671,
+              "y": 0.045609491015322585,
+              "width": 0.535661413598377,
+              "height": 0.09891729771630088,
+              "label": "第 7 页 · 第 51 题"
+            }
+          },
+          {
+            "itemId": "cet6-2023-12-s3-c2:q-2",
+            "number": 52,
+            "stem": "What have spiders been associated with in the UK for centuries?",
+            "layout": "double-column",
+            "status": "reliable",
+            "options": [
+              {
+                "optionId": "cet6-2023-12-s3-c2:q-2:A",
+                "letter": "A",
+                "text": "Harm.",
+                "region": {
+                  "page": 7,
+                  "x": 0.1001814095749948,
+                  "y": 0.17346011564233582,
+                  "width": 0.07248288670464985,
+                  "height": 0.01368354410473471,
+                  "label": "第 7 页 · A 项"
+                }
+              },
+              {
+                "optionId": "cet6-2023-12-s3-c2:q-2:B",
+                "letter": "B",
+                "text": "Evil.",
+                "region": {
+                  "page": 7,
+                  "x": 0.32130617405250667,
+                  "y": 0.17346011564233582,
+                  "width": 0.06010073372528456,
+                  "height": 0.01368354410473471,
+                  "label": "第 7 页 · B 项"
+                }
+              },
+              {
+                "optionId": "cet6-2023-12-s3-c2:q-2:C",
+                "letter": "C",
+                "text": "Suffering.",
+                "region": {
+                  "page": 7,
+                  "x": 0.5198548781352067,
+                  "y": 0.17346011564233582,
+                  "width": 0.1003941886327823,
+                  "height": 0.01368354410473471,
+                  "label": "第 7 页 · C 项"
+                }
+              },
+              {
+                "optionId": "cet6-2023-12-s3-c2:q-2:D",
+                "letter": "D",
+                "text": "Aggression.",
+                "region": {
+                  "page": 7,
+                  "x": 0.7309009817257781,
+                  "y": 0.17346011564233582,
+                  "width": 0.11679007137191864,
+                  "height": 0.01368354410473471,
+                  "label": "第 7 页 · D 项"
+                }
+              }
+            ],
+            "region": {
+              "page": 7,
+              "x": 0.07155815113622671,
+              "y": 0.1522229471459071,
+              "width": 0.77613290196147,
+              "height": 0.03492071260116346,
+              "label": "第 7 页 · 第 52 题"
+            }
+          },
+          {
+            "itemId": "cet6-2023-12-s3-c2:q-3",
+            "number": 53,
+            "stem": "What partly accounts for the reduction in spiders’ food supply?",
+            "layout": "double-column",
+            "status": "reliable",
+            "options": [
+              {
+                "optionId": "cet6-2023-12-s3-c2:q-3:A",
+                "letter": "A",
+                "text": "The long tradition of collecting insects.",
+                "region": {
+                  "page": 7,
+                  "x": 0.1001814095749948,
+                  "y": 0.21607699912927592,
+                  "width": 0.328682579747753,
+                  "height": 0.01368354410473471,
+                  "label": "第 7 页 · A 项"
+                }
+              },
+              {
+                "optionId": "cet6-2023-12-s3-c2:q-3:B",
+                "letter": "B",
+                "text": "Fast reproduction of their competitors.",
+                "region": {
+                  "page": 7,
+                  "x": 0.1001814095749948,
+                  "y": 0.23745670164829424,
+                  "width": 0.3214842938727475,
+                  "height": 0.01368354410473471,
+                  "label": "第 7 页 · B 项"
+                }
+              },
+              {
+                "optionId": "cet6-2023-12-s3-c2:q-3:C",
+                "letter": "C",
+                "text": "Chemicals used for killing insects.",
+                "region": {
+                  "page": 7,
+                  "x": 0.5464624101917891,
+                  "y": 0.21607699912927592,
+                  "width": 0.2903838301391178,
+                  "height": 0.01368354410473471,
+                  "label": "第 7 页 · C 项"
+                }
+              },
+              {
+                "optionId": "cet6-2023-12-s3-c2:q-3:D",
+                "letter": "D",
+                "text": "The extinction of a lot of wildlife.",
+                "region": {
+                  "page": 7,
+                  "x": 0.5464624101917891,
+                  "y": 0.23745670164829424,
+                  "width": 0.2877171983557946,
+                  "height": 0.01368354410473471,
+                  "label": "第 7 页 · D 项"
+                }
+              }
+            ],
+            "region": {
+              "page": 7,
+              "x": 0.07155815113622671,
+              "y": 0.19483981816135415,
+              "width": 0.7652880891946802,
+              "height": 0.056300427591674806,
+              "label": "第 7 页 · 第 53 题"
+            }
+          },
+          {
+            "itemId": "cet6-2023-12-s3-c2:q-4",
+            "number": 54,
+            "stem": "What does the passage say is conservationists’ biggest worry?",
+            "layout": "single-column",
+            "status": "reliable",
+            "options": [
+              {
+                "optionId": "cet6-2023-12-s3-c2:q-4:A",
+                "letter": "A",
+                "text": "A variety of spiders are threatened due to pollution of marshes and wasteland.",
+                "region": {
+                  "page": 7,
+                  "x": 0.1001814095749948,
+                  "y": 0.2800735726637413,
+                  "width": 0.628916901968891,
+                  "height": 0.01368354410473471,
+                  "label": "第 7 页 · A 项"
+                }
+              },
+              {
+                "optionId": "cet6-2023-12-s3-c2:q-4:B",
+                "letter": "B",
+                "text": "Certain species of spiders are endangered due to loss of their natural homes.",
+                "region": {
+                  "page": 7,
+                  "x": 0.1001814095749948,
+                  "y": 0.30131074026934906,
+                  "width": 0.6126511697826752,
+                  "height": 0.01368354410473471,
+                  "label": "第 7 页 · B 项"
+                }
+              },
+              {
+                "optionId": "cet6-2023-12-s3-c2:q-4:C",
+                "letter": "C",
+                "text": "An increasing number of spiders are being killed by deadly pesticides.",
+                "region": {
+                  "page": 7,
+                  "x": 0.1001814095749948,
+                  "y": 0.32269044278836745,
+                  "width": 0.568393346618851,
+                  "height": 0.013683544104734676,
+                  "label": "第 7 页 · C 项"
+                }
+              },
+              {
+                "optionId": "cet6-2023-12-s3-c2:q-4:D",
+                "letter": "D",
+                "text": "More and more spider species are found losing their ability to migrate.",
+                "region": {
+                  "page": 7,
+                  "x": 0.1001814095749948,
+                  "y": 0.3439276103939752,
+                  "width": 0.5712586548718711,
+                  "height": 0.013683544104734676,
+                  "label": "第 7 页 · D 项"
+                }
+              }
+            ],
+            "region": {
+              "page": 7,
+              "x": 0.07155815113622671,
+              "y": 0.258693870144723,
+              "width": 0.6575401604076592,
+              "height": 0.09891728435398689,
+              "label": "第 7 页 · 第 54 题"
+            }
+          },
+          {
+            "itemId": "cet6-2023-12-s3-c2:q-5",
+            "number": 55,
+            "stem": "What wish does the author express close to the end of the passage?",
+            "layout": "single-column",
+            "status": "reliable",
+            "options": [
+              {
+                "optionId": "cet6-2023-12-s3-c2:q-5:A",
+                "letter": "A",
+                "text": "More people would recognise spiders’ unique status in the ecosystem.",
+                "region": {
+                  "page": 7,
+                  "x": 0.1001814095749948,
+                  "y": 0.38654448140942227,
+                  "width": 0.5667808308883452,
+                  "height": 0.013683544104734676,
+                  "label": "第 7 页 · A 项"
+                }
+              },
+              {
+                "optionId": "cet6-2023-12-s3-c2:q-5:B",
+                "letter": "B",
+                "text": "People would show greater enthusiasm for spiders than for butterflies.",
+                "region": {
+                  "page": 7,
+                  "x": 0.1001814095749948,
+                  "y": 0.4079241839284406,
+                  "width": 0.5666841284959799,
+                  "height": 0.013683544104734676,
+                  "label": "第 7 页 · B 项"
+                }
+              },
+              {
+                "optionId": "cet6-2023-12-s3-c2:q-5:C",
+                "letter": "C",
+                "text": "There would be sufficient corridors for spiders to move along.",
+                "region": {
+                  "page": 7,
+                  "x": 0.1001814095749948,
+                  "y": 0.42916135153404833,
+                  "width": 0.5051161269911522,
+                  "height": 0.013683544104734676,
+                  "label": "第 7 页 · C 项"
+                }
+              },
+              {
+                "optionId": "cet6-2023-12-s3-c2:q-5:D",
+                "letter": "D",
+                "text": "There would be more people appreciating spiders’ splendour.",
+                "region": {
+                  "page": 7,
+                  "x": 0.1001814095749948,
+                  "y": 0.45054105405306666,
+                  "width": 0.498715326469077,
+                  "height": 0.013683544104734676,
+                  "label": "第 7 页 · D 项"
+                }
+              }
+            ],
+            "region": {
+              "page": 7,
+              "x": 0.07155815113622671,
+              "y": 0.3653073129129935,
+              "width": 0.5954040893271133,
+              "height": 0.09891728524480783,
+              "label": "第 7 页 · 第 55 题"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "cet6-2023-12-s3-translation",
+      "ordinal": 6,
+      "unitKind": "translation",
+      "partLabel": "Part IV Translation",
+      "label": "翻译",
+      "status": "reliable",
+      "articleId": null,
+      "pageStart": 7,
+      "pageEnd": 7,
+      "region": {
+        "page": 7,
+        "x": 0.07155815113622671,
+        "y": 0.5430439109752038,
+        "width": 0.857352464937303,
+        "height": 0.1429594875779414,
+        "label": "Part IV Translation"
+      },
+      "contentSha256": "75b11a2744d343c16d011e7c7cbc4bc89d9f071c04cd042a6ddad8815ce3bb48",
+      "content": {
+        "directions": "Directions: For this part, you are allowed 30 minutes to translate a passage from Chinese into English. You should write your answer on Answer Sheet 2.",
+        "omissionNotice": null,
+        "givenSentence": null,
+        "chinesePassage": "近年来，中国老龄人口持续增长。中国政府正采取各种措施，推进养老服务体系建设，使老年人晚年生活健康幸福。 全国兴建了各类养老服务机构。 为了提升养老机构的服务质量， 政府颁布了一系列标准，加强对养老机构的监管。许多城市为方便老年人用餐，开设了社区食堂，为他们提供价格实惠的饭菜。 行动不便的老年人还能享受上门送餐服务。 同时， 中国还在积极探索居家和社区养老等其他养老模式，以确保所有老年人老有所养。",
+        "passageTitle": null,
+        "paragraphs": [],
+        "wordBank": [],
+        "questionGroups": [],
+        "questions": []
+      }
+    }
+  ],
+  "contentSha256": "4af928069f56e012e25e98fe1ee32a97126f07648e3bce5127d578ef7cc4624a"
+}

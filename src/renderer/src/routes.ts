@@ -23,6 +23,8 @@ export type View = {
   paperId: string | null
   /** 整卷连读里显式指定要跳转的单元 id；没有指定时为空。 */
   paperUnitId: string | null
+  /** 仅打开单个卷内单元（写作/听力/选词填空/阅读/翻译独立视图）。 */
+  paperUnitStandalone: boolean
   /** 从整卷进入单篇时记录来源试卷 id，用于「返回整卷」。 */
   fromPaperId: string | null
   /** 词条页打开的词条；没有指定时为空，词条页显示「在左边选一个词条」。 */
@@ -62,6 +64,8 @@ export type RouteHashOptions = {
   paperId?: string | null
   /** 整卷连读显式跳转的单元 id。 */
   paperUnitId?: string | null
+  /** 仅打开单个卷内单元。 */
+  paperUnitStandalone?: boolean
   /** 从整卷进入单篇时携带的来源试卷 id。 */
   fromPaperId?: string | null
   entryId?: string | null
@@ -126,6 +130,7 @@ function blankView(route: Route): View {
     articleId: null,
     paperId: null,
     paperUnitId: null,
+    paperUnitStandalone: false,
     fromPaperId: null,
     entryId: null,
     threadId: null,
@@ -185,10 +190,12 @@ export function parseView(hash: string): View {
       }
       const unitParam = params.get('unit')
       const paperUnitId = unitParam === null ? null : decodeSegment(unitParam)
+      const paperUnitStandalone = paperUnitId !== null && params.get('mode') === 'unit'
       return {
         ...blankView('reading'),
         paperId,
         paperUnitId,
+        paperUnitStandalone,
         readingFrom: readingFrom === 'paper' ? null : readingFrom
       }
     }
@@ -218,6 +225,7 @@ export function parseView(hash: string): View {
       articleId,
       paperId: null,
       paperUnitId: null,
+      paperUnitStandalone: false,
       fromPaperId,
       entryId: null,
       threadId: null,
@@ -293,6 +301,9 @@ export function routeHash(route: Route, options: RouteHashOptions = {}): string 
       const params: string[] = []
       if (options.paperUnitId) {
         params.push(`unit=${encodeURIComponent(options.paperUnitId)}`)
+        if (options.paperUnitStandalone) {
+          params.push('mode=unit')
+        }
       }
       if (options.readingFrom && options.readingFrom !== 'paper') {
         params.push(`from=${options.readingFrom}`)

@@ -1,0 +1,1342 @@
+{
+  "schema": 1,
+  "id": "cet6-2023-06-s3",
+  "examType": "cet6",
+  "examLabel": "六级",
+  "sessionKey": "2023-06",
+  "sessionLabel": "2023年6月",
+  "examYear": 2023,
+  "examMonth": 6,
+  "examSet": 3,
+  "setLabel": "第3套",
+  "title": "六级 · 2023年6月 · 第3套",
+  "source": {
+    "pdf": "真题PDF/六级/2023年6月英语六级真题(第3套).pdf",
+    "sha256": "7647e045873dc9c4514cd6778354ad8cafb6f93c0967cbaf9f6f3640e5c9a4c4",
+    "pages": 7
+  },
+  "units": [
+    {
+      "id": "cet6-2023-06-s3-writing",
+      "ordinal": 0,
+      "unitKind": "writing",
+      "partLabel": "Part I Writing",
+      "label": "写作",
+      "status": "reliable",
+      "articleId": null,
+      "pageStart": 1,
+      "pageEnd": 1,
+      "region": {
+        "page": 1,
+        "x": 0.09514210306823048,
+        "y": 0.1564988778506805,
+        "width": 0.8097813648998631,
+        "height": 0.06870065327106356,
+        "label": "Part I Writing"
+      },
+      "contentSha256": "773af190cb3a8c7271c249b970b15f1c7dbe49f3afe9b5fb68294870114e8e01",
+      "content": {
+        "directions": "Directions: For this part, you are allowed 30 minutes to write an essay that begins with the sentence “Today there is a growing awareness that mental well-being needs to be given as much attention as physical health.” You can make comments, cite examples or use your personal experiences to develop your essay. You should write at least 150 words but no more than 200 words.",
+        "omissionNotice": null,
+        "givenSentence": "Today there is a growing awareness that mental well-being needs to be given as much attention as physical health.",
+        "chinesePassage": null,
+        "passageTitle": null,
+        "paragraphs": [],
+        "wordBank": [],
+        "questionGroups": [],
+        "questions": []
+      }
+    },
+    {
+      "id": "cet6-2023-06-s3-listening",
+      "ordinal": 1,
+      "unitKind": "listening",
+      "partLabel": "Part II Listening Comprehension",
+      "label": "听力（原卷省略）",
+      "status": "omitted",
+      "articleId": null,
+      "pageStart": 1,
+      "pageEnd": 1,
+      "region": {
+        "page": 1,
+        "x": 0.09514210306823048,
+        "y": 0.29347149997759886,
+        "width": 0.5072024002687227,
+        "height": 0.01368354410473471,
+        "label": "第 1 页 · 听力省略说明"
+      },
+      "contentSha256": "19c197bdb8513920ce96aa8e64f3f9b909c9e334b2646b73f35c544775484f41",
+      "content": {
+        "directions": null,
+        "omissionNotice": "提示： 2023 年 6 月全国只考两套听力，故本套未重复显示。",
+        "givenSentence": null,
+        "chinesePassage": null,
+        "passageTitle": null,
+        "paragraphs": [],
+        "wordBank": [],
+        "questionGroups": [],
+        "questions": []
+      }
+    },
+    {
+      "id": "cet6-2023-06-s3-cloze",
+      "ordinal": 2,
+      "unitKind": "banked_cloze",
+      "partLabel": "Part III Reading · Section A",
+      "label": "选词填空",
+      "status": "reliable",
+      "articleId": null,
+      "pageStart": 1,
+      "pageEnd": 2,
+      "region": {
+        "page": 1,
+        "x": 0.09514210306823048,
+        "y": 0.4100621488354168,
+        "width": 0.8098831439209321,
+        "height": 0.4921612820262599,
+        "label": "Part III Section A"
+      },
+      "contentSha256": "cc05522d282f99edcc3be741ce2fd7d370495b6e26036a50303a288c9bda2524",
+      "content": {
+        "directions": "Directions: In this section, there is a passage with ten blanks. You are required to select one word for each blank from a list of choices given in a word bank following the passage. Read the passage through carefully before making your choices. Each choice in the bank is identified by a letter. Please mark the corresponding letter for each item on Answer Sheet 2 with a single line through the centre. You may not use any of the words in the bank more than once.",
+        "omissionNotice": null,
+        "givenSentence": null,
+        "chinesePassage": null,
+        "passageTitle": null,
+        "paragraphs": [
+          {
+            "id": "part-3-section-a-p1",
+            "letter": null,
+            "text": "Imagine sitting down to a big dinner: a massive steak, a large portion of fried potatoes, and cake for dessert. After eating so much, you should be too full to eat another bite. But some people experience a powerful urge to keep eating, even after ___26___ in a huge meal, a behavior that makes little sense, as most adults are well-versed in the dangers of obesity, which researchers have shown correlates with ___27___ health issues and is even linked to increased ___28___ risk. But some people still keep eating long after they should stop, a phenomenon Dr. Susan Thompson calls “insatiable hunger.” It is characterized by two main ___29___: not being satisfied by eating, and having a desire to stay sedentary.",
+            "region": {
+              "page": 1,
+              "x": 0.09514210306823048,
+              "y": 0.5105467390941306,
+              "width": 0.8097165354814798,
+              "height": 0.16947031424741962,
+              "label": "第 1 页"
+            }
+          },
+          {
+            "id": "part-3-section-a-p2",
+            "letter": null,
+            "text": "This is at ___30___ with how humans are biologically programmed. When there was a great deal of food available, ancient people would gorge on calories; this massive calorie intake was accompanied by an urge to get active. Humans were also programmed for something called “compensation,” which is the brain’s ___31___ mechanism for preventing the accumulation of excess weight. With compensation, if you eat one large meal in the morning, you are naturally ___32___ to eat less for the rest of the day.",
+            "region": {
+              "page": 1,
+              "x": 0.09514210306823048,
+              "y": 0.6884258578166166,
+              "width": 0.8097249435643864,
+              "height": 0.10262313063601611,
+              "label": "第 1 页"
+            }
+          },
+          {
+            "id": "part-3-section-a-p3",
+            "letter": null,
+            "text": "But recent studies show that 70% of American adults have lost the ability to naturally compensate for the calories they consume; worse ___33___, a significant number of them report ___34___ hunger halfway through an eating session, but, by the end of the meal, they feel the same or higher levels of hunger than when they sat down. Dr. Thompson argues that the main cause of this phenomenon is the modern diet, which is ___35___ of food high in sugar, carbohydrates and calories.",
+            "region": {
+              "page": 1,
+              "x": 0.09514210306823048,
+              "y": 0.7996003545657376,
+              "width": 0.8098831439209321,
+              "height": 0.1026230762959391,
+              "label": "第 1 页"
+            }
+          }
+        ],
+        "wordBank": [
+          {
+            "itemId": "cet6-2023-06-s3-cloze:wb-A",
+            "letter": "A",
+            "word": "attributes",
+            "column": 1,
+            "region": {
+              "page": 2,
+              "x": 0.22918765740798802,
+              "y": 0.05344871794475877,
+              "width": 0.09588034043048158,
+              "height": 0.013683544104734694,
+              "label": "第 2 页 · 词库 A 项"
+            }
+          },
+          {
+            "itemId": "cet6-2023-06-s3-cloze:wb-B",
+            "letter": "B",
+            "word": "comprised",
+            "column": 1,
+            "region": {
+              "page": 2,
+              "x": 0.22918765740798802,
+              "y": 0.07568360767371689,
+              "width": 0.1044401384585308,
+              "height": 0.013683544104734694,
+              "label": "第 2 页 · 词库 B 项"
+            }
+          },
+          {
+            "itemId": "cet6-2023-06-s3-cloze:wb-C",
+            "letter": "C",
+            "word": "conceded",
+            "column": 1,
+            "region": {
+              "page": 2,
+              "x": 0.22918765740798802,
+              "y": 0.097918497402675,
+              "width": 0.09696479114769817,
+              "height": 0.013683544104734694,
+              "label": "第 2 页 · 词库 C 项"
+            }
+          },
+          {
+            "itemId": "cet6-2023-06-s3-cloze:wb-D",
+            "letter": "D",
+            "word": "conservation",
+            "column": 1,
+            "region": {
+              "page": 2,
+              "x": 0.22918765740798802,
+              "y": 0.12015339336737962,
+              "width": 0.12272144082794884,
+              "height": 0.013683544104734694,
+              "label": "第 2 页 · 词库 D 项"
+            }
+          },
+          {
+            "itemId": "cet6-2023-06-s3-cloze:wb-E",
+            "letter": "E",
+            "word": "diminishing",
+            "column": 1,
+            "region": {
+              "page": 2,
+              "x": 0.22918765740798802,
+              "y": 0.14238827686059122,
+              "width": 0.11629607403138686,
+              "height": 0.013683544104734694,
+              "label": "第 2 页 · 词库 E 项"
+            }
+          },
+          {
+            "itemId": "cet6-2023-06-s3-cloze:wb-F",
+            "letter": "F",
+            "word": "far",
+            "column": 2,
+            "region": {
+              "page": 2,
+              "x": 0.4333803595817315,
+              "y": 0.05344871794475877,
+              "width": 0.04538217346209448,
+              "height": 0.013683544104734694,
+              "label": "第 2 页 · 词库 F 项"
+            }
+          },
+          {
+            "itemId": "cet6-2023-06-s3-cloze:wb-G",
+            "letter": "G",
+            "word": "inclined",
+            "column": 2,
+            "region": {
+              "page": 2,
+              "x": 0.4333803595817315,
+              "y": 0.07568360767371689,
+              "width": 0.08628205193645871,
+              "height": 0.013683544104734694,
+              "label": "第 2 页 · 词库 G 项"
+            }
+          },
+          {
+            "itemId": "cet6-2023-06-s3-cloze:wb-H",
+            "letter": "H",
+            "word": "indulging",
+            "column": 2,
+            "region": {
+              "page": 2,
+              "x": 0.4333803595817315,
+              "y": 0.097918497402675,
+              "width": 0.09801212593722133,
+              "height": 0.013683544104734694,
+              "label": "第 2 页 · 词库 H 项"
+            }
+          },
+          {
+            "itemId": "cet6-2023-06-s3-cloze:wb-I",
+            "letter": "I",
+            "word": "innumerable",
+            "column": 2,
+            "region": {
+              "page": 2,
+              "x": 0.4333803595817315,
+              "y": 0.12015339336737962,
+              "width": 0.12039908648733827,
+              "height": 0.013683544104734694,
+              "label": "第 2 页 · 词库 I 项"
+            }
+          },
+          {
+            "itemId": "cet6-2023-06-s3-cloze:wb-J",
+            "letter": "J",
+            "word": "mortality",
+            "column": 2,
+            "region": {
+              "page": 2,
+              "x": 0.4333803595817315,
+              "y": 0.14238827686059122,
+              "width": 0.09471288906398594,
+              "height": 0.013683544104734694,
+              "label": "第 2 页 · 词库 J 项"
+            }
+          },
+          {
+            "itemId": "cet6-2023-06-s3-cloze:wb-K",
+            "letter": "K",
+            "word": "odds",
+            "column": 3,
+            "region": {
+              "page": 2,
+              "x": 0.6252771601781031,
+              "y": 0.05344871794475877,
+              "width": 0.06034088086506623,
+              "height": 0.013683544104734694,
+              "label": "第 2 页 · 词库 K 项"
+            }
+          },
+          {
+            "itemId": "cet6-2023-06-s3-cloze:wb-L",
+            "letter": "L",
+            "word": "plights",
+            "column": 3,
+            "region": {
+              "page": 2,
+              "x": 0.6252771601781031,
+              "y": 0.07568360767371689,
+              "width": 0.0766639582039278,
+              "height": 0.013683544104734694,
+              "label": "第 2 页 · 词库 L 项"
+            }
+          },
+          {
+            "itemId": "cet6-2023-06-s3-cloze:wb-M",
+            "letter": "M",
+            "word": "regulatory",
+            "column": 3,
+            "region": {
+              "page": 2,
+              "x": 0.6252771601781031,
+              "y": 0.097918497402675,
+              "width": 0.10339544943245825,
+              "height": 0.013683544104734694,
+              "label": "第 2 页 · 词库 M 项"
+            }
+          },
+          {
+            "itemId": "cet6-2023-06-s3-cloze:wb-N",
+            "letter": "N",
+            "word": "still",
+            "column": 3,
+            "region": {
+              "page": 2,
+              "x": 0.6252771601781031,
+              "y": 0.12015339336737962,
+              "width": 0.052806420170207494,
+              "height": 0.013683544104734694,
+              "label": "第 2 页 · 词库 N 项"
+            }
+          },
+          {
+            "itemId": "cet6-2023-06-s3-cloze:wb-O",
+            "letter": "O",
+            "word": "unmatchable",
+            "column": 3,
+            "region": {
+              "page": 2,
+              "x": 0.6252771601781031,
+              "y": 0.14238827686059122,
+              "width": 0.12252777270435287,
+              "height": 0.013683544104734694,
+              "label": "第 2 页 · 词库 O 项"
+            }
+          }
+        ],
+        "questionGroups": [],
+        "questions": []
+      }
+    },
+    {
+      "id": "cet6-2023-06-s3-b",
+      "ordinal": 3,
+      "unitKind": "long_match",
+      "partLabel": "Part III Reading · Section B",
+      "label": "长篇匹配",
+      "status": "reliable",
+      "articleId": "cet6-2023-06-s3-b",
+      "pageStart": 2,
+      "pageEnd": 4,
+      "region": {
+        "page": 2,
+        "x": 0.09514210306823048,
+        "y": 0.24130502761283604,
+        "width": 0.8143536171411405,
+        "height": 0.6961236093156781,
+        "label": "Part III Section B"
+      },
+      "contentSha256": "c6a4a60cf754a2b77b0e45ace0d1c9031306cb43f9f8d93b9e530e847123f9a4",
+      "content": {
+        "directions": "Directions: In this section, you are going to read a passage with ten statements attached to it. Each statement contains information given in one of the paragraphs. Identify the paragraph from which the information is derived. You may choose a paragraph more than once. Each paragraph is marked with a letter. Answer the questions by marking the corresponding letter on Answer Sheet 2.",
+        "omissionNotice": null,
+        "givenSentence": null,
+        "chinesePassage": null,
+        "passageTitle": "The Problem with Being Perfect",
+        "paragraphs": [],
+        "wordBank": [],
+        "questionGroups": [],
+        "questions": [
+          {
+            "itemId": "cet6-2023-06-s3-b:q-1",
+            "number": 36,
+            "stem": "Socially prescribed perfectionism is described as one’s self-esteem depending on other people’s opinion.",
+            "layout": "statement",
+            "status": "reliable",
+            "options": [],
+            "region": {
+              "page": 4,
+              "x": 0.09514210306823048,
+              "y": 0.3386539388586119,
+              "width": 0.809576334535662,
+              "height": 0.03591845432257428,
+              "label": "第 4 页 · 第 36 题"
+            }
+          },
+          {
+            "itemId": "cet6-2023-06-s3-b:q-2",
+            "number": 37,
+            "stem": "Jessica Pryor has learned that some graduate students work such long hours in the lab that they have little time for entertainment or socializing.",
+            "layout": "statement",
+            "status": "reliable",
+            "options": [],
+            "region": {
+              "page": 4,
+              "x": 0.09514210306823048,
+              "y": 0.3831237316788421,
+              "width": 0.8096784897252153,
+              "height": 0.035918427597946265,
+              "label": "第 4 页 · 第 37 题"
+            }
+          },
+          {
+            "itemId": "cet6-2023-06-s3-b:q-3",
+            "number": 38,
+            "stem": "The author believes perfectionism may sometimes be constructive.",
+            "layout": "statement",
+            "status": "reliable",
+            "options": [],
+            "region": {
+              "page": 4,
+              "x": 0.09514210306823048,
+              "y": 0.4275934977744443,
+              "width": 0.5403738962421264,
+              "height": 0.013683544104734676,
+              "label": "第 4 页 · 第 38 题"
+            }
+          },
+          {
+            "itemId": "cet6-2023-06-s3-b:q-4",
+            "number": 39,
+            "stem": "It is found that perfectionism is getting more and more prevalent among college students.",
+            "layout": "statement",
+            "status": "reliable",
+            "options": [],
+            "region": {
+              "page": 4,
+              "x": 0.09514210306823048,
+              "y": 0.449828407992284,
+              "width": 0.7105978417917589,
+              "height": 0.013683544104734676,
+              "label": "第 4 页 · 第 39 题"
+            }
+          },
+          {
+            "itemId": "cet6-2023-06-s3-b:q-5",
+            "number": 40,
+            "stem": "Some experts suggest parents and educators should prepare students for failures.",
+            "layout": "statement",
+            "status": "reliable",
+            "options": [],
+            "region": {
+              "page": 4,
+              "x": 0.09514210306823048,
+              "y": 0.47206331821012365,
+              "width": 0.6439392634226836,
+              "height": 0.013683544104734676,
+              "label": "第 4 页 · 第 40 题"
+            }
+          },
+          {
+            "itemId": "cet6-2023-06-s3-b:q-6",
+            "number": 41,
+            "stem": "Some therapists warn that young adults tend to pursue perfection in their work.",
+            "layout": "statement",
+            "status": "reliable",
+            "options": [],
+            "region": {
+              "page": 4,
+              "x": 0.09514210306823048,
+              "y": 0.4942981740878861,
+              "width": 0.6321921748233222,
+              "height": 0.013683544104734676,
+              "label": "第 4 页 · 第 41 题"
+            }
+          },
+          {
+            "itemId": "cet6-2023-06-s3-b:q-7",
+            "number": 42,
+            "stem": "Psychologist Amy Bach encourages her students to aim high but be content with something less than perfect.",
+            "layout": "statement",
+            "status": "reliable",
+            "options": [],
+            "region": {
+              "page": 4,
+              "x": 0.09514210306823048,
+              "y": 0.5165330843057259,
+              "width": 0.8094897058332273,
+              "height": 0.03591839998249715,
+              "label": "第 4 页 · 第 42 题"
+            }
+          },
+          {
+            "itemId": "cet6-2023-06-s3-b:q-8",
+            "number": 43,
+            "stem": "A clinical psychologist finds perfectionism is widespread among his clients.",
+            "layout": "statement",
+            "status": "reliable",
+            "options": [],
+            "region": {
+              "page": 4,
+              "x": 0.09514210306823048,
+              "y": 0.5610028504013279,
+              "width": 0.6111739426703598,
+              "height": 0.013683544104734676,
+              "label": "第 4 页 · 第 43 题"
+            }
+          },
+          {
+            "itemId": "cet6-2023-06-s3-b:q-9",
+            "number": 44,
+            "stem": "In trying to overcome perfectionism, some people are still pursuing perfection.",
+            "layout": "statement",
+            "status": "reliable",
+            "options": [],
+            "region": {
+              "page": 4,
+              "x": 0.09514210306823048,
+              "y": 0.5832377606191677,
+              "width": 0.6309505012943973,
+              "height": 0.013683544104734676,
+              "label": "第 4 页 · 第 44 题"
+            }
+          },
+          {
+            "itemId": "cet6-2023-06-s3-b:q-10",
+            "number": 45,
+            "stem": "In pursuing perfection, some perfectionists fail to complete their tasks on time.",
+            "layout": "statement",
+            "status": "reliable",
+            "options": [],
+            "region": {
+              "page": 4,
+              "x": 0.09514210306823048,
+              "y": 0.6054726164969302,
+              "width": 0.6305969524576669,
+              "height": 0.013683544104734676,
+              "label": "第 4 页 · 第 45 题"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "cet6-2023-06-s3-c1",
+      "ordinal": 4,
+      "unitKind": "careful_reading",
+      "partLabel": "Part III Reading · Section C Passage One",
+      "label": "仔细阅读 Passage One",
+      "status": "reliable",
+      "articleId": "cet6-2023-06-s3-c1",
+      "pageStart": 4,
+      "pageEnd": 6,
+      "region": {
+        "page": 4,
+        "x": 0.09514210306823048,
+        "y": 0.7810712353990292,
+        "width": 0.8144990074329939,
+        "height": 0.15122637358768634,
+        "label": "Part III Reading · Section C Passage One"
+      },
+      "contentSha256": "7060b8f18f1d7790134ddf109ae797102564405c85c30cb6d56b45ceb616e704",
+      "content": {
+        "directions": "Directions: There are 2 passages in this section. Each passage is followed by some questions or unfinished statements. For each of them there are four choices marked A), B), C) and D). You should decide on the best choice and mark the corresponding letter on Answer Sheet 2 with a single line through the centre.",
+        "omissionNotice": null,
+        "givenSentence": null,
+        "chinesePassage": null,
+        "passageTitle": null,
+        "paragraphs": [],
+        "wordBank": [],
+        "questionGroups": [],
+        "questions": [
+          {
+            "itemId": "cet6-2023-06-s3-c1:q-1",
+            "number": 46,
+            "stem": "Which group of people does the author say has almost unrestricted access to children?",
+            "layout": "double-column",
+            "status": "reliable",
+            "options": [
+              {
+                "optionId": "cet6-2023-06-s3-c1:q-1:A",
+                "letter": "A",
+                "text": "Advertisers.",
+                "region": {
+                  "page": 5,
+                  "x": 0.12376536528647843,
+                  "y": 0.6134543917020909,
+                  "width": 0.11682424961176245,
+                  "height": 0.013683544104734676,
+                  "label": "第 5 页 · A 项"
+                }
+              },
+              {
+                "optionId": "cet6-2023-06-s3-c1:q-1:B",
+                "letter": "B",
+                "text": "Carers.",
+                "region": {
+                  "page": 5,
+                  "x": 0.12376536528647843,
+                  "y": 0.6356893019199306,
+                  "width": 0.07717385078454916,
+                  "height": 0.013683544104734676,
+                  "label": "第 5 页 · B 项"
+                }
+              },
+              {
+                "optionId": "cet6-2023-06-s3-c1:q-1:C",
+                "letter": "C",
+                "text": "Teachers.",
+                "region": {
+                  "page": 5,
+                  "x": 0.5464624101917891,
+                  "y": 0.6134543917020909,
+                  "width": 0.09542264832830194,
+                  "height": 0.013683544104734676,
+                  "label": "第 5 页 · C 项"
+                }
+              },
+              {
+                "optionId": "cet6-2023-06-s3-c1:q-1:D",
+                "letter": "D",
+                "text": "Doctors.",
+                "region": {
+                  "page": 5,
+                  "x": 0.5464624101917891,
+                  "y": 0.6356893019199306,
+                  "width": 0.08884137915768221,
+                  "height": 0.013683544104734676,
+                  "label": "第 5 页 · D 项"
+                }
+              }
+            ],
+            "region": {
+              "page": 5,
+              "x": 0.09514210306823048,
+              "y": 0.5912194814842512,
+              "width": 0.6863466148955211,
+              "height": 0.058153364540413956,
+              "label": "第 5 页 · 第 46 题"
+            }
+          },
+          {
+            "itemId": "cet6-2023-06-s3-c1:q-2",
+            "number": 47,
+            "stem": "What kind of people should we enable children to become according to the author?",
+            "layout": "single-column",
+            "status": "reliable",
+            "options": [
+              {
+                "optionId": "cet6-2023-06-s3-c1:q-2:A",
+                "letter": "A",
+                "text": "Those who look to fame and wealth for external and ultimate validation.",
+                "region": {
+                  "page": 5,
+                  "x": 0.12376536528647843,
+                  "y": 0.6848625740634469,
+                  "width": 0.5752390504951564,
+                  "height": 0.013683544104734676,
+                  "label": "第 5 页 · A 项"
+                }
+              },
+              {
+                "optionId": "cet6-2023-06-s3-c1:q-2:B",
+                "letter": "B",
+                "text": "Those who value themselves because of their contribution to society.",
+                "region": {
+                  "page": 5,
+                  "x": 0.12376536528647843,
+                  "y": 0.7070974842812865,
+                  "width": 0.5484305342614356,
+                  "height": 0.013683544104734676,
+                  "label": "第 5 页 · B 项"
+                }
+              },
+              {
+                "optionId": "cet6-2023-06-s3-c1:q-2:C",
+                "letter": "C",
+                "text": "Those who associate self-worth with the ability to handle money.",
+                "region": {
+                  "page": 5,
+                  "x": 0.12376536528647843,
+                  "y": 0.729332394499126,
+                  "width": 0.519678062344207,
+                  "height": 0.013683544104734676,
+                  "label": "第 5 页 · C 项"
+                }
+              },
+              {
+                "optionId": "cet6-2023-06-s3-c1:q-2:D",
+                "letter": "D",
+                "text": "Those who have developed a proper sense of their own identity.",
+                "region": {
+                  "page": 5,
+                  "x": 0.12376536528647843,
+                  "y": 0.7515672503768887,
+                  "width": 0.5094932102871326,
+                  "height": 0.013683544104734676,
+                  "label": "第 5 页 · D 项"
+                }
+              }
+            ],
+            "region": {
+              "page": 5,
+              "x": 0.09514210306823048,
+              "y": 0.6626277181856842,
+              "width": 0.66249301650263,
+              "height": 0.1026230762959391,
+              "label": "第 5 页 · 第 47 题"
+            }
+          },
+          {
+            "itemId": "cet6-2023-06-s3-c1:q-3",
+            "number": 48,
+            "stem": "Many child development experts and educators call attention to research that suggests ____",
+            "layout": "single-column",
+            "status": "reliable",
+            "options": [
+              {
+                "optionId": "cet6-2023-06-s3-c1:q-3:A",
+                "letter": "A",
+                "text": "life-long consumerism is causing more and more cases of psychological problems.",
+                "region": {
+                  "page": 5,
+                  "x": 0.12376536528647843,
+                  "y": 0.8008831384985207,
+                  "width": 0.6546838691370946,
+                  "height": 0.013683544104734676,
+                  "label": "第 5 页 · A 项"
+                }
+              },
+              {
+                "optionId": "cet6-2023-06-s3-c1:q-3:B",
+                "letter": "B",
+                "text": "increasing commercialization of education is eroding many children’s self-esteem.",
+                "region": {
+                  "page": 5,
+                  "x": 0.12376536528647843,
+                  "y": 0.8231179943762832,
+                  "width": 0.6538299529707108,
+                  "height": 0.013683544104734676,
+                  "label": "第 5 页 · B 项"
+                }
+              },
+              {
+                "optionId": "cet6-2023-06-s3-c1:q-3:C",
+                "letter": "C",
+                "text": "the growing desire for wealth is contributing to a rising rate of depression.",
+                "region": {
+                  "page": 5,
+                  "x": 0.12376536528647843,
+                  "y": 0.8453529045941227,
+                  "width": 0.5879655023690535,
+                  "height": 0.013683544104734676,
+                  "label": "第 5 页 · C 项"
+                }
+              },
+              {
+                "optionId": "cet6-2023-06-s3-c1:q-3:D",
+                "letter": "D",
+                "text": "the craving for purchasing material things is nurtured throughout one’s life.",
+                "region": {
+                  "page": 5,
+                  "x": 0.12376536528647843,
+                  "y": 0.8675878148119625,
+                  "width": 0.5989919833563685,
+                  "height": 0.013683544104734676,
+                  "label": "第 5 页 · D 项"
+                }
+              }
+            ],
+            "region": {
+              "page": 5,
+              "x": 0.09514210306823048,
+              "y": 0.7785057209827195,
+              "width": 0.7280804831337686,
+              "height": 0.10276563793397765,
+              "label": "第 5 页 · 第 48 题"
+            }
+          },
+          {
+            "itemId": "cet6-2023-06-s3-c1:q-4",
+            "number": 49,
+            "stem": "What does the author imply about the impact of advertising?",
+            "layout": "single-column",
+            "status": "reliable",
+            "options": [
+              {
+                "optionId": "cet6-2023-06-s3-c1:q-4:A",
+                "letter": "A",
+                "text": "It is actually infectious to many rather than a few.",
+                "region": {
+                  "page": 5,
+                  "x": 0.12376536528647843,
+                  "y": 0.9167610869554788,
+                  "width": 0.40003529968575374,
+                  "height": 0.013683544104734676,
+                  "label": "第 5 页 · A 项"
+                }
+              },
+              {
+                "optionId": "cet6-2023-06-s3-c1:q-4:B",
+                "letter": "B",
+                "text": "It is rooted in our desire for material possessions.",
+                "region": {
+                  "page": 6,
+                  "x": 0.12376536528647843,
+                  "y": 0.0528785925442516,
+                  "width": 0.39728448129788974,
+                  "height": 0.013683544104734694,
+                  "label": "第 6 页 · B 项"
+                }
+              },
+              {
+                "optionId": "cet6-2023-06-s3-c1:q-4:C",
+                "letter": "C",
+                "text": "It is comparable to that of virus.",
+                "region": {
+                  "page": 6,
+                  "x": 0.12376536528647843,
+                  "y": 0.0751134822732097,
+                  "width": 0.26543040863271816,
+                  "height": 0.013683544104734694,
+                  "label": "第 6 页 · C 项"
+                }
+              },
+              {
+                "optionId": "cet6-2023-06-s3-c1:q-4:D",
+                "letter": "D",
+                "text": "It is literally limited to children.",
+                "region": {
+                  "page": 6,
+                  "x": 0.12376536528647843,
+                  "y": 0.09734837200216781,
+                  "width": 0.26690890691026664,
+                  "height": 0.013683544104734694,
+                  "label": "第 6 页 · D 项"
+                }
+              }
+            ],
+            "region": {
+              "page": 5,
+              "x": 0.09514210306823048,
+              "y": 0.8943836694396775,
+              "width": 0.4912981299638625,
+              "height": 0.036060961620535834,
+              "label": "第 5 页 · 第 49 题"
+            }
+          },
+          {
+            "itemId": "cet6-2023-06-s3-c1:q-5",
+            "number": 50,
+            "stem": "What is the opponents’ argument against a complete ban on advertising to young children?",
+            "layout": "single-column",
+            "status": "reliable",
+            "options": [
+              {
+                "optionId": "cet6-2023-06-s3-c1:q-5:A",
+                "letter": "A",
+                "text": "It would deprive them of the chance to learn about products.",
+                "region": {
+                  "page": 6,
+                  "x": 0.12376536528647843,
+                  "y": 0.14652168512344713,
+                  "width": 0.4830102342771914,
+                  "height": 0.013683544104734694,
+                  "label": "第 6 页 · A 项"
+                }
+              },
+              {
+                "optionId": "cet6-2023-06-s3-c1:q-5:B",
+                "letter": "B",
+                "text": "It would render them unable to carve out unique identities.",
+                "region": {
+                  "page": 6,
+                  "x": 0.12376536528647843,
+                  "y": 0.16875658197897273,
+                  "width": 0.4692871229489832,
+                  "height": 0.01368354410473471,
+                  "label": "第 6 页 · B 项"
+                }
+              },
+              {
+                "optionId": "cet6-2023-06-s3-c1:q-5:C",
+                "letter": "C",
+                "text": "It would breach their freedom as would-be consumers.",
+                "region": {
+                  "page": 6,
+                  "x": 0.12376536528647843,
+                  "y": 0.19099146547218432,
+                  "width": 0.439163238056678,
+                  "height": 0.01368354410473471,
+                  "label": "第 6 页 · C 项"
+                }
+              },
+              {
+                "optionId": "cet6-2023-06-s3-c1:q-5:D",
+                "letter": "D",
+                "text": "It would violate the rights endowed upon advertisers.",
+                "region": {
+                  "page": 6,
+                  "x": 0.12376536528647843,
+                  "y": 0.21322636143688894,
+                  "width": 0.4295219377249213,
+                  "height": 0.01368354410473471,
+                  "label": "第 6 页 · D 项"
+                }
+              }
+            ],
+            "region": {
+              "page": 6,
+              "x": 0.09514210306823048,
+              "y": 0.12428680252105652,
+              "width": 0.7224280683813529,
+              "height": 0.10262310302056714,
+              "label": "第 6 页 · 第 50 题"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "cet6-2023-06-s3-c2",
+      "ordinal": 5,
+      "unitKind": "careful_reading",
+      "partLabel": "Part III Reading · Section C Passage Two",
+      "label": "仔细阅读 Passage Two",
+      "status": "reliable",
+      "articleId": "cet6-2023-06-s3-c2",
+      "pageStart": 6,
+      "pageEnd": 7,
+      "region": {
+        "page": 6,
+        "x": 0.09514210306823048,
+        "y": 0.30216592124354236,
+        "width": 0.8098176328933709,
+        "height": 0.6421042685953882,
+        "label": "Part III Reading · Section C Passage Two"
+      },
+      "contentSha256": "4f44afbb90fa60fb747431fc8d3bc8b4728f0e09e1977efef42c640296ba2fbd",
+      "content": {
+        "directions": null,
+        "omissionNotice": null,
+        "givenSentence": null,
+        "chinesePassage": null,
+        "passageTitle": null,
+        "paragraphs": [],
+        "wordBank": [],
+        "questionGroups": [],
+        "questions": [
+          {
+            "itemId": "cet6-2023-06-s3-c2:q-1",
+            "number": 51,
+            "stem": "Why are many people opposed to monitoring employee performance?",
+            "layout": "single-column",
+            "status": "reliable",
+            "options": [
+              {
+                "optionId": "cet6-2023-06-s3-c2:q-1:A",
+                "letter": "A",
+                "text": "It puts workers under constant pressure.",
+                "region": {
+                  "page": 7,
+                  "x": 0.12376536528647843,
+                  "y": 0.14652168512344713,
+                  "width": 0.3279964192497778,
+                  "height": 0.013683544104734694,
+                  "label": "第 7 页 · A 项"
+                }
+              },
+              {
+                "optionId": "cet6-2023-06-s3-c2:q-1:B",
+                "letter": "B",
+                "text": "It is universally deemed anti-human by nature.",
+                "region": {
+                  "page": 7,
+                  "x": 0.12376536528647843,
+                  "y": 0.16875658197897273,
+                  "width": 0.37836141587246447,
+                  "height": 0.01368354410473471,
+                  "label": "第 7 页 · B 项"
+                }
+              },
+              {
+                "optionId": "cet6-2023-06-s3-c2:q-1:C",
+                "letter": "C",
+                "text": "It does both mental and physical harm to employees monitored.",
+                "region": {
+                  "page": 7,
+                  "x": 0.12376536528647843,
+                  "y": 0.19099146547218432,
+                  "width": 0.5080364498454263,
+                  "height": 0.01368354410473471,
+                  "label": "第 7 页 · C 项"
+                }
+              },
+              {
+                "optionId": "cet6-2023-06-s3-c2:q-1:D",
+                "letter": "D",
+                "text": "It enables firms to squeeze maximal productivity from employees.",
+                "region": {
+                  "page": 7,
+                  "x": 0.12376536528647843,
+                  "y": 0.21322636143688894,
+                  "width": 0.5306107964727378,
+                  "height": 0.01368354410473471,
+                  "label": "第 7 页 · D 项"
+                }
+              }
+            ],
+            "region": {
+              "page": 7,
+              "x": 0.09514210306823048,
+              "y": 0.12428680252105652,
+              "width": 0.5646026346988703,
+              "height": 0.10262310302056714,
+              "label": "第 7 页 · 第 51 题"
+            }
+          },
+          {
+            "itemId": "cet6-2023-06-s3-c2:q-2",
+            "number": 52,
+            "stem": "What is the supporters’ argument for workplace surveillance?",
+            "layout": "single-column",
+            "status": "reliable",
+            "options": [
+              {
+                "optionId": "cet6-2023-06-s3-c2:q-2:A",
+                "letter": "A",
+                "text": "It enables employees to refrain from dominating conversations.",
+                "region": {
+                  "page": 7,
+                  "x": 0.12376536528647843,
+                  "y": 0.2623996879204823,
+                  "width": 0.5079664385042255,
+                  "height": 0.01368354410473471,
+                  "label": "第 7 页 · A 项"
+                }
+              },
+              {
+                "optionId": "cet6-2023-06-s3-c2:q-2:B",
+                "letter": "B",
+                "text": "It enhances employees’ identification with firms they work in.",
+                "region": {
+                  "page": 7,
+                  "x": 0.12376536528647843,
+                  "y": 0.28463457141369386,
+                  "width": 0.49801970627786213,
+                  "height": 0.01368354410473471,
+                  "label": "第 7 页 · B 项"
+                }
+              },
+              {
+                "optionId": "cet6-2023-06-s3-c2:q-2:C",
+                "letter": "C",
+                "text": "It can alert employees to intrusion into their privacy.",
+                "region": {
+                  "page": 7,
+                  "x": 0.12376536528647843,
+                  "y": 0.3068694540160845,
+                  "width": 0.42183873108746167,
+                  "height": 0.013683544104734676,
+                  "label": "第 7 页 · C 项"
+                }
+              },
+              {
+                "optionId": "cet6-2023-06-s3-c2:q-2:D",
+                "letter": "D",
+                "text": "It can protect employees against aggressive behavior.",
+                "region": {
+                  "page": 7,
+                  "x": 0.12376536528647843,
+                  "y": 0.32910433750929613,
+                  "width": 0.43096263851694483,
+                  "height": 0.013683544104734676,
+                  "label": "第 7 页 · D 项"
+                }
+              }
+            ],
+            "region": {
+              "page": 7,
+              "x": 0.09514210306823048,
+              "y": 0.24016477770264266,
+              "width": 0.5365897007224734,
+              "height": 0.10262310391138812,
+              "label": "第 7 页 · 第 52 题"
+            }
+          },
+          {
+            "itemId": "cet6-2023-06-s3-c2:q-3",
+            "number": 53,
+            "stem": "What does the author want to show by the example of different numbers of people interacting at lunch tables?",
+            "layout": "single-column",
+            "status": "reliable",
+            "options": [
+              {
+                "optionId": "cet6-2023-06-s3-c2:q-3:A",
+                "letter": "A",
+                "text": "Data analysis is key to the successful implementation of workplace surveillance.",
+                "region": {
+                  "page": 7,
+                  "x": 0.12376536528647843,
+                  "y": 0.4006550815086906,
+                  "width": 0.6385946908261412,
+                  "height": 0.013683544104734676,
+                  "label": "第 7 页 · A 项"
+                }
+              },
+              {
+                "optionId": "cet6-2023-06-s3-c2:q-3:B",
+                "letter": "B",
+                "text": "Analyzing data gathered from workers can yield something unexpected.",
+                "region": {
+                  "page": 7,
+                  "x": 0.12376536528647843,
+                  "y": 0.4228899650019021,
+                  "width": 0.573264669762563,
+                  "height": 0.013683544104734676,
+                  "label": "第 7 页 · B 项"
+                }
+              },
+              {
+                "optionId": "cet6-2023-06-s3-c2:q-3:C",
+                "letter": "C",
+                "text": "More workmates sitting at a lunch table tend to facilitate interaction and idea sharing.",
+                "region": {
+                  "page": 7,
+                  "x": 0.12376536528647843,
+                  "y": 0.4451248476042928,
+                  "width": 0.6745860515902448,
+                  "height": 0.013683544104734676,
+                  "label": "第 7 页 · C 项"
+                }
+              },
+              {
+                "optionId": "cet6-2023-06-s3-c2:q-3:D",
+                "letter": "D",
+                "text": "It is hard to decide on how many people to sit at a lunch table without data analysis.",
+                "region": {
+                  "page": 7,
+                  "x": 0.12376536528647843,
+                  "y": 0.4673597578221324,
+                  "width": 0.6605290955557398,
+                  "height": 0.013683544104734676,
+                  "label": "第 7 页 · D 项"
+                }
+              }
+            ],
+            "region": {
+              "page": 7,
+              "x": 0.09514210306823048,
+              "y": 0.35604278139049883,
+              "width": 0.8096916308449532,
+              "height": 0.1250005205363683,
+              "label": "第 7 页 · 第 53 题"
+            }
+          },
+          {
+            "itemId": "cet6-2023-06-s3-c2:q-4",
+            "number": 54,
+            "stem": "What does much of the positive effect of monitoring initiatives depend on?",
+            "layout": "single-column",
+            "status": "reliable",
+            "options": [
+              {
+                "optionId": "cet6-2023-06-s3-c2:q-4:A",
+                "letter": "A",
+                "text": "How frequently employees are to be monitored.",
+                "region": {
+                  "page": 7,
+                  "x": 0.12376536528647843,
+                  "y": 0.5165330843057259,
+                  "width": 0.38910882384474804,
+                  "height": 0.013683544104734676,
+                  "label": "第 7 页 · A 项"
+                }
+              },
+              {
+                "optionId": "cet6-2023-06-s3-c2:q-4:B",
+                "letter": "B",
+                "text": "What specific personal information is being excluded.",
+                "region": {
+                  "page": 7,
+                  "x": 0.12376536528647843,
+                  "y": 0.5387679401834883,
+                  "width": 0.4360665791689649,
+                  "height": 0.013683544104734676,
+                  "label": "第 7 页 · B 项"
+                }
+              },
+              {
+                "optionId": "cet6-2023-06-s3-c2:q-4:C",
+                "letter": "C",
+                "text": "What steps are taken to minimize their detrimental impact.",
+                "region": {
+                  "page": 7,
+                  "x": 0.12376536528647843,
+                  "y": 0.5610028504013279,
+                  "width": 0.4704285906552463,
+                  "height": 0.013683544104734676,
+                  "label": "第 7 页 · C 项"
+                }
+              },
+              {
+                "optionId": "cet6-2023-06-s3-c2:q-4:D",
+                "letter": "D",
+                "text": "How well bosses make known their purpose of monitoring.",
+                "region": {
+                  "page": 7,
+                  "x": 0.12376536528647843,
+                  "y": 0.5832377606191677,
+                  "width": 0.4759641644345362,
+                  "height": 0.013683544104734676,
+                  "label": "第 7 页 · D 项"
+                }
+              }
+            ],
+            "region": {
+              "page": 7,
+              "x": 0.09514210306823048,
+              "y": 0.4942981740878861,
+              "width": 0.6013975405429425,
+              "height": 0.10262313063601616,
+              "label": "第 7 页 · 第 54 题"
+            }
+          },
+          {
+            "itemId": "cet6-2023-06-s3-c2:q-5",
+            "number": 55,
+            "stem": "What concern do monitoring initiatives cause among many staffers?",
+            "layout": "single-column",
+            "status": "reliable",
+            "options": [
+              {
+                "optionId": "cet6-2023-06-s3-c2:q-5:A",
+                "letter": "A",
+                "text": "They may empower employers excessively.",
+                "region": {
+                  "page": 7,
+                  "x": 0.12376536528647843,
+                  "y": 0.6324110871027611,
+                  "width": 0.3577364510909406,
+                  "height": 0.013683544104734676,
+                  "label": "第 7 页 · A 项"
+                }
+              },
+              {
+                "optionId": "cet6-2023-06-s3-c2:q-5:B",
+                "letter": "B",
+                "text": "They may erode the workplace environment.",
+                "region": {
+                  "page": 7,
+                  "x": 0.12376536528647843,
+                  "y": 0.6546459429805235,
+                  "width": 0.36534655314857906,
+                  "height": 0.013683544104734676,
+                  "label": "第 7 页 · B 项"
+                }
+              },
+              {
+                "optionId": "cet6-2023-06-s3-c2:q-5:C",
+                "letter": "C",
+                "text": "They may infringe upon staffers’ entitled freedom.",
+                "region": {
+                  "page": 7,
+                  "x": 0.12376536528647843,
+                  "y": 0.6768808531983631,
+                  "width": 0.4100106604682844,
+                  "height": 0.013683544104734676,
+                  "label": "第 7 页 · C 项"
+                }
+              },
+              {
+                "optionId": "cet6-2023-06-s3-c2:q-5:D",
+                "letter": "D",
+                "text": "They may become counterproductive in the long run.",
+                "region": {
+                  "page": 7,
+                  "x": 0.12376536528647843,
+                  "y": 0.6991157090761257,
+                  "width": 0.4295453929211548,
+                  "height": 0.013683544104734676,
+                  "label": "第 7 页 · D 项"
+                }
+              }
+            ],
+            "region": {
+              "page": 7,
+              "x": 0.09514210306823048,
+              "y": 0.6101761768849213,
+              "width": 0.5499192479844172,
+              "height": 0.1026230762959391,
+              "label": "第 7 页 · 第 55 题"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "cet6-2023-06-s3-translation",
+      "ordinal": 6,
+      "unitKind": "translation",
+      "partLabel": "Part IV Translation",
+      "label": "翻译",
+      "status": "reliable",
+      "articleId": null,
+      "pageStart": 7,
+      "pageEnd": 7,
+      "region": {
+        "page": 7,
+        "x": 0.09514210306823048,
+        "y": 0.7812137845655748,
+        "width": 0.8097652806933199,
+        "height": 0.14709285486303422,
+        "label": "Part IV Translation"
+      },
+      "contentSha256": "371f39ae72b04dfeba0aa0d54bc31ffc8d5c971e11b1efd53ce6bb8c0083843c",
+      "content": {
+        "directions": "Directions: For this part, you are allowed 30 minutes to translate a passage from Chinese into English. You should write your answer on Answer Sheet 2.",
+        "omissionNotice": null,
+        "givenSentence": null,
+        "chinesePassage": "近年来，中国城市加快发展，城市人居环境得到显著改善。许多城市努力探索中国特色的城市高质量发展之路，城市功能不断完善，治理水平明显提高。中国持续开展城市生态修复和功能修补，全面实施城镇老旧小区改造，大力推进城市园林绿化，消除污染；同时大力推进城市基础设施体系化建设，开展房屋建筑和市政设施普查以及安全隐患排查整治，努力为市民创造高品质的生活环境，让城市更美丽、更安全、更宜居。",
+        "passageTitle": null,
+        "paragraphs": [],
+        "wordBank": [],
+        "questionGroups": [],
+        "questions": []
+      }
+    }
+  ],
+  "contentSha256": "ce76fbfd918de626698498031503cc4a20ce43b7586bab881c20363c7e5c44d4"
+}

@@ -1524,3 +1524,206 @@
   font-size: 13px;
   color: var(--ink-2);
 }
+
+/* 整卷全题型题面样式：写作、听力（含省略说明与题组）、选词填空词库、长篇匹配与仔细阅读题目、翻译。 */
+.paper-passage-title {
+  margin: 0 0 12px;
+  font-family: var(--font-serif);
+  font-size: 1.15em;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.paper-unit-directions {
+  margin: 0 0 16px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--surface-2);
+  color: var(--ink-2);
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+.paper-unit-given {
+  margin: 0 0 16px;
+  padding: 12px 16px;
+  border-left: 3px solid var(--amber);
+  border-radius: 0 10px 10px 0;
+  background: var(--surface-2);
+  font-family: var(--font-serif);
+  font-size: 16px;
+  line-height: 1.7;
+  color: var(--ink);
+}
+
+.paper-unit-given-tag {
+  display: inline-block;
+  margin-bottom: 6px;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--amber);
+}
+
+.paper-unit-given p {
+  margin: 0;
+}
+
+.paper-unit-omission {
+  margin: 8px 0 16px;
+  padding: 14px 16px;
+  border-radius: 10px;
+  border: 1px dashed var(--rule);
+  background: var(--surface-2);
+}
+
+.paper-unit-omission-label {
+  margin: 0 0 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+.paper-unit-omission-text {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.65;
+  color: var(--ink);
+}
+
+.paper-unit-nonarticle-body {
+  margin-bottom: 18px;
+}
+
+.paper-unit-wordbank {
+  margin: 16px 0 8px;
+  padding: 14px 16px;
+  border-radius: 10px;
+  background: var(--surface-2);
+}
+
+.paper-subhead {
+  margin: 0 0 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+.paper-wordbank-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--font-serif);
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--ink);
+}
+
+.paper-wordbank-item {
+  display: flex;
+  gap: 6px;
+}
+
+.paper-unit-translation {
+  margin: 12px 0;
+  padding: 16px 18px;
+  border-radius: 10px;
+  background: var(--surface-2);
+  font-size: 16px;
+  line-height: 1.9;
+  color: var(--ink);
+}
+
+.paper-unit-translation p {
+  margin: 0;
+}
+
+.paper-unit-questions {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--rule);
+}
+
+.paper-question-group {
+  margin-bottom: 20px;
+}
+
+.paper-question-group-prompt {
+  margin: 0 0 12px;
+  font-size: 13px;
+  font-style: italic;
+  color: var(--ink-2);
+}
+
+.paper-question-item {
+  margin-bottom: 14px;
+}
+
+.paper-question-head {
+  display: flex;
+  gap: 8px;
+  font-family: var(--font-serif);
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--ink);
+}
+
+.paper-question-num {
+  flex: none;
+  font-weight: 600;
+  color: var(--amber);
+}
+
+.paper-question-options {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 6px 16px;
+  margin: 6px 0 0 24px;
+  padding: 0;
+  list-style: none;
+  font-family: var(--font-serif);
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--ink);
+}
+
+.paper-question-options.is-double-column {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.paper-question-option {
+  display: flex;
+  gap: 6px;
+}
+
+.paper-option-letter {
+  flex: none;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+@media (max-width: 720px) {
+  .paper-wordbank-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .paper-question-options.is-double-column {
+    grid-template-columns: 1fr;
+  }
+}
+
+.paper-cloze-blank {
+  display: inline-block;
+  min-width: 2.6em;
+  margin: 0 3px;
+  padding: 0 6px;
+  border-bottom: 1.5px solid var(--amber);
+  font-family: var(--font-sans);
+  font-size: 0.8em;
+  font-weight: 600;
+  text-align: center;
+  color: var(--amber);
+}

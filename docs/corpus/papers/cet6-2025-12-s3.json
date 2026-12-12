@@ -1,0 +1,1355 @@
+{
+  "schema": 1,
+  "id": "cet6-2025-12-s3",
+  "examType": "cet6",
+  "examLabel": "六级",
+  "sessionKey": "2025-12",
+  "sessionLabel": "2025年12月",
+  "examYear": 2025,
+  "examMonth": 12,
+  "examSet": 3,
+  "setLabel": "第3套",
+  "title": "六级 · 2025年12月 · 第3套",
+  "source": {
+    "pdf": "真题PDF/六级/2025年12月英语六级真题(第3套).pdf",
+    "sha256": "bf908f7ebc17c8f28d1f7ae8bece2bacda73361489005de555ce410b5666886e",
+    "pages": 6
+  },
+  "units": [
+    {
+      "id": "cet6-2025-12-s3-writing",
+      "ordinal": 0,
+      "unitKind": "writing",
+      "partLabel": "Part I Writing",
+      "label": "写作",
+      "status": "reliable",
+      "articleId": null,
+      "pageStart": 1,
+      "pageEnd": 1,
+      "region": {
+        "page": 1,
+        "x": 0.05704494839674547,
+        "y": 0.12442932407215303,
+        "width": 0.8858973812946476,
+        "height": 0.0872297314600089,
+        "label": "Part I Writing"
+      },
+      "contentSha256": "4eda0566f8bb5d1a2388fd1b2a3678bcd2f5029a84b96b9a65bcb8fa6e289398",
+      "content": {
+        "directions": "Directions: For this part, you are allowed 30 minutes to write an essay that begins with the sentence “Living in an increasingly competitive world, college students should better prepare themselves to confront various challenges.” You can make comments, cite examples or use your personal experiences to develop your essay. You should write at least 150 words but no more than 200 words. You should copy the sentence given in quotes at the beginning of your essay.",
+        "omissionNotice": null,
+        "givenSentence": "Living in an increasingly competitive world, college students should better prepare themselves to confront various challenges.",
+        "chinesePassage": null,
+        "passageTitle": null,
+        "paragraphs": [],
+        "wordBank": [],
+        "questionGroups": [],
+        "questions": []
+      }
+    },
+    {
+      "id": "cet6-2025-12-s3-listening",
+      "ordinal": 1,
+      "unitKind": "listening",
+      "partLabel": "Part II Listening Comprehension",
+      "label": "听力（原卷省略）",
+      "status": "omitted",
+      "articleId": null,
+      "pageStart": 1,
+      "pageEnd": 1,
+      "region": {
+        "page": 1,
+        "x": 0.05704494839674547,
+        "y": 0.26254219610926477,
+        "width": 0.8245053252955492,
+        "height": 0.01368354410473471,
+        "label": "第 1 页 · 听力省略说明"
+      },
+      "contentSha256": "b8833554220fc498adbf58e6c0f3256a284ed55e7bf21eb54960c08765fc815e",
+      "content": {
+        "directions": null,
+        "omissionNotice": "提示： 2025 年 12 月六级全国只考两套听力，本套听力内容与第一二套相同，故本套未重复显示。",
+        "givenSentence": null,
+        "chinesePassage": null,
+        "passageTitle": null,
+        "paragraphs": [],
+        "wordBank": [],
+        "questionGroups": [],
+        "questions": []
+      }
+    },
+    {
+      "id": "cet6-2025-12-s3-cloze",
+      "ordinal": 2,
+      "unitKind": "banked_cloze",
+      "partLabel": "Part III Reading · Section A",
+      "label": "选词填空",
+      "status": "reliable",
+      "articleId": null,
+      "pageStart": 1,
+      "pageEnd": 1,
+      "region": {
+        "page": 1,
+        "x": 0.05704494839674547,
+        "y": 0.347775963973966,
+        "width": 0.8860307893902293,
+        "height": 0.5828112296151069,
+        "label": "Part III Section A"
+      },
+      "contentSha256": "7e73ef834af250c8e4952f8c1d4d074102c133158118e6e08ca35e0b71f353ab",
+      "content": {
+        "directions": "Directions: In this section, there is a passage with ten blanks. You are required to select one word for each blank from a list of choices given in a word bank following the passage. Read the passage through carefully before making your choices. Each choice in the bank is identified by a letter. Please mark the corresponding letter for each item on Answer Sheet 2 with a single line through the centre. You may not use any of the words in the bank more than once.",
+        "omissionNotice": null,
+        "givenSentence": null,
+        "chinesePassage": null,
+        "passageTitle": null,
+        "paragraphs": [
+          {
+            "id": "part-3-section-a-p1",
+            "letter": null,
+            "text": "It’s best to think of an accent as a distinct, systematic and rule-governed way of speaking. Accent is not a ___26___ for dialect, but it’s related. Dialect is an umbrella term for the way a community pronounces words, creates words, and orders words; accent refers to that first part only.",
+            "region": {
+              "page": 1,
+              "x": 0.05704494839674547,
+              "y": 0.42901881662063784,
+              "width": 0.8858671541844223,
+              "height": 0.055730276357360484,
+              "label": "第 1 页"
+            }
+          },
+          {
+            "id": "part-3-section-a-p2",
+            "letter": null,
+            "text": "Many ___27___ presume that there is a single standard way of speaking in each country, with one single standard accent, and that this perceived standard is ___28___ the best form of speech, but linguists often point out that the concept of a standard accent is better understood as an ideal rather than a ___29___. In other words, no one speaks “standard English”; rather, it is an imagined way of using language that exists only in grammar and style books.",
+            "region": {
+              "page": 1,
+              "x": 0.05704494839674547,
+              "y": 0.49187516786035895,
+              "width": 0.8859118741029707,
+              "height": 0.09734943059438277,
+              "label": "第 1 页"
+            }
+          },
+          {
+            "id": "part-3-section-a-p3",
+            "letter": null,
+            "text": "One reason linguists agree there is no one true standard is that, through the years, there have been ___30___ supposed standards, depending on time and place. The standard for English in British newsreels from the 1950s, for example, differs greatly from the standard found on American national news broadcasts today. In fact, there has never been a single standard that’s been fully agreed upon — and broadcast outlets across the ___31___ have never consistently held to those standards anyway.",
+            "region": {
+              "page": 1,
+              "x": 0.05704494839674547,
+              "y": 0.5964931806350636,
+              "width": 0.885976243684468,
+              "height": 0.09734943148520381,
+              "label": "第 1 页"
+            }
+          },
+          {
+            "id": "part-3-section-a-p4",
+            "letter": null,
+            "text": "Even so, this idea of a standard accent is ___32___ and many workplace and educational environments perpetuate the idea that accents that ___33___ from the current standard are less appropriate, or even inappropriate. Scholars have found that southern US accent features are more accepted in ___34___ such as government, law and service-oriented workplaces, but less accepted in the technology sector. The acceptability of nonstandard accents may ___35___ with differences in class and culture, with newer or higher prestige industries expecting more standard speech in the workplace.",
+            "region": {
+              "page": 1,
+              "x": 0.05704494839674547,
+              "y": 0.7011111934097686,
+              "width": 0.8860307893902293,
+              "height": 0.11815899613222176,
+              "label": "第 1 页"
+            }
+          }
+        ],
+        "wordBank": [
+          {
+            "itemId": "cet6-2025-12-s3-cloze:wb-A",
+            "letter": "A",
+            "word": "affix",
+            "column": 1,
+            "region": {
+              "page": 1,
+              "x": 0.22918765740798802,
+              "y": 0.8332377077637919,
+              "width": 0.05998945110346585,
+              "height": 0.013683544104734676,
+              "label": "第 1 页 · 词库 A 项"
+            }
+          },
+          {
+            "itemId": "cet6-2025-12-s3-cloze:wb-B",
+            "letter": "B",
+            "word": "correlate",
+            "column": 1,
+            "region": {
+              "page": 1,
+              "x": 0.22918765740798802,
+              "y": 0.8541898331580278,
+              "width": 0.09137835052296807,
+              "height": 0.013683544104734676,
+              "label": "第 1 页 · 词库 B 项"
+            }
+          },
+          {
+            "itemId": "cet6-2025-12-s3-cloze:wb-C",
+            "letter": "C",
+            "word": "deviate",
+            "column": 1,
+            "region": {
+              "page": 1,
+              "x": 0.22918765740798802,
+              "y": 0.8749993978050458,
+              "width": 0.0797605314352412,
+              "height": 0.013683544104734676,
+              "label": "第 1 页 · 词库 C 项"
+            }
+          },
+          {
+            "itemId": "cet6-2025-12-s3-cloze:wb-D",
+            "letter": "D",
+            "word": "domains",
+            "column": 1,
+            "region": {
+              "page": 1,
+              "x": 0.22918765740798802,
+              "y": 0.8959515231992816,
+              "width": 0.08932646631772712,
+              "height": 0.013683544104734676,
+              "label": "第 1 页 · 词库 D 项"
+            }
+          },
+          {
+            "itemId": "cet6-2025-12-s3-cloze:wb-E",
+            "letter": "E",
+            "word": "influential",
+            "column": 1,
+            "region": {
+              "page": 1,
+              "x": 0.22918765740798802,
+              "y": 0.9169036494843382,
+              "width": 0.10332794525115711,
+              "height": 0.013683544104734676,
+              "label": "第 1 页 · 词库 E 项"
+            }
+          },
+          {
+            "itemId": "cet6-2025-12-s3-cloze:wb-F",
+            "letter": "F",
+            "word": "inherently",
+            "column": 2,
+            "region": {
+              "page": 1,
+              "x": 0.4333803595817315,
+              "y": 0.8332377077637919,
+              "width": 0.10246301530007014,
+              "height": 0.013683544104734676,
+              "label": "第 1 页 · 词库 F 项"
+            }
+          },
+          {
+            "itemId": "cet6-2025-12-s3-cloze:wb-G",
+            "letter": "G",
+            "word": "laymen",
+            "column": 2,
+            "region": {
+              "page": 1,
+              "x": 0.4333803595817315,
+              "y": 0.8541898331580278,
+              "width": 0.08083107314255064,
+              "height": 0.013683544104734676,
+              "label": "第 1 页 · 词库 G 项"
+            }
+          },
+          {
+            "itemId": "cet6-2025-12-s3-cloze:wb-H",
+            "letter": "H",
+            "word": "multiple",
+            "column": 2,
+            "region": {
+              "page": 1,
+              "x": 0.4333803595817315,
+              "y": 0.8749993978050458,
+              "width": 0.08811690990554101,
+              "height": 0.013683544104734676,
+              "label": "第 1 页 · 词库 H 项"
+            }
+          },
+          {
+            "itemId": "cet6-2025-12-s3-cloze:wb-I",
+            "letter": "I",
+            "word": "properties",
+            "column": 2,
+            "region": {
+              "page": 1,
+              "x": 0.4333803595817315,
+              "y": 0.8959515231992816,
+              "width": 0.10124741152256175,
+              "height": 0.013683544104734676,
+              "label": "第 1 页 · 词库 I 项"
+            }
+          },
+          {
+            "itemId": "cet6-2025-12-s3-cloze:wb-J",
+            "letter": "J",
+            "word": "reality",
+            "column": 2,
+            "region": {
+              "page": 1,
+              "x": 0.4333803595817315,
+              "y": 0.9169036494843382,
+              "width": 0.07330016532174626,
+              "height": 0.013683544104734676,
+              "label": "第 1 页 · 词库 J 项"
+            }
+          },
+          {
+            "itemId": "cet6-2025-12-s3-cloze:wb-K",
+            "letter": "K",
+            "word": "reciprocally",
+            "column": 3,
+            "region": {
+              "page": 1,
+              "x": 0.6252771601781031,
+              "y": 0.8332377077637919,
+              "width": 0.11623257630846968,
+              "height": 0.013683544104734676,
+              "label": "第 1 页 · 词库 K 项"
+            }
+          },
+          {
+            "itemId": "cet6-2025-12-s3-cloze:wb-L",
+            "letter": "L",
+            "word": "specimen",
+            "column": 3,
+            "region": {
+              "page": 1,
+              "x": 0.6252771601781031,
+              "y": 0.8541898331580278,
+              "width": 0.09695118448864078,
+              "height": 0.013683544104734676,
+              "label": "第 1 页 · 词库 L 项"
+            }
+          },
+          {
+            "itemId": "cet6-2025-12-s3-cloze:wb-M",
+            "letter": "M",
+            "word": "spectrum",
+            "column": 3,
+            "region": {
+              "page": 1,
+              "x": 0.6252771601781031,
+              "y": 0.8749993978050458,
+              "width": 0.0946291325375832,
+              "height": 0.013683544104734676,
+              "label": "第 1 页 · 词库 M 项"
+            }
+          },
+          {
+            "itemId": "cet6-2025-12-s3-cloze:wb-N",
+            "letter": "N",
+            "word": "synonym",
+            "column": 3,
+            "region": {
+              "page": 1,
+              "x": 0.6252771601781031,
+              "y": 0.8959515231992816,
+              "width": 0.09473193840601847,
+              "height": 0.013683544104734676,
+              "label": "第 1 页 · 词库 N 项"
+            }
+          },
+          {
+            "itemId": "cet6-2025-12-s3-cloze:wb-O",
+            "letter": "O",
+            "word": "unanimous",
+            "column": 3,
+            "region": {
+              "page": 1,
+              "x": 0.6252771601781031,
+              "y": 0.9169036494843382,
+              "width": 0.10867815919967808,
+              "height": 0.013683544104734676,
+              "label": "第 1 页 · 词库 O 项"
+            }
+          }
+        ],
+        "questionGroups": [],
+        "questions": []
+      }
+    },
+    {
+      "id": "cet6-2025-12-s3-b",
+      "ordinal": 3,
+      "unitKind": "long_match",
+      "partLabel": "Part III Reading · Section B",
+      "label": "长篇匹配",
+      "status": "reliable",
+      "articleId": "cet6-2025-12-s3-b",
+      "pageStart": 2,
+      "pageEnd": 4,
+      "region": {
+        "page": 2,
+        "x": 0.05704494839674547,
+        "y": 0.059862626028001464,
+        "width": 0.8861333083013213,
+        "height": 0.8728625591926757,
+        "label": "Part III Section B"
+      },
+      "contentSha256": "fb3ca541a2dbe90acd6827731dbdfea26f0565de99dacf9914b259aae06aea4e",
+      "content": {
+        "directions": "Directions: In this section, you are going to read a passage with ten statements attached to it. Each statement contains information given in one of the paragraphs. Identify the paragraph from which the information is derived. You may choose a paragraph more than once. Each paragraph is marked with a letter. Answer the questions by marking the corresponding letter on Answer Sheet 2.",
+        "omissionNotice": null,
+        "givenSentence": null,
+        "chinesePassage": null,
+        "passageTitle": "The History and Meaning of Colored Traffic Lights",
+        "paragraphs": [],
+        "wordBank": [],
+        "questionGroups": [],
+        "questions": [
+          {
+            "itemId": "cet6-2025-12-s3-b:q-1",
+            "number": 36,
+            "stem": "Upon seeing a flashing yellow arrow, a driver should let pedestrians and traffic pass first before taking the turn.",
+            "layout": "statement",
+            "status": "reliable",
+            "options": [],
+            "region": {
+              "page": 3,
+              "x": 0.05704494839674547,
+              "y": 0.8815558808886411,
+              "width": 0.877508321149047,
+              "height": 0.013683544104734676,
+              "label": "第 3 页 · 第 36 题"
+            }
+          },
+          {
+            "itemId": "cet6-2025-12-s3-b:q-2",
+            "number": 37,
+            "stem": "The red and green automatic traffic light system originated in an American city.",
+            "layout": "statement",
+            "status": "reliable",
+            "options": [],
+            "region": {
+              "page": 3,
+              "x": 0.05704494839674547,
+              "y": 0.9025079519427999,
+              "width": 0.637177610612373,
+              "height": 0.013683544104734676,
+              "label": "第 3 页 · 第 37 题"
+            }
+          },
+          {
+            "itemId": "cet6-2025-12-s3-b:q-3",
+            "number": 38,
+            "stem": "Residents of an American city tend to share the opinion that time saved on the road justifies the cost of upgrading its traffic light system.",
+            "layout": "statement",
+            "status": "reliable",
+            "options": [],
+            "region": {
+              "page": 3,
+              "x": 0.05704494839674547,
+              "y": 0.9234600782278565,
+              "width": 0.8857027174342754,
+              "height": 0.03463567038979133,
+              "label": "第 3 页 · 第 38 题"
+            }
+          },
+          {
+            "itemId": "cet6-2025-12-s3-b:q-4",
+            "number": 39,
+            "stem": "Mass production of cars made it possible for ordinary people to buy them.",
+            "layout": "statement",
+            "status": "reliable",
+            "options": [],
+            "region": {
+              "page": 4,
+              "x": 0.05704494839674547,
+              "y": 0.038767988881699515,
+              "width": 0.5935400580488934,
+              "height": 0.013683544104734694,
+              "label": "第 4 页 · 第 39 题"
+            }
+          },
+          {
+            "itemId": "cet6-2025-12-s3-b:q-5",
+            "number": 40,
+            "stem": "What a traffic light means is almost the same everywhere despite some variations.",
+            "layout": "statement",
+            "status": "reliable",
+            "options": [],
+            "region": {
+              "page": 4,
+              "x": 0.05704494839674547,
+              "y": 0.05972009824115841,
+              "width": 0.6553535085636264,
+              "height": 0.013683544104734694,
+              "label": "第 4 页 · 第 40 题"
+            }
+          },
+          {
+            "itemId": "cet6-2025-12-s3-b:q-6",
+            "number": 41,
+            "stem": "Pedestrian crossings came into being only in the mid-twentieth century.",
+            "layout": "statement",
+            "status": "reliable",
+            "options": [],
+            "region": {
+              "page": 4,
+              "x": 0.05704494839674547,
+              "y": 0.0806722031465126,
+              "width": 0.5757736687703463,
+              "height": 0.013683544104734694,
+              "label": "第 4 页 · 第 41 题"
+            }
+          },
+          {
+            "itemId": "cet6-2025-12-s3-b:q-7",
+            "number": 42,
+            "stem": "People raced to address increasing traffic problems along with the expansion of cities and traffic.",
+            "layout": "statement",
+            "status": "reliable",
+            "options": [],
+            "region": {
+              "page": 4,
+              "x": 0.05704494839674547,
+              "y": 0.1014817811558447,
+              "width": 0.7686360127079098,
+              "height": 0.013683544104734694,
+              "label": "第 4 页 · 第 42 题"
+            }
+          },
+          {
+            "itemId": "cet6-2025-12-s3-b:q-8",
+            "number": 43,
+            "stem": "When the warning yellow light was introduced, driving became safer and traffic accidents reduced.",
+            "layout": "statement",
+            "status": "reliable",
+            "options": [],
+            "region": {
+              "page": 4,
+              "x": 0.05704494839674547,
+              "y": 0.12243389318776639,
+              "width": 0.7868172645774266,
+              "height": 0.013683544104734694,
+              "label": "第 4 页 · 第 43 题"
+            }
+          },
+          {
+            "itemId": "cet6-2025-12-s3-b:q-9",
+            "number": 44,
+            "stem": "The signal system on the railroad served as the basis for the first traffic light.",
+            "layout": "statement",
+            "status": "reliable",
+            "options": [],
+            "region": {
+              "page": 4,
+              "x": 0.05704494839674547,
+              "y": 0.14338600521968806,
+              "width": 0.6135826356896719,
+              "height": 0.013683544104734694,
+              "label": "第 4 页 · 第 44 题"
+            }
+          },
+          {
+            "itemId": "cet6-2025-12-s3-b:q-10",
+            "number": 45,
+            "stem": "Even though a green light signals “go”, attention should be paid to traffic on either side in case some driver is being careless or ignoring a red light.",
+            "layout": "statement",
+            "status": "reliable",
+            "options": [],
+            "region": {
+              "page": 4,
+              "x": 0.05704494839674547,
+              "y": 0.1643381038892957,
+              "width": 0.8859638285969927,
+              "height": 0.034635657027477354,
+              "label": "第 4 页 · 第 45 题"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "cet6-2025-12-s3-c1",
+      "ordinal": 4,
+      "unitKind": "careful_reading",
+      "partLabel": "Part III Reading · Section C Passage One",
+      "label": "仔细阅读 Passage One",
+      "status": "reliable",
+      "articleId": "cet6-2025-12-s3-c1",
+      "pageStart": 4,
+      "pageEnd": 5,
+      "region": {
+        "page": 4,
+        "x": 0.05704494839674547,
+        "y": 0.3273939764517305,
+        "width": 0.8860336531079561,
+        "height": 0.5994873708553131,
+        "label": "Part III Reading · Section C Passage One"
+      },
+      "contentSha256": "99d3f436edac8cd218ac612b2f4c7715d4a8ba2ec4e7e2c70162529e3f56fbb7",
+      "content": {
+        "directions": "Directions: There are 2 passages in this section. Each passage is followed by some questions or unfinished statements. For each of them there are four choices marked A, B, C and D. You should decide on the best choice and mark the corresponding letter on Answer Sheet 2 with a single line through the centre.",
+        "omissionNotice": null,
+        "givenSentence": null,
+        "chinesePassage": null,
+        "passageTitle": null,
+        "paragraphs": [],
+        "wordBank": [],
+        "questionGroups": [],
+        "questions": [
+          {
+            "itemId": "cet6-2025-12-s3-c1:q-1",
+            "number": 46,
+            "stem": "What do we learn from the passage about practicing mindfulness?",
+            "layout": "single-column",
+            "status": "reliable",
+            "options": [
+              {
+                "optionId": "cet6-2025-12-s3-c1:q-1:A",
+                "letter": "A",
+                "text": "It triggers our mind to reflect on past experiences or anticipate future events.",
+                "region": {
+                  "page": 5,
+                  "x": 0.08566821061499344,
+                  "y": 0.05972009824115841,
+                  "width": 0.6072570797200884,
+                  "height": 0.013683544104734694,
+                  "label": "第 5 页 · A 项"
+                }
+              },
+              {
+                "optionId": "cet6-2025-12-s3-c1:q-1:B",
+                "letter": "B",
+                "text": "It focuses our attention on the present moment without making judgments.",
+                "region": {
+                  "page": 5,
+                  "x": 0.08566821061499344,
+                  "y": 0.0806722031465126,
+                  "width": 0.5915985329353668,
+                  "height": 0.013683544104734694,
+                  "label": "第 5 页 · B 项"
+                }
+              },
+              {
+                "optionId": "cet6-2025-12-s3-c1:q-1:C",
+                "letter": "C",
+                "text": "It concentrates our mind on our personal feelings, happy or scary.",
+                "region": {
+                  "page": 5,
+                  "x": 0.08566821061499344,
+                  "y": 0.1014817811558447,
+                  "width": 0.5219484247758298,
+                  "height": 0.013683544104734694,
+                  "label": "第 5 页 · C 项"
+                }
+              },
+              {
+                "optionId": "cet6-2025-12-s3-c1:q-1:D",
+                "letter": "D",
+                "text": "It helps our mind to stay calm when facing judgments from others.",
+                "region": {
+                  "page": 5,
+                  "x": 0.08566821061499344,
+                  "y": 0.12243389318776639,
+                  "width": 0.5313868422632054,
+                  "height": 0.013683544104734694,
+                  "label": "第 5 页 · D 项"
+                }
+              }
+            ],
+            "region": {
+              "page": 5,
+              "x": 0.05704494839674547,
+              "y": 0.038767988881699515,
+              "width": 0.6358803419383363,
+              "height": 0.09734944841080156,
+              "label": "第 5 页 · 第 46 题"
+            }
+          },
+          {
+            "itemId": "cet6-2025-12-s3-c1:q-2",
+            "number": 47,
+            "stem": "What do we see in today’s “attention economy” according to Jenny Odell?",
+            "layout": "single-column",
+            "status": "reliable",
+            "options": [
+              {
+                "optionId": "cet6-2025-12-s3-c1:q-2:A",
+                "letter": "A",
+                "text": "Focus on technological advances continuously updates products and services.",
+                "region": {
+                  "page": 5,
+                  "x": 0.08566821061499344,
+                  "y": 0.1643381038892957,
+                  "width": 0.6172789718351576,
+                  "height": 0.01368354410473471,
+                  "label": "第 5 页 · A 项"
+                }
+              },
+              {
+                "optionId": "cet6-2025-12-s3-c1:q-2:B",
+                "letter": "B",
+                "text": "People’s attention is turned into something that can be bought and sold.",
+                "region": {
+                  "page": 5,
+                  "x": 0.08566821061499344,
+                  "y": 0.18529021681203836,
+                  "width": 0.5666273806095047,
+                  "height": 0.01368354410473471,
+                  "label": "第 5 页 · B 项"
+                }
+              },
+              {
+                "optionId": "cet6-2025-12-s3-c1:q-2:C",
+                "letter": "C",
+                "text": "Businesses profit from selling mobile phones and revolutionizing social media.",
+                "region": {
+                  "page": 5,
+                  "x": 0.08566821061499344,
+                  "y": 0.2060997939305495,
+                  "width": 0.6280576043346296,
+                  "height": 0.01368354410473471,
+                  "label": "第 5 页 · C 项"
+                }
+              },
+              {
+                "optionId": "cet6-2025-12-s3-c1:q-2:D",
+                "letter": "D",
+                "text": "People tend to purchase products and services without careful thinking.",
+                "region": {
+                  "page": 5,
+                  "x": 0.08566821061499344,
+                  "y": 0.22705189260015718,
+                  "width": 0.5690443679435567,
+                  "height": 0.01368354410473471,
+                  "label": "第 5 页 · D 项"
+                }
+              }
+            ],
+            "region": {
+              "page": 5,
+              "x": 0.05704494839674547,
+              "y": 0.14338600521968806,
+              "width": 0.6566808665528776,
+              "height": 0.09734943148520382,
+              "label": "第 5 页 · 第 47 题"
+            }
+          },
+          {
+            "itemId": "cet6-2025-12-s3-c1:q-3",
+            "number": 48,
+            "stem": "What happens with the prevalent use of mobile phones or social media?",
+            "layout": "single-column",
+            "status": "reliable",
+            "options": [
+              {
+                "optionId": "cet6-2025-12-s3-c1:q-3:A",
+                "letter": "A",
+                "text": "They keep distracting users from the here and now.",
+                "region": {
+                  "page": 5,
+                  "x": 0.08566821061499344,
+                  "y": 0.2689561175548215,
+                  "width": 0.4132890854785815,
+                  "height": 0.01368354410473471,
+                  "label": "第 5 页 · A 项"
+                }
+              },
+              {
+                "optionId": "cet6-2025-12-s3-c1:q-3:B",
+                "letter": "B",
+                "text": "They render users incapable of resisting temptation.",
+                "region": {
+                  "page": 5,
+                  "x": 0.08566821061499344,
+                  "y": 0.28976570892646764,
+                  "width": 0.41879360701280677,
+                  "height": 0.01368354410473471,
+                  "label": "第 5 页 · B 项"
+                }
+              },
+              {
+                "optionId": "cet6-2025-12-s3-c1:q-3:C",
+                "letter": "C",
+                "text": "They rob users of their ability to observe experience.",
+                "region": {
+                  "page": 5,
+                  "x": 0.08566821061499344,
+                  "y": 0.3107178075960753,
+                  "width": 0.42540800622766556,
+                  "height": 0.013683544104734676,
+                  "label": "第 5 页 · C 项"
+                }
+              },
+              {
+                "optionId": "cet6-2025-12-s3-c1:q-3:D",
+                "letter": "D",
+                "text": "They tempt users to endorse the attention economy.",
+                "region": {
+                  "page": 5,
+                  "x": 0.08566821061499344,
+                  "y": 0.331669906265683,
+                  "width": 0.41653017554631494,
+                  "height": 0.013683544104734676,
+                  "label": "第 5 页 · D 项"
+                }
+              }
+            ],
+            "region": {
+              "page": 5,
+              "x": 0.05704494839674547,
+              "y": 0.24800401888521384,
+              "width": 0.5746284743925087,
+              "height": 0.09734943148520384,
+              "label": "第 5 页 · 第 48 题"
+            }
+          },
+          {
+            "itemId": "cet6-2025-12-s3-c1:q-4",
+            "number": 49,
+            "stem": "What benefit can practicing mindfulness bring to us according to some scholars?",
+            "layout": "single-column",
+            "status": "reliable",
+            "options": [
+              {
+                "optionId": "cet6-2025-12-s3-c1:q-4:A",
+                "letter": "A",
+                "text": "It prevents us from making arbitrary judgments about others.",
+                "region": {
+                  "page": 5,
+                  "x": 0.08566821061499344,
+                  "y": 0.37357413032952635,
+                  "width": 0.48865350670809793,
+                  "height": 0.013683544104734676,
+                  "label": "第 5 页 · A 项"
+                }
+              },
+              {
+                "optionId": "cet6-2025-12-s3-c1:q-4:B",
+                "letter": "B",
+                "text": "It shifts our attention from material things to spiritual pursuits.",
+                "region": {
+                  "page": 5,
+                  "x": 0.08566821061499344,
+                  "y": 0.39438369497654435,
+                  "width": 0.4993033656650046,
+                  "height": 0.013683544104734676,
+                  "label": "第 5 页 · B 项"
+                }
+              },
+              {
+                "optionId": "cet6-2025-12-s3-c1:q-4:C",
+                "letter": "C",
+                "text": "It is conducive to our forging better interpersonal relationships.",
+                "region": {
+                  "page": 5,
+                  "x": 0.08566821061499344,
+                  "y": 0.41533582037078015,
+                  "width": 0.5053327332354937,
+                  "height": 0.013683544104734676,
+                  "label": "第 5 页 · C 项"
+                }
+              },
+              {
+                "optionId": "cet6-2025-12-s3-c1:q-4:D",
+                "letter": "D",
+                "text": "It is helpful in regaining our ability to enjoy what we have in life.",
+                "region": {
+                  "page": 5,
+                  "x": 0.08566821061499344,
+                  "y": 0.4362879190403878,
+                  "width": 0.520296262665634,
+                  "height": 0.013683544104734676,
+                  "label": "第 5 页 · D 项"
+                }
+              }
+            ],
+            "region": {
+              "page": 5,
+              "x": 0.05704494839674547,
+              "y": 0.3526220316599187,
+              "width": 0.6431086237777888,
+              "height": 0.09734943148520381,
+              "label": "第 5 页 · 第 49 题"
+            }
+          },
+          {
+            "itemId": "cet6-2025-12-s3-c1:q-5",
+            "number": 50,
+            "stem": "What does the author suggest we do in another person’s presence?",
+            "layout": "single-column",
+            "status": "reliable",
+            "options": [
+              {
+                "optionId": "cet6-2025-12-s3-c1:q-5:A",
+                "letter": "A",
+                "text": "Share each other’s experience frankly and compassionately.",
+                "region": {
+                  "page": 5,
+                  "x": 0.08566821061499344,
+                  "y": 0.47819211637960307,
+                  "width": 0.4807338618330537,
+                  "height": 0.013683544104734676,
+                  "label": "第 5 页 · A 项"
+                }
+              },
+              {
+                "optionId": "cet6-2025-12-s3-c1:q-5:B",
+                "letter": "B",
+                "text": "Pay full attention to establishing close relationships with them.",
+                "region": {
+                  "page": 5,
+                  "x": 0.08566821061499344,
+                  "y": 0.49900173536669834,
+                  "width": 0.5024293875878082,
+                  "height": 0.013683544104734676,
+                  "label": "第 5 页 · B 项"
+                }
+              },
+              {
+                "optionId": "cet6-2025-12-s3-c1:q-5:C",
+                "letter": "C",
+                "text": "Be attentive listeners while refraining from making judgments.",
+                "region": {
+                  "page": 5,
+                  "x": 0.08566821061499344,
+                  "y": 0.5199538064208569,
+                  "width": 0.5037049544883732,
+                  "height": 0.013683544104734676,
+                  "label": "第 5 页 · C 项"
+                }
+              },
+              {
+                "optionId": "cet6-2025-12-s3-c1:q-5:D",
+                "letter": "D",
+                "text": "Remind them of the distraction from mobile phones and social media.",
+                "region": {
+                  "page": 5,
+                  "x": 0.08566821061499344,
+                  "y": 0.5409059327059135,
+                  "width": 0.5569445755259156,
+                  "height": 0.013683544104734676,
+                  "label": "第 5 页 · D 项"
+                }
+              }
+            ],
+            "region": {
+              "page": 5,
+              "x": 0.05704494839674547,
+              "y": 0.45724004532544443,
+              "width": 0.5855678377441635,
+              "height": 0.09734943148520374,
+              "label": "第 5 页 · 第 50 题"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "cet6-2025-12-s3-c2",
+      "ordinal": 5,
+      "unitKind": "careful_reading",
+      "partLabel": "Part III Reading · Section C Passage Two",
+      "label": "仔细阅读 Passage Two",
+      "status": "reliable",
+      "articleId": "cet6-2025-12-s3-c2",
+      "pageStart": 5,
+      "pageEnd": 6,
+      "region": {
+        "page": 5,
+        "x": 0.05704494839674547,
+        "y": 0.601766825445799,
+        "width": 0.8860002307834405,
+        "height": 0.3483472023067653,
+        "label": "Part III Reading · Section C Passage Two"
+      },
+      "contentSha256": "44405da873baef264cf2c035ec19c674f5d8415f80edac4f55444306385fc1b2",
+      "content": {
+        "directions": null,
+        "omissionNotice": null,
+        "givenSentence": null,
+        "chinesePassage": null,
+        "passageTitle": null,
+        "paragraphs": [],
+        "wordBank": [],
+        "questionGroups": [],
+        "questions": [
+          {
+            "itemId": "cet6-2025-12-s3-c2:q-1",
+            "number": 51,
+            "stem": "How did the author respond to the Captcha test?",
+            "layout": "double-column",
+            "status": "reliable",
+            "options": [
+              {
+                "optionId": "cet6-2025-12-s3-c2:q-1:A",
+                "letter": "A",
+                "text": "He clicked on the cells randomly.",
+                "region": {
+                  "page": 6,
+                  "x": 0.08566821061499344,
+                  "y": 0.2736596512181846,
+                  "width": 0.27837445297834,
+                  "height": 0.01368354410473471,
+                  "label": "第 6 页 · A 项"
+                }
+              },
+              {
+                "optionId": "cet6-2025-12-s3-c2:q-1:B",
+                "letter": "B",
+                "text": "He accepted the challenge readily.",
+                "region": {
+                  "page": 6,
+                  "x": 0.08566821061499344,
+                  "y": 0.29461174988779226,
+                  "width": 0.28385641972761805,
+                  "height": 0.01368354410473471,
+                  "label": "第 6 页 · B 项"
+                }
+              },
+              {
+                "optionId": "cet6-2025-12-s3-c2:q-1:C",
+                "letter": "C",
+                "text": "He completed it confidently.",
+                "region": {
+                  "page": 6,
+                  "x": 0.5464624101917891,
+                  "y": 0.2736596512181846,
+                  "width": 0.24008292431232556,
+                  "height": 0.01368354410473471,
+                  "label": "第 6 页 · C 项"
+                }
+              },
+              {
+                "optionId": "cet6-2025-12-s3-c2:q-1:D",
+                "letter": "D",
+                "text": "He worked on it submissively.",
+                "region": {
+                  "page": 6,
+                  "x": 0.5464624101917891,
+                  "y": 0.29461174988779226,
+                  "width": 0.2549736166797879,
+                  "height": 0.01368354410473471,
+                  "label": "第 6 页 · D 项"
+                }
+              }
+            ],
+            "region": {
+              "page": 6,
+              "x": 0.05704494839674547,
+              "y": 0.2527075525485769,
+              "width": 0.7443910784748315,
+              "height": 0.055587741443950046,
+              "label": "第 6 页 · 第 51 题"
+            }
+          },
+          {
+            "itemId": "cet6-2025-12-s3-c2:q-2",
+            "number": 52,
+            "stem": "What is ironic about the Captcha test?",
+            "layout": "single-column",
+            "status": "reliable",
+            "options": [
+              {
+                "optionId": "cet6-2025-12-s3-c2:q-2:A",
+                "letter": "A",
+                "text": "A machine can respond to the test as well as humans do.",
+                "region": {
+                  "page": 6,
+                  "x": 0.08566821061499344,
+                  "y": 0.33637343903822514,
+                  "width": 0.45152282299397256,
+                  "height": 0.013683544104734676,
+                  "label": "第 6 页 · A 项"
+                }
+              },
+              {
+                "optionId": "cet6-2025-12-s3-c2:q-2:B",
+                "letter": "B",
+                "text": "A machine can outperform humans in object identification.",
+                "region": {
+                  "page": 6,
+                  "x": 0.08566821061499344,
+                  "y": 0.35732556532328175,
+                  "width": 0.4750023414700553,
+                  "height": 0.013683544104734676,
+                  "label": "第 6 页 · B 项"
+                }
+              },
+              {
+                "optionId": "cet6-2025-12-s3-c2:q-2:C",
+                "letter": "C",
+                "text": "A test designed to test machines is now used by machines to test humans.",
+                "region": {
+                  "page": 6,
+                  "x": 0.08566821061499344,
+                  "y": 0.3782776639928894,
+                  "width": 0.5817866854344845,
+                  "height": 0.013683544104734676,
+                  "label": "第 6 页 · C 项"
+                }
+              },
+              {
+                "optionId": "cet6-2025-12-s3-c2:q-2:D",
+                "letter": "D",
+                "text": "A test conceived to tell a human from a robot can now do tricks humans can’t.",
+                "region": {
+                  "page": 6,
+                  "x": 0.08566821061499344,
+                  "y": 0.3992297626624971,
+                  "width": 0.6183995709660991,
+                  "height": 0.013683544104734676,
+                  "label": "第 6 页 · D 项"
+                }
+              }
+            ],
+            "region": {
+              "page": 6,
+              "x": 0.05704494839674547,
+              "y": 0.315563875282028,
+              "width": 0.6470228331843471,
+              "height": 0.09734943148520381,
+              "label": "第 6 页 · 第 52 题"
+            }
+          },
+          {
+            "itemId": "cet6-2025-12-s3-c2:q-3",
+            "number": 53,
+            "stem": "Why does the author use the metaphor of the boiling frog?",
+            "layout": "single-column",
+            "status": "reliable",
+            "options": [
+              {
+                "optionId": "cet6-2025-12-s3-c2:q-3:A",
+                "letter": "A",
+                "text": "To show that humans are unwilling to trade convenience for control by smart tech.",
+                "region": {
+                  "page": 6,
+                  "x": 0.08566821061499344,
+                  "y": 0.4409914527037509,
+                  "width": 0.6521022072171465,
+                  "height": 0.013683544104734676,
+                  "label": "第 6 页 · A 项"
+                }
+              },
+              {
+                "optionId": "cet6-2025-12-s3-c2:q-3:B",
+                "letter": "B",
+                "text": "To show that humans are unaware of the potential danger brought by smart tech.",
+                "region": {
+                  "page": 6,
+                  "x": 0.08566821061499344,
+                  "y": 0.4619435513733585,
+                  "width": 0.6347304787868032,
+                  "height": 0.013683544104734676,
+                  "label": "第 6 页 · B 项"
+                }
+              },
+              {
+                "optionId": "cet6-2025-12-s3-c2:q-3:C",
+                "letter": "C",
+                "text": "To question whether humans are conditioned to accept digital tech.",
+                "region": {
+                  "page": 6,
+                  "x": 0.08566821061499344,
+                  "y": 0.4828956767675943,
+                  "width": 0.5333761585160458,
+                  "height": 0.013683544104734676,
+                  "label": "第 6 页 · C 项"
+                }
+              },
+              {
+                "optionId": "cet6-2025-12-s3-c2:q-3:D",
+                "letter": "D",
+                "text": "To question whether humans are as vulnerable as the boiling frog.",
+                "region": {
+                  "page": 6,
+                  "x": 0.08566821061499344,
+                  "y": 0.503847803052651,
+                  "width": 0.5256892998079331,
+                  "height": 0.013683544104734676,
+                  "label": "第 6 页 · D 项"
+                }
+              }
+            ],
+            "region": {
+              "page": 6,
+              "x": 0.05704494839674547,
+              "y": 0.42018188894755376,
+              "width": 0.6807254694353945,
+              "height": 0.09734945820983189,
+              "label": "第 6 页 · 第 53 题"
+            }
+          },
+          {
+            "itemId": "cet6-2025-12-s3-c2:q-4",
+            "number": 54,
+            "stem": "Why does the author think that Brett Frischmann and Evan Selinger are right?",
+            "layout": "single-column",
+            "status": "reliable",
+            "options": [
+              {
+                "optionId": "cet6-2025-12-s3-c2:q-4:A",
+                "letter": "A",
+                "text": "A large part of digital tech is now making use of humans to meet its own ends.",
+                "region": {
+                  "page": 6,
+                  "x": 0.08566821061499344,
+                  "y": 0.5456094930939047,
+                  "width": 0.6201749228116823,
+                  "height": 0.013683544104734676,
+                  "label": "第 6 页 · A 项"
+                }
+              },
+              {
+                "optionId": "cet6-2025-12-s3-c2:q-4:B",
+                "letter": "B",
+                "text": "Humans are now fast locked in a race against digital tech to control the world.",
+                "region": {
+                  "page": 6,
+                  "x": 0.08566821061499344,
+                  "y": 0.5665615641480634,
+                  "width": 0.6166052101277022,
+                  "height": 0.013683544104734676,
+                  "label": "第 6 页 · B 项"
+                }
+              },
+              {
+                "optionId": "cet6-2025-12-s3-c2:q-4:C",
+                "letter": "C",
+                "text": "Digital tech can serve human needs in ways previously thought impossible.",
+                "region": {
+                  "page": 6,
+                  "x": 0.08566821061499344,
+                  "y": 0.5875136904331201,
+                  "width": 0.5978861955839369,
+                  "height": 0.013683544104734676,
+                  "label": "第 6 页 · C 项"
+                }
+              },
+              {
+                "optionId": "cet6-2025-12-s3-c2:q-4:D",
+                "letter": "D",
+                "text": "Digital tech is now doing thinking while humans are doing repetitive work.",
+                "region": {
+                  "page": 6,
+                  "x": 0.08566821061499344,
+                  "y": 0.6084658158273558,
+                  "width": 0.5977233472930666,
+                  "height": 0.013683544104734676,
+                  "label": "第 6 页 · D 项"
+                }
+              }
+            ],
+            "region": {
+              "page": 6,
+              "x": 0.05704494839674547,
+              "y": 0.5246573668088481,
+              "width": 0.6487981850299303,
+              "height": 0.09749199312324242,
+              "label": "第 6 页 · 第 54 题"
+            }
+          },
+          {
+            "itemId": "cet6-2025-12-s3-c2:q-5",
+            "number": 55,
+            "stem": "What does the author imply by asking “Are we smart enough to jump out before it’s too late?” at the end of the passage?",
+            "layout": "single-column",
+            "status": "reliable",
+            "options": [
+              {
+                "optionId": "cet6-2025-12-s3-c2:q-5:A",
+                "letter": "A",
+                "text": "It is not sensible to expect digital tech to take humans’ interest to heart.",
+                "region": {
+                  "page": 6,
+                  "x": 0.08566821061499344,
+                  "y": 0.6711795778135892,
+                  "width": 0.5654200715188623,
+                  "height": 0.013683544104734676,
+                  "label": "第 6 页 · A 项"
+                }
+              },
+              {
+                "optionId": "cet6-2025-12-s3-c2:q-5:B",
+                "letter": "B",
+                "text": "It is hard to say whether technology or humans will get the upper hand.",
+                "region": {
+                  "page": 6,
+                  "x": 0.08566821061499344,
+                  "y": 0.6921317032078248,
+                  "width": 0.5644442935825388,
+                  "height": 0.013683544104734676,
+                  "label": "第 6 页 · B 项"
+                }
+              },
+              {
+                "optionId": "cet6-2025-12-s3-c2:q-5:C",
+                "letter": "C",
+                "text": "We may have to search the web to get the answer to the question.",
+                "region": {
+                  "page": 6,
+                  "x": 0.08566821061499344,
+                  "y": 0.7130838294928815,
+                  "width": 0.5176790047281191,
+                  "height": 0.013683544104734676,
+                  "label": "第 6 页 · C 项"
+                }
+              },
+              {
+                "optionId": "cet6-2025-12-s3-c2:q-5:D",
+                "letter": "D",
+                "text": "We may not awake in time to the danger digital tech poses to us.",
+                "region": {
+                  "page": 6,
+                  "x": 0.08566821061499344,
+                  "y": 0.7338933932490787,
+                  "width": 0.5122603477904096,
+                  "height": 0.013683544104734676,
+                  "label": "第 6 页 · D 项"
+                }
+              }
+            ],
+            "region": {
+              "page": 6,
+              "x": 0.05704494839674547,
+              "y": 0.6292753804743738,
+              "width": 0.8857577928911441,
+              "height": 0.11830155687943948,
+              "label": "第 6 页 · 第 55 题"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "cet6-2025-12-s3-translation",
+      "ordinal": 6,
+      "unitKind": "translation",
+      "partLabel": "Part IV Translation",
+      "label": "翻译",
+      "status": "reliable",
+      "articleId": null,
+      "pageStart": 6,
+      "pageEnd": 6,
+      "region": {
+        "page": 6,
+        "x": 0.05704494839674547,
+        "y": 0.7987451335046023,
+        "width": 0.8861140170645356,
+        "height": 0.1411066192224144,
+        "label": "Part IV Translation"
+      },
+      "contentSha256": "26533fadfa6c70d324e959288e950bc464328b409d871d9843b9a5abf3b5e702",
+      "content": {
+        "directions": "Directions: For this part, you are allowed 30 minutes to translate a passage from Chinese into English. You should write your answer on Answer Sheet 2.",
+        "omissionNotice": null,
+        "givenSentence": null,
+        "chinesePassage": "节俭 (frugality) 是中华民族的传统美德。在中国古代，生产力低下，先人们深知劳动成果来之不易，因而秉持节俭的理念。到了物质极大丰富的今天，中国人民依然坚持节俭的生活方式，体现了理性消费的生活理念和对劳动的尊重。 近年来， 中国政府持续加强节约型社会的建设， 倡导 “光盘行动” ， 减少食物浪费，提倡简约低碳的生活方式，推进资源循环利用，反对过度消费。节约型社会的建设有力地推动了中国经济的高质量发展。",
+        "passageTitle": null,
+        "paragraphs": [],
+        "wordBank": [],
+        "questionGroups": [],
+        "questions": []
+      }
+    }
+  ],
+  "contentSha256": "fa38b6d778e0203b6aa118ec38b6bcdbdeff97ef8cf9cee314e7e67e712497c3"
+}

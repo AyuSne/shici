@@ -66,6 +66,14 @@ function corpusAssets(): Plugin {
         if (!file.endsWith('.json')) continue
         cpSync(join(source, file), join(target, file))
       }
+      // 复制首批 21 套完整试卷结构化 JSON 到 out/main/corpus/papers，保证离线与打包版完整可读。
+      const papersSource = join(source, 'papers')
+      const papersTarget = join(target, 'papers')
+      mkdirSync(papersTarget, { recursive: true })
+      for (const file of readdirSync(papersSource)) {
+        if (!file.endsWith('.json')) continue
+        cpSync(join(papersSource, file), join(papersTarget, file))
+      }
       // 一并随包带上首批 21 份已验证 PDF 的 SHA-256 清单，供离线预览区分已验证样本。
       cpSync(resolve(process.cwd(), 'docs/first-batch-pdfs.json'), join(target, 'first-batch-pdfs.json'))
     }

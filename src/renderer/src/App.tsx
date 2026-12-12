@@ -267,6 +267,7 @@ export function App() {
                 <PaperReadingPage
                   paperId={view.paperId}
                   paperUnitId={view.paperUnitId}
+                  paperUnitStandalone={view.paperUnitStandalone}
                   readingFrom={view.readingFrom}
                   focusRevision={focusRevision}
                   focusMode={shell.focusMode}

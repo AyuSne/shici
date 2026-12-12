@@ -1,5 +1,7 @@
 import type { ReadingCollectionMark } from './entries'
 import type { ArticleDetail, PaperDetail, ReadingPoint } from './library'
+import type { PaperUnitContent, PaperUnitKind, PaperUnitStatus } from './paper'
+import type { PdfPageRegion } from './pdf-preview'
 
 /**
  * 阅读页的跨层类型：正文按段、句、原文注释给出，阅读设置与最后读到的位置随视图一起返回。
@@ -165,18 +167,24 @@ export type ReadingPreferencesResult = {
   preferences: ReadingPreferences
 }
 
-/** 整卷连读中的一个单元：引用既有文章正文与真实句锚点，不复制正文。 */
+/** 整卷连读中的一个单元：阅读单元引用既有文章正文与真实句锚点，非文章单元直接呈现完整题面。 */
 export type PaperReadingUnit = {
   unitId: string
   ordinal: number
-  unitKind: string
+  unitKind: PaperUnitKind
+  partLabel: string
   label: string
+  status: PaperUnitStatus
   pageStart: number | null
   pageEnd: number | null
-  article: ArticleDetail
+  region: PdfPageRegion | null
+  /** 仅长篇匹配与仔细阅读指向既有独立文章；写作、听力、选词填空与翻译为 null。 */
+  article: ArticleDetail | null
   paragraphs: ReadingParagraph[]
   knownWordCount: number
   collected: ReadingCollectionMark[]
+  /** 完整题面负载（说明、听力题组与选项、词库、匹配/阅读题目、翻译题文等）。 */
+  content: PaperUnitContent | null
 }
 
 /** 整卷连读完整视图：共享原句锚点、注释与高亮，独立保存整卷阅读位置。 */
@@ -191,7 +199,7 @@ export type PaperReadingView = {
 export type PaperReadingProgressRequest = {
   paperId: string
   unitId: string
-  paragraphId: string
-  /** 段内句序，0 起。 */
-  sentenceOrdinal: number
+  paragraphId: string | null
+  /** 段内句序，0 起；非文章单元可为 null。 */
+  sentenceOrdinal: number | null
 }

@@ -5,6 +5,7 @@ import {
   readDeletedArticleIds
 } from '../library/article-marks'
 import { derivePaperIdentity, preferredUnitOrdinal } from './paper-identity'
+import { importBundledPapers } from './papers'
 import {
   readCorpusArticle,
   readCorpusManifest,
@@ -95,6 +96,9 @@ export function importCorpus(
       failed.push({ id: entry.id, reason: `写入本机库失败：${reasonOf(error)}` })
     }
   }
+
+  const papersOutcome = importBundledPapers(database, options.directory, deleted)
+  failed.push(...papersOutcome.failed)
 
   return {
     total: manifest.entries.length + manifest.failed.length,
@@ -251,10 +255,13 @@ function ensurePaperAndUnit(
   }
 
   const existingUnit = database
-    .prepare('SELECT id, ordinal FROM paper_unit WHERE id = ?')
-    .get(article.id) as { id: string; ordinal: number } | undefined
+    .prepare('SELECT id, ordinal, manual_override FROM paper_unit WHERE id = ?')
+    .get(article.id) as { id: string; ordinal: number; manual_override?: number } | undefined
 
   if (existingUnit) {
+    if (existingUnit.manual_override === 1) {
+      return
+    }
     database
       .prepare(
         `UPDATE paper_unit

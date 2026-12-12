@@ -15,6 +15,7 @@ import type {
   ReadingPoint,
   ReadingProgress
 } from '../../shared/library'
+import type { PaperUnitContent, PaperUnitKind, PaperUnitStatus, PaperUnitSummary } from '../../shared/paper'
 import type { AppDatabase } from '../db/database'
 import { derivePaperIdentity } from '../corpus/paper-identity'
 import { readArticleEntryChips, readRecentEntryChips } from '../entries/page'
@@ -178,6 +179,14 @@ export function readLibrary(database: AppDatabase): LibraryListing {
     )
     .all() as ArticleRow[]
 
+  const unitCountsByPaper = new Map<string, number>()
+  const paperUnitCountRows = database
+    .prepare('SELECT paper_id, COUNT(*) AS cnt FROM paper_unit GROUP BY paper_id')
+    .all() as { paper_id: string; cnt: number }[]
+  for (const row of paperUnitCountRows) {
+    unitCountsByPaper.set(row.paper_id, row.cnt)
+  }
+
   const sessions: LibrarySession[] = []
   let current: LibrarySession | null = null
   let paperCount = 0
@@ -219,9 +228,15 @@ export function readLibrary(database: AppDatabase): LibraryListing {
       paperCount += 1
     }
     set.articles.push(article)
-    set.unitCount += 1
     set.wordCount += article.wordCount
-    unitCount += 1
+  }
+
+  for (const session of sessions) {
+    for (const set of session.sets) {
+      const actualUnits = unitCountsByPaper.get(set.paperId) ?? set.articles.length
+      set.unitCount = actualUnits
+      unitCount += actualUnits
+    }
   }
 
   const aiArticles = rows
@@ -258,52 +273,88 @@ export function readPaperReadingPoint(
       }
     | undefined
 
-  if (
-    !row ||
-    row.last_unit_id === null ||
-    row.last_paragraph_id === null ||
-    row.last_sentence_index === null
-  ) {
+  if (!row || row.last_unit_id === null) {
     return null
   }
 
-  const found = database
-    .prepare(
-      `SELECT pu.id AS unit_id, pu.article_id, pu.label AS unit_label,
-              p.ordinal AS paragraph_ordinal, s.text AS sentence_text
-         FROM paper_unit pu
-         JOIN paragraph p
-           ON p.article_id = pu.article_id AND p.id = ?
-         JOIN sentence s
-           ON s.article_id = p.article_id AND s.paragraph_id = p.id AND s.ordinal = ?
-        WHERE pu.paper_id = ? AND pu.id = ? AND pu.article_id IS NOT NULL`
-    )
-    .get(row.last_paragraph_id, row.last_sentence_index, paperId, row.last_unit_id) as
-    | {
-        unit_id: string
-        article_id: string
-        unit_label: string
-        paragraph_ordinal: number
-        sentence_text: string
+  if (row.last_paragraph_id !== null && row.last_sentence_index !== null) {
+    const found = database
+      .prepare(
+        `SELECT pu.id AS unit_id, pu.article_id, pu.label AS unit_label,
+                p.ordinal AS paragraph_ordinal, s.text AS sentence_text
+           FROM paper_unit pu
+           JOIN paragraph p
+             ON p.article_id = pu.article_id AND p.id = ?
+           JOIN sentence s
+             ON s.article_id = p.article_id AND s.paragraph_id = p.id AND s.ordinal = ?
+          WHERE pu.paper_id = ? AND pu.id = ? AND pu.article_id IS NOT NULL`
+      )
+      .get(row.last_paragraph_id, row.last_sentence_index, paperId, row.last_unit_id) as
+      | {
+          unit_id: string
+          article_id: string
+          unit_label: string
+          paragraph_ordinal: number
+          sentence_text: string
+        }
+      | undefined
+
+    if (found) {
+      return {
+        unitId: found.unit_id,
+        articleId: found.article_id,
+        unitLabel: found.unit_label,
+        paragraphId: row.last_paragraph_id,
+        paragraphOrdinal: found.paragraph_ordinal + 1,
+        sentenceOrdinal: row.last_sentence_index + 1,
+        sentenceText: found.sentence_text
       }
+    }
+  }
+
+  // 非文章单元（如写作、听力、选词填空、翻译）只停驻在单元级位置。
+  const unit = database
+    .prepare(
+      `SELECT id AS unit_id, article_id, label AS unit_label
+         FROM paper_unit
+        WHERE paper_id = ? AND id = ?`
+    )
+    .get(paperId, row.last_unit_id) as
+    | { unit_id: string; article_id: string | null; unit_label: string }
     | undefined
 
-  if (!found) {
+  if (!unit) {
     return null
   }
 
   return {
-    unitId: found.unit_id,
-    articleId: found.article_id,
-    unitLabel: found.unit_label,
-    paragraphId: row.last_paragraph_id,
-    paragraphOrdinal: found.paragraph_ordinal + 1,
-    sentenceOrdinal: row.last_sentence_index + 1,
-    sentenceText: found.sentence_text
+    unitId: unit.unit_id,
+    articleId: unit.article_id,
+    unitLabel: unit.unit_label,
+    paragraphId: '',
+    paragraphOrdinal: 1,
+    sentenceOrdinal: 1,
+    sentenceText: ''
   }
 }
 
-/** 读取整卷详情；试卷不存在或卷内已无任何正文单元时返回 null。 */
+function parseUnitSummaryCounts(contentJson: string | null): {
+  questionCount: number
+  wordBankCount: number
+} {
+  if (!contentJson) return { questionCount: 0, wordBankCount: 0 }
+  try {
+    const parsed = JSON.parse(contentJson) as Partial<PaperUnitContent>
+    return {
+      questionCount: Array.isArray(parsed.questions) ? parsed.questions.length : 0,
+      wordBankCount: Array.isArray(parsed.wordBank) ? parsed.wordBank.length : 0
+    }
+  } catch {
+    return { questionCount: 0, wordBankCount: 0 }
+  }
+}
+
+/** 读取整卷详情；试卷不存在或卷内已无任何单元时返回 null。 */
 export function readPaperDetail(database: AppDatabase, paperId: string): PaperDetail | null {
   const paper = database
     .prepare(
@@ -329,6 +380,27 @@ export function readPaperDetail(database: AppDatabase, paperId: string): PaperDe
     return null
   }
 
+  const unitRows = database
+    .prepare(
+      `SELECT id, ordinal, unit_kind, part_label, label, status, article_id,
+              page_start, page_end, content_json
+         FROM paper_unit
+        WHERE paper_id = ?
+        ORDER BY ordinal ASC, id ASC`
+    )
+    .all(paperId) as {
+    id: string
+    ordinal: number
+    unit_kind: string
+    part_label: string | null
+    label: string
+    status: string | null
+    article_id: string | null
+    page_start: number | null
+    page_end: number | null
+    content_json: string | null
+  }[]
+
   const rows = database
     .prepare(
       `${ARTICLE_SELECT}
@@ -337,11 +409,28 @@ export function readPaperDetail(database: AppDatabase, paperId: string): PaperDe
     )
     .all(paperId) as ArticleRow[]
 
-  if (rows.length === 0) {
+  if (unitRows.length === 0 && rows.length === 0) {
     return null
   }
 
   const articles = rows.map((row) => toArticle(database, row))
+  const units: PaperUnitSummary[] = unitRows.map((u) => {
+    const counts = parseUnitSummaryCounts(u.content_json)
+    return {
+      unitId: u.id,
+      ordinal: u.ordinal,
+      unitKind: u.unit_kind as PaperUnitKind,
+      partLabel: u.part_label ?? u.label,
+      label: u.label,
+      status: (u.status as PaperUnitStatus) ?? 'reliable',
+      articleId: u.article_id,
+      pageStart: u.page_start,
+      pageEnd: u.page_end,
+      questionCount: counts.questionCount,
+      wordBankCount: counts.wordBankCount
+    }
+  })
+
   return {
     id: paper.id,
     examType: paper.exam_type,
@@ -351,11 +440,12 @@ export function readPaperDetail(database: AppDatabase, paperId: string): PaperDe
     examSet: paper.exam_set,
     setLabel: paper.set_label,
     title: paper.title,
-    unitCount: rows.length,
+    unitCount: units.length,
     articleCount: articles.length,
     wordCount: articles.reduce((total, article) => total + article.wordCount, 0),
     lastOpenedAt: paper.last_opened_at,
     readingPoint: readPaperReadingPoint(database, paperId),
+    units,
     articles
   }
 }
