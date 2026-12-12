@@ -18,10 +18,11 @@ describe('COUNT_AFFECTING_CHANNELS', () => {
         'entries:reselect-sentence',
         // 只写标记，但仍会重查确认口径没有漂移
         'entries:later',
-        // 文章删除、存为 AI 文章与语料重新导入
+        // 文章删除、存为 AI 文章、语料重新导入与确认导入四六级试卷
         'library:delete',
         'library:save-generated',
         'library:reimport',
+        'pdf:import-confirm',
         // 钉住的新增、换落点、删除、批量归位与撤销
         'pins:create',
         'pins:move',

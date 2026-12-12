@@ -15,7 +15,15 @@ import type {
   ReadingPoint,
   ReadingProgress
 } from '../../shared/library'
-import type { PaperUnitContent, PaperUnitKind, PaperUnitStatus, PaperUnitSummary } from '../../shared/paper'
+import type {
+  PaperReviewItem,
+  PaperReviewScope,
+  PaperUnitContent,
+  PaperUnitKind,
+  PaperUnitStatus,
+  PaperUnitSummary
+} from '../../shared/paper'
+import type { PdfAnomalyKind, PdfPageRegion } from '../../shared/pdf-preview'
 import type { AppDatabase } from '../db/database'
 import { derivePaperIdentity } from '../corpus/paper-identity'
 import { readArticleEntryChips, readRecentEntryChips } from '../entries/page'
@@ -187,10 +195,19 @@ export function readLibrary(database: AppDatabase): LibraryListing {
     unitCountsByPaper.set(row.paper_id, row.cnt)
   }
 
+  const reviewCountsByPaper = new Map<string, number>()
+  const reviewCountRows = database
+    .prepare('SELECT paper_id, COUNT(*) AS cnt FROM paper_review_item GROUP BY paper_id')
+    .all() as { paper_id: string; cnt: number }[]
+  for (const row of reviewCountRows) {
+    reviewCountsByPaper.set(row.paper_id, row.cnt)
+  }
+
   const sessions: LibrarySession[] = []
   let current: LibrarySession | null = null
   let paperCount = 0
   let unitCount = 0
+  const seenPaperIds = new Set<string>()
   for (const row of rows) {
     if (sourceTypeOf(row) === 'ai') continue
     const article = toArticle(database, row)
@@ -222,16 +239,69 @@ export function readLibrary(database: AppDatabase): LibraryListing {
         unitCount: 0,
         wordCount: 0,
         lastOpenedAt: row.paper_last_opened_at,
+        reviewItemCount: reviewCountsByPaper.get(paperId) ?? 0,
         articles: []
       }
       current.sets.push(set)
+      seenPaperIds.add(paperId)
       paperCount += 1
     }
     set.articles.push(article)
     set.wordCount += article.wordCount
   }
 
+  // 部分导入场景下可能某卷仅保留非文章单元（如写作/听力/翻译），同样按场次挂入文章库。
+  const extraPaperRows = database
+    .prepare(
+      `SELECT ep.id, ep.exam_type, ep.exam_label, ep.session_key, ep.session_label,
+              ep.exam_set, ep.set_label, ep.title, ep.last_opened_at
+         FROM exam_paper ep
+        WHERE EXISTS (SELECT 1 FROM paper_unit pu WHERE pu.paper_id = ep.id)
+        ORDER BY ep.session_key DESC, ep.exam_type ASC, ep.exam_set ASC`
+    )
+    .all() as Array<{
+    id: string
+    exam_type: string
+    exam_label: string
+    session_key: string
+    session_label: string
+    exam_set: number
+    set_label: string
+    title: string
+    last_opened_at: string | null
+  }>
+
+  for (const ep of extraPaperRows) {
+    if (seenPaperIds.has(ep.id)) continue
+    let session = sessions.find((s) => s.id === ep.session_key)
+    if (!session) {
+      session = { id: ep.session_key, label: ep.session_label, sets: [] }
+      sessions.push(session)
+    }
+    session.sets.push({
+      paperId: ep.id,
+      examType: ep.exam_type,
+      examLabel: ep.exam_label,
+      title: ep.title,
+      id: ep.exam_set,
+      label: ep.set_label,
+      unitCount: 0,
+      wordCount: 0,
+      lastOpenedAt: ep.last_opened_at,
+      reviewItemCount: reviewCountsByPaper.get(ep.id) ?? 0,
+      articles: []
+    })
+    seenPaperIds.add(ep.id)
+    paperCount += 1
+  }
+
+  sessions.sort((a, b) => b.id.localeCompare(a.id))
   for (const session of sessions) {
+    session.sets.sort((a, b) => {
+      const byExam = a.examType.localeCompare(b.examType)
+      if (byExam !== 0) return byExam
+      return a.id - b.id
+    })
     for (const set of session.sets) {
       const actualUnits = unitCountsByPaper.get(set.paperId) ?? set.articles.length
       set.unitCount = actualUnits
@@ -359,7 +429,8 @@ export function readPaperDetail(database: AppDatabase, paperId: string): PaperDe
   const paper = database
     .prepare(
       `SELECT id, exam_type, exam_label, session_key, session_label,
-              exam_set, set_label, title, last_opened_at
+              exam_set, set_label, title, last_opened_at,
+              source_pdf, source_sha256, source_path, page_count
          FROM exam_paper
         WHERE id = ?`
     )
@@ -374,6 +445,10 @@ export function readPaperDetail(database: AppDatabase, paperId: string): PaperDe
         set_label: string
         title: string
         last_opened_at: string | null
+        source_pdf: string | null
+        source_sha256: string | null
+        source_path: string | null
+        page_count: number | null
       }
     | undefined
   if (!paper) {
@@ -431,6 +506,59 @@ export function readPaperDetail(database: AppDatabase, paperId: string): PaperDe
     }
   })
 
+  const reviewRows = database
+    .prepare(
+      `SELECT id, paper_id, unit_id, unit_label, kind, severity, scope,
+              item_ref, reason, excerpt, region_json, source_pdf, source_sha256,
+              source_path, created_at
+         FROM paper_review_item
+        WHERE paper_id = ?
+        ORDER BY id ASC`
+    )
+    .all(paperId) as Array<{
+    id: string
+    paper_id: string
+    unit_id: string | null
+    unit_label: string
+    kind: string
+    severity: string
+    scope: string
+    item_ref: string | null
+    reason: string
+    excerpt: string
+    region_json: string
+    source_pdf: string
+    source_sha256: string
+    source_path: string | null
+    created_at: string
+  }>
+
+  const reviewItems: PaperReviewItem[] = reviewRows.map((r) => {
+    let region: PdfPageRegion = { page: 1, x: 0, y: 0, width: 1, height: 0.1 }
+    try {
+      region = JSON.parse(r.region_json) as PdfPageRegion
+    } catch {
+      // 保留默认页码区域兜底
+    }
+    return {
+      id: r.id,
+      paperId: r.paper_id,
+      unitId: r.unit_id,
+      unitLabel: r.unit_label,
+      kind: r.kind as PdfAnomalyKind | 'excluded',
+      severity: r.severity === 'quarantine' ? 'quarantine' : 'review',
+      scope: (r.scope as PaperReviewScope) ?? 'unit',
+      itemRef: r.item_ref,
+      reason: r.reason,
+      excerpt: r.excerpt,
+      region,
+      sourcePdf: r.source_pdf,
+      sourceSha256: r.source_sha256,
+      sourcePath: r.source_path,
+      createdAt: r.created_at
+    }
+  })
+
   return {
     id: paper.id,
     examType: paper.exam_type,
@@ -446,7 +574,13 @@ export function readPaperDetail(database: AppDatabase, paperId: string): PaperDe
     lastOpenedAt: paper.last_opened_at,
     readingPoint: readPaperReadingPoint(database, paperId),
     units,
-    articles
+    articles,
+    reviewItems,
+    reviewItemCount: reviewItems.length,
+    sourcePdf: paper.source_pdf,
+    sourceSha256: paper.source_sha256,
+    sourcePath: paper.source_path,
+    pageCount: paper.page_count
   }
 }
 

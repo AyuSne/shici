@@ -54,6 +54,10 @@ import type {
   WordEntryCard
 } from '../../shared/entries'
 import type {
+  PdfImportConfirmRequest,
+  PdfImportConfirmResult,
+  PdfImportPlanRequest,
+  PdfImportPlanResult,
   PdfPickFileResult,
   PdfPreviewCancelRequest,
   PdfPreviewCancelResult,
@@ -763,7 +767,19 @@ export function cancelPdfPreview(request: PdfPreviewCancelRequest): Promise<PdfP
   return invoke('pdf:preview-cancel', request)
 }
 
-/** 读取当前预览会话已核验原件的字节，供离线原页对照渲染。 */
+/** 读取当前预览会话已核验原件或已导入原件的字节，供离线原页对照渲染。 */
 export function readVerifiedPdfBytes(request: PdfReadBytesRequest): Promise<PdfReadBytesResult> {
   return invoke('pdf:read-bytes', request)
+}
+
+/** 确认导入前比对现有资料库，获取新增、保留、补缺、待核对与冲突范围。 */
+export function loadPdfImportPlan(request: PdfImportPlanRequest): Promise<PdfImportPlanResult> {
+  return invoke('pdf:import-plan', request)
+}
+
+/** 一次确认将预览的四六级试卷原子写入文章库。 */
+export function confirmPdfImportRequest(
+  request: PdfImportConfirmRequest
+): Promise<PdfImportConfirmResult> {
+  return invoke('pdf:import-confirm', request)
 }

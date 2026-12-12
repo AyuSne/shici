@@ -1,9 +1,30 @@
-import type { PdfPageRegion } from './pdf-preview'
+import type { PdfAnomalyKind, PdfPageRegion } from './pdf-preview'
 
 /**
  * 完整试卷的单元与题面结构。
  * 随包内置 21 套六级试卷与后续本机导入的四六级试卷共用同一套数据结构与来源位置规则。
  */
+
+export type PaperReviewScope = 'question' | 'question-group' | 'unit' | 'passage'
+
+/** 随卷持久化的待核对项：重启后可直接回到对应原页与核对依据，绝不进入正式正文、选词、计数或搜索。 */
+export type PaperReviewItem = {
+  id: string
+  paperId: string
+  unitId: string | null
+  unitLabel: string
+  kind: PdfAnomalyKind | 'excluded'
+  severity: 'review' | 'quarantine'
+  scope: PaperReviewScope
+  itemRef: string | null
+  reason: string
+  excerpt: string
+  region: PdfPageRegion
+  sourcePdf: string
+  sourceSha256: string
+  sourcePath: string | null
+  createdAt: string
+}
 
 export type PaperUnitKind =
   | 'writing'

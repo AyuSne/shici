@@ -641,6 +641,39 @@ export const migrations: readonly Migration[] = [
       addColumnIfMissing('paper_unit', 'content_sha256', 'TEXT')
       addColumnIfMissing('paper_unit', 'manual_override', 'INTEGER NOT NULL DEFAULT 0')
     }
+  },
+  {
+    version: 17,
+    up: (database) => {
+      // 本机导入试卷的源文件本地路径与持久化待核对项：
+      // 待核对项随卷保留，重启后仍可直接定位原页与核对依据，绝不混入正式正文、选词、计数或搜索。
+      const columns = database.pragma('table_info(exam_paper)') as { name: string }[]
+      if (!columns.some((c) => c.name === 'source_path')) {
+        database.exec('ALTER TABLE exam_paper ADD COLUMN source_path TEXT')
+      }
+
+      database.exec(`
+        CREATE TABLE IF NOT EXISTS paper_review_item (
+          id TEXT PRIMARY KEY,
+          paper_id TEXT NOT NULL REFERENCES exam_paper(id) ON DELETE CASCADE,
+          unit_id TEXT,
+          unit_label TEXT NOT NULL,
+          kind TEXT NOT NULL,
+          severity TEXT NOT NULL,
+          scope TEXT NOT NULL,
+          item_ref TEXT,
+          reason TEXT NOT NULL,
+          excerpt TEXT NOT NULL,
+          region_json TEXT NOT NULL,
+          source_pdf TEXT NOT NULL,
+          source_sha256 TEXT NOT NULL,
+          source_path TEXT,
+          created_at TEXT NOT NULL DEFAULT (datetime('now'))
+        );
+        CREATE INDEX IF NOT EXISTS idx_paper_review_item_paper
+          ON paper_review_item(paper_id, id);
+      `)
+    }
   }
 ]
 

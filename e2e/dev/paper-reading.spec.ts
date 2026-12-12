@@ -276,9 +276,9 @@ test.describe('按卷连读与旧库升级', () => {
     const { deletedArticleId, collectedWord } = seedV040LegacyDatabase(dbFile)
     expect(readSchemaVersion(dbFile)).toBe(14)
 
-    // 第一次启动：自动升级到 schema 16 并补齐整卷结构与完整题面
+    // 第一次启动：自动升级到 schema 17 并补齐整卷结构与完整题面
     const first = await launch({ userDataDirectory })
-    expect(readSchemaVersion(dbFile)).toBe(16)
+    expect(readSchemaVersion(dbFile)).toBe(17)
 
     // 进文章库验证自定义篇名、AI 单列与已删篇未复活
     await first.page

@@ -24,6 +24,7 @@ import { showToast } from '../components/toast-store'
 import { failureText } from '../errors'
 import { useLaterMark } from '../later/use-later-mark'
 import { progressText } from '../library/format'
+import { PaperReviewModal } from '../library/paper-review-modal'
 import { navigate } from '../navigate'
 import { buildReadingBlocks, type ReadingHighlight } from '../reading/content'
 import {
@@ -88,6 +89,7 @@ export function PaperReadingPage({
   const [activeSelection, setActiveSelection] = useState<ActivePaperSelection | null>(null)
   const [panel, setPanel] = useState<PanelState | null>(null)
   const [panelArticleId, setPanelArticleId] = useState<string | null>(null)
+  const [reviewModalItemId, setReviewModalItemId] = useState<string | null>(null)
   const [scrollProgress, setScrollProgress] = useState(0)
 
   const scrollRef = useRef<HTMLDivElement>(null)
@@ -610,6 +612,17 @@ export function PaperReadingPage({
         </div>
 
         <div className="reading-bar-tools">
+          {view.paper.reviewItemCount > 0 ? (
+            <button
+              type="button"
+              className="reading-tool paper-review-tool"
+              onClick={() =>
+                setReviewModalItemId(view.paper.reviewItems[0]?.id ?? null)
+              }
+            >
+              待核对 ({view.paper.reviewItemCount})
+            </button>
+          ) : null}
           {standaloneUnit !== null ? (
             <button
               type="button"
@@ -701,6 +714,36 @@ export function PaperReadingPage({
                   }`
                 : `${view.units.length} 个单元 · ${view.paper.articleCount} 篇 · ${view.paper.wordCount} 词`}
             </p>
+            {view.paper.reviewItems.length > 0 ? (
+              <div className="paper-review-strip" role="note" aria-label="本卷待核对提示">
+                <span>
+                  本卷有 {view.paper.reviewItems.length} 项待核对（不进正式选词与搜索）：
+                </span>
+                <div className="paper-review-strip-actions">
+                  {view.paper.reviewItems.slice(0, 3).map((item) => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      className="button button-small"
+                      onClick={() => setReviewModalItemId(item.id)}
+                    >
+                      {item.unitLabel} · 第 {item.region.page} 页
+                    </button>
+                  ))}
+                  {view.paper.reviewItems.length > 3 ? (
+                    <button
+                      type="button"
+                      className="button button-small"
+                      onClick={() =>
+                        setReviewModalItemId(view.paper.reviewItems[0]?.id ?? null)
+                      }
+                    >
+                      查看全部
+                    </button>
+                  ) : null}
+                </div>
+              </div>
+            ) : null}
           </header>
 
           {renderedUnits.map((unit) => {
@@ -949,6 +992,14 @@ export function PaperReadingPage({
           />
         )}
       </SymmetricOverlay>
+      {reviewModalItemId !== null ? (
+        <PaperReviewModal
+          paper={view.paper}
+          initialItemId={reviewModalItemId}
+          onClose={() => setReviewModalItemId(null)}
+          onJumpToUnit={(unitId) => jumpToUnit(unitId)}
+        />
+      ) : null}
     </div>
   )
 }

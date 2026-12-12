@@ -25,6 +25,8 @@ export const COUNT_AFFECTING_CHANNELS = [
   'library:delete',
   // 存为文章在文章库里新增一篇 AI 生成文章。
   'library:save-generated',
+  // 确认导入四六级试卷可能新增文章（待核对项不加全局红点）。
+  'pdf:import-confirm',
   // 收词会建词条；删最后一条原句会连词条一起删，挂在上面的钉住退回未归档。
   'reading:collect',
   'entries:delete-sentence',

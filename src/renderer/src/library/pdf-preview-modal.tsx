@@ -1,11 +1,20 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type {
   PdfExamPreview,
+  PdfImportDisposition,
+  PdfImportPlan,
+  PdfImportUnitAction,
   PdfPageRegion,
   PdfPreviewSection,
   PdfRejectReason
 } from '../../../shared/pdf-preview'
-import { cancelPdfPreview, pickLocalPdf, startPdfPreview } from '../api'
+import {
+  cancelPdfPreview,
+  confirmPdfImportRequest,
+  loadPdfImportPlan,
+  pickLocalPdf,
+  startPdfPreview
+} from '../api'
 import { PdfPageViewer } from './pdf-page-viewer'
 
 export type PdfPreviewModalState =
@@ -19,7 +28,18 @@ export type PdfPreviewModalState =
       message: string
       detail?: string
     }
-  | { phase: 'ready'; requestId: string; preview: PdfExamPreview }
+  | { phase: 'ready'; requestId: string; previewId: string | null; preview: PdfExamPreview }
+
+export type PdfImportSuccessPayload = {
+  paperId: string
+  paperTitle: string
+  firstArticleId: string | null
+  addedUnits: number
+  addedArticles: number
+  filledUnits: number
+  reviewItemCount: number
+  alreadyUpToDate: boolean
+}
 
 type PreviewTab = 'structure' | 'anomalies' | 'excluded'
 
@@ -30,6 +50,26 @@ const REJECT_TITLE: Record<PdfRejectReason, string> = {
   'unrecognized-structure': '未能识别为同版式四六级试卷'
 }
 
+const DISPOSITION_COPY: Record<
+  PdfImportDisposition,
+  { heading: string; confirmLabel: string }
+> = {
+  new: { heading: '导入比对：新增整卷', confirmLabel: '确认导入' },
+  partial: { heading: '导入比对：先收可靠部分，异常项留待核对', confirmLabel: '确认导入可靠部分' },
+  'fill-missing': { heading: '导入比对：同原件补齐缺失单元', confirmLabel: '补齐缺失单元' },
+  duplicate: { heading: '导入比对：已有相同原件，保留不建副本', confirmLabel: '确认导入' },
+  conflict: { heading: '导入比对：同场次不同版本冲突，保住已有内容', confirmLabel: '确认导入' },
+  blocked: { heading: '导入比对：主体无法确认，暂不导入', confirmLabel: '确认导入' }
+}
+
+const UNIT_ACTION_LABEL: Record<PdfImportUnitAction, string> = {
+  add: '新增',
+  preserve: '保留',
+  fill: '补缺',
+  omitted: '原卷省略',
+  isolated: '隔离待核对'
+}
+
 function statusBadgeLabel(status: PdfPreviewSection['status']): string {
   if (status === 'omitted') return '原卷省略'
   if (status === 'needs-review') return '待核对'
@@ -38,22 +78,42 @@ function statusBadgeLabel(status: PdfPreviewSection['status']): string {
 
 export function PdfPreviewModal({
   initialFile,
-  onClose
+  onClose,
+  onImported,
+  onOpenExistingPaper
 }: {
   initialFile: { filePath: string; fileName: string }
   onClose: () => void
+  onImported?: (result: PdfImportSuccessPayload) => void
+  onOpenExistingPaper?: (paperId: string) => void
 }) {
   const requestSeq = useRef(0)
   const activeRequestRef = useRef<string | null>(null)
+  const confirmingRef = useRef(false)
   const [state, setState] = useState<PdfPreviewModalState>({
     phase: 'parsing',
     requestId: 'init',
     filePath: initialFile.filePath,
     fileName: initialFile.fileName
   })
+  const [importPlan, setImportPlan] = useState<PdfImportPlan | null>(null)
+  const [planMessage, setPlanMessage] = useState<string | null>(null)
+  const [confirming, setConfirming] = useState(false)
   const [activeTab, setActiveTab] = useState<PreviewTab>('structure')
   const [expandedSections, setExpandedSections] = useState<string[]>([])
   const [focusRegion, setFocusRegion] = useState<PdfPageRegion | null>(null)
+
+  const refreshPlan = useCallback(async (previewId: string, requestId: string) => {
+    setPlanMessage(null)
+    const planRes = await loadPdfImportPlan({ previewId })
+    if (activeRequestRef.current !== requestId) return
+    if (planRes.status === 'ready') {
+      setImportPlan(planRes.plan)
+    } else {
+      setImportPlan(null)
+      setPlanMessage(planRes.message)
+    }
+  }, [])
 
   const runPreview = useCallback(async (filePath: string, fileName: string) => {
     const previousId = activeRequestRef.current
@@ -65,6 +125,10 @@ export function PdfPreviewModal({
     activeRequestRef.current = requestId
 
     setState({ phase: 'parsing', requestId, filePath, fileName })
+    setImportPlan(null)
+    setPlanMessage(null)
+    setConfirming(false)
+    confirmingRef.current = false
     setFocusRegion(null)
     setExpandedSections([])
     setActiveTab('structure')
@@ -89,11 +153,15 @@ export function PdfPreviewModal({
       })
       return
     }
-    setState({ phase: 'ready', requestId, preview: result.preview })
+    const previewId = result.previewId ?? null
+    setState({ phase: 'ready', requestId, previewId, preview: result.preview })
     const firstRegion =
       result.preview.anomalies[0]?.region ?? result.preview.sections[0]?.region ?? null
     setFocusRegion(firstRegion)
-  }, [])
+    if (previewId) {
+      void refreshPlan(previewId, requestId)
+    }
+  }, [refreshPlan])
 
   useEffect(() => {
     void runPreview(initialFile.filePath, initialFile.fileName)
@@ -119,10 +187,64 @@ export function PdfPreviewModal({
     }
   }, [runPreview])
 
+  const handleConfirmImport = useCallback(async () => {
+    if (state.phase !== 'ready' || !state.previewId || !importPlan || !importPlan.canConfirm) {
+      return
+    }
+    if (confirmingRef.current) return
+    confirmingRef.current = true
+    setConfirming(true)
+    setPlanMessage(null)
+    const requestId = state.requestId
+    try {
+      const result = await confirmPdfImportRequest({
+        previewId: state.previewId,
+        expectedPlanHash: importPlan.planHash
+      })
+      if (activeRequestRef.current !== requestId) return
+
+      if (result.status === 'imported') {
+        onImported?.({
+          paperId: result.paperId,
+          paperTitle: result.paperTitle,
+          firstArticleId: result.firstArticleId,
+          addedUnits: result.addedUnits,
+          addedArticles: result.addedArticles,
+          filledUnits: result.filledUnits,
+          reviewItemCount: result.reviewItemCount,
+          alreadyUpToDate: result.alreadyUpToDate
+        })
+        onClose()
+        return
+      }
+
+      if (result.status === 'stale') {
+        setPlanMessage(result.message)
+        if (result.plan) {
+          setImportPlan(result.plan)
+        } else {
+          setImportPlan(null)
+          // 源文件或预览版本已变化时停下并自动刷新预览
+          void runPreview(state.preview.source.filePath, state.preview.source.fileName)
+        }
+        return
+      }
+
+      setPlanMessage(result.message)
+      if (result.plan) {
+        setImportPlan(result.plan)
+      }
+    } finally {
+      confirmingRef.current = false
+      setConfirming(false)
+    }
+  }, [importPlan, onClose, onImported, runPreview, state])
+
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent): void => {
       if (event.key === 'Escape') {
         event.preventDefault()
+        if (confirmingRef.current) return
         handleCancelAndClose()
       }
     }
@@ -175,10 +297,46 @@ export function PdfPreviewModal({
             ) : null}
           </div>
           <div className="pdf-preview-header-actions">
-            <button type="button" className="button button-small" onClick={() => void handlePickAnother()}>
+            {state.phase === 'ready' && importPlan?.canConfirm ? (
+              <button
+                type="button"
+                className="button button-primary button-small"
+                disabled={confirming}
+                onClick={() => void handleConfirmImport()}
+              >
+                {confirming
+                  ? '正在导入…'
+                  : DISPOSITION_COPY[importPlan.disposition].confirmLabel}
+              </button>
+            ) : state.phase === 'ready' &&
+              (importPlan?.disposition === 'duplicate' || importPlan?.disposition === 'conflict') &&
+              importPlan.existingPaperId &&
+              onOpenExistingPaper ? (
+              <button
+                type="button"
+                className="button button-small"
+                onClick={() => {
+                  onOpenExistingPaper(importPlan.existingPaperId!)
+                  onClose()
+                }}
+              >
+                {importPlan.disposition === 'duplicate' ? '打开已有整卷' : '查看已有整卷'}
+              </button>
+            ) : null}
+            <button
+              type="button"
+              className="button button-small"
+              disabled={confirming}
+              onClick={() => void handlePickAnother()}
+            >
               换一个文件
             </button>
-            <button type="button" className="button button-small" onClick={handleCancelAndClose}>
+            <button
+              type="button"
+              className="button button-small"
+              disabled={confirming}
+              onClick={handleCancelAndClose}
+            >
               {state.phase === 'parsing' ? '取消解析' : '关闭预览'}
             </button>
           </div>
@@ -226,6 +384,57 @@ export function PdfPreviewModal({
               >
                 {state.preview.statusBanner}
               </div>
+
+              {importPlan !== null ? (
+                <div
+                  className={`pdf-import-plan is-${importPlan.disposition}`}
+                  aria-label="导入前资料库比对"
+                >
+                  <div className="pdf-import-plan-row">
+                    <strong>{DISPOSITION_COPY[importPlan.disposition].heading}</strong>
+                    <span className="pdf-import-plan-counts">
+                      新增 {importPlan.summary.addedUnits} 单元
+                      {importPlan.summary.addedArticles > 0
+                        ? `（${importPlan.summary.addedArticles} 篇）`
+                        : ''}
+                      {' · '}保留 {importPlan.summary.preservedUnits}
+                      {' · '}补缺 {importPlan.summary.filledUnits}
+                      {' · '}待核对 {importPlan.summary.reviewItemCount}
+                    </span>
+                  </div>
+                  {importPlan.blockReason ? (
+                    <p className="pdf-import-plan-note">{importPlan.blockReason}</p>
+                  ) : null}
+                  {importPlan.units.length > 0 ? (
+                    <ul className="pdf-import-plan-units" aria-label="逐单元比对范围">
+                      {importPlan.units.map((u) => (
+                        <li key={u.unitId} className={`pdf-plan-unit-chip is-${u.action}`}>
+                          <span>{u.label}</span>
+                          <span className="pdf-plan-unit-tag">{UNIT_ACTION_LABEL[u.action]}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : null}
+                </div>
+              ) : null}
+
+              {planMessage !== null ? (
+                <div className="pdf-import-alert" role="alert">
+                  <span>{planMessage}</span>
+                  <button
+                    type="button"
+                    className="button button-small"
+                    onClick={() =>
+                      void runPreview(
+                        state.preview.source.filePath,
+                        state.preview.source.fileName
+                      )
+                    }
+                  >
+                    重新预览
+                  </button>
+                </div>
+              ) : null}
 
               <dl className="pdf-summary-grid" aria-label="试卷识别概览">
                 <div>

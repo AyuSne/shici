@@ -200,7 +200,7 @@ export type PdfPreviewStartRequest = {
 }
 
 export type PdfPreviewStartResult =
-  | { status: 'ready'; requestId: string; preview: PdfExamPreview }
+  | { status: 'ready'; requestId: string; previewId?: string; preview: PdfExamPreview }
   | {
       status: 'rejected'
       requestId: string
@@ -228,3 +228,101 @@ export type PdfReadBytesRequest = {
 export type PdfReadBytesResult =
   | { status: 'ok'; bytes: Uint8Array }
   | { status: 'mismatch' | 'missing' | 'unauthorized' | 'error'; message: string }
+
+/** 导入前与现有资料库比对后的处置类型。 */
+export type PdfImportDisposition =
+  | 'new'
+  | 'partial'
+  | 'fill-missing'
+  | 'duplicate'
+  | 'conflict'
+  | 'blocked'
+
+export type PdfImportUnitAction =
+  | 'add'
+  | 'preserve'
+  | 'fill'
+  | 'omitted'
+  | 'isolated'
+
+export type PdfImportPlanUnit = {
+  unitId: string
+  label: string
+  unitKind: PdfSectionKind
+  action: PdfImportUnitAction
+  reliableQuestionCount: number
+  isolatedQuestionCount: number
+  reviewItemCount: number
+  note: string | null
+}
+
+export type PdfImportPlanSummary = {
+  addedUnits: number
+  addedArticles: number
+  preservedUnits: number
+  preservedArticles: number
+  filledUnits: number
+  filledArticles: number
+  omittedUnits: number
+  isolatedQuestions: number
+  isolatedUnits: number
+  reviewItemCount: number
+  excludedCount: number
+  quarantinedCount: number
+}
+
+/** 确认导入前的比对计划：向用户明确展示新增、保留、补缺、待核对与冲突范围。 */
+export type PdfImportPlan = {
+  previewId: string
+  planHash: string
+  disposition: PdfImportDisposition
+  canConfirm: boolean
+  blockReason: string | null
+  paperId: string | null
+  paperTitle: string
+  existingPaperId: string | null
+  existingPaperTitle: string | null
+  existingSourceSha256: string | null
+  summary: PdfImportPlanSummary
+  units: PdfImportPlanUnit[]
+}
+
+export type PdfImportPlanRequest = {
+  previewId: string
+}
+
+export type PdfImportPlanResult =
+  | { status: 'ready'; plan: PdfImportPlan }
+  | { status: 'stale'; reason: 'preview-changed' | 'source-changed'; message: string }
+
+export type PdfImportConfirmRequest = {
+  previewId: string
+  expectedPlanHash: string
+}
+
+export type PdfImportConfirmResult =
+  | {
+      status: 'imported'
+      paperId: string
+      paperTitle: string
+      firstArticleId: string | null
+      addedUnits: number
+      addedArticles: number
+      filledUnits: number
+      filledArticles: number
+      preservedUnits: number
+      reviewItemCount: number
+      alreadyUpToDate: boolean
+    }
+  | {
+      status: 'stale'
+      reason: 'preview-changed' | 'source-changed' | 'target-changed'
+      message: string
+      plan?: PdfImportPlan
+    }
+  | {
+      status: 'conflict' | 'blocked' | 'in-progress' | 'failed'
+      message: string
+      existingPaperId?: string
+      plan?: PdfImportPlan
+    }

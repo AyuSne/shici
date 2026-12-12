@@ -377,7 +377,17 @@ function settingsHandlers() {
       requestId: payload.requestId
     }),
     'pdf:preview-cancel': () => ({ cancelled: false }),
-    'pdf:read-bytes': () => ({ status: 'missing' as const, message: 'missing' })
+    'pdf:read-bytes': () => ({ status: 'missing' as const, message: 'missing' }),
+    'pdf:import-plan': () => ({
+      status: 'stale' as const,
+      reason: 'preview-changed' as const,
+      message: 'stale'
+    }),
+    'pdf:import-confirm': () => ({
+      status: 'stale' as const,
+      reason: 'preview-changed' as const,
+      message: 'stale'
+    })
   }
 }
 

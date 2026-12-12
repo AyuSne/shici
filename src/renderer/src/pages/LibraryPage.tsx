@@ -23,7 +23,8 @@ import { showToast } from '../components/toast-store'
 import { getChatStore, openThreadForMain } from '../chat/store'
 import { LibraryArticleActions } from '../library/article-actions'
 import { ArticleCollectedSection } from '../library/article-collected'
-import { PdfPreviewModal } from '../library/pdf-preview-modal'
+import { PaperReviewModal } from '../library/paper-review-modal'
+import { PdfPreviewModal, type PdfImportSuccessPayload } from '../library/pdf-preview-modal'
 import { libraryArticleMetaParts, librarySetRowTitle } from '../library/display'
 import { formatDay, progressText } from '../library/format'
 import { forgetLibraryArticle, navigate, replaceRoute } from '../navigate'
@@ -59,6 +60,7 @@ export function LibraryPage({
   const [importMessage, setImportMessage] = useState<string | null>(null)
   const [hint, setHint] = useState<string | null>(null)
   const [previewFile, setPreviewFile] = useState<{ filePath: string; fileName: string } | null>(null)
+  const [reviewModalItemId, setReviewModalItemId] = useState<string | null>(null)
   const [entered, setEntered] = useState(false)
   const [detailSwitchCount, setDetailSwitchCount] = useState(0)
   const rootRef = useRef<HTMLDivElement>(null)
@@ -294,6 +296,31 @@ export function LibraryPage({
     })
   }
 
+  function handlePdfImported(result: PdfImportSuccessPayload): void {
+    const sessionMatch = result.paperId.match(/^[a-z0-9]+-(\d{4}-\d{2})-s\d+$/)
+    if (sessionMatch) {
+      const sessionId = sessionMatch[1]!
+      const setKey = `${sessionId}:${result.paperId}`
+      const openSessions = expansion.expandedSessions ?? []
+      const openSets = expansion.expandedSets
+      updateExpansion({
+        expandedSessions: openSessions.includes(sessionId)
+          ? openSessions
+          : [...openSessions, sessionId],
+        expandedSets: openSets.includes(setKey) ? openSets : [...openSets, setKey]
+      })
+    }
+    selectPaper(result.paperId)
+    setReloadToken((token) => token + 1)
+    setHint(
+      result.alreadyUpToDate
+        ? `「${result.paperTitle}」已在文章库中，未产生副本。`
+        : result.reviewItemCount > 0
+          ? `已导入「${result.paperTitle}」，${result.reviewItemCount} 项留待本卷核对。`
+          : `已导入「${result.paperTitle}」。`
+    )
+  }
+
   async function askAboutArticle(): Promise<void> {
     if (detail === null) return
     setLoadError(null)
@@ -486,6 +513,11 @@ export function LibraryPage({
                                 <svg className="library-chevron" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
                                 <span>{set.examLabel} · {set.label}</span>
                                 <span className="library-session-count">{set.unitCount} 单元</span>
+                                {set.reviewItemCount > 0 ? (
+                                  <span className="library-review-pill">
+                                    待核对 {set.reviewItemCount}
+                                  </span>
+                                ) : null}
                               </button>
                               <div className="library-set-actions">
                                 <button
@@ -581,7 +613,48 @@ export function LibraryPage({
                 >
                   {paperDetail.lastOpenedAt === null ? '整卷连读' : '继续整卷连读'}
                 </button>
+                {paperDetail.reviewItemCount > 0 ? (
+                  <button
+                    type="button"
+                    className="button"
+                    onClick={() =>
+                      setReviewModalItemId(paperDetail.reviewItems[0]?.id ?? null)
+                    }
+                  >
+                    核对异常 ({paperDetail.reviewItemCount})
+                  </button>
+                ) : null}
               </div>
+              {paperDetail.reviewItems.length > 0 ? (
+                <section className="library-paper-reviews" aria-label="本卷待核对项">
+                  <h3 className="library-collected-title">
+                    待核对项（{paperDetail.reviewItems.length}）
+                  </h3>
+                  <p className="library-review-hint">
+                    以下异常与隔离项仅在本卷保留，不进入正式选词、计数、搜索或学习上下文。
+                  </p>
+                  <ul className="library-review-list">
+                    {paperDetail.reviewItems.map((item) => (
+                      <li key={item.id} className="library-review-item">
+                        <div className="library-review-item-main">
+                          <p className="library-review-item-head">
+                            <strong>{item.unitLabel}</strong>
+                            <span>第 {item.region.page} 页</span>
+                          </p>
+                          <p className="library-review-item-reason">{item.reason}</p>
+                        </div>
+                        <button
+                          type="button"
+                          className="button button-small"
+                          onClick={() => setReviewModalItemId(item.id)}
+                        >
+                          核对原页
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              ) : null}
               <section className="library-paper-units" aria-label="卷内单元">
                 <h3 className="library-collected-title">卷内单元</h3>
                 <ul className="library-paper-unit-list">
@@ -750,6 +823,16 @@ export function LibraryPage({
         <PdfPreviewModal
           initialFile={previewFile}
           onClose={() => setPreviewFile(null)}
+          onImported={handlePdfImported}
+          onOpenExistingPaper={(existingId) => selectPaper(existingId)}
+        />
+      ) : null}
+      {paperDetail !== null && reviewModalItemId !== null ? (
+        <PaperReviewModal
+          paper={paperDetail}
+          initialItemId={reviewModalItemId}
+          onClose={() => setReviewModalItemId(null)}
+          onJumpToUnit={(unitId) => openPaper(paperDetail.id, unitId)}
         />
       ) : null}
     </div>

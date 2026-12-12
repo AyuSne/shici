@@ -90,7 +90,7 @@ function parsePageBounds(pageRange: string, fallbackPage: number): {
   return { pageStart: fallbackPage, pageEnd: fallbackPage }
 }
 
-function deriveUnitIdentity(
+export function deriveUnitIdentity(
   paperId: string,
   section: PdfPreviewSection,
   carefulIndex: number

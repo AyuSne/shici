@@ -3,7 +3,7 @@
  */
 
 import type { EntryListItem } from './entries'
-import type { PaperUnitSummary } from './paper'
+import type { PaperReviewItem, PaperUnitSummary } from './paper'
 
 export type ArticleKind = 'long_match' | 'careful_reading'
 
@@ -101,6 +101,8 @@ export type LibrarySet = {
   wordCount: number
   /** 整卷连读最近打开时间（独立于单篇）。 */
   lastOpenedAt: string | null
+  /** 本卷待核对项条数：仅在本卷与详情展示，不加全局红点。 */
+  reviewItemCount: number
   articles: LibraryArticle[]
 }
 
@@ -146,6 +148,14 @@ export type PaperDetail = {
   units: PaperUnitSummary[]
   /** 卷内独立文章（仅长篇匹配与仔细阅读；题目与非文章题型不计入）。 */
   articles: LibraryArticle[]
+  /** 本卷持久化待核对项；重启后可直接回到原页与核对依据。 */
+  reviewItems: PaperReviewItem[]
+  reviewItemCount: number
+  /** 源文件信息，供重启后核对原页使用。 */
+  sourcePdf: string | null
+  sourceSha256: string | null
+  sourcePath: string | null
+  pageCount: number | null
 }
 
 export type LibraryListing = LibrarySize & {

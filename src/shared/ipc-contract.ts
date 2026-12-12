@@ -62,6 +62,10 @@ import type {
   UpdateLearningInstructionRequest
 } from './learning-instructions'
 import type {
+  PdfImportConfirmRequest,
+  PdfImportConfirmResult,
+  PdfImportPlanRequest,
+  PdfImportPlanResult,
   PdfPickFileResult,
   PdfPreviewCancelRequest,
   PdfPreviewCancelResult,
@@ -226,6 +230,16 @@ export interface IpcContract {
   'pdf:read-bytes': {
     payload: PdfReadBytesRequest
     result: PdfReadBytesResult
+  }
+  /** 确认导入前与现有资料库比对，返回新增、保留、补缺、待核对与冲突范围。 */
+  'pdf:import-plan': {
+    payload: PdfImportPlanRequest
+    result: PdfImportPlanResult
+  }
+  /** 一次确认把已预览的四六级试卷原子写入资料库；失败整体回滚。 */
+  'pdf:import-confirm': {
+    payload: PdfImportConfirmRequest
+    result: PdfImportConfirmResult
   }
   'reading:open': { payload: { articleId: string }; result: ReadingView | null }
   'reading:paper-open': { payload: { paperId: string }; result: PaperReadingView | null }
@@ -537,7 +551,9 @@ const CHANNEL_TABLE: Record<IpcChannel, true> = {
   'pdf:pick-file': true,
   'pdf:preview-start': true,
   'pdf:preview-cancel': true,
-  'pdf:read-bytes': true
+  'pdf:read-bytes': true,
+  'pdf:import-plan': true,
+  'pdf:import-confirm': true
 }
 
 const EVENT_CHANNEL_TABLE: Record<IpcEventChannel, true> = {

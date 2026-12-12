@@ -1304,3 +1304,159 @@
   color: var(--danger);
   font-size: 13px;
 }
+
+/* 确认导入前比对卡与本卷持久化待核对项（仅本卷与详情呈现，不加全局红点） */
+.pdf-import-plan {
+  padding: 10px 12px;
+  border-radius: var(--r-sm, 8px);
+  border: 1px solid var(--hair);
+  background: var(--bg-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+}
+
+.pdf-import-plan.is-partial,
+.pdf-import-plan.is-conflict,
+.pdf-import-plan.is-blocked {
+  border-color: color-mix(in srgb, var(--accent) 42%, var(--hair));
+}
+
+.pdf-import-plan-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.pdf-import-plan-counts {
+  color: var(--ink-2);
+  font-size: 12px;
+}
+
+.pdf-import-plan-note {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 12px;
+}
+
+.pdf-import-plan-units {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.pdf-plan-unit-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--hair);
+  color: var(--ink);
+}
+
+.pdf-plan-unit-chip.is-isolated {
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--hair));
+}
+
+.pdf-plan-unit-tag {
+  color: var(--ink-2);
+  font-size: 11px;
+}
+
+.pdf-plan-unit-chip.is-isolated .pdf-plan-unit-tag {
+  color: var(--accent);
+}
+
+.pdf-import-alert {
+  padding: 8px 12px;
+  border-radius: var(--r-sm, 8px);
+  border: 1px solid color-mix(in srgb, var(--danger) 45%, var(--hair));
+  background: color-mix(in srgb, var(--danger) 8%, var(--bg-elevated));
+  color: var(--ink);
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.library-review-pill {
+  margin-left: 6px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 12px;
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.library-paper-reviews {
+  margin-top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.library-review-hint {
+  margin: 0;
+  font-size: 12px;
+  color: var(--ink-2);
+}
+
+.library-review-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.library-review-item {
+  padding: 10px 12px;
+  border-radius: var(--r-sm, 8px);
+  border: 1px solid var(--hair);
+  background: var(--bg-subtle);
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.library-review-item-main {
+  min-width: 0;
+  flex: 1;
+}
+
+.library-review-item-head {
+  margin: 0 0 4px;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.library-review-item-head span {
+  font-size: 12px;
+  color: var(--ink-2);
+}
+
+.library-review-item-reason {
+  margin: 0;
+  font-size: 12px;
+  color: var(--ink-2);
+}
+
+.pdf-anomaly-card.is-selected {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}

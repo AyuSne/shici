@@ -255,8 +255,8 @@ function start(): void {
   const lookupDictionary = dictionary ?? missingDictionary()
   // 选词归并跟着词典走：装了词典就用 ECDICT 的 lemma，没装才退回词形规则。
   const entryDictionary = dictionary ?? undefined
-  // 本机 PDF 离线预览会话：仅读当前会话用户选定的文件，不写入正式学习资料。
-  const pdfPreview = createPdfPreviewService()
+  // 本机 PDF 离线预览与确认导入会话：仅读当前会话选定的文件或已导入原件，确认写入走单事务。
+  const pdfPreview = createPdfPreviewService({ database: opened })
 
   registerIpcHandlers(ipcMain, {
     'app:bootstrap': () => createBootstrap(opened, corpusImport, configuredModel),
@@ -473,7 +473,9 @@ function start(): void {
     },
     'pdf:preview-start': (payload) => pdfPreview.startPreview(payload),
     'pdf:preview-cancel': (payload) => pdfPreview.cancelPreview(payload),
-    'pdf:read-bytes': (payload) => pdfPreview.readVerifiedBytes(payload)
+    'pdf:read-bytes': (payload) => pdfPreview.readVerifiedBytes(payload),
+    'pdf:import-plan': (payload) => pdfPreview.getImportPlan(payload),
+    'pdf:import-confirm': (payload) => pdfPreview.confirmImport(payload)
   })
 
   Menu.setApplicationMenu(null)

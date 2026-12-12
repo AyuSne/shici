@@ -1,7 +1,12 @@
-import { createHash } from 'node:crypto'
+import { createHash, randomUUID } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
 import { basename, resolve } from 'node:path'
 import type {
+  PdfExamPreview,
+  PdfImportConfirmRequest,
+  PdfImportConfirmResult,
+  PdfImportPlanRequest,
+  PdfImportPlanResult,
   PdfPreviewCancelRequest,
   PdfPreviewCancelResult,
   PdfPreviewStartRequest,
@@ -9,6 +14,8 @@ import type {
   PdfReadBytesRequest,
   PdfReadBytesResult
 } from '../../shared/pdf-preview'
+import type { AppDatabase } from '../db/database'
+import { confirmPdfImport, planPdfImport } from './importer'
 import { parseCetPdfFile } from './parser'
 
 export type PdfParseRunner = (
@@ -21,28 +28,56 @@ export type PdfPreviewService = {
   startPreview(request: PdfPreviewStartRequest): Promise<PdfPreviewStartResult>
   cancelPreview(request: PdfPreviewCancelRequest): PdfPreviewCancelResult
   readVerifiedBytes(request: PdfReadBytesRequest): Promise<PdfReadBytesResult>
+  getImportPlan(request: PdfImportPlanRequest): Promise<PdfImportPlanResult>
+  confirmImport(request: PdfImportConfirmRequest): Promise<PdfImportConfirmResult>
+}
+
+async function verifySourceFileHash(
+  filePath: string,
+  expectedSha256: string
+): Promise<'ok' | 'missing' | 'mismatch'> {
+  try {
+    const buf = await readFile(filePath)
+    const actual = createHash('sha256').update(buf).digest('hex')
+    return actual === expectedSha256 ? 'ok' : 'mismatch'
+  } catch (error) {
+    const code = (error as NodeJS.ErrnoException)?.code
+    return code === 'ENOENT' ? 'missing' : 'mismatch'
+  }
 }
 
 /**
- * 主进程 PDF 预览会话服务：
- * - 仅允许读取当前会话经用户显式选定的文件路径
- * - 换文件或显式取消时立即中止上一任务，防止慢任务 A 覆盖新任务 B
- * - 原页字节读取前重新校验 SHA-256，保留核验过的原件身份
+ * 主进程 PDF 预览与导入会话服务：
+ * - 仅允许读取当前会话经用户显式选定的文件路径，或已导入试卷登记且 SHA-256 匹配的源文件
+ * - 换文件或显式取消时立即中止上一任务并失效旧 previewId，防止慢任务 A 覆盖新任务 B
+ * - 确认导入前复核 previewId、源文件哈希与目标资料库状态，并防止双击并发写入
  */
 export function createPdfPreviewService(options?: {
   parseFile?: PdfParseRunner
+  database?: AppDatabase
 }): PdfPreviewService {
   const parseFile: PdfParseRunner =
     options?.parseFile ??
     ((filePath, opts) => parseCetPdfFile(filePath, { requestId: opts.requestId, signal: opts.signal }))
+  const database = options?.database
 
   const pickedPaths = new Set<string>()
   const verifiedHashes = new Map<string, string>()
 
   let activeRequestId: string | null = null
   let activeController: AbortController | null = null
+  let activePreview: { previewId: string; preview: PdfExamPreview } | null = null
+  let confirmingPreviewId: string | null = null
 
   const normalizePath = (filePath: string): string => resolve(filePath)
+
+  const isPersistedSourceAuthorized = (normalizedPath: string, expectedSha256: string): boolean => {
+    if (!database) return false
+    const rows = database
+      .prepare('SELECT source_path FROM exam_paper WHERE source_sha256 = ? AND source_path IS NOT NULL')
+      .all(expectedSha256) as Array<{ source_path: string }>
+    return rows.some((row) => normalizePath(row.source_path) === normalizedPath)
+  }
 
   return {
     registerPickedFile(filePath: string): void {
@@ -62,10 +97,11 @@ export function createPdfPreviewService(options?: {
         }
       }
 
-      // 切换文件或重跑时中止上一个未完成的任务
+      // 切换文件或重跑时中止上一个未完成的任务，并失效旧预览版本
       if (activeController !== null) {
         activeController.abort()
       }
+      activePreview = null
 
       const controller = new AbortController()
       activeRequestId = request.requestId
@@ -86,16 +122,22 @@ export function createPdfPreviewService(options?: {
       }
 
       if (result.status === 'ready') {
+        const previewId = randomUUID()
         verifiedHashes.set(normalized, result.preview.source.sha256)
+        activePreview = { previewId, preview: result.preview }
+        return { ...result, previewId }
       }
       return result
     },
 
     cancelPreview(request: PdfPreviewCancelRequest): PdfPreviewCancelResult {
-      if (activeRequestId === request.requestId && activeController !== null) {
-        activeController.abort()
-        activeController = null
+      if (activeRequestId === request.requestId) {
+        if (activeController !== null) {
+          activeController.abort()
+          activeController = null
+        }
         activeRequestId = null
+        activePreview = null
         return { cancelled: true }
       }
       return { cancelled: false }
@@ -103,18 +145,22 @@ export function createPdfPreviewService(options?: {
 
     async readVerifiedBytes(request: PdfReadBytesRequest): Promise<PdfReadBytesResult> {
       const normalized = normalizePath(request.filePath)
-      if (!pickedPaths.has(normalized)) {
+      const isPicked = pickedPaths.has(normalized)
+      const isPersisted = !isPicked && isPersistedSourceAuthorized(normalized, request.expectedSha256)
+      if (!isPicked && !isPersisted) {
         return {
           status: 'unauthorized',
-          message: '该文件未经当前预览会话选定，拒绝读取。'
+          message: '该文件未经当前预览会话选定且未登记为已导入原件，拒绝读取。'
         }
       }
 
-      const knownHash = verifiedHashes.get(normalized)
-      if (knownHash && knownHash !== request.expectedSha256) {
-        return {
-          status: 'mismatch',
-          message: '原件校验指纹与当前预览不一致，请重新选择文件。'
+      if (isPicked) {
+        const knownHash = verifiedHashes.get(normalized)
+        if (knownHash && knownHash !== request.expectedSha256) {
+          return {
+            status: 'mismatch',
+            message: '原件校验指纹与当前预览不一致，请重新选择文件。'
+          }
         }
       }
 
@@ -124,7 +170,7 @@ export function createPdfPreviewService(options?: {
         if (actualSha !== request.expectedSha256) {
           return {
             status: 'mismatch',
-            message: '所选 PDF 在预览期间已被修改，请重新选择并核对。'
+            message: '原 PDF 文件在预览或导入后已被修改，无法按原页定位。'
           }
         }
         return {
@@ -140,6 +186,95 @@ export function createPdfPreviewService(options?: {
               ? '原 PDF 文件已不存在或被移动，无法渲染原页。'
               : '读取原 PDF 字节失败。'
         }
+      }
+    },
+
+    async getImportPlan(request: PdfImportPlanRequest): Promise<PdfImportPlanResult> {
+      if (!database) {
+        return {
+          status: 'stale',
+          reason: 'preview-changed',
+          message: '资料库未就绪，无法比对现有试卷。'
+        }
+      }
+      if (!activePreview || activePreview.previewId !== request.previewId) {
+        return {
+          status: 'stale',
+          reason: 'preview-changed',
+          message: '当前预览版本已过期或已切换文件，请重新预览。'
+        }
+      }
+      const sourceStatus = await verifySourceFileHash(
+        activePreview.preview.source.filePath,
+        activePreview.preview.source.sha256
+      )
+      if (sourceStatus !== 'ok') {
+        return {
+          status: 'stale',
+          reason: 'source-changed',
+          message:
+            sourceStatus === 'missing'
+              ? '源 PDF 文件已不存在或被移动，请重新选择文件。'
+              : '源 PDF 文件在预览期间已被修改，已停止并需要重新预览。'
+        }
+      }
+
+      const plan = planPdfImport(database, activePreview.preview, activePreview.previewId)
+      return { status: 'ready', plan }
+    },
+
+    async confirmImport(request: PdfImportConfirmRequest): Promise<PdfImportConfirmResult> {
+      if (!database) {
+        return { status: 'failed', message: '资料库未就绪，无法写入试卷。' }
+      }
+      if (confirmingPreviewId !== null) {
+        return {
+          status: 'in-progress',
+          message: '正在写入本机资料库，请勿重复点击。'
+        }
+      }
+      if (!activePreview || activePreview.previewId !== request.previewId) {
+        return {
+          status: 'stale',
+          reason: 'preview-changed',
+          message: '预览版本已变化或已取消，已停止写入，请重新预览确认。'
+        }
+      }
+
+      const current = activePreview
+      confirmingPreviewId = current.previewId
+      try {
+        const sourceStatus = await verifySourceFileHash(
+          current.preview.source.filePath,
+          current.preview.source.sha256
+        )
+        if (sourceStatus !== 'ok') {
+          return {
+            status: 'stale',
+            reason: 'source-changed',
+            message:
+              sourceStatus === 'missing'
+                ? '确认时源 PDF 文件已不存在或被移动，已停止写入。'
+                : '确认时源 PDF 文件内容已变化，已停止写入，请重新预览。'
+          }
+        }
+
+        // 再次确认异步哈希校验期间未被取消或切换文件
+        if (!activePreview || activePreview.previewId !== current.previewId) {
+          return {
+            status: 'stale',
+            reason: 'preview-changed',
+            message: '预览已取消或切换至其他文件，本次确认已中止。'
+          }
+        }
+
+        return await confirmPdfImport(database, {
+          previewId: current.previewId,
+          preview: current.preview,
+          expectedPlanHash: request.expectedPlanHash
+        })
+      } finally {
+        confirmingPreviewId = null
       }
     }
   }

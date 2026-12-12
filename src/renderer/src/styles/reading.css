@@ -1727,3 +1727,29 @@
   text-align: center;
   color: var(--amber);
 }
+
+/* 本卷待核对提示条（仅本卷出现，绝不加全局红点） */
+.paper-review-tool {
+  color: var(--accent);
+}
+
+.paper-review-strip {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: var(--r-sm, 8px);
+  border: 1px solid color-mix(in srgb, var(--accent) 36%, var(--hair));
+  background: var(--accent-soft);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--ink);
+}
+
+.paper-review-strip-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
