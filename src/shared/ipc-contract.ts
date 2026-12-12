@@ -75,6 +75,20 @@ import type {
   PdfReadBytesResult
 } from './pdf-preview'
 import type {
+  PaperReviewApplyRequest,
+  PaperReviewApplyResult,
+  PaperReviewLoadRequest,
+  PaperReviewPreviewRequest,
+  PaperReviewPreviewResult,
+  PaperReviewProofreadContext,
+  PaperReviewRelocateSourceRequest,
+  PaperReviewRelocateSourceResult,
+  PdfPreviewProofreadApplyRequest,
+  PdfPreviewProofreadApplyResult,
+  PdfPreviewProofreadPreviewRequest,
+  PdfPreviewProofreadPreviewResult
+} from './pdf-proofread'
+import type {
   CreatePinRequest,
   CreatePinResult,
   DeletePinResult,
@@ -240,6 +254,36 @@ export interface IpcContract {
   'pdf:import-confirm': {
     payload: PdfImportConfirmRequest
     result: PdfImportConfirmResult
+  }
+  /** 确认导入前：对预览中的候选改动执行结构再校验与差异预览。 */
+  'pdf:preview-proofread-preview': {
+    payload: PdfPreviewProofreadPreviewRequest
+    result: PdfPreviewProofreadPreviewResult
+  }
+  /** 确认导入前：将通过校验的校对结果应用到当前预览并刷新导入比对。 */
+  'pdf:preview-proofread-apply': {
+    payload: PdfPreviewProofreadApplyRequest
+    result: PdfPreviewProofreadApplyResult
+  }
+  /** 导入后/重启后：加载单条已持久化待核对项的完整原页校对上下文。 */
+  'paper:review-load': {
+    payload: PaperReviewLoadRequest
+    result: PaperReviewProofreadContext | null
+  }
+  /** 导入后：保存前预览差异、结构再校验与已有学习记录影响。 */
+  'paper:review-preview': {
+    payload: PaperReviewPreviewRequest
+    result: PaperReviewPreviewResult
+  }
+  /** 导入后：原位补回待核对内容，写修正日志并保护已有学习记录。 */
+  'paper:review-apply': {
+    payload: PaperReviewApplyRequest
+    result: PaperReviewApplyResult
+  }
+  /** 原 PDF 缺失或移动时重新指定并按 SHA-256 核验来源（禁止修改原 PDF）。 */
+  'paper:review-relocate-source': {
+    payload: PaperReviewRelocateSourceRequest
+    result: PaperReviewRelocateSourceResult
   }
   'reading:open': { payload: { articleId: string }; result: ReadingView | null }
   'reading:paper-open': { payload: { paperId: string }; result: PaperReadingView | null }
@@ -553,7 +597,13 @@ const CHANNEL_TABLE: Record<IpcChannel, true> = {
   'pdf:preview-cancel': true,
   'pdf:read-bytes': true,
   'pdf:import-plan': true,
-  'pdf:import-confirm': true
+  'pdf:import-confirm': true,
+  'pdf:preview-proofread-preview': true,
+  'pdf:preview-proofread-apply': true,
+  'paper:review-load': true,
+  'paper:review-preview': true,
+  'paper:review-apply': true,
+  'paper:review-relocate-source': true
 }
 
 const EVENT_CHANNEL_TABLE: Record<IpcEventChannel, true> = {

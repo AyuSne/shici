@@ -97,6 +97,11 @@ import {
 } from './reading/global-preferences'
 import { createPdfPreviewService } from './pdf-import/preview-service'
 import {
+  applyPersistedReviewProofread,
+  loadPaperReviewProofreadContext,
+  previewPersistedReviewProofread
+} from './pdf-import/proofread'
+import {
   createPin,
   deletePin,
   fileAllUnfiled,
@@ -475,7 +480,37 @@ function start(): void {
     'pdf:preview-cancel': (payload) => pdfPreview.cancelPreview(payload),
     'pdf:read-bytes': (payload) => pdfPreview.readVerifiedBytes(payload),
     'pdf:import-plan': (payload) => pdfPreview.getImportPlan(payload),
-    'pdf:import-confirm': (payload) => pdfPreview.confirmImport(payload)
+    'pdf:import-confirm': (payload) => pdfPreview.confirmImport(payload),
+    'pdf:preview-proofread-preview': (payload) => pdfPreview.previewProofread(payload),
+    'pdf:preview-proofread-apply': (payload) => pdfPreview.applyProofread(payload),
+    'paper:review-load': (payload) =>
+      loadPaperReviewProofreadContext(opened, payload.paperId, payload.reviewItemId),
+    'paper:review-preview': (payload) =>
+      previewPersistedReviewProofread(
+        opened,
+        payload.paperId,
+        payload.reviewItemId,
+        payload.candidate
+      ),
+    'paper:review-apply': (payload) =>
+      applyPersistedReviewProofread(
+        opened,
+        payload.paperId,
+        payload.reviewItemId,
+        payload.candidate
+      ),
+    'paper:review-relocate-source': async (payload) => {
+      const chosen = await dialog.showOpenDialog({
+        title: '重新指定对应原 PDF（仅核验指纹，不修改原文件）',
+        properties: ['openFile'],
+        filters: [{ name: 'PDF 试卷', extensions: ['pdf'] }]
+      })
+      const file = chosen.filePaths[0]
+      if (chosen.canceled || file === undefined) {
+        return { status: 'cancelled' as const }
+      }
+      return pdfPreview.relocatePaperSource(payload.paperId, resolve(file))
+    }
   })
 
   Menu.setApplicationMenu(null)

@@ -674,6 +674,35 @@ export const migrations: readonly Migration[] = [
           ON paper_review_item(paper_id, id);
       `)
     }
+  },
+  {
+    version: 18,
+    up: (database) => {
+      // 原页校对候选快照与不可变修正记录：
+      // - paper_review_item.candidate_json 保存隔离时的结构化候选，重启后可直接进入校对；
+      // - paper_proofread_log 记录每次确认修正的原始依据与修正结果，重导/再解析时据此保护已确认修正。
+      const reviewColumns = database.pragma('table_info(paper_review_item)') as { name: string }[]
+      if (!reviewColumns.some((c) => c.name === 'candidate_json')) {
+        database.exec('ALTER TABLE paper_review_item ADD COLUMN candidate_json TEXT')
+      }
+
+      database.exec(`
+        CREATE TABLE IF NOT EXISTS paper_proofread_log (
+          id TEXT PRIMARY KEY,
+          paper_id TEXT NOT NULL REFERENCES exam_paper(id) ON DELETE CASCADE,
+          unit_id TEXT,
+          review_item_id TEXT,
+          scope TEXT NOT NULL,
+          target_ref TEXT NOT NULL,
+          summary TEXT NOT NULL,
+          original_json TEXT NOT NULL,
+          revised_json TEXT NOT NULL,
+          created_at TEXT NOT NULL DEFAULT (datetime('now'))
+        );
+        CREATE INDEX IF NOT EXISTS idx_paper_proofread_log_paper
+          ON paper_proofread_log(paper_id, created_at DESC, id);
+      `)
+    }
   }
 ]
 

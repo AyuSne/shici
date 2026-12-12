@@ -14,9 +14,17 @@ import type {
   PdfReadBytesRequest,
   PdfReadBytesResult
 } from '../../shared/pdf-preview'
+import type {
+  PaperReviewRelocateSourceResult,
+  PdfPreviewProofreadApplyRequest,
+  PdfPreviewProofreadApplyResult,
+  PdfPreviewProofreadPreviewRequest,
+  PdfPreviewProofreadPreviewResult
+} from '../../shared/pdf-proofread'
 import type { AppDatabase } from '../db/database'
 import { confirmPdfImport, planPdfImport } from './importer'
 import { parseCetPdfFile } from './parser'
+import { applyPreviewProofread, previewPreviewProofread } from './proofread'
 
 export type PdfParseRunner = (
   filePath: string,
@@ -30,6 +38,9 @@ export type PdfPreviewService = {
   readVerifiedBytes(request: PdfReadBytesRequest): Promise<PdfReadBytesResult>
   getImportPlan(request: PdfImportPlanRequest): Promise<PdfImportPlanResult>
   confirmImport(request: PdfImportConfirmRequest): Promise<PdfImportConfirmResult>
+  previewProofread(request: PdfPreviewProofreadPreviewRequest): PdfPreviewProofreadPreviewResult
+  applyProofread(request: PdfPreviewProofreadApplyRequest): Promise<PdfPreviewProofreadApplyResult>
+  relocatePaperSource(paperId: string, filePath: string): Promise<PaperReviewRelocateSourceResult>
 }
 
 async function verifySourceFileHash(
@@ -275,6 +286,110 @@ export function createPdfPreviewService(options?: {
         })
       } finally {
         confirmingPreviewId = null
+      }
+    },
+
+    previewProofread(
+      request: PdfPreviewProofreadPreviewRequest
+    ): PdfPreviewProofreadPreviewResult {
+      if (!activePreview || activePreview.previewId !== request.previewId) {
+        return {
+          status: 'stale',
+          message: '当前预览版本已过期或已切换文件，请重新预览后再校对。'
+        }
+      }
+      const impact = previewPreviewProofread(
+        activePreview.preview,
+        request.sectionId,
+        request.candidate
+      )
+      return { status: 'ready', impact }
+    },
+
+    async applyProofread(
+      request: PdfPreviewProofreadApplyRequest
+    ): Promise<PdfPreviewProofreadApplyResult> {
+      if (!database) {
+        return { status: 'stale', message: '资料库未就绪，无法应用预览校对。' }
+      }
+      if (!activePreview || activePreview.previewId !== request.previewId) {
+        return {
+          status: 'stale',
+          message: '当前预览版本已过期或已切换文件，请重新预览后再校对。'
+        }
+      }
+      const sourceStatus = await verifySourceFileHash(
+        activePreview.preview.source.filePath,
+        activePreview.preview.source.sha256
+      )
+      if (sourceStatus !== 'ok') {
+        return {
+          status: 'stale',
+          message:
+            sourceStatus === 'missing'
+              ? '源 PDF 文件已不存在或被移动，请重新选择文件。'
+              : '源 PDF 文件在预览期间已被修改，已停止校对并需要重新预览。'
+        }
+      }
+
+      const applied = applyPreviewProofread(
+        activePreview.preview,
+        request.sectionId,
+        request.candidate
+      )
+      if (applied.status === 'blocked') {
+        return applied
+      }
+      activePreview = {
+        previewId: activePreview.previewId,
+        preview: applied.preview
+      }
+      const plan = planPdfImport(database, activePreview.preview, activePreview.previewId)
+      return { status: 'applied', preview: activePreview.preview, plan }
+    },
+
+    async relocatePaperSource(
+      paperId: string,
+      filePath: string
+    ): Promise<PaperReviewRelocateSourceResult> {
+      if (!database) {
+        return { status: 'error', message: '资料库未就绪，无法核验原件。' }
+      }
+      const paper = database
+        .prepare('SELECT source_sha256 FROM exam_paper WHERE id = ?')
+        .get(paperId) as { source_sha256: string } | undefined
+      if (!paper) {
+        return { status: 'missing', message: '未找到对应试卷记录。' }
+      }
+      const normalized = normalizePath(filePath)
+      const status = await verifySourceFileHash(normalized, paper.source_sha256)
+      if (status === 'missing') {
+        return {
+          status: 'missing',
+          message: '所选 PDF 文件不存在或无法读取，原有待核对进度已保留。'
+        }
+      }
+      if (status === 'mismatch') {
+        return {
+          status: 'mismatch',
+          message:
+            '所选 PDF 文件指纹与该卷记录的原件不一致，未替换来源，原有待核对进度已保留。'
+        }
+      }
+      database.transaction(() => {
+        database
+          .prepare('UPDATE exam_paper SET source_path = ? WHERE id = ?')
+          .run(normalized, paperId)
+        database
+          .prepare('UPDATE paper_review_item SET source_path = ? WHERE paper_id = ?')
+          .run(normalized, paperId)
+      })()
+      pickedPaths.add(normalized)
+      verifiedHashes.set(normalized, paper.source_sha256)
+      return {
+        status: 'relocated',
+        filePath: normalized,
+        fileName: basename(normalized)
       }
     }
   }

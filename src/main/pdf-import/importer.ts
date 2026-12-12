@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto'
 import type { ArticleKind } from '../../shared/library'
 import type { PaperReviewItem, PaperReviewScope } from '../../shared/paper'
+import type { ProofreadCandidate, ProofreadQuestionDraft } from '../../shared/pdf-proofread'
 import type {
   PdfExamPreview,
   PdfImportConfirmResult,
@@ -64,7 +65,9 @@ type PreparedArticle = {
   }>
 }
 
-type PreparedReviewItem = Omit<PaperReviewItem, 'createdAt'>
+type PreparedReviewItem = Omit<PaperReviewItem, 'createdAt'> & {
+  candidateJson?: string | null
+}
 
 type SanitizedPaperPlan = {
   plan: PdfImportPlan
@@ -284,16 +287,28 @@ function prepareImportPlan(
   const deletedArticleIds = readDeletedArticleIds(database)
 
   const existingUnitRows = database
-    .prepare('SELECT id, article_id, status, content_sha256 FROM paper_unit WHERE paper_id = ?')
+    .prepare(
+      'SELECT id, article_id, status, content_sha256, manual_override FROM paper_unit WHERE paper_id = ?'
+    )
     .all(targetPaperId) as Array<{
     id: string
     article_id: string | null
     status: string | null
     content_sha256: string | null
+    manual_override: number
   }>
   const existingUnitIds = new Set(existingUnitRows.map((r) => r.id))
   const existingArticleIds = new Set(
     existingUnitRows.map((r) => r.article_id).filter((id): id is string => id !== null)
+  )
+  const resolvedReviewIds = new Set(
+    (
+      database
+        .prepare(
+          'SELECT review_item_id FROM paper_proofread_log WHERE paper_id = ? AND review_item_id IS NOT NULL'
+        )
+        .all(targetPaperId) as Array<{ review_item_id: string }>
+    ).map((r) => r.review_item_id)
   )
 
   // 也检查直接挂在 article 表里的既有文章（例如旧库尚未建完 paper_unit 时）
@@ -328,12 +343,43 @@ function prepareImportPlan(
     sectionReviewItems.set(sectionId, list)
   }
 
+  const toQuestionDraft = (
+    unitId: string,
+    section: PdfPreviewSection,
+    q: PdfPreviewSection['questions'][number]
+  ): ProofreadQuestionDraft => {
+    const group = (section.questionGroups ?? []).find((g) => g.questionNumbers.includes(q.number))
+    const itemId = q.itemId ?? `${unitId}:q-${q.number}`
+    return {
+      itemId,
+      number: q.number,
+      stem: q.stem,
+      layout: q.layout,
+      targetUnitId: unitId,
+      targetGroupId: group ? `${unitId}:grp-${group.id}` : null,
+      region: q.region,
+      options: q.options.map((o, idx) => ({
+        optionId: o.optionId ?? `${itemId}:opt-${idx}`,
+        letter: o.letter,
+        text: o.text,
+        region: o.region
+      }))
+    }
+  }
+
   let carefulIndexForId = 0
-  const sectionUnitIdMap = new Map<string, { unitId: string; unitLabel: string }>()
+  const sectionUnitIdMap = new Map<
+    string,
+    { unitId: string; articleId: string | null; unitLabel: string }
+  >()
   for (const sec of preview.sections) {
     if (sec.kind === 'careful_reading') carefulIndexForId += 1
     const derived = deriveUnitIdentity(targetPaperId, sec, carefulIndexForId)
-    sectionUnitIdMap.set(sec.id, { unitId: derived.unitId, unitLabel: derived.label })
+    sectionUnitIdMap.set(sec.id, {
+      unitId: derived.unitId,
+      articleId: derived.articleId,
+      unitLabel: derived.label
+    })
   }
 
   for (const section of preview.sections) {
@@ -362,6 +408,31 @@ function prepareImportPlan(
       isolatedUnitsTotal += 1
       const reason =
         anomalies.map((a) => a.message).join('；') || '本单元正文或边界无法确认，已整单元隔离待核对。'
+      const unitCandidate: ProofreadCandidate = {
+        kind: 'unit',
+        unitId: unitMeta.unitId,
+        unitKind: section.kind,
+        articleId: unitMeta.articleId,
+        directions: section.directions,
+        omissionNotice: section.omissionNotice,
+        givenSentence: section.givenSentence,
+        chinesePassage: section.chinesePassage,
+        passageTitle: section.passageTitle,
+        paragraphs: section.paragraphs.map((p) => ({
+          id: p.id,
+          letter: p.letter,
+          text: p.text,
+          region: p.region
+        })),
+        wordBank: section.wordBank.map((w, idx) => ({
+          itemId: `${unitMeta.unitId}:wb-${idx}`,
+          letter: w.letter,
+          word: w.word,
+          column: w.column,
+          region: w.region
+        })),
+        questions: section.questions.map((q) => toQuestionDraft(unitMeta.unitId, section, q))
+      }
       pushReview(section.id, {
         id: `${targetPaperId}:rev:${section.id}:unit`,
         paperId: targetPaperId,
@@ -376,7 +447,8 @@ function prepareImportPlan(
         region: anomalies[0]?.region ?? section.region,
         sourcePdf: preview.source.fileName,
         sourceSha256: preview.source.sha256,
-        sourcePath: preview.source.filePath
+        sourcePath: preview.source.filePath,
+        candidateJson: JSON.stringify(unitCandidate)
       })
       // 保留一个空壳 needs-review 单元占位（不生成 article，不放残缺内容）
       sanitizedSections.push({
@@ -415,6 +487,20 @@ function prepareImportPlan(
         for (const n of group.questionNumbers) {
           isolatedGroupQuestionNumbers.add(n)
         }
+        const groupQuestions = section.questions
+          .filter((q) => group.questionNumbers.includes(q.number))
+          .map((q) => toQuestionDraft(unitMeta.unitId, section, q))
+        const groupCandidate: ProofreadCandidate = {
+          kind: 'question-group',
+          unitId: unitMeta.unitId,
+          unitKind: section.kind,
+          group: {
+            groupId: `${unitMeta.unitId}:grp-${group.id}`,
+            prompt: group.prompt,
+            region: group.region
+          },
+          questions: groupQuestions
+        }
         pushReview(section.id, {
           id: `${targetPaperId}:rev:${section.id}:group-${group.id}`,
           paperId: targetPaperId,
@@ -429,7 +515,8 @@ function prepareImportPlan(
           region: group.region,
           sourcePdf: preview.source.fileName,
           sourceSha256: preview.source.sha256,
-          sourcePath: preview.source.filePath
+          sourcePath: preview.source.filePath,
+          candidateJson: JSON.stringify(groupCandidate)
         })
       }
     }
@@ -446,6 +533,12 @@ function prepareImportPlan(
         sectionIsolatedQ += 1
         isolatedQuestionsTotal += 1
         const primary = badQuestionAnomalies.get(q.number)?.[0]
+        const questionCandidate: ProofreadCandidate = {
+          kind: 'question',
+          unitId: unitMeta.unitId,
+          unitKind: section.kind,
+          question: toQuestionDraft(unitMeta.unitId, section, q)
+        }
         pushReview(section.id, {
           id: `${targetPaperId}:rev:${section.id}:q-${q.number}`,
           paperId: targetPaperId,
@@ -460,7 +553,8 @@ function prepareImportPlan(
           region: primary?.region ?? q.region,
           sourcePdf: preview.source.fileName,
           sourceSha256: preview.source.sha256,
-          sourcePath: preview.source.filePath
+          sourcePath: preview.source.filePath,
+          candidateJson: JSON.stringify(questionCandidate)
         })
       } else {
         keptQuestions.push(q)
@@ -487,6 +581,36 @@ function prepareImportPlan(
           : anomaly.kind === 'cross-page-hyphen'
             ? 'passage'
             : 'unit'
+      let candidateJson: string | null = null
+      if (anomaly.kind === 'cross-page-hyphen') {
+        const passageCandidate: ProofreadCandidate = {
+          kind: 'passage',
+          unitId: unitMeta.unitId,
+          unitKind: section.kind,
+          articleId: unitMeta.articleId,
+          paragraphs: section.paragraphs.map((p) => ({
+            id: p.id,
+            letter: p.letter,
+            text: p.text,
+            region: p.region
+          }))
+        }
+        candidateJson = JSON.stringify(passageCandidate)
+      } else if (anomaly.kind === 'incomplete-word-bank') {
+        const wbCandidate: ProofreadCandidate = {
+          kind: 'word-bank',
+          unitId: unitMeta.unitId,
+          unitKind: section.kind,
+          wordBank: section.wordBank.map((w, idx) => ({
+            itemId: `${unitMeta.unitId}:wb-${idx}`,
+            letter: w.letter,
+            word: w.word,
+            column: w.column,
+            region: w.region
+          }))
+        }
+        candidateJson = JSON.stringify(wbCandidate)
+      }
       pushReview(section.id, {
         id: `${targetPaperId}:rev:${anomaly.id}`,
         paperId: targetPaperId,
@@ -501,7 +625,8 @@ function prepareImportPlan(
         region: anomaly.region,
         sourcePdf: preview.source.fileName,
         sourceSha256: preview.source.sha256,
-        sourcePath: preview.source.filePath
+        sourcePath: preview.source.filePath,
+        candidateJson
       })
     }
 
@@ -528,19 +653,25 @@ function prepareImportPlan(
     })
   }
 
-  // 把未归属到某个已记录 anomaly 的 quarantined 块也记入待核对项（但不进入正式正文/题面）
+  // 已经通过人工校对解决（paper_proofread_log）的待核对项在重导/再解析时绝不再复活；
+  // 同单元下其他尚未解决的待核对项照常保留，确保进度不丢失。
   const allReviewItems: PreparedReviewItem[] = []
   for (const list of sectionReviewItems.values()) {
-    allReviewItems.push(...list)
+    for (const item of list) {
+      if (resolvedReviewIds.has(item.id)) continue
+      allReviewItems.push(item)
+    }
   }
   const existingExcerpts = new Set(allReviewItems.map((r) => `${r.region.page}:${r.excerpt}`))
   for (const block of preview.excludedBlocks) {
     if (block.disposition !== 'quarantined') continue
+    const quarantineId = `${targetPaperId}:rev:quarantine:${block.id}`
+    if (resolvedReviewIds.has(quarantineId)) continue
     const key = `${block.region.page}:${block.excerpt}`
     if (existingExcerpts.has(key)) continue
     existingExcerpts.add(key)
     allReviewItems.push({
-      id: `${targetPaperId}:rev:quarantine:${block.id}`,
+      id: quarantineId,
       paperId: targetPaperId,
       unitId: null,
       unitLabel: '疑似混入内容',
@@ -1045,8 +1176,8 @@ export async function confirmPdfImport(
       const insertReview = database.prepare(
         `INSERT OR REPLACE INTO paper_review_item (
            id, paper_id, unit_id, unit_label, kind, severity, scope,
-           item_ref, reason, excerpt, region_json, source_pdf, source_sha256, source_path
-         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+           item_ref, reason, excerpt, region_json, source_pdf, source_sha256, source_path, candidate_json
+         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
       )
       for (const item of reviewItems) {
         insertReview.run(
@@ -1063,7 +1194,8 @@ export async function confirmPdfImport(
           JSON.stringify(item.region),
           item.sourcePdf,
           item.sourceSha256,
-          item.sourcePath
+          item.sourcePath,
+          item.candidateJson ?? null
         )
       }
 

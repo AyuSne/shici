@@ -164,6 +164,7 @@ export function buildSampleCetPdf(options?: {
   doubleColumnOptions?: boolean
   crossPageHyphen?: boolean
   missingQuestion48?: boolean
+  missingOption46D?: boolean
   incompleteWordBank?: boolean
   appendAnswerBooklet?: boolean
   injectInlineAnswerLeak?: boolean
@@ -336,7 +337,9 @@ export function buildSampleCetPdf(options?: {
     { x: 48, y: 254, text: 'A. Because harassment claims have risen sharply.' },
     { x: 48, y: 272, text: 'B. Because remote offices eliminated all disputes.' },
     { x: 48, y: 290, text: 'C. Because companies stopped publishing rules.' },
-    { x: 48, y: 308, text: 'D. Because courts refused to hear new cases.' },
+    ...(options?.missingOption46D
+      ? []
+      : [{ x: 48, y: 308, text: 'D. Because courts refused to hear new cases.' }]),
     { x: 34, y: 330, text: '47. What is suggested about future compliance?' },
     { x: 48, y: 348, text: 'A. Clear reporting channels reduce risk.' },
     { x: 48, y: 366, text: 'B. Fewer managers will attend training.' },

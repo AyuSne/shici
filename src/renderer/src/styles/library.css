@@ -1460,3 +1460,258 @@
   outline: 2px solid var(--accent);
   outline-offset: 1px;
 }
+
+/* ---- 原页校对编辑器与差异影响预览 ---- */
+
+.pdf-anomaly-card-main {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.pdf-anomaly-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--hair);
+}
+
+.pdf-section-inline-bar {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 6px;
+}
+
+.proofread-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--hair);
+}
+
+.proofread-editor-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.proofread-editor-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.proofread-editor-sub {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: var(--ink-2);
+  line-height: 18px;
+}
+
+.proofread-editor-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.proofread-question-block,
+.proofread-group-editor,
+.proofread-paragraphs-editor,
+.proofread-wordbank-editor,
+.proofread-unit-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.proofread-row-grid {
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr);
+  gap: 10px;
+  align-items: end;
+}
+
+.proofread-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--ink-2);
+}
+
+.proofread-field-narrow {
+  max-width: 92px;
+}
+
+.proofread-input,
+.proofread-textarea {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid var(--hair);
+  border-radius: 8px;
+  background: var(--bg-canvas);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  line-height: 20px;
+  padding: 6px 10px;
+}
+
+.proofread-textarea {
+  resize: vertical;
+  font-family: inherit;
+}
+
+.proofread-input:focus,
+.proofread-textarea:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.proofread-options-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+.proofread-option-editor-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.proofread-option-editor-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.proofread-letter-input {
+  width: 44px;
+  flex: 0 0 44px;
+  text-align: center;
+  font-weight: 600;
+}
+
+.proofread-option-text-input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.proofread-para-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--bg-subtle);
+}
+
+.proofread-para-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.proofread-para-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.proofread-para-actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.proofread-impact-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--hair);
+}
+
+.proofread-impact-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+}
+
+.proofread-issues-list {
+  margin: 0;
+  padding: 8px 12px 8px 24px;
+  border-radius: 8px;
+  background: var(--danger-bed);
+  color: var(--danger);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.proofread-diff-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.proofread-diff-item {
+  padding: 8px;
+  border-radius: 8px;
+  background: var(--bg-elevated);
+  font-size: 12px;
+}
+
+.proofread-diff-before,
+.proofread-diff-after,
+.proofread-diff-empty {
+  margin: 3px 0 0;
+  font-size: 12px;
+  line-height: 18px;
+  word-break: break-word;
+}
+
+.proofread-diff-before {
+  color: var(--ink-2);
+}
+
+.proofread-diff-after {
+  color: var(--ink);
+}
+
+.proofread-editor-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--hair);
+}

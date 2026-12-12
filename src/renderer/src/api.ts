@@ -67,6 +67,20 @@ import type {
   PdfReadBytesResult
 } from '../../shared/pdf-preview'
 import type {
+  PaperReviewApplyRequest,
+  PaperReviewApplyResult,
+  PaperReviewLoadRequest,
+  PaperReviewPreviewRequest,
+  PaperReviewPreviewResult,
+  PaperReviewProofreadContext,
+  PaperReviewRelocateSourceRequest,
+  PaperReviewRelocateSourceResult,
+  PdfPreviewProofreadApplyRequest,
+  PdfPreviewProofreadApplyResult,
+  PdfPreviewProofreadPreviewRequest,
+  PdfPreviewProofreadPreviewResult
+} from '../../shared/pdf-proofread'
+import type {
   CreatePinRequest,
   CreatePinResult,
   DeletePinResult,
@@ -782,4 +796,46 @@ export function confirmPdfImportRequest(
   request: PdfImportConfirmRequest
 ): Promise<PdfImportConfirmResult> {
   return invoke('pdf:import-confirm', request)
+}
+
+/** 确认导入前：对预览中的校对改动执行结构校验与差异预览。 */
+export function previewPdfProofreadRequest(
+  request: PdfPreviewProofreadPreviewRequest
+): Promise<PdfPreviewProofreadPreviewResult> {
+  return invoke('pdf:preview-proofread-preview', request)
+}
+
+/** 确认导入前：应用通过校验的预览校对并刷新导入比对。 */
+export function applyPdfProofreadRequest(
+  request: PdfPreviewProofreadApplyRequest
+): Promise<PdfPreviewProofreadApplyResult> {
+  return invoke('pdf:preview-proofread-apply', request)
+}
+
+/** 导入后/重启后：加载单条已保存待核对项的原页校对上下文。 */
+export function loadPaperReviewContext(
+  request: PaperReviewLoadRequest
+): Promise<PaperReviewProofreadContext | null> {
+  return invoke('paper:review-load', request)
+}
+
+/** 导入后：保存前预览差异、结构再校验与学习记录影响。 */
+export function previewPaperReviewProofread(
+  request: PaperReviewPreviewRequest
+): Promise<PaperReviewPreviewResult> {
+  return invoke('paper:review-preview', request)
+}
+
+/** 导入后：确认并原位补回待核对内容。 */
+export function applyPaperReviewProofread(
+  request: PaperReviewApplyRequest
+): Promise<PaperReviewApplyResult> {
+  return invoke('paper:review-apply', request)
+}
+
+/** 原 PDF 缺失或移动时重新指定并校验指纹（不修改原 PDF）。 */
+export function relocatePaperReviewSource(
+  request: PaperReviewRelocateSourceRequest
+): Promise<PaperReviewRelocateSourceResult> {
+  return invoke('paper:review-relocate-source', request)
 }

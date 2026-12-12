@@ -998,6 +998,7 @@ export function PaperReadingPage({
           initialItemId={reviewModalItemId}
           onClose={() => setReviewModalItemId(null)}
           onJumpToUnit={(unitId) => jumpToUnit(unitId)}
+          onResolved={() => setReloadToken((t) => t + 1)}
         />
       ) : null}
     </div>

@@ -833,6 +833,7 @@ export function LibraryPage({
           initialItemId={reviewModalItemId}
           onClose={() => setReviewModalItemId(null)}
           onJumpToUnit={(unitId) => openPaper(paperDetail.id, unitId)}
+          onResolved={() => setReloadToken((token) => token + 1)}
         />
       ) : null}
     </div>

@@ -387,7 +387,13 @@ function settingsHandlers() {
       status: 'stale' as const,
       reason: 'preview-changed' as const,
       message: 'stale'
-    })
+    }),
+    'pdf:preview-proofread-preview': () => ({ status: 'stale' as const, message: 'stale' }),
+    'pdf:preview-proofread-apply': () => ({ status: 'stale' as const, message: 'stale' }),
+    'paper:review-load': () => null,
+    'paper:review-preview': () => ({ status: 'missing' as const, message: 'missing' }),
+    'paper:review-apply': () => ({ status: 'missing' as const, message: 'missing' }),
+    'paper:review-relocate-source': () => ({ status: 'cancelled' as const })
   }
 }
 
