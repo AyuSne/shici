@@ -1,6 +1,6 @@
 import { app, dialog, ipcMain, Menu, nativeTheme, shell } from 'electron'
 import { mkdirSync } from 'node:fs'
-import { join, resolve } from 'node:path'
+import { basename, join, resolve } from 'node:path'
 import { createBootstrap } from './app-bootstrap'
 import { readChatConfig, resolveChatConfig } from './chat/config'
 import { threadExportFileName, writeThreadJsonl } from './chat/export'
@@ -95,6 +95,7 @@ import {
   readReadingGlobalPreferences,
   saveReadingGlobalPreferences
 } from './reading/global-preferences'
+import { createPdfPreviewService } from './pdf-import/preview-service'
 import {
   createPin,
   deletePin,
@@ -254,6 +255,8 @@ function start(): void {
   const lookupDictionary = dictionary ?? missingDictionary()
   // 选词归并跟着词典走：装了词典就用 ECDICT 的 lemma，没装才退回词形规则。
   const entryDictionary = dictionary ?? undefined
+  // 本机 PDF 离线预览会话：仅读当前会话用户选定的文件，不写入正式学习资料。
+  const pdfPreview = createPdfPreviewService()
 
   registerIpcHandlers(ipcMain, {
     'app:bootstrap': () => createBootstrap(opened, corpusImport, configuredModel),
@@ -449,7 +452,28 @@ function start(): void {
         createdAt: inspection.createdAt
       }
     },
-    'settings:restore': (payload) => restoreFrom(opened, payload.file, settingsOptions())
+    'settings:restore': (payload) => restoreFrom(opened, payload.file, settingsOptions()),
+    'pdf:pick-file': async () => {
+      const chosen = await dialog.showOpenDialog({
+        title: '选择四六级试卷 PDF',
+        properties: ['openFile'],
+        filters: [{ name: 'PDF 试卷', extensions: ['pdf'] }]
+      })
+      const file = chosen.filePaths[0]
+      if (chosen.canceled || file === undefined) {
+        return { status: 'cancelled' as const }
+      }
+      const normalized = resolve(file)
+      pdfPreview.registerPickedFile(normalized)
+      return {
+        status: 'picked' as const,
+        filePath: normalized,
+        fileName: basename(normalized)
+      }
+    },
+    'pdf:preview-start': (payload) => pdfPreview.startPreview(payload),
+    'pdf:preview-cancel': (payload) => pdfPreview.cancelPreview(payload),
+    'pdf:read-bytes': (payload) => pdfPreview.readVerifiedBytes(payload)
   })
 
   Menu.setApplicationMenu(null)

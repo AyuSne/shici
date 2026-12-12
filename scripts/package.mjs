@@ -72,6 +72,12 @@ if (forbidden.length > 0) {
 if (!entries.includes('/out/main/index.js')) {
   throw new Error('打包产物缺少 out/main/index.js')
 }
+if (!entries.includes('/out/renderer/assets/pdfjs/pdf.worker.min.mjs')) {
+  throw new Error('打包产物缺少离线 PDF 预览 worker（out/renderer/assets/pdfjs/pdf.worker.min.mjs）')
+}
+if (!entries.includes('/out/main/corpus/first-batch-pdfs.json')) {
+  throw new Error('打包产物缺少首批已验证样本清单（out/main/corpus/first-batch-pdfs.json）')
+}
 
 const executablePath =
   process.platform === 'win32'

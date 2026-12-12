@@ -54,6 +54,15 @@ import type {
   WordEntryCard
 } from '../../shared/entries'
 import type {
+  PdfPickFileResult,
+  PdfPreviewCancelRequest,
+  PdfPreviewCancelResult,
+  PdfPreviewStartRequest,
+  PdfPreviewStartResult,
+  PdfReadBytesRequest,
+  PdfReadBytesResult
+} from '../../shared/pdf-preview'
+import type {
   CreatePinRequest,
   CreatePinResult,
   DeletePinResult,
@@ -737,4 +746,24 @@ export function pickRestoreFile(): Promise<PickRestoreResult> {
 /** 从备份恢复第二步：确认后整体替换，替换前自动留快照。 */
 export function restoreBackup(file: string): Promise<RestoreBackupResult> {
   return invoke('settings:restore', { file })
+}
+
+/** 从文章库选择本机四六级 PDF（仅选文件，不写任何正式资料）。 */
+export function pickLocalPdf(): Promise<PdfPickFileResult> {
+  return invoke('pdf:pick-file')
+}
+
+/** 离线识别并生成安全预览；支持按 requestId 取消与防乱序。 */
+export function startPdfPreview(request: PdfPreviewStartRequest): Promise<PdfPreviewStartResult> {
+  return invoke('pdf:preview-start', request)
+}
+
+/** 取消进行中的 PDF 离线解析。 */
+export function cancelPdfPreview(request: PdfPreviewCancelRequest): Promise<PdfPreviewCancelResult> {
+  return invoke('pdf:preview-cancel', request)
+}
+
+/** 读取当前预览会话已核验原件的字节，供离线原页对照渲染。 */
+export function readVerifiedPdfBytes(request: PdfReadBytesRequest): Promise<PdfReadBytesResult> {
+  return invoke('pdf:read-bytes', request)
 }

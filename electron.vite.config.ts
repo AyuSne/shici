@@ -13,6 +13,7 @@ const DEV_CSP = [
   "img-src 'self' data:",
   "font-src 'self' data:",
   "connect-src 'self' ws:",
+  "worker-src 'self'",
   "object-src 'none'",
   "base-uri 'none'",
   "form-action 'none'"
@@ -25,6 +26,7 @@ const PROD_CSP = [
   "img-src 'self' data:",
   "font-src 'self' data:",
   "connect-src 'self'",
+  "worker-src 'self'",
   "object-src 'none'",
   "base-uri 'none'",
   "form-action 'none'"
@@ -64,6 +66,45 @@ function corpusAssets(): Plugin {
         if (!file.endsWith('.json')) continue
         cpSync(join(source, file), join(target, file))
       }
+      // 一并随包带上首批 21 份已验证 PDF 的 SHA-256 清单，供离线预览区分已验证样本。
+      cpSync(resolve(process.cwd(), 'docs/first-batch-pdfs.json'), join(target, 'first-batch-pdfs.json'))
+    }
+  }
+}
+
+function copyFlatDir(source: string, target: string): void {
+  mkdirSync(target, { recursive: true })
+  for (const file of readdirSync(source)) {
+    cpSync(join(source, file), join(target, file))
+  }
+}
+
+/**
+ * pdfjs-dist 离线解析与原页渲染所需的 worker、cmaps 与标准字体：
+ * 分别复制到 out/main/pdfjs 与 out/renderer/assets/pdfjs，确保 Windows 打包版完全离线可用。
+ */
+function pdfJsMainAssets(): Plugin {
+  return {
+    name: 'app-pdfjs-main-assets',
+    writeBundle() {
+      const pdfRoot = resolve(process.cwd(), 'node_modules/pdfjs-dist')
+      const target = resolve(process.cwd(), 'out/main/pdfjs')
+      copyFlatDir(join(pdfRoot, 'cmaps'), join(target, 'cmaps'))
+      copyFlatDir(join(pdfRoot, 'standard_fonts'), join(target, 'standard_fonts'))
+    }
+  }
+}
+
+function pdfJsRendererAssets(): Plugin {
+  return {
+    name: 'app-pdfjs-renderer-assets',
+    writeBundle() {
+      const pdfRoot = resolve(process.cwd(), 'node_modules/pdfjs-dist')
+      const target = resolve(process.cwd(), 'out/renderer/assets/pdfjs')
+      mkdirSync(target, { recursive: true })
+      cpSync(join(pdfRoot, 'build/pdf.worker.min.mjs'), join(target, 'pdf.worker.min.mjs'))
+      copyFlatDir(join(pdfRoot, 'cmaps'), join(target, 'cmaps'))
+      copyFlatDir(join(pdfRoot, 'standard_fonts'), join(target, 'standard_fonts'))
     }
   }
 }
@@ -124,7 +165,13 @@ function licenseAssets(): Plugin {
 
 export default defineConfig({
   main: {
-    plugins: [externalizeDepsPlugin(), corpusAssets(), dictionaryAssets(), iconAssets()],
+    plugins: [
+      externalizeDepsPlugin(),
+      corpusAssets(),
+      dictionaryAssets(),
+      iconAssets(),
+      pdfJsMainAssets()
+    ],
     build: {
       rollupOptions: {
         output: {
@@ -139,6 +186,6 @@ export default defineConfig({
     plugins: [externalizeDepsPlugin()]
   },
   renderer: {
-    plugins: [react(), contentSecurityPolicy(), licenseAssets()]
+    plugins: [react(), contentSecurityPolicy(), licenseAssets(), pdfJsRendererAssets()]
   }
 })

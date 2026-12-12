@@ -11,6 +11,7 @@ import {
   loadArticleDetail,
   loadLibrary,
   loadPaperDetail,
+  pickLocalPdf,
   reimportCorpus,
   searchLibrary
 } from '../api'
@@ -22,6 +23,7 @@ import { showToast } from '../components/toast-store'
 import { getChatStore, openThreadForMain } from '../chat/store'
 import { LibraryArticleActions } from '../library/article-actions'
 import { ArticleCollectedSection } from '../library/article-collected'
+import { PdfPreviewModal } from '../library/pdf-preview-modal'
 import { libraryArticleMetaParts, librarySetRowTitle } from '../library/display'
 import { formatDay, progressText } from '../library/format'
 import { forgetLibraryArticle, navigate, replaceRoute } from '../navigate'
@@ -56,6 +58,7 @@ export function LibraryPage({
   const [reimporting, setReimporting] = useState(false)
   const [importMessage, setImportMessage] = useState<string | null>(null)
   const [hint, setHint] = useState<string | null>(null)
+  const [previewFile, setPreviewFile] = useState<{ filePath: string; fileName: string } | null>(null)
   const [entered, setEntered] = useState(false)
   const [detailSwitchCount, setDetailSwitchCount] = useState(0)
   const rootRef = useRef<HTMLDivElement>(null)
@@ -382,18 +385,33 @@ export function LibraryPage({
                 : `${listing.sessionCount} 个场次 · ${listing.paperCount} 套卷 · ${listing.unitCount} 个单元 · ${listing.articleCount} 篇`}
           </p>
         </div>
-        <label className="library-search">
-          <input
-            type="search"
-            aria-label="搜篇名或正文"
-            placeholder="搜篇名或正文"
-            value={query}
-            onChange={(event) => {
-              setQuery(event.target.value)
-              updateLibraryViewState({ query: event.target.value })
+        <div className="library-head-tools">
+          <button
+            type="button"
+            className="button button-small"
+            onClick={() => {
+              void pickLocalPdf().then((picked) => {
+                if (picked.status === 'picked') {
+                  setPreviewFile({ filePath: picked.filePath, fileName: picked.fileName })
+                }
+              })
             }}
-          />
-        </label>
+          >
+            预览本地 PDF
+          </button>
+          <label className="library-search">
+            <input
+              type="search"
+              aria-label="搜篇名或正文"
+              placeholder="搜篇名或正文"
+              value={query}
+              onChange={(event) => {
+                setQuery(event.target.value)
+                updateLibraryViewState({ query: event.target.value })
+              }}
+            />
+          </label>
+        </div>
       </header>
 
       {failureCount > 0 ? (
@@ -700,6 +718,12 @@ export function LibraryPage({
           )}
         </aside>
       </div>
+      {previewFile !== null ? (
+        <PdfPreviewModal
+          initialFile={previewFile}
+          onClose={() => setPreviewFile(null)}
+        />
+      ) : null}
     </div>
   )
 }

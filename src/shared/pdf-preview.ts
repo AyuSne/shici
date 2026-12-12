@@ -1,0 +1,217 @@
+/**
+ * 本机四六级 PDF 离线识别与安全预览的跨层类型。
+ * 预览阶段只读用户选定的本地文件，不写入任何正式学习资料。
+ */
+
+/** 原页上的归一化矩形区域（0–1，左上角为原点），供预览与原文对照复用。 */
+export type PdfPageRegion = {
+  /** 1-based 页码。 */
+  page: number
+  x: number
+  y: number
+  width: number
+  height: number
+  label?: string
+}
+
+/** 经主进程核验过的源文件身份，供后续原文对照与导入复用。 */
+export type PdfSourceIdentity = {
+  sha256: string
+  fileName: string
+  filePath: string
+  fileSize: number
+  mtimeMs: number
+  pageCount: number
+  /** verified-sample: 命中首批 21 份已验证样本；compatible: 仅结构兼容的同版式文件。 */
+  compatibility: 'verified-sample' | 'compatible'
+  /** 命中已验证样本时的标识（如 cet6-2026-06-s1）；仅结构兼容时为 null。 */
+  verifiedSampleKey: string | null
+}
+
+export type PdfExamType = 'cet4' | 'cet6' | 'unknown'
+
+export type PdfSectionStatus = 'reliable' | 'omitted' | 'needs-review'
+
+export type PdfAnomalyKind =
+  | 'cross-page-hyphen'
+  | 'missing-question'
+  | 'missing-option'
+  | 'incomplete-word-bank'
+  | 'structure-warning'
+  | 'suspected-answer-leak'
+
+export type PdfPreviewAnomaly = {
+  id: string
+  kind: PdfAnomalyKind
+  severity: 'review' | 'quarantine'
+  sectionId: string
+  sectionLabel: string
+  message: string
+  excerpt: string
+  region: PdfPageRegion
+}
+
+export type PdfExcludedDisposition = 'excluded' | 'quarantined'
+
+export type PdfExcludedCategory =
+  | 'answer-key'
+  | 'explanation'
+  | 'model-essay'
+  | 'reference-translation'
+  | 'listening-script'
+  | 'suspected-inline-answer'
+
+/** 排除项与疑似混入隔离项：绝不进入可收录内容或摘要，且不提供一键放行。 */
+export type PdfExcludedBlock = {
+  id: string
+  disposition: PdfExcludedDisposition
+  category: PdfExcludedCategory
+  reason: string
+  excerpt: string
+  region: PdfPageRegion
+}
+
+export type PdfPreviewAnnotation = {
+  surface: string
+  gloss: string
+}
+
+export type PdfCrossPageJoin = {
+  joinedWord: string
+  region: PdfPageRegion
+}
+
+export type PdfPreviewParagraph = {
+  id: string
+  letter: string | null
+  text: string
+  annotations: PdfPreviewAnnotation[]
+  region: PdfPageRegion
+  crossPageJoins: PdfCrossPageJoin[]
+}
+
+export type PdfPreviewWordBankItem = {
+  letter: string
+  word: string
+  column: number
+  region: PdfPageRegion
+}
+
+export type PdfPreviewOption = {
+  letter: string
+  text: string
+  region: PdfPageRegion
+}
+
+export type PdfPreviewQuestion = {
+  number: number
+  stem: string
+  layout: 'single-column' | 'double-column' | 'statement'
+  options: PdfPreviewOption[]
+  status: 'reliable' | 'needs-review'
+  region: PdfPageRegion
+}
+
+export type PdfSectionKind =
+  | 'writing'
+  | 'listening'
+  | 'banked_cloze'
+  | 'long_match'
+  | 'careful_reading'
+  | 'translation'
+
+export type PdfPreviewSection = {
+  id: string
+  kind: PdfSectionKind
+  partLabel: string
+  title: string
+  status: PdfSectionStatus
+  itemCount: number
+  itemCountLabel: string
+  pageRange: string
+  region: PdfPageRegion
+  directions: string | null
+  /** 听力明确省略时的原卷说明，不是错误。 */
+  omissionNotice: string | null
+  /** 作文给定首句/题面提示（保留可见，不误判为范文）。 */
+  givenSentence: string | null
+  /** 翻译题中文原题（保留可见，不误判为参考译文）。 */
+  chinesePassage: string | null
+  passageTitle: string | null
+  paragraphs: PdfPreviewParagraph[]
+  wordBank: PdfPreviewWordBankItem[]
+  questions: PdfPreviewQuestion[]
+}
+
+export type PdfPreviewSummaryCounts = {
+  reliableSections: number
+  omittedSections: number
+  needsReviewSections: number
+  anomalyCount: number
+  excludedCount: number
+  quarantinedCount: number
+  questionCount: number
+}
+
+export type PdfExamPreview = {
+  source: PdfSourceIdentity
+  examType: PdfExamType
+  examLabel: string
+  sessionKey: string | null
+  sessionLabel: string
+  examSet: number | null
+  setLabel: string
+  paperTitle: string
+  /** 正常结构仅提示「未发现明显异常」，不承诺逐字正确。 */
+  statusBanner: string
+  hasAnomalies: boolean
+  counts: PdfPreviewSummaryCounts
+  sections: PdfPreviewSection[]
+  anomalies: PdfPreviewAnomaly[]
+  excludedBlocks: PdfExcludedBlock[]
+}
+
+export type PdfRejectReason =
+  | 'unopenable'
+  | 'corrupted'
+  | 'scanned-image-only'
+  | 'unrecognized-structure'
+
+export type PdfPickFileResult =
+  | { status: 'picked'; filePath: string; fileName: string }
+  | { status: 'cancelled' }
+
+export type PdfPreviewStartRequest = {
+  requestId: string
+  filePath: string
+}
+
+export type PdfPreviewStartResult =
+  | { status: 'ready'; requestId: string; preview: PdfExamPreview }
+  | {
+      status: 'rejected'
+      requestId: string
+      fileName: string
+      filePath: string
+      reason: PdfRejectReason
+      message: string
+      detail?: string
+    }
+  | { status: 'cancelled'; requestId: string }
+
+export type PdfPreviewCancelRequest = {
+  requestId: string
+}
+
+export type PdfPreviewCancelResult = {
+  cancelled: boolean
+}
+
+export type PdfReadBytesRequest = {
+  filePath: string
+  expectedSha256: string
+}
+
+export type PdfReadBytesResult =
+  | { status: 'ok'; bytes: Uint8Array }
+  | { status: 'mismatch' | 'missing' | 'unauthorized' | 'error'; message: string }

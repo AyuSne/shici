@@ -370,7 +370,14 @@ function settingsHandlers() {
       reason: 'missing' as const,
       overview: settingsOverview
     }),
-    'settings:open-data-directory': () => ({ opened: true, path: 'C:/data' })
+    'settings:open-data-directory': () => ({ opened: true, path: 'C:/data' }),
+    'pdf:pick-file': () => ({ status: 'cancelled' as const }),
+    'pdf:preview-start': (payload: { requestId: string }) => ({
+      status: 'cancelled' as const,
+      requestId: payload.requestId
+    }),
+    'pdf:preview-cancel': () => ({ cancelled: false }),
+    'pdf:read-bytes': () => ({ status: 'missing' as const, message: 'missing' })
   }
 }
 

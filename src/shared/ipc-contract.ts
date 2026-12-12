@@ -62,6 +62,15 @@ import type {
   UpdateLearningInstructionRequest
 } from './learning-instructions'
 import type {
+  PdfPickFileResult,
+  PdfPreviewCancelRequest,
+  PdfPreviewCancelResult,
+  PdfPreviewStartRequest,
+  PdfPreviewStartResult,
+  PdfReadBytesRequest,
+  PdfReadBytesResult
+} from './pdf-preview'
+import type {
   CreatePinRequest,
   CreatePinResult,
   DeletePinResult,
@@ -201,6 +210,22 @@ export interface IpcContract {
   'library:save-generated': {
     payload: SaveGeneratedArticleRequest
     result: SaveGeneratedArticleResult
+  }
+  /** 选择本机四六级 PDF，只返回用户选中的路径，不写入任何资料。 */
+  'pdf:pick-file': { payload: undefined; result: PdfPickFileResult }
+  /** 离线识别并生成安全预览；支持按 requestId 取消与防乱序。 */
+  'pdf:preview-start': {
+    payload: PdfPreviewStartRequest
+    result: PdfPreviewStartResult
+  }
+  'pdf:preview-cancel': {
+    payload: PdfPreviewCancelRequest
+    result: PdfPreviewCancelResult
+  }
+  /** 仅读取当前预览会话已选定且 SHA-256 核验通过的原件字节，供原文对照渲染。 */
+  'pdf:read-bytes': {
+    payload: PdfReadBytesRequest
+    result: PdfReadBytesResult
   }
   'reading:open': { payload: { articleId: string }; result: ReadingView | null }
   'reading:paper-open': { payload: { paperId: string }; result: PaperReadingView | null }
@@ -508,7 +533,11 @@ const CHANNEL_TABLE: Record<IpcChannel, true> = {
   'settings:backup-create': true,
   'settings:restore-pick': true,
   'settings:restore': true,
-  'settings:open-data-directory': true
+  'settings:open-data-directory': true,
+  'pdf:pick-file': true,
+  'pdf:preview-start': true,
+  'pdf:preview-cancel': true,
+  'pdf:read-bytes': true
 }
 
 const EVENT_CHANNEL_TABLE: Record<IpcEventChannel, true> = {
