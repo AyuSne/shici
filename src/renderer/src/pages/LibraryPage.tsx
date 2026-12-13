@@ -24,6 +24,7 @@ import { getChatStore, openThreadForMain } from '../chat/store'
 import { LibraryArticleActions } from '../library/article-actions'
 import { ArticleCollectedSection } from '../library/article-collected'
 import { PaperReviewModal } from '../library/paper-review-modal'
+import { PaperProofreadModal } from '../library/paper-proofread-modal'
 import { PdfPreviewModal, type PdfImportSuccessPayload } from '../library/pdf-preview-modal'
 import { libraryArticleMetaParts, librarySetRowTitle } from '../library/display'
 import { formatDay, progressText } from '../library/format'
@@ -61,6 +62,7 @@ export function LibraryPage({
   const [hint, setHint] = useState<string | null>(null)
   const [previewFile, setPreviewFile] = useState<{ filePath: string; fileName: string } | null>(null)
   const [reviewModalItemId, setReviewModalItemId] = useState<string | null>(null)
+  const [proofreadOpen, setProofreadOpen] = useState(false)
   const [entered, setEntered] = useState(false)
   const [detailSwitchCount, setDetailSwitchCount] = useState(0)
   const rootRef = useRef<HTMLDivElement>(null)
@@ -624,6 +626,13 @@ export function LibraryPage({
                     核对异常 ({paperDetail.reviewItemCount})
                   </button>
                 ) : null}
+                <button
+                  type="button"
+                  className="button"
+                  onClick={() => setProofreadOpen(true)}
+                >
+                  主动校对
+                </button>
               </div>
               {paperDetail.reviewItems.length > 0 ? (
                 <section className="library-paper-reviews" aria-label="本卷待核对项">
@@ -834,6 +843,13 @@ export function LibraryPage({
           onClose={() => setReviewModalItemId(null)}
           onJumpToUnit={(unitId) => openPaper(paperDetail.id, unitId)}
           onResolved={() => setReloadToken((token) => token + 1)}
+        />
+      ) : null}
+      {paperDetail !== null && proofreadOpen ? (
+        <PaperProofreadModal
+          paper={paperDetail}
+          onClose={() => setProofreadOpen(false)}
+          onApplied={() => setReloadToken((token) => token + 1)}
         />
       ) : null}
     </div>

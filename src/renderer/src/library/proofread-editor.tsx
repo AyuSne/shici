@@ -645,9 +645,33 @@ export function ProofreadEditor({
             ) : null}
 
             {impact.requiresSafeRevision && impact.safeRevisionReason ? (
-              <div className="pdf-import-alert" role="alert">
+              <div className="pdf-import-alert" role="status">
                 {impact.safeRevisionReason}
               </div>
+            ) : null}
+
+            {impact.relocations.length > 0 ? (
+              <ul className="proofread-relocations" aria-label="受影响的已有记录">
+                {impact.relocations.map((relocation) => (
+                  <li
+                    key={relocation.id}
+                    className={`proofread-relocation is-${relocation.action}`}
+                  >
+                    <span className="proofread-relocation-entry">{relocation.entryMainForm}</span>
+                    <span className="proofread-relocation-surface">{relocation.surface}</span>
+                    <span className="proofread-relocation-source">{relocation.sourceLabel}</span>
+                    <span className="proofread-relocation-action">
+                      {relocation.action === 'relocate'
+                        ? '自动接回新位置'
+                        : relocation.reason === 'ambiguous'
+                          ? '多处能对上，保留待重新关联'
+                          : relocation.reason === 'changed'
+                            ? '所选词已改变，保留待重新关联'
+                            : '新版找不到，保留待重新关联'}
+                    </span>
+                  </li>
+                ))}
+              </ul>
             ) : null}
 
             {impact.diffs.length > 0 ? (

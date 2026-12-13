@@ -62,6 +62,7 @@ import {
   readWordEntryCard
 } from './entries/queries'
 import { restoreEntrySentence } from './entries/sentence-undo'
+import { dismissPending, relinkEntry } from './entries/pending'
 import { registerIpcHandlers } from './ipc/register'
 import { searchEverything } from './search/global'
 import { readSearchShortcuts } from './search/shortcuts'
@@ -103,8 +104,11 @@ import {
 } from './reading/global-preferences'
 import { createPdfPreviewService } from './pdf-import/preview-service'
 import {
+  applyPaperUnitProofread,
   applyPersistedReviewProofread,
+  loadPaperUnitProofreadContext,
   loadPaperReviewProofreadContext,
+  previewPaperUnitProofread,
   previewPersistedReviewProofread
 } from './pdf-import/proofread'
 import {
@@ -320,6 +324,8 @@ function start(): void {
       deleteEntryPaperSource(opened, payload.entryPaperSourceId),
     'entries:restore-paper-source': (payload) =>
       restoreEntryPaperSource(opened, payload.snapshot),
+    'entries:relink': (payload) => relinkEntry(opened, payload),
+    'entries:dismiss-relink': (payload) => dismissPending(opened, payload.pendingId),
     'entries:list': (payload) => readEntryList(opened, payload),
     'entries:page': (payload) =>
       readEntryPage(opened, payload.entryId, { dictionary: entryDictionary }),
@@ -515,7 +521,8 @@ function start(): void {
         opened,
         payload.paperId,
         payload.reviewItemId,
-        payload.candidate
+        payload.candidate,
+        { expectedRevisionHash: payload.expectedRevisionHash }
       ),
     'paper:review-relocate-source': async (payload) => {
       const chosen = await dialog.showOpenDialog({
@@ -528,7 +535,15 @@ function start(): void {
         return { status: 'cancelled' as const }
       }
       return pdfPreview.relocatePaperSource(payload.paperId, resolve(file))
-    }
+    },
+    'paper:unit-proofread-load': (payload) =>
+      loadPaperUnitProofreadContext(opened, payload.paperId, payload.unitId),
+    'paper:unit-proofread-preview': (payload) =>
+      previewPaperUnitProofread(opened, payload.paperId, payload.unitId, payload.candidate),
+    'paper:unit-proofread-apply': (payload) =>
+      applyPaperUnitProofread(opened, payload.paperId, payload.unitId, payload.candidate, {
+        expectedRevisionHash: payload.expectedRevisionHash
+      })
   })
 
   Menu.setApplicationMenu(null)

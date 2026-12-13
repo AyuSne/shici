@@ -1,12 +1,18 @@
 import { createHash } from 'node:crypto'
 import type { ArticleKind } from '../../shared/library'
-import type { PaperReviewItem, PaperReviewScope } from '../../shared/paper'
+import type {
+  PaperReviewItem,
+  PaperReviewScope,
+  PaperUnitContent
+} from '../../shared/paper'
 import type { ProofreadCandidate, ProofreadQuestionDraft } from '../../shared/pdf-proofread'
 import type {
   PdfExamPreview,
   PdfImportConfirmResult,
   PdfImportDisposition,
   PdfImportPlan,
+  PdfImportPlanAffected,
+  PdfImportPlanChange,
   PdfImportPlanSummary,
   PdfImportPlanUnit,
   PdfPreviewAnomaly,
@@ -20,8 +26,18 @@ import {
   type BundledPaperUnit
 } from '../corpus/paper-builder'
 import type { AppDatabase } from '../db/database'
+import { normalizeForMatch, similarity } from '../entries/relink'
 import { readDeletedArticleIds } from '../library/article-marks'
 import { splitGeneratedText } from '../library/generated-text'
+import {
+  applyPaperUnitRevisions,
+  emptyUnitContent,
+  emptyRevisionPlan,
+  planPaperUnitRevisions,
+  type RevisionPlan,
+  type RevisionParagraph,
+  type UnitRevision
+} from './revision'
 
 type PreparedArticle = {
   id: string
@@ -74,6 +90,8 @@ type SanitizedPaperPlan = {
   bundledPaper: BundledPaper | null
   articles: PreparedArticle[]
   reviewItems: PreparedReviewItem[]
+  revisions: UnitRevision[]
+  revisionPlan: RevisionPlan
   targetPaperId: string | null
   existingUnitIds: Set<string>
   existingArticleIds: Set<string>
@@ -110,6 +128,116 @@ function parseSessionYearMonth(sessionKey: string): { year: number; month: numbe
 function questionMentionedInAnomaly(anomaly: PdfPreviewAnomaly, questionNumber: number): boolean {
   const re = new RegExp(`第\\s*${questionNumber}\\s*题|\\bQ?${questionNumber}\\b`, 'i')
   return re.test(anomaly.message) || re.test(anomaly.excerpt)
+}
+
+type ExistingUnitRow = {
+  id: string
+  article_id: string | null
+  status: string | null
+  content_sha256: string | null
+  manual_override: number
+  content_json: string | null
+}
+
+function parseUnitContent(raw: string | null): PaperUnitContent {
+  if (!raw) return emptyUnitContent()
+  try {
+    return JSON.parse(raw) as PaperUnitContent
+  } catch {
+    return emptyUnitContent()
+  }
+}
+
+function readArticleBody(database: AppDatabase, articleId: string): string | null {
+  const row = database
+    .prepare('SELECT body_text FROM article WHERE id = ?')
+    .get(articleId) as { body_text: string } | undefined
+  return row?.body_text ?? null
+}
+
+function textSimilarity(left: string, right: string): number {
+  return similarity(normalizeForMatch(left).text, normalizeForMatch(right).text)
+}
+
+/**
+ * 同一场次同一套的另一份文件，只有卷面结构也对得上才算「同卷新版本」。
+ * 单凭文件名、年月套号或标题相似一律不算——那可能只是另一份卷子被识别成了同一身份。
+ */
+function samePaperStructure(
+  units: readonly BundledPaperUnit[],
+  existing: ReadonlyMap<string, ExistingUnitRow>,
+  newBodies: ReadonlyMap<string, string>,
+  existingBodies: ReadonlyMap<string, string>
+): boolean {
+  let compared = 0
+  let agreed = 0
+  let readingCompared = 0
+  let readingAgreed = 0
+
+  for (const unit of units) {
+    const row = existing.get(unit.id)
+    if (!row) continue
+    compared += 1
+    const oldContent = parseUnitContent(row.content_json)
+    if (unit.content.questions.length > 0 || oldContent.questions.length > 0) {
+      const oldNumbers = new Set(oldContent.questions.map((question) => question.number))
+      const overlap = unit.content.questions.filter((question) =>
+        oldNumbers.has(question.number)
+      ).length
+      if (overlap >= Math.min(2, unit.content.questions.length)) agreed += 1
+    } else if (unit.content.wordBank.length > 0 || oldContent.wordBank.length > 0) {
+      const oldLetters = new Set(oldContent.wordBank.map((item) => item.letter))
+      const overlap = unit.content.wordBank.filter((item) => oldLetters.has(item.letter)).length
+      if (overlap >= Math.min(3, unit.content.wordBank.length)) agreed += 1
+    } else {
+      // 只有说明或省略提示的单元（写作、翻译、听力省略）没有题号可比，身份相同即可。
+      agreed += 1
+    }
+
+    const newBody = newBodies.get(unit.id)
+    const oldBody = row.article_id ? existingBodies.get(row.article_id) : undefined
+    if (newBody !== undefined && oldBody) {
+      readingCompared += 1
+      if (textSimilarity(newBody, oldBody) >= 0.5) readingAgreed += 1
+    }
+  }
+
+  if (compared === 0) return false
+  if (agreed / compared < 0.6) return false
+  if (readingCompared > 0 && readingAgreed / readingCompared < 0.5) return false
+  return true
+}
+
+/** 同卷另一版本里这一段到底哪里不同，提交前给用户一句能核对的话。 */
+function describeUnitChange(
+  oldContent: PaperUnitContent,
+  nextContent: PaperUnitContent,
+  oldBody: string | null,
+  nextBody: string | null
+): { kind: 'text' | 'questions' | 'word-bank' | 'directions'; summary: string } {
+  if (oldBody !== null && nextBody !== null && oldBody !== nextBody) {
+    return { kind: 'text', summary: '正文文字与断句有变化' }
+  }
+  const oldNumbers = oldContent.questions.map((question) => question.number).join(',')
+  const nextNumbers = nextContent.questions.map((question) => question.number).join(',')
+  if (oldNumbers !== nextNumbers) {
+    return { kind: 'questions', summary: '题目数量或题号有变化' }
+  }
+  const oldQuestionText = oldContent.questions
+    .map((question) => `${question.stem}\u0000${question.options.map((option) => option.text).join('\u0001')}`)
+    .join('\u0002')
+  const nextQuestionText = nextContent.questions
+    .map((question) => `${question.stem}\u0000${question.options.map((option) => option.text).join('\u0001')}`)
+    .join('\u0002')
+  if (oldQuestionText !== nextQuestionText) {
+    return { kind: 'questions', summary: '题干或选项文字有变化' }
+  }
+  const oldBank = oldContent.wordBank.map((item) => `${item.letter}:${item.word}`).join(',')
+  const nextBank = nextContent.wordBank.map((item) => `${item.letter}:${item.word}`).join(',')
+  if (oldBank !== nextBank) {
+    return { kind: 'word-bank', summary: '词库项有变化' }
+  }
+  return { kind: 'directions', summary: '考试说明或题面提示有变化' }
 }
 
 function buildPreparedArticle(
@@ -201,6 +329,22 @@ function buildPreparedArticle(
   }
 }
 
+/** 换版写入用的段落：与正式导入同一套 id、切句与原文注释位置。 */
+function buildRevisionParagraphs(
+  paper: BundledPaper,
+  unit: BundledPaperUnit,
+  section: PdfPreviewSection
+): RevisionParagraph[] {
+  const prepared = buildPreparedArticle(paper, unit, section, 0)
+  return prepared.paragraphs.map((paragraph) => ({
+    id: paragraph.id,
+    letter: unit.unitKind === 'long_match' ? paragraph.id : null,
+    text: paragraph.text,
+    page: paragraph.pageStart,
+    annotations: paragraph.annotations
+  }))
+}
+
 /**
  * 依据预览与现有资料库构建导入比对计划：
  * - 一项缺失时只隔离有疑义的题；边界不清时扩大到可靠题组或单元，其他题与正文仍可用；
@@ -229,6 +373,10 @@ function prepareImportPlan(
       preservedArticles: 0,
       filledUnits: 0,
       filledArticles: 0,
+      changedUnits: 0,
+      affectedCount: 0,
+      relocatedCount: 0,
+      pendingCount: 0,
       omittedUnits: 0,
       isolatedQuestions: 0,
       isolatedUnits: 0,
@@ -250,11 +398,15 @@ function prepareImportPlan(
         existingPaperTitle: null,
         existingSourceSha256: null,
         summary: emptySummary,
-        units: []
+        units: [],
+        changes: [],
+        affected: []
       },
       bundledPaper: null,
       articles: [],
       reviewItems: [],
+      revisions: [],
+      revisionPlan: emptyRevisionPlan(),
       targetPaperId: null,
       existingUnitIds: new Set(),
       existingArticleIds: new Set(),
@@ -278,29 +430,25 @@ function prepareImportPlan(
     | { id: string; title: string; source_sha256: string }
     | undefined
 
-  const isConflict =
-    existingBySha === undefined &&
-    existingById !== undefined &&
-    existingById.source_sha256 !== preview.source.sha256
-
   const targetPaperId = existingBySha?.id ?? derivedPaperId
   const deletedArticleIds = readDeletedArticleIds(database)
 
   const existingUnitRows = database
     .prepare(
-      'SELECT id, article_id, status, content_sha256, manual_override FROM paper_unit WHERE paper_id = ?'
+      `SELECT id, article_id, status, content_sha256, manual_override, content_json
+         FROM paper_unit WHERE paper_id = ?`
     )
-    .all(targetPaperId) as Array<{
-    id: string
-    article_id: string | null
-    status: string | null
-    content_sha256: string | null
-    manual_override: number
-  }>
+    .all(targetPaperId) as ExistingUnitRow[]
+  const existingByIdUnit = new Map(existingUnitRows.map((row) => [row.id, row]))
   const existingUnitIds = new Set(existingUnitRows.map((r) => r.id))
   const existingArticleIds = new Set(
     existingUnitRows.map((r) => r.article_id).filter((id): id is string => id !== null)
   )
+  const existingBodies = new Map<string, string>()
+  for (const articleId of existingArticleIds) {
+    const body = readArticleBody(database, articleId)
+    if (body !== null) existingBodies.set(articleId, body)
+  }
   const resolvedReviewIds = new Set(
     (
       database
@@ -710,6 +858,10 @@ function prepareImportPlan(
           preservedArticles: 0,
           filledUnits: 0,
           filledArticles: 0,
+          changedUnits: 0,
+          affectedCount: 0,
+          relocatedCount: 0,
+          pendingCount: 0,
           omittedUnits: sanitizedSections.filter((s) => s.status === 'omitted').length,
           isolatedQuestions: isolatedQuestionsTotal,
           isolatedUnits: isolatedUnitsTotal,
@@ -717,11 +869,15 @@ function prepareImportPlan(
           excludedCount,
           quarantinedCount
         },
-        units: []
+        units: [],
+        changes: [],
+        affected: []
       },
       bundledPaper: null,
       articles: [],
       reviewItems: [],
+      revisions: [],
+      revisionPlan: emptyRevisionPlan(),
       targetPaperId,
       existingUnitIds,
       existingArticleIds,
@@ -762,9 +918,32 @@ function prepareImportPlan(
     }
   }
 
+  // 同一身份但指纹不同：只有卷面结构也对得上才算同卷新版本；否则仍判冲突、保住已有内容。
+  const newBodies = new Map<string, string>()
+  for (let i = 0; i < bundledPaper.units.length; i++) {
+    const unit = bundledPaper.units[i]!
+    if (unit.articleId === null) continue
+    newBodies.set(unit.id, sanitizedSections[i]!.paragraphs.map((para) => para.text).join('\n\n'))
+  }
+  const candidateVersion =
+    existingBySha === undefined &&
+    existingById !== undefined &&
+    existingById.source_sha256 !== preview.source.sha256
+  const isNewVersion =
+    candidateVersion &&
+    samePaperStructure(
+      bundledPaper.units,
+      existingByIdUnit,
+      newBodies,
+      existingBodies
+    )
+  const isConflict = candidateVersion && !isNewVersion
+
   // 5. 逐单元计算新增 / 保留 / 补缺 / 省略 / 隔离汇总
   const isSameExistingPaper = existingBySha !== undefined
   const planUnits: PdfImportPlanUnit[] = []
+  const changes: PdfImportPlanChange[] = []
+  const changedUnits: Array<{ unit: BundledPaperUnit; section: PdfPreviewSection }> = []
   let addedUnits = 0
   let addedArticles = 0
   let preservedUnits = 0
@@ -811,6 +990,82 @@ function prepareImportPlan(
     const unitExists = existingUnitIds.has(unit.id)
     const articleDeleted = unit.articleId !== null && deletedArticleIds.has(unit.articleId)
     const articleExists = unit.articleId !== null && existingArticleIds.has(unit.articleId)
+
+    if (isNewVersion) {
+      const existing = existingByIdUnit.get(unit.id)
+      if (articleDeleted) {
+        preservedUnits += 1
+        planUnits.push({
+          unitId: unit.id,
+          label: unit.label,
+          unitKind: unit.unitKind,
+          action: 'preserve',
+          reliableQuestionCount: unit.content.questions.length,
+          isolatedQuestionCount: isoQ,
+          reviewItemCount: revCount,
+          note: '曾主动删除，保持不复活'
+        })
+        continue
+      }
+      if (unitExists && existing) {
+        if (existing.manual_override === 1) {
+          preservedUnits += 1
+          if (articleExists) preservedArticles += 1
+          planUnits.push({
+            unitId: unit.id,
+            label: unit.label,
+            unitKind: unit.unitKind,
+            action: 'preserve',
+            reliableQuestionCount: unit.content.questions.length,
+            isolatedQuestionCount: isoQ,
+            reviewItemCount: revCount,
+            note: '已人工校对，保留本机修正'
+          })
+          continue
+        }
+        const oldContent = parseUnitContent(existing.content_json)
+        const oldBody =
+          unit.articleId !== null ? existingBodies.get(unit.articleId) ?? null : null
+        const nextBody = unit.articleId !== null ? newBodies.get(unit.id) ?? null : null
+        const contentChanged =
+          sha256Json(oldContent) !== unit.contentSha256 ||
+          (oldBody !== null && nextBody !== null && oldBody !== nextBody)
+        if (contentChanged) {
+          changedUnits.push({ unit, section: sec })
+          const described = describeUnitChange(oldContent, unit.content, oldBody, nextBody)
+          changes.push({
+            unitId: unit.id,
+            label: unit.label,
+            kind: described.kind,
+            summary: described.summary
+          })
+          planUnits.push({
+            unitId: unit.id,
+            label: unit.label,
+            unitKind: unit.unitKind,
+            action: 'update',
+            reliableQuestionCount: unit.content.questions.length,
+            isolatedQuestionCount: isoQ,
+            reviewItemCount: revCount,
+            note: described.summary
+          })
+        } else {
+          preservedUnits += 1
+          if (articleExists) preservedArticles += 1
+          planUnits.push({
+            unitId: unit.id,
+            label: unit.label,
+            unitKind: unit.unitKind,
+            action: 'preserve',
+            reliableQuestionCount: unit.content.questions.length,
+            isolatedQuestionCount: isoQ,
+            reviewItemCount: revCount,
+            note: '与新版一致'
+          })
+        }
+        continue
+      }
+    }
 
     if (isSameExistingPaper) {
       if (unitExists || articleDeleted) {
@@ -867,6 +1122,27 @@ function prepareImportPlan(
     }
   }
 
+  const revisions: UnitRevision[] = changedUnits.map(({ unit, section }) => ({
+    unitId: unit.id,
+    unitKind: unit.unitKind,
+    content: unit.content,
+    paragraphs: unit.articleId !== null ? buildRevisionParagraphs(bundledPaper, unit, section) : null,
+    markManualOverride: false
+  }))
+  const revisionPlan =
+    revisions.length > 0
+      ? planPaperUnitRevisions(database, targetPaperId, revisions)
+      : emptyRevisionPlan()
+  const affected: PdfImportPlanAffected[] = revisionPlan.relocations.map((relocation) => ({
+    unitId: relocation.unitId ?? '',
+    entryMainForm: relocation.entryMainForm,
+    surface: relocation.surface,
+    sourceLabel: relocation.sourceLabel,
+    kind: relocation.channel,
+    action: relocation.outcome.status === 'relocated' ? 'relocate' : 'pending',
+    reason: relocation.outcome.status === 'pending' ? relocation.outcome.reason : null
+  }))
+
   let disposition: PdfImportDisposition
   let canConfirm: boolean
   let blockReason: string | null = null
@@ -875,6 +1151,9 @@ function prepareImportPlan(
     disposition = 'conflict'
     canConfirm = false
     blockReason = `资料库中已存在「${existingById!.title}」，但原件指纹不同（疑似不同版本）。为保护已有内容与收集记录，不按文件名或年月套号直接替换。`
+  } else if (isNewVersion) {
+    disposition = 'new-version'
+    canConfirm = true
   } else if (isSameExistingPaper) {
     if (filledUnits === 0 && filledArticles === 0) {
       disposition = 'duplicate'
@@ -896,6 +1175,10 @@ function prepareImportPlan(
     preservedArticles: isConflict ? existingArticleIds.size : preservedArticles,
     filledUnits,
     filledArticles,
+    changedUnits: changedUnits.length,
+    affectedCount: revisionPlan.relocations.length,
+    relocatedCount: revisionPlan.relocatedCount,
+    pendingCount: revisionPlan.pendingCount,
     omittedUnits,
     isolatedQuestions: isolatedQuestionsTotal,
     isolatedUnits: isolatedUnitsTotal,
@@ -909,13 +1192,19 @@ function prepareImportPlan(
     existingBySha: existingBySha ?? null,
     existingById: existingById ?? null,
     existingUnits: existingUnitRows.map((r) => `${r.id}:${r.article_id ?? ''}:${r.content_sha256 ?? ''}`),
-    deletedArticles: [...deletedArticleIds].sort()
+    deletedArticles: [...deletedArticleIds].sort(),
+    draftRevisions: revisions.map((revision) => `${revision.unitId}:${sha256Json(revision.content)}`),
+    relocationPlan: revisionPlan.relocations.map(
+      (relocation) => `${relocation.id}:${relocation.outcome.status}`
+    )
   }
   const planHash = sha256Json({
     previewId,
     sourceSha256: preview.source.sha256,
     disposition,
     summary,
+    changes,
+    affected,
     dbStateSignature
   })
 
@@ -939,11 +1228,15 @@ function prepareImportPlan(
       existingPaperTitle: existingBySha?.title ?? existingById?.title ?? null,
       existingSourceSha256: existingBySha?.source_sha256 ?? existingById?.source_sha256 ?? null,
       summary,
-      units: planUnits
+      units: planUnits,
+      changes,
+      affected
     },
     bundledPaper: finalBundledPaper,
     articles: preparedArticles,
     reviewItems: allReviewItems,
+    revisions,
+    revisionPlan,
     targetPaperId,
     existingUnitIds,
     existingArticleIds,
@@ -983,8 +1276,17 @@ export async function confirmPdfImport(
   try {
     return database.transaction((): PdfImportConfirmResult => {
       const prepared = prepareImportPlan(database, input.preview, input.previewId)
-      const { plan, bundledPaper, articles, reviewItems, existingUnitIds, existingArticleIds, deletedArticleIds } =
-        prepared
+      const {
+        plan,
+        bundledPaper,
+        articles,
+        reviewItems,
+        revisions,
+        revisionPlan,
+        existingUnitIds,
+        existingArticleIds,
+        deletedArticleIds
+      } = prepared
 
       if (plan.planHash !== input.expectedPlanHash) {
         return {
@@ -1022,8 +1324,11 @@ export async function confirmPdfImport(
           addedArticles: 0,
           filledUnits: 0,
           filledArticles: 0,
+          changedUnits: 0,
           preservedUnits: plan.summary.preservedUnits,
           reviewItemCount: plan.summary.reviewItemCount,
+          relocatedCount: 0,
+          pendingCount: 0,
           alreadyUpToDate: true
         }
       }
@@ -1061,6 +1366,59 @@ export async function confirmPdfImport(
 
       hooks?.afterPaperWrite?.()
 
+      // 同卷新版本：来源指针换到新版，并留下一条版本记录；旧版出处仍可按版本号说明。
+      if (plan.disposition === 'new-version') {
+        database
+          .prepare(
+            `UPDATE exam_paper
+                SET source_pdf = ?, source_sha256 = ?, source_path = ?, page_count = ?,
+                    content_sha256 = ?, source_version = COALESCE(source_version, 1) + 1
+              WHERE id = ?`
+          )
+          .run(
+            bundledPaper.source.pdf,
+            bundledPaper.source.sha256,
+            input.preview.source.filePath,
+            bundledPaper.source.pages,
+            bundledPaper.contentSha256,
+            bundledPaper.id
+          )
+      }
+      const paperVersion =
+        (database
+          .prepare('SELECT source_version FROM exam_paper WHERE id = ?')
+          .get(bundledPaper.id) as { source_version: number } | undefined)?.source_version ?? 1
+      const versionExists = database
+        .prepare('SELECT 1 AS ok FROM paper_source_version WHERE paper_id = ? AND version = ?')
+        .get(bundledPaper.id, paperVersion)
+      if (!versionExists) {
+        database
+          .prepare(
+            `INSERT INTO paper_source_version (
+               paper_id, version, sha256, file_name, page_count, imported_at
+             ) VALUES (?, ?, ?, ?, ?, ?)`
+          )
+          .run(
+            bundledPaper.id,
+            paperVersion,
+            bundledPaper.source.sha256,
+            input.preview.source.fileName,
+            bundledPaper.source.pages,
+            new Date().toISOString()
+          )
+      }
+
+      // 换版要更新的单元：先按影响计划改写内容与正文，再接回或停住已有记录。
+      const revisionArticleIds = new Set<string>()
+      for (const revision of revisions) {
+        const unit = bundledPaper.units.find((candidate) => candidate.id === revision.unitId)
+        if (unit?.articleId) revisionArticleIds.add(unit.articleId)
+      }
+      const revisionCounts =
+        revisions.length > 0
+          ? applyPaperUnitRevisions(database, bundledPaper.id, revisions, revisionPlan)
+          : { relocatedCount: 0, pendingCount: 0 }
+
       // 2. 写入新增/补缺的可靠阅读文章（绝不覆盖已有文章、不重置收集与阅读点、不复活已删文章）
       const insertArticle = database.prepare(
         `INSERT INTO article (
@@ -1084,7 +1442,11 @@ export async function confirmPdfImport(
       )
 
       for (const article of articles) {
-        if (existingArticleIds.has(article.id) || deletedArticleIds.has(article.id)) {
+        if (
+          existingArticleIds.has(article.id) ||
+          revisionArticleIds.has(article.id) ||
+          deletedArticleIds.has(article.id)
+        ) {
           continue
         }
         insertArticle.run(
@@ -1208,8 +1570,11 @@ export async function confirmPdfImport(
         addedArticles: plan.summary.addedArticles,
         filledUnits: plan.summary.filledUnits,
         filledArticles: plan.summary.filledArticles,
+        changedUnits: plan.summary.changedUnits,
         preservedUnits: plan.summary.preservedUnits,
         reviewItemCount: reviewItems.length,
+        relocatedCount: revisionCounts.relocatedCount,
+        pendingCount: revisionCounts.pendingCount,
         alreadyUpToDate: false
       }
     })()

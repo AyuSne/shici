@@ -17,6 +17,7 @@ import type {
   CreateLearningNoteRequest,
   DeleteEntryPaperSourceResult,
   DeleteEntrySentenceResult,
+  DismissRelinkResult,
   EntryListRequest,
   EntryListResult,
   EntryOccurrenceTarget,
@@ -34,6 +35,8 @@ import type {
   ReselectEntrySentenceRequest,
   ReselectEntryPaperSourceResult,
   ReselectEntrySentenceResult,
+  RelinkEntryRequest,
+  RelinkEntryResult,
   RestoreEntryPaperSourceResult,
   RestoreEntrySentenceResult,
   SetEntryLaterRequest,
@@ -90,6 +93,10 @@ import type {
   PaperReviewProofreadContext,
   PaperReviewRelocateSourceRequest,
   PaperReviewRelocateSourceResult,
+  PaperUnitProofreadApplyRequest,
+  PaperUnitProofreadContext,
+  PaperUnitProofreadLoadRequest,
+  PaperUnitProofreadPreviewRequest,
   PdfPreviewProofreadApplyRequest,
   PdfPreviewProofreadApplyResult,
   PdfPreviewProofreadPreviewRequest,
@@ -293,6 +300,21 @@ export interface IpcContract {
     payload: PaperReviewRelocateSourceRequest
     result: PaperReviewRelocateSourceResult
   }
+  /** 导入后主动校对任意单元：读出当前正式内容，不依赖待核对项。 */
+  'paper:unit-proofread-load': {
+    payload: PaperUnitProofreadLoadRequest
+    result: PaperUnitProofreadContext | null
+  }
+  /** 主动校对提交前：差异、结构校验、影响范围与版本指纹。 */
+  'paper:unit-proofread-preview': {
+    payload: PaperUnitProofreadPreviewRequest
+    result: PaperReviewPreviewResult
+  }
+  /** 主动校对提交：单事务写入，版本已变时拒绝，触及的收集按安全修订处理。 */
+  'paper:unit-proofread-apply': {
+    payload: PaperUnitProofreadApplyRequest
+    result: PaperReviewApplyResult
+  }
   'reading:open': { payload: { articleId: string }; result: ReadingView | null }
   'reading:paper-open': { payload: { paperId: string }; result: PaperReadingView | null }
   /** 独立阅读一篇卷内文章时按需读题面与原卷来源；只读，不写整卷最近打开或阅读位置。 */
@@ -355,6 +377,13 @@ export interface IpcContract {
   'entries:restore-paper-source': {
     payload: { snapshot: EntryPaperSnapshot }
     result: RestoreEntryPaperSourceResult
+  }
+  /** 把一处待重新关联的旧出处接到用户确认的候选位置；只迁这一条，不新增收集。 */
+  'entries:relink': { payload: RelinkEntryRequest; result: RelinkEntryResult }
+  /** 取消一处待重新关联：只丢旧出处快照，词条与学习内容保留。 */
+  'entries:dismiss-relink': {
+    payload: { pendingId: string }
+    result: DismissRelinkResult
   }
   'entries:list': { payload: EntryListRequest; result: EntryListResult }
   'entries:page': { payload: { entryId: string }; result: EntryPage | null }
@@ -570,6 +599,8 @@ const CHANNEL_TABLE: Record<IpcChannel, true> = {
   'entries:restore-sentence': true,
   'entries:delete-paper-source': true,
   'entries:restore-paper-source': true,
+  'entries:relink': true,
+  'entries:dismiss-relink': true,
   'entries:list': true,
   'entries:page': true,
   'entries:sentence': true,
@@ -648,7 +679,10 @@ const CHANNEL_TABLE: Record<IpcChannel, true> = {
   'paper:review-load': true,
   'paper:review-preview': true,
   'paper:review-apply': true,
-  'paper:review-relocate-source': true
+  'paper:review-relocate-source': true,
+  'paper:unit-proofread-load': true,
+  'paper:unit-proofread-preview': true,
+  'paper:unit-proofread-apply': true
 }
 
 const EVENT_CHANNEL_TABLE: Record<IpcEventChannel, true> = {

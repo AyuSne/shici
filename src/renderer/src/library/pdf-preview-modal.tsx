@@ -68,6 +68,10 @@ const DISPOSITION_COPY: Record<
   new: { heading: '导入比对：新增整卷', confirmLabel: '确认导入' },
   partial: { heading: '导入比对：先收可靠部分，异常项留待核对', confirmLabel: '确认导入可靠部分' },
   'fill-missing': { heading: '导入比对：同原件补齐缺失单元', confirmLabel: '补齐缺失单元' },
+  'new-version': {
+    heading: '导入比对：同卷另一版本，优先补缺并保护已有记录',
+    confirmLabel: '按新版补缺并保留收集'
+  },
   duplicate: { heading: '导入比对：已有相同原件，保留不建副本', confirmLabel: '确认导入' },
   conflict: { heading: '导入比对：同场次不同版本冲突，保住已有内容', confirmLabel: '确认导入' },
   blocked: { heading: '导入比对：主体无法确认，暂不导入', confirmLabel: '确认导入' }
@@ -77,6 +81,7 @@ const UNIT_ACTION_LABEL: Record<PdfImportUnitAction, string> = {
   add: '新增',
   preserve: '保留',
   fill: '补缺',
+  update: '更新到新版',
   omitted: '原卷省略',
   isolated: '隔离待核对'
 }
@@ -644,6 +649,12 @@ export function PdfPreviewModal({
                         : ''}
                       {' · '}保留 {importPlan.summary.preservedUnits}
                       {' · '}补缺 {importPlan.summary.filledUnits}
+                      {importPlan.summary.changedUnits > 0
+                        ? ` · 变化 ${importPlan.summary.changedUnits}`
+                        : ''}
+                      {importPlan.summary.affectedCount > 0
+                        ? ` · 受影响记录 ${importPlan.summary.affectedCount}`
+                        : ''}
                       {' · '}待核对 {importPlan.summary.reviewItemCount}
                     </span>
                   </div>
@@ -659,6 +670,39 @@ export function PdfPreviewModal({
                         </li>
                       ))}
                     </ul>
+                  ) : null}
+                  {importPlan.changes.length > 0 ? (
+                    <ul className="pdf-import-plan-changes" aria-label="与新版不同的单元">
+                      {importPlan.changes.map((change) => (
+                        <li key={change.unitId}>
+                          <span className="pdf-plan-change-label">{change.label}</span>
+                          <span className="pdf-plan-change-summary">{change.summary}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : null}
+                  {importPlan.affected.length > 0 ? (
+                    <div className="pdf-import-plan-affected" aria-label="会被触及的已有记录">
+                      <p className="pdf-import-plan-note">
+                        {importPlan.summary.relocatedCount} 处能唯一可靠对应，会自动接到新位置；
+                        {importPlan.summary.pendingCount} 处接不上，提交后保留为待重新关联。
+                      </p>
+                      <ul>
+                        {importPlan.affected.slice(0, 8).map((item, index) => (
+                          <li key={`${item.unitId}-${item.entryMainForm}-${index}`}>
+                            <span>{item.entryMainForm}</span>
+                            <span className="pdf-plan-affected-surface">{item.surface}</span>
+                            <span className="pdf-plan-affected-source">{item.sourceLabel}</span>
+                            <span>{item.action === 'relocate' ? '自动接回' : '待重新关联'}</span>
+                          </li>
+                        ))}
+                      </ul>
+                      {importPlan.affected.length > 8 ? (
+                        <p className="pdf-import-plan-note">
+                          还有 {importPlan.affected.length - 8} 条受影响记录，提交后可到词条页逐条查看。
+                        </p>
+                      ) : null}
+                    </div>
                   ) : null}
                 </div>
               ) : null}

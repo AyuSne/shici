@@ -281,6 +281,36 @@ describe('importCorpus 的失败与更新', () => {
     expect(count('paragraph')).toBe(3)
   })
 
+  it('已有人工确认的校对时，随包刷新保留本机修正，不覆盖正文', () => {
+    const original = validEntry('cet6-2024-06-s1-c1', {
+      sentences: [['Reading widely makes hard sentences easier.']]
+    })
+    writeCorpusDirectory(directory, [original])
+    importCorpus(database, { directory })
+
+    const unit = database
+      .prepare('SELECT id, paper_id FROM paper_unit WHERE article_id = ?')
+      .get(original.id) as { id: string; paper_id: string }
+    database
+      .prepare('UPDATE paper_unit SET manual_override = 1 WHERE id = ?')
+      .run(unit.id)
+
+    const replaced = fixtureArticle({
+      id: original.id,
+      sha256: 'e'.repeat(64),
+      sentences: [['A completely different opening sentence arrives.']]
+    })
+    writeCorpusDirectory(directory, [replaced])
+
+    const report = importCorpus(database, { directory })
+    expect(report.updated).toBe(0)
+    expect(report.failed).toHaveLength(1)
+    expect(report.failed[0]!.reason).toContain('人工确认的校对')
+    expect(
+      database.prepare('SELECT body_text FROM article WHERE id = ?').get(original.id)
+    ).toEqual({ body_text: 'Reading widely makes hard sentences easier.' })
+  })
+
   it('源文件哈希变化但会破坏已收原句时，保留旧文与原句并给出原因', () => {
     const original = validEntry('cet6-2024-06-s1-c1', {
       sentences: [

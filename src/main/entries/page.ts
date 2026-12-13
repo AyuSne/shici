@@ -16,12 +16,14 @@ import { readLearningNotes } from './notes'
 import {
   ENTRY_SENTENCE_COLUMNS,
   ENTRY_SENTENCE_JOINS,
+  hasPendingTable,
   readEntrySummary,
   toEntrySentence,
   type EntrySentenceRow
 } from './queries'
 import { readEntryPaperGroups } from './paper-sources'
 import { hasPaperSourceTable } from './paper-sources'
+import { readEntryPending } from './pending'
 
 /**
  * 词条页的读模型：左栏列表与中/右栏的一整页。
@@ -34,6 +36,7 @@ type EntryListRow = {
   last_collected_at: string
   sentence_count: number
   paper_count: number
+  pending_count: number
   article_count: number
   note_count: number
 }
@@ -66,9 +69,13 @@ export function entryListColumns(database: AppDatabase): string {
   const paperCount = hasPaperSourceTable(database)
     ? '(SELECT COUNT(*) FROM entry_paper_source eps WHERE eps.entry_id = we.id)'
     : '0'
+  const pendingCount = hasPendingTable(database)
+    ? '(SELECT COUNT(*) FROM entry_source_pending esp WHERE esp.entry_id = we.id)'
+    : '0'
   return `we.id, we.main_form, we.last_collected_at,
   (SELECT COUNT(*) FROM entry_sentence es WHERE es.entry_id = we.id) AS sentence_count,
   ${paperCount} AS paper_count,
+  ${pendingCount} AS pending_count,
   (SELECT COUNT(DISTINCT es.article_id) FROM entry_sentence es
     WHERE es.entry_id = we.id) AS article_count,
   (SELECT COUNT(*) FROM learning_note ln WHERE ln.entry_id = we.id) AS note_count`
@@ -81,6 +88,7 @@ function toEntryListItem(row: EntryListRow): EntryListItem {
     variants: [],
     sentenceCount: row.sentence_count,
     paperCount: row.paper_count,
+    pendingCount: row.pending_count,
     articleCount: row.article_count,
     noteCount: row.note_count,
     lastCollectedAt: row.last_collected_at
@@ -265,7 +273,7 @@ function readEntryVariants(database: AppDatabase, entries: readonly EntryListIte
          FROM entry_sentence
         WHERE entry_id IN (${placeholders})
         GROUP BY entry_id, surface
-        ORDER BY entry_id, MIN(collected_at), MIN(rowid)`
+        ORDER BY entry_id, MIN(collected_at), surface`
     )
     .all(...entries.map((entry) => entry.id)) as { entry_id: string; surface: string }[]
   const byEntry = new Map<string, string[]>()
@@ -454,6 +462,7 @@ export function readEntryPage(
     entry,
     groups,
     paperGroups,
+    pending: readEntryPending(database, entryId),
     notes: readLearningNotes(database, entryId)
   }
 }

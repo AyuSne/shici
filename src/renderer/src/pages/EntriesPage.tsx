@@ -3,13 +3,16 @@ import type {
   EntryListResult,
   EntryPage,
   EntryPaperOccurrence,
+  EntryRelinkPending,
   EntrySentence
 } from '../../../shared/entries'
 import {
+  dismissEntryRelink,
   deleteEntryPaperSource,
   deleteEntrySentence,
   loadEntryList,
   loadEntryPage,
+  relinkEntryRequest,
   reselectEntryPaperSource,
   restoreEntryPaperSource,
   restoreEntrySentence
@@ -40,6 +43,7 @@ import {
 } from '../entries/selection'
 import { SentenceRow } from '../entries/sentence-row'
 import { PaperSourceRow } from '../entries/paper-source-row'
+import { RelinkRow } from '../entries/relink-row'
 import { failureText } from '../errors'
 import { laterToggleLabel } from '../later/format'
 import { useLaterMark } from '../later/use-later-mark'
@@ -92,6 +96,7 @@ export function EntriesPage({
   const [confirmDeletePaper, setConfirmDeletePaper] = useState<EntryPaperOccurrence | null>(null)
   const [reselectPaperId, setReselectPaperId] = useState<string | null>(null)
   const [deleting, setDeleting] = useState(false)
+  const [relinkingId, setRelinkingId] = useState<string | null>(null)
   const [hint, setHint] = useState<string | null>(null)
   const [reloadToken, setReloadToken] = useState(0)
   // 多选只是这一页的临时动作，不写进浏览状态仓：取消或离开页面就没了。
@@ -498,9 +503,81 @@ export function EntriesPage({
     }
   }
 
+  /** 把一处待重新关联的旧出处接回用户确认的位置；接回后仍是原来那一处，不多计。 */
+  async function relinkPending(
+    pending: EntryRelinkPending,
+    candidateId: string,
+    start: number,
+    end: number
+  ): Promise<void> {
+    if (relinkingId !== null) return
+    const entryId = page?.entry.id ?? null
+    setRelinkingId(pending.id)
+    setActionError(null)
+    try {
+      const result = await relinkEntryRequest({
+        pendingId: pending.id,
+        candidateId,
+        start,
+        end
+      })
+      const stillHere = entryId !== null && isCurrentEntry(entryId)
+      if (result.status === 'relinked') {
+        if (stillHere) refresh('已接回原处，原来的词形与收集时间都保留。')
+        else if (mountedRef.current) refresh()
+        return
+      }
+      if (result.status === 'missing') {
+        if (stillHere) {
+          setActionError('这条待重新关联的记录已经不在了。')
+          refresh()
+        }
+        return
+      }
+      if (stillHere) {
+        setActionError(
+          result.reason === 'candidate'
+            ? '这一版卷面又变过了，候选位置已对不上；请刷新后重新确认。'
+            : result.reason === 'entry'
+              ? '词条已经不在了，无法接回。'
+              : '这个位置不能接回，请换一个候选位置。'
+        )
+      }
+    } catch (error) {
+      if (entryId === null || isCurrentEntry(entryId)) setActionError(failureText(error))
+    } finally {
+      setRelinkingId(null)
+    }
+  }
+
+  /** 取消一处待重新关联：只丢旧出处快照，词条与学习内容保留。 */
+  async function dismissRelink(pending: EntryRelinkPending): Promise<void> {
+    if (relinkingId !== null) return
+    const entryId = page?.entry.id ?? null
+    setRelinkingId(pending.id)
+    setActionError(null)
+    try {
+      const result = await dismissEntryRelink(pending.id)
+      const stillHere = entryId !== null && isCurrentEntry(entryId)
+      if (result.status === 'dismissed') {
+        if (stillHere) refresh('已取消这条旧出处；词条与学习内容都还在。')
+        else if (mountedRef.current) refresh()
+      } else if (stillHere) {
+        refresh()
+      }
+    } catch (error) {
+      if (entryId === null || isCurrentEntry(entryId)) setActionError(failureText(error))
+    } finally {
+      setRelinkingId(null)
+    }
+  }
+
   function requestDeletePaperSource(occurrence: EntryPaperOccurrence): void {
     if (page === null) return
-    if (page.entry.sentenceCount + page.entry.paperCount <= 1) {
+    if (
+      page.entry.sentenceCount + page.entry.paperCount <= 1 &&
+      page.entry.pendingCount === 0
+    ) {
       setConfirmDeletePaper(occurrence)
       return
     }
@@ -605,7 +682,10 @@ export function EntriesPage({
 
   function requestDelete(sentence: EntrySentence): void {
     if (page === null) return
-    if (page.entry.sentenceCount + page.entry.paperCount <= 1) {
+    if (
+      page.entry.sentenceCount + page.entry.paperCount <= 1 &&
+      page.entry.pendingCount === 0
+    ) {
       setConfirmDelete(sentence)
       return
     }
@@ -793,7 +873,9 @@ export function EntriesPage({
               />
             )}
 
-            {page.groups.length === 0 && page.paperGroups.length === 0 ? (
+            {page.groups.length === 0 &&
+            page.paperGroups.length === 0 &&
+            page.pending.length === 0 ? (
               <p className="empty-line">这个词条还没有收下任何一处。</p>
             ) : (
               page.groups.map((group) => (
@@ -856,6 +938,35 @@ export function EntriesPage({
                 </ul>
               </section>
             ))}
+
+            {page.pending.length > 0 ? (
+              <section
+                className="entry-group entry-relink-group"
+                aria-label="待重新关联的旧出处"
+              >
+                <h3 className="entry-group-head">
+                  <span>待重新关联</span>
+                  <span className="entry-group-count">{page.pending.length} 处</span>
+                </h3>
+                <p className="entry-relink-note">
+                  换版或校对接不上的旧出处没有丢：旧文、词形、范围与学习内容都还在。
+                  确认下面对得上的位置后接回原处，仍然只算一处收集。
+                </p>
+                <ul className="entry-sentences">
+                  {page.pending.map((item) => (
+                    <RelinkRow
+                      key={item.id}
+                      pending={item}
+                      busy={relinkingId === item.id}
+                      onRelink={(candidateId, start, end) =>
+                        void relinkPending(item, candidateId, start, end)
+                      }
+                      onDismiss={() => void dismissRelink(item)}
+                    />
+                  ))}
+                </ul>
+              </section>
+            ) : null}
 
             {confirmDelete === null ? null : (
               <div className="entry-confirm" role="alertdialog" aria-label="删除最后一条原句">

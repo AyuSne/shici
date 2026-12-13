@@ -168,6 +168,10 @@ export function buildSampleCetPdf(options?: {
   incompleteWordBank?: boolean
   appendAnswerBooklet?: boolean
   injectInlineAnswerLeak?: boolean
+  /** 同一身份、同一标题，但阅读正文与题目完全不同：用于验证「同名异卷」不被合并。 */
+  alternateReading?: boolean
+  /** 同一套卷的新版本：结构不变，正文有一处修正；用于验证换版重导与安全迁移。 */
+  revisedReading?: boolean
 }): Uint8Array {
   const examType = options?.examType ?? 'cet6'
   const header =
@@ -298,28 +302,48 @@ export function buildSampleCetPdf(options?: {
       y: 278,
       text: 'Directions: In this section, you are going to read a passage with ten statements attached to it. Answer the questions on Answer Sheet 2.'
     },
-    { x: 140, y: 300, text: 'Meet the Digital Nomads' },
+    {
+      x: 140,
+      y: 300,
+      text: options?.alternateReading ? 'Rethinking Urban Waste' : 'Meet the Digital Nomads'
+    },
     {
       x: 34,
       y: 320,
-      text: 'A. For those citizens of the world, remote work makes living nomadically (像游牧民那样) possible across cities.'
+      text: options?.alternateReading
+        ? 'A. Cities now sort household waste at the source (从源头) to cut landfill volume.'
+        : 'A. For those citizens of the world, remote work makes living nomadically (像游牧民那样) possible across cities.'
     },
     {
       x: 34,
       y: 342,
-      text: options?.crossPageHyphen
-        ? 'B. Many travellers search for reliable connectivity and collab-'
-        : 'B. Many travellers search for reliable connectivity and collaboration in foreign cities.'
+      text: options?.alternateReading
+        ? 'B. Composting programs turn food scraps into fertilizer for public parks.'
+        : options?.crossPageHyphen
+          ? 'B. Many travellers search for reliable connectivity and collab-'
+          : 'B. Many travellers search for reliable connectivity and collaboration in foreign cities.'
     }
   )
 
   const page3: SyntheticPdfTextItem[] = [{ x: 290, y: 24, text: '3' }]
-  if (options?.crossPageHyphen) {
+  if (options?.crossPageHyphen && !options?.alternateReading) {
     page3.push({ x: 48, y: 60, text: 'oration in foreign cities despite time-zone hurdles.' })
   }
   page3.push(
-    { x: 34, y: 86, text: '36. Digital nomads value flexible living spaces around the world.' },
-    { x: 34, y: 106, text: '37. Reliable connectivity remains essential for remote workers.' },
+    {
+      x: 34,
+      y: 86,
+      text: options?.alternateReading
+        ? '36. Urban recycling rates depend on convenient collection points.'
+        : '36. Digital nomads value flexible living spaces around the world.'
+    },
+    {
+      x: 34,
+      y: 106,
+      text: options?.alternateReading
+        ? '37. Composting cuts the volume of waste sent to landfills.'
+        : '37. Reliable connectivity remains essential for remote workers.'
+    },
     { x: 34, y: 136, text: 'Section C' },
     {
       x: 34,
@@ -331,20 +355,86 @@ export function buildSampleCetPdf(options?: {
     {
       x: 34,
       y: 212,
-      text: 'Workplace harassment has drawn renewed legal scrutiny across technology firms in recent years.'
+      text: options?.alternateReading
+        ? 'Coastal wetlands buffer storm surges and shelter juvenile fish along the shoreline.'
+        : options?.revisedReading
+          ? 'Recently workplace harassment has drawn renewed legal scrutiny across technology firms.'
+        : 'Workplace harassment has drawn renewed legal scrutiny across technology firms in recent years.'
     },
-    { x: 34, y: 236, text: '46. Why have legal experts focused on workplace policies?' },
-    { x: 48, y: 254, text: 'A. Because harassment claims have risen sharply.' },
-    { x: 48, y: 272, text: 'B. Because remote offices eliminated all disputes.' },
-    { x: 48, y: 290, text: 'C. Because companies stopped publishing rules.' },
+    {
+      x: 34,
+      y: 236,
+      text: options?.alternateReading
+        ? '46. What function do coastal wetlands perform during storms?'
+        : '46. Why have legal experts focused on workplace policies?'
+    },
+    {
+      x: 48,
+      y: 254,
+      text: options?.alternateReading
+        ? 'A. They absorb surge energy along the coast.'
+        : 'A. Because harassment claims have risen sharply.'
+    },
+    {
+      x: 48,
+      y: 272,
+      text: options?.alternateReading
+        ? 'B. They block all fishing activity.'
+        : 'B. Because remote offices eliminated all disputes.'
+    },
+    {
+      x: 48,
+      y: 290,
+      text: options?.alternateReading
+        ? 'C. They raise water temperatures.'
+        : 'C. Because companies stopped publishing rules.'
+    },
     ...(options?.missingOption46D
       ? []
-      : [{ x: 48, y: 308, text: 'D. Because courts refused to hear new cases.' }]),
-    { x: 34, y: 330, text: '47. What is suggested about future compliance?' },
-    { x: 48, y: 348, text: 'A. Clear reporting channels reduce risk.' },
-    { x: 48, y: 366, text: 'B. Fewer managers will attend training.' },
-    { x: 48, y: 384, text: 'C. Staff will avoid written feedback.' },
-    { x: 48, y: 402, text: 'D. Rules will become purely optional.' }
+      : [
+          {
+            x: 48,
+            y: 308,
+            text: options?.alternateReading
+              ? 'D. They replace municipal drainage systems.'
+              : 'D. Because courts refused to hear new cases.'
+          }
+        ]),
+    {
+      x: 34,
+      y: 330,
+      text: options?.alternateReading
+        ? '47. Why are wetlands described as nurseries?'
+        : '47. What is suggested about future compliance?'
+    },
+    {
+      x: 48,
+      y: 348,
+      text: options?.alternateReading
+        ? 'A. Young fish grow in their shallow waters.'
+        : 'A. Clear reporting channels reduce risk.'
+    },
+    {
+      x: 48,
+      y: 366,
+      text: options?.alternateReading
+        ? 'B. They attract too many predators.'
+        : 'B. Fewer managers will attend training.'
+    },
+    {
+      x: 48,
+      y: 384,
+      text: options?.alternateReading
+        ? 'C. They remain dry throughout the year.'
+        : 'C. Staff will avoid written feedback.'
+    },
+    {
+      x: 48,
+      y: 402,
+      text: options?.alternateReading
+        ? 'D. They are rebuilt after every season.'
+        : 'D. Rules will become purely optional.'
+    }
   )
 
   if (options?.injectInlineAnswerLeak) {
@@ -353,32 +443,124 @@ export function buildSampleCetPdf(options?: {
 
   if (!options?.missingQuestion48) {
     page3.push(
-      { x: 34, y: 444, text: '48. How do firms respond to complaints?' },
-      { x: 48, y: 462, text: 'A. By reviewing internal procedures.' },
-      { x: 48, y: 480, text: 'B. By closing regional branches.' },
-      { x: 48, y: 498, text: 'C. By suspending all hiring.' },
-      { x: 48, y: 516, text: 'D. By removing employee surveys.' }
+      {
+        x: 34,
+        y: 444,
+        text: options?.alternateReading
+          ? '48. What threatens wetlands most according to the passage?'
+          : '48. How do firms respond to complaints?'
+      },
+      {
+        x: 48,
+        y: 462,
+        text: options?.alternateReading
+          ? 'A. Unregulated coastal development.'
+          : 'A. By reviewing internal procedures.'
+      },
+      {
+        x: 48,
+        y: 480,
+        text: options?.alternateReading
+          ? 'B. Federal conservation funding.'
+          : 'B. By closing regional branches.'
+      },
+      {
+        x: 48,
+        y: 498,
+        text: options?.alternateReading
+          ? 'C. Seasonal fish migration.'
+          : 'C. By suspending all hiring.'
+      },
+      {
+        x: 48,
+        y: 516,
+        text: options?.alternateReading
+          ? 'D. Public education campaigns.'
+          : 'D. By removing employee surveys.'
+      }
     )
   }
 
   page3.push(
-    { x: 34, y: 540, text: '49. What role do independent audits play?' },
-    { x: 48, y: 558, text: 'A. They verify whether reforms work.' },
-    { x: 48, y: 576, text: 'B. They replace legal counsel.' },
-    { x: 48, y: 594, text: 'C. They delay annual reports.' },
-    { x: 48, y: 612, text: 'D. They lower product prices.' },
+    {
+      x: 34,
+      y: 540,
+      text: options?.alternateReading
+        ? '49. What does the author recommend for wetland protection?'
+        : '49. What role do independent audits play?'
+    },
+    {
+      x: 48,
+      y: 558,
+      text: options?.alternateReading
+        ? 'A. Restoring natural buffers and limiting runoff.'
+        : 'A. They verify whether reforms work.'
+    },
+    {
+      x: 48,
+      y: 576,
+      text: options?.alternateReading
+        ? 'B. Building more seawalls everywhere.'
+        : 'B. They replace legal counsel.'
+    },
+    {
+      x: 48,
+      y: 594,
+      text: options?.alternateReading
+        ? 'C. Draining wetlands for agriculture.'
+        : 'C. They delay annual reports.'
+    },
+    {
+      x: 48,
+      y: 612,
+      text: options?.alternateReading
+        ? 'D. Relying only on federal agencies.'
+        : 'D. They lower product prices.'
+    },
     { x: 34, y: 636, text: 'Passage Two' },
     { x: 34, y: 654, text: 'Questions 51 to 55 are based on the following passage.' },
     {
       x: 34,
       y: 674,
-      text: 'Electrifying rural clinics with solar microgrids has improved reliability across regions.'
+      text: options?.alternateReading
+        ? 'Apprenticeship programs in advanced manufacturing help smaller towns retain skilled workers.'
+        : 'Electrifying rural clinics with solar microgrids has improved reliability across regions.'
     },
-    { x: 34, y: 696, text: '51. What benefit of solar microgrids is mentioned?' },
-    { x: 48, y: 714, text: 'A. More reliable electricity supply.' },
-    { x: 48, y: 732, text: 'B. Higher diesel fuel consumption.' },
-    { x: 48, y: 750, text: 'C. Shorter clinic operating hours.' },
-    { x: 48, y: 768, text: 'D. Complete elimination of maintenance.' }
+    {
+      x: 34,
+      y: 696,
+      text: options?.alternateReading
+        ? '51. What advantage of apprenticeships is mentioned?'
+        : '51. What benefit of solar microgrids is mentioned?'
+    },
+    {
+      x: 48,
+      y: 714,
+      text: options?.alternateReading
+        ? 'A. Local workers gain practical skills.'
+        : 'A. More reliable electricity supply.'
+    },
+    {
+      x: 48,
+      y: 732,
+      text: options?.alternateReading
+        ? 'B. Towns must recruit from abroad.'
+        : 'B. Higher diesel fuel consumption.'
+    },
+    {
+      x: 48,
+      y: 750,
+      text: options?.alternateReading
+        ? 'C. Employers reduce training budgets.'
+        : 'C. Shorter clinic operating hours.'
+    },
+    {
+      x: 48,
+      y: 768,
+      text: options?.alternateReading
+        ? 'D. Factories relocate to large cities.'
+        : 'D. Complete elimination of maintenance.'
+    }
   )
 
   const page4: SyntheticPdfTextItem[] = [

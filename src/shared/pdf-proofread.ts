@@ -4,6 +4,7 @@ import type {
   PaperUnitKind,
   PaperUnitQuestionGroup
 } from './paper'
+import type { EntryRelinkReason } from './entries'
 import type {
   PdfExamPreview,
   PdfImportPlan,
@@ -128,15 +129,43 @@ export type ProofreadValidationIssue = {
   message: string
 }
 
+/**
+ * 本次校对会碰到的一处已有学习记录：能唯一可靠对应时提交后自动接到新位置，
+ * 否则连同旧文、词形、范围与旧版出处一起保留为「待重新关联」。
+ */
+export type ProofreadRelocation = {
+  id: string
+  entryId: string
+  entryMainForm: string
+  kind: 'sentence' | 'paper'
+  surface: string
+  /** 旧出处的完整文字。 */
+  snapshot: string
+  /** 旧出处的说明：篇名 · 段落句序，或卷面 · 单元 · 题目与选项。 */
+  sourceLabel: string
+  action: 'relocate' | 'pending'
+  reason: EntryRelinkReason | null
+  message: string | null
+}
+
 export type ProofreadImpactReport = {
   valid: boolean
   validationIssues: ProofreadValidationIssue[]
   diffs: ProofreadDiffEntry[]
-  /** 触及已有已收集原句的数量；大于 0 时须转入安全修订流程，在能力可用前禁止覆盖。 */
+  /** 触及已有已收集正文原句的数量；不等于总数，卷面出处在下面另计。 */
   affectedSentenceCount: number
+  /** 触及已有卷面出处的数量（选项、题干、词库项、说明与给定句）。 */
+  affectedPaperCount: number
   affectedEntries: string[]
+  /** 有记录被触及；提交时按唯一可靠对应自动迁移，其余保留待重新关联。 */
   requiresSafeRevision: boolean
   safeRevisionReason: string | null
+  /** 提交前用于发现「预览之后资料又变了」的版本指纹；尚未落库的预览阶段为 null。 */
+  revisionHash: string | null
+  /** 逐条说明哪些记录会被接到新位置、哪些会保留待重新关联。 */
+  relocations: ProofreadRelocation[]
+  relocatedCount: number
+  pendingCount: number
   targetUnitId: string
   targetUnitLabel: string
   canApply: boolean
@@ -204,6 +233,8 @@ export type PaperReviewApplyRequest = {
   paperId: string
   reviewItemId: string
   candidate: ProofreadCandidate
+  /** 预览时拿到的版本指纹；确认前资料变化时拒绝写入并刷新影响。 */
+  expectedRevisionHash?: string
 }
 
 export type PaperReviewApplyResult =
@@ -213,6 +244,15 @@ export type PaperReviewApplyResult =
       unitId: string
       remainingReviewCount: number
       resolvedSummary: string
+      /** 自动接到新位置的已有记录数。 */
+      relocatedCount: number
+      /** 保留为待重新关联的记录数。 */
+      pendingCount: number
+    }
+  | {
+      status: 'stale'
+      message: string
+      impact: ProofreadImpactReport
     }
   | {
       status: 'blocked'
@@ -232,3 +272,45 @@ export type PaperReviewRelocateSourceResult =
   | { status: 'relocated'; filePath: string; fileName: string }
   | { status: 'cancelled' }
   | { status: 'mismatch' | 'missing' | 'error'; message: string }
+
+/**
+ * 导入后主动校对任意单元：不依赖待核对项，直接按单元读出当前正式内容。
+ * 提交前同样先看差异与影响，再用版本指纹防止「预览之后资料又变了」。
+ */
+export type PaperUnitProofreadLoadRequest = {
+  paperId: string
+  unitId: string
+}
+
+export type PaperUnitProofreadContext = {
+  paperId: string
+  paperTitle: string
+  unit: {
+    unitId: string
+    unitKind: PaperUnitKind
+    label: string
+    partLabel: string
+    ordinal: number
+    status: string
+    pageStart: number | null
+  }
+  source: PdfSourceIdentity | null
+  candidate: ProofreadCandidate
+  units: ProofreadUnitChoice[]
+  revisionHash: string
+  /** 这一卷当前的来源版本号；旧版出处据此说明。 */
+  sourceVersion: number | null
+}
+
+export type PaperUnitProofreadPreviewRequest = {
+  paperId: string
+  unitId: string
+  candidate: ProofreadCandidate
+}
+
+export type PaperUnitProofreadApplyRequest = {
+  paperId: string
+  unitId: string
+  candidate: ProofreadCandidate
+  expectedRevisionHash?: string
+}

@@ -47,7 +47,8 @@ export function MoreActions({
   )
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const dropsEntry = page.entry.sentenceCount <= 1
+  // 还有待重新关联的旧出处时，拆走最后一条原句不会带走词条与学习内容。
+  const dropsEntry = page.entry.sentenceCount <= 1 && page.entry.pendingCount === 0
 
   const [mergeTargetId, setMergeTargetId] = useState('')
   const [mergeMainForm, setMergeMainForm] = useState(page.entry.mainForm)

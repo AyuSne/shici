@@ -1,5 +1,4 @@
-import { createHash, randomUUID } from 'node:crypto'
-import type { ArticleKind } from '../../shared/library'
+import { randomUUID } from 'node:crypto'
 import type {
   PaperReviewItem,
   PaperReviewScope,
@@ -7,14 +6,14 @@ import type {
   PaperUnitKind,
   PaperUnitOption,
   PaperUnitQuestion,
-  PaperUnitQuestionGroup,
-  PaperUnitWordBankItem
+  PaperUnitQuestionGroup
 } from '../../shared/paper'
 import type {
   PaperProofreadLogEntry,
   PaperReviewApplyResult,
   PaperReviewPreviewResult,
   PaperReviewProofreadContext,
+  PaperUnitProofreadContext,
   ProofreadCandidate,
   ProofreadDiffEntry,
   ProofreadImpactReport,
@@ -32,16 +31,18 @@ import type {
   PdfSourceIdentity
 } from '../../shared/pdf-preview'
 import type { AppDatabase } from '../db/database'
-import { splitGeneratedText } from '../library/generated-text'
+import {
+  applyPaperUnitRevisions,
+  emptyRevisionPlan,
+  emptyUnitContent,
+  paperRevisionHash,
+  planPaperUnitRevisions,
+  toProofreadRelocations,
+  type RevisionParagraph,
+  type RevisionPlan,
+  type UnitRevision
+} from './revision'
 import { matchExcludedSectionHeading, matchQuarantinedInlineLeak } from './safety'
-
-function sha256Json(value: unknown): string {
-  return createHash('sha256').update(JSON.stringify(value)).digest('hex')
-}
-
-function countEnglishWords(text: string): number {
-  return text.match(/[A-Za-z]+(?:['’-][A-Za-z]+)*/g)?.length ?? 0
-}
 
 function containsAnswerLeak(text: string): string | null {
   for (const rawLine of text.split(/\r?\n/)) {
@@ -638,9 +639,14 @@ export function previewPreviewProofread(
     validationIssues: issues,
     diffs,
     affectedSentenceCount: 0,
+    affectedPaperCount: 0,
     affectedEntries: [],
     requiresSafeRevision: false,
     safeRevisionReason: null,
+    revisionHash: null,
+    relocations: [],
+    relocatedCount: 0,
+    pendingCount: 0,
     targetUnitId,
     targetUnitLabel,
     canApply: issues.length === 0
@@ -853,20 +859,6 @@ function parseJsonSafe<T>(raw: string | null, fallback: T): T {
     return JSON.parse(raw) as T
   } catch {
     return fallback
-  }
-}
-
-function emptyUnitContent(): PaperUnitContent {
-  return {
-    directions: null,
-    omissionNotice: null,
-    givenSentence: null,
-    chinesePassage: null,
-    passageTitle: null,
-    paragraphs: [],
-    wordBank: [],
-    questionGroups: [],
-    questions: []
   }
 }
 
@@ -1093,91 +1085,350 @@ export function loadPaperReviewProofreadContext(
   }
 }
 
-function inspectLearningRecordImpact(
+function questionDraftOf(
+  content: PaperUnitContent,
+  unitId: string,
+  question: PaperUnitQuestion
+): ProofreadQuestionDraft {
+  const group = (content.questionGroups ?? []).find((candidate) =>
+    candidate.questionNumbers.includes(question.number)
+  )
+  return {
+    itemId: question.itemId,
+    number: question.number,
+    stem: question.stem,
+    layout: question.layout,
+    targetUnitId: unitId,
+    targetGroupId: group?.groupId ?? null,
+    region: question.region,
+    options: question.options.map((option) => ({
+      optionId: option.optionId,
+      letter: option.letter,
+      text: option.text,
+      region: option.region
+    }))
+  }
+}
+
+/** 主动校对任意单元时的当前正式内容；不依赖待核对项。 */
+export function loadPaperUnitProofreadContext(
   database: AppDatabase,
-  original: ProofreadCandidate,
-  revised: ProofreadCandidate
-): {
-  affectedSentenceCount: number
-  affectedEntries: string[]
-  requiresSafeRevision: boolean
-  safeRevisionReason: string | null
-} {
-  if (revised.kind !== 'passage' && revised.kind !== 'unit') {
-    return {
-      affectedSentenceCount: 0,
-      affectedEntries: [],
-      requiresSafeRevision: false,
-      safeRevisionReason: null
-    }
-  }
-  const articleId = revised.articleId
-  if (!articleId) {
-    return {
-      affectedSentenceCount: 0,
-      affectedEntries: [],
-      requiresSafeRevision: false,
-      safeRevisionReason: null
-    }
-  }
+  paperId: string,
+  unitId: string
+): PaperUnitProofreadContext | null {
+  const paper = database
+    .prepare(
+      `SELECT id, title, source_pdf, source_sha256, source_path, page_count, source_version
+         FROM exam_paper WHERE id = ?`
+    )
+    .get(paperId) as
+    | {
+        id: string
+        title: string
+        source_pdf: string
+        source_sha256: string
+        source_path: string | null
+        page_count: number | null
+        source_version: number | null
+      }
+    | undefined
+  if (!paper) return null
 
-  const origParas =
-    original.kind === 'passage' || original.kind === 'unit' ? original.paragraphs : []
-  const revParas = revised.paragraphs
+  const row = database
+    .prepare('SELECT * FROM paper_unit WHERE id = ? AND paper_id = ?')
+    .get(unitId, paperId) as PersistedUnitRow | undefined
+  if (!row) return null
+  const content = parseJsonSafe<PaperUnitContent>(row.content_json, emptyUnitContent())
+  const isReading = row.unit_kind === 'long_match' || row.unit_kind === 'careful_reading'
 
-  // 找出文字变更、被删除、被拆分或重排 ID 的段落
-  const touchedParagraphIds = new Set<string>()
-  const origById = new Map(origParas.map((p, idx) => [p.id, { p, idx }]))
-  const revById = new Map(revParas.map((p, idx) => [p.id, { p, idx }]))
-
-  for (const [id, { p, idx }] of origById) {
-    const match = revById.get(id)
-    if (!match || match.p.text !== p.text || match.p.letter !== p.letter || match.idx !== idx) {
-      touchedParagraphIds.add(id)
-    }
-  }
-  // 如果段落总数变化且没有定位到特定 ID，保守检查整篇已收集记录
-  const checkAllArticle = touchedParagraphIds.size === 0 && origParas.length !== revParas.length
-
-  const rows = checkAllArticle
-    ? (database
-        .prepare(
-          `SELECT DISTINCT es.id, we.main_form
-             FROM entry_sentence es
-             JOIN word_entry we ON we.id = es.entry_id
-            WHERE es.article_id = ?
-            ORDER BY we.main_form ASC`
-        )
-        .all(articleId) as Array<{ id: string; main_form: string }>)
-    : touchedParagraphIds.size > 0
+  const articleParagraphs =
+    isReading && row.article_id
       ? (database
           .prepare(
-            `SELECT DISTINCT es.id, we.main_form
-               FROM entry_sentence es
-               JOIN word_entry we ON we.id = es.entry_id
-              WHERE es.article_id = ?
-                AND es.paragraph_id IN (${[...touchedParagraphIds].map(() => '?').join(', ')})
-              ORDER BY we.main_form ASC`
+            `SELECT id, text, page_start FROM paragraph
+              WHERE article_id = ? ORDER BY ordinal ASC`
           )
-          .all(articleId, ...touchedParagraphIds) as Array<{ id: string; main_form: string }>)
+          .all(row.article_id) as Array<{
+          id: string
+          text: string
+          page_start: number | null
+        }>)
       : []
+  const paragraphs = isReading
+    ? articleParagraphs.map((paragraph) => ({
+        id: paragraph.id,
+        letter:
+          row.unit_kind === 'long_match' && /^[A-Z]$/.test(paragraph.id) ? paragraph.id : null,
+        text: paragraph.text,
+        region: {
+          page: paragraph.page_start ?? 1,
+          x: 0.08,
+          y: 0.15,
+          width: 0.84,
+          height: 0.15
+        }
+      }))
+    : content.paragraphs.map((paragraph) => ({
+        id: paragraph.id,
+        letter: paragraph.letter,
+        text: paragraph.text,
+        region: paragraph.region
+      }))
+  // 主动校对一律按「整个单元」读出：正文、题面与题目归属可以在同一次修改里一起核对。
+  const candidate: ProofreadCandidate = {
+    kind: 'unit',
+    unitId,
+    unitKind: row.unit_kind,
+    articleId: row.article_id,
+    directions: content.directions,
+    omissionNotice: content.omissionNotice,
+    givenSentence: content.givenSentence,
+    chinesePassage: content.chinesePassage,
+    passageTitle: content.passageTitle,
+    paragraphs,
+    wordBank: content.wordBank.map((item) => ({
+      itemId: item.itemId,
+      letter: item.letter,
+      word: item.word,
+      column: item.column,
+      region: item.region
+    })),
+    questions: content.questions.map((question) => questionDraftOf(content, unitId, question))
+  }
 
-  if (rows.length === 0) {
+  const filePath = paper.source_path ?? ''
+  const source: PdfSourceIdentity | null = filePath
+    ? {
+        sha256: paper.source_sha256,
+        fileName: paper.source_pdf,
+        filePath,
+        fileSize: 0,
+        mtimeMs: 0,
+        pageCount: paper.page_count ?? row.page_start ?? 1,
+        compatibility: 'compatible',
+        verifiedSampleKey: null
+      }
+    : null
+
+  return {
+    paperId,
+    paperTitle: paper.title,
+    unit: {
+      unitId,
+      unitKind: row.unit_kind,
+      label: row.label,
+      partLabel: row.part_label ?? row.label,
+      ordinal: row.ordinal,
+      status: row.status ?? 'reliable',
+      pageStart: row.page_start
+    },
+    source,
+    candidate,
+    units: loadPaperUnitChoices(database, paperId),
+    revisionHash: paperRevisionHash(database, paperId),
+    sourceVersion: paper.source_version
+  }
+}
+
+function toRevisionParagraphs(
+  paragraphs: readonly ProofreadParagraphDraft[]
+): RevisionParagraph[] {
+  return paragraphs.map((paragraph) => ({
+    id: paragraph.id,
+    letter: paragraph.letter,
+    text: paragraph.text,
+    page: paragraph.region.page
+  }))
+}
+
+/**
+ * 把一份校对候选翻译成「哪些单元要写什么内容、哪些阅读正文要重写」。
+ * 预览影响与真正提交共用这一份，避免两处各算一套。
+ */
+function buildUnitRevisions(
+  database: AppDatabase,
+  paperId: string,
+  candidate: ProofreadCandidate,
+  options: { markManualOverride: boolean }
+): { revisions: UnitRevision[]; primaryUnitId: string } | null {
+  const rows = new Map<string, PersistedUnitRow>()
+  const contents = new Map<string, PaperUnitContent>()
+  const articles = new Map<string, RevisionParagraph[]>()
+
+  const load = (
+    unitId: string
+  ): { row: PersistedUnitRow; content: PaperUnitContent } | null => {
+    const stored = rows.get(unitId)
+    if (stored) {
+      return {
+        row: stored,
+        content: contents.get(unitId) ?? parseJsonSafe<PaperUnitContent>(stored.content_json, emptyUnitContent())
+      }
+    }
+    const row = database
+      .prepare('SELECT * FROM paper_unit WHERE id = ? AND paper_id = ?')
+      .get(unitId, paperId) as PersistedUnitRow | undefined
+    if (!row) return null
+    rows.set(unitId, row)
     return {
-      affectedSentenceCount: 0,
-      affectedEntries: [],
-      requiresSafeRevision: false,
-      safeRevisionReason: null
+      row,
+      content: parseJsonSafe<PaperUnitContent>(row.content_json, emptyUnitContent())
     }
   }
 
-  const affectedEntries = [...new Set(rows.map((r) => r.main_form))]
-  return {
-    affectedSentenceCount: rows.length,
-    affectedEntries,
-    requiresSafeRevision: true,
-    safeRevisionReason: `本次修改触及 ${rows.length} 条已有已收集原句（涉及词条：${affectedEntries.slice(0, 5).join('、')}${affectedEntries.length > 5 ? ' 等' : ''}）。为保护已有收集与历史出处，须转入安全修订流程；在该能力可用前禁止直接覆盖。`
+  let primaryUnitId = ''
+
+  if (candidate.kind === 'question') {
+    const question = candidate.question
+    const target = load(question.targetUnitId)
+    if (!target) return null
+    primaryUnitId = question.targetUnitId
+    contents.set(question.targetUnitId, upsertQuestionInContent(target.content, question))
+    if (candidate.unitId !== question.targetUnitId) {
+      const old = load(candidate.unitId)
+      if (old) {
+        contents.set(
+          candidate.unitId,
+          removeQuestionFromContent(old.content, question.itemId, question.number)
+        )
+      }
+    }
+  } else if (candidate.kind === 'question-group') {
+    const base = load(candidate.unitId)
+    if (!base) return null
+    primaryUnitId = candidate.unitId
+    let content: PaperUnitContent = {
+      ...base.content,
+      questionGroups: [...(base.content.questionGroups ?? [])]
+    }
+    if (!content.questionGroups.some((group) => group.groupId === candidate.group.groupId)) {
+      content.questionGroups.push({
+        groupId: candidate.group.groupId,
+        prompt: candidate.group.prompt.trim(),
+        questionItemIds: [],
+        questionNumbers: [],
+        region: candidate.group.region
+      })
+    } else {
+      content.questionGroups = content.questionGroups.map((group) =>
+        group.groupId === candidate.group.groupId
+          ? { ...group, prompt: candidate.group.prompt.trim() }
+          : group
+      )
+    }
+    for (const question of candidate.questions) {
+      if (question.targetUnitId === candidate.unitId) {
+        content = upsertQuestionInContent(content, question)
+        continue
+      }
+      const other = load(question.targetUnitId)
+      if (!other) return null
+      contents.set(
+        question.targetUnitId,
+        upsertQuestionInContent(other.content, question)
+      )
+    }
+    contents.set(candidate.unitId, content)
+  } else if (candidate.kind === 'passage') {
+    const base = load(candidate.unitId)
+    if (!base) return null
+    primaryUnitId = candidate.unitId
+    const isReading =
+      base.row.unit_kind === 'long_match' || base.row.unit_kind === 'careful_reading'
+    if (isReading) {
+      articles.set(candidate.unitId, toRevisionParagraphs(candidate.paragraphs))
+      contents.set(candidate.unitId, base.content)
+    } else {
+      contents.set(candidate.unitId, {
+        ...base.content,
+        paragraphs: candidate.paragraphs.map((paragraph, index) => ({
+          id: paragraph.id || `p${index + 1}`,
+          letter: paragraph.letter ? paragraph.letter.trim().toUpperCase() : null,
+          text: paragraph.text.trim(),
+          region: paragraph.region
+        }))
+      })
+    }
+  } else if (candidate.kind === 'word-bank') {
+    const base = load(candidate.unitId)
+    if (!base) return null
+    primaryUnitId = candidate.unitId
+    contents.set(candidate.unitId, {
+      ...base.content,
+      wordBank: candidate.wordBank.map((item) => ({
+        itemId: item.itemId,
+        letter: item.letter.trim().toUpperCase(),
+        word: item.word.trim(),
+        column: item.column,
+        region: item.region
+      }))
+    })
+  } else {
+    const base = load(candidate.unitId)
+    if (!base) return null
+    primaryUnitId = candidate.unitId
+    const isReading =
+      base.row.unit_kind === 'long_match' || base.row.unit_kind === 'careful_reading'
+    let content: PaperUnitContent = {
+      ...base.content,
+      directions: candidate.directions,
+      omissionNotice: candidate.omissionNotice,
+      givenSentence: candidate.givenSentence,
+      chinesePassage: candidate.chinesePassage,
+      passageTitle: candidate.passageTitle,
+      wordBank: candidate.wordBank.map((item) => ({
+        itemId: item.itemId,
+        letter: item.letter.trim().toUpperCase(),
+        word: item.word.trim(),
+        column: item.column,
+        region: item.region
+      }))
+    }
+    if (isReading) {
+      if (candidate.paragraphs.length > 0) {
+        articles.set(candidate.unitId, toRevisionParagraphs(candidate.paragraphs))
+      }
+    } else {
+      content = {
+        ...content,
+        paragraphs: candidate.paragraphs.map((paragraph, index) => ({
+          id: paragraph.id || `p${index + 1}`,
+          letter: paragraph.letter ? paragraph.letter.trim().toUpperCase() : null,
+          text: paragraph.text.trim(),
+          region: paragraph.region
+        }))
+      }
+    }
+    for (const question of candidate.questions) {
+      if (question.targetUnitId === candidate.unitId) {
+        content = upsertQuestionInContent(content, question)
+        continue
+      }
+      // 题号改归属：从本单元移走，写进目标单元。
+      content = removeQuestionFromContent(content, question.itemId, question.number)
+      const other = load(question.targetUnitId)
+      if (!other) continue
+      contents.set(
+        question.targetUnitId,
+        upsertQuestionInContent(other.content, question)
+      )
+    }
+    contents.set(candidate.unitId, content)
   }
+
+  const revisions: UnitRevision[] = []
+  for (const [unitId, content] of contents) {
+    const row = rows.get(unitId)
+    if (!row) continue
+    revisions.push({
+      unitId,
+      unitKind: row.unit_kind,
+      content,
+      paragraphs: articles.get(unitId) ?? null,
+      markManualOverride: options.markManualOverride
+    })
+  }
+  return { revisions, primaryUnitId }
 }
 
 function loadPersistedQuestionNumbersByUnit(
@@ -1199,6 +1450,62 @@ function loadPersistedQuestionNumbersByUnit(
   return map
 }
 
+function impactFromPlan(
+  database: AppDatabase,
+  paperId: string,
+  candidate: ProofreadCandidate,
+  units: readonly ProofreadUnitChoice[],
+  diffs: ProofreadDiffEntry[],
+  issues: ProofreadValidationIssue[],
+  plan: RevisionPlan,
+  labelFallback: string
+): ProofreadImpactReport {
+  const affectedEntries = [
+    ...new Set(plan.relocations.map((relocation) => relocation.entryMainForm))
+  ]
+  const requiresSafeRevision = plan.relocations.length > 0
+  const targetUnitId =
+    candidate.kind === 'question' ? candidate.question.targetUnitId : candidate.unitId
+  const targetUnitLabel =
+    units.find((unit) => unit.unitId === targetUnitId)?.label ?? labelFallback
+  const safeRevisionReason = requiresSafeRevision
+    ? `本次修改触及 ${plan.relocations.length} 条已有记录（${affectedEntries.slice(0, 5).join('、')}${affectedEntries.length > 5 ? ' 等' : ''}）：${plan.relocatedCount} 条能唯一可靠对应，会自动接到新位置；${plan.pendingCount} 条接不上，提交后保留为待重新关联。`
+    : null
+  return {
+    valid: issues.length === 0,
+    validationIssues: issues,
+    diffs,
+    affectedSentenceCount: plan.affectedSentenceCount,
+    affectedPaperCount: plan.affectedPaperCount,
+    affectedEntries,
+    requiresSafeRevision,
+    safeRevisionReason,
+    revisionHash: paperRevisionHash(database, paperId),
+    relocations: toProofreadRelocations(plan),
+    relocatedCount: plan.relocatedCount,
+    pendingCount: plan.pendingCount,
+    targetUnitId,
+    targetUnitLabel,
+    canApply: issues.length === 0
+  }
+}
+
+/** 校对日志与面包屑共用的一句话：改了哪些地方、接回多少、留下多少待重新关联。 */
+function summarizeRevision(
+  impact: ProofreadImpactReport,
+  counts: { relocatedCount: number; pendingCount: number },
+  fallback: string
+): string {
+  const parts = impact.diffs.map((diff) => diff.label)
+  if (counts.relocatedCount > 0) {
+    parts.push(`自动重新关联 ${counts.relocatedCount} 处`)
+  }
+  if (counts.pendingCount > 0) {
+    parts.push(`${counts.pendingCount} 处保留待重新关联`)
+  }
+  return parts.length > 0 ? parts.join('；') : fallback
+}
+
 /** 导入后：保存前预览差异、结构校验与已有学习记录影响。 */
 export function previewPersistedReviewProofread(
   database: AppDatabase,
@@ -1217,29 +1524,25 @@ export function previewPersistedReviewProofread(
     loadPersistedQuestionNumbersByUnit(database, paperId)
   )
   const diffs = computeProofreadDiff(ctx.candidate, candidate, ctx.units)
-  const impact = inspectLearningRecordImpact(database, ctx.candidate, candidate)
-
-  const targetUnitId =
-    candidate.kind === 'question' ? candidate.question.targetUnitId : candidate.unitId
-  const targetUnitLabel =
-    ctx.units.find((u) => u.unitId === targetUnitId)?.label ?? ctx.reviewItem.unitLabel
-
-  const canApply = issues.length === 0 && !impact.requiresSafeRevision
+  const built = buildUnitRevisions(database, paperId, candidate, {
+    markManualOverride: true
+  })
+  const plan: RevisionPlan = built
+    ? planPaperUnitRevisions(database, paperId, built.revisions)
+    : emptyRevisionPlan()
 
   return {
     status: 'ready',
-    impact: {
-      valid: issues.length === 0,
-      validationIssues: issues,
+    impact: impactFromPlan(
+      database,
+      paperId,
+      candidate,
+      ctx.units,
       diffs,
-      affectedSentenceCount: impact.affectedSentenceCount,
-      affectedEntries: impact.affectedEntries,
-      requiresSafeRevision: impact.requiresSafeRevision,
-      safeRevisionReason: impact.safeRevisionReason,
-      targetUnitId,
-      targetUnitLabel,
-      canApply
-    }
+      issues,
+      plan,
+      ctx.reviewItem.unitLabel
+    )
   }
 }
 
@@ -1303,325 +1606,75 @@ function removeQuestionFromContent(
   return { ...content, questions, questionGroups }
 }
 
-function ensureReadingArticleForUnit(
-  database: AppDatabase,
-  paperId: string,
-  row: PersistedUnitRow
-): string {
-  if (row.article_id) return row.article_id
-  const paper = database
-    .prepare(
-      `SELECT session_key, session_label, set_label, exam_year, exam_month, exam_set,
-              source_pdf, source_sha256
-         FROM exam_paper WHERE id = ?`
-    )
-    .get(paperId) as {
-    session_key: string
-    session_label: string
-    set_label: string
-    exam_year: number
-    exam_month: number
-    exam_set: number
-    source_pdf: string
-    source_sha256: string
-  }
-  const articleId = row.id
-  const kind: ArticleKind = row.unit_kind === 'long_match' ? 'long_match' : 'careful_reading'
-  const title = `${paper.session_label} · ${paper.set_label} · ${row.label}`
-  database
-    .prepare(
-      `INSERT OR IGNORE INTO article (
-         id, title, kind, source_type, kind_label, session_key, session_label, set_label,
-         exam_year, exam_month, exam_set, word_count, body_text, source_pdf, source_sha256,
-         page_start, page_end, ordinal
-       ) VALUES (?, ?, ?, 'exam', ?, ?, ?, ?, ?, ?, ?, 0, '', ?, ?, ?, ?, ?)`
-    )
-    .run(
-      articleId,
-      title,
-      kind,
-      row.label,
-      paper.session_key,
-      paper.session_label,
-      paper.set_label,
-      paper.exam_year,
-      paper.exam_month,
-      paper.exam_set,
-      paper.source_pdf,
-      paper.source_sha256,
-      row.page_start,
-      row.page_end,
-      row.ordinal
-    )
-  database
-    .prepare('UPDATE paper_unit SET article_id = ? WHERE id = ? AND paper_id = ?')
-    .run(articleId, row.id, paperId)
-  return articleId
-}
-
-function replaceArticleParagraphs(
-  database: AppDatabase,
-  articleId: string,
-  unitKind: PaperUnitKind,
-  paragraphs: readonly ProofreadParagraphDraft[]
-): void {
-  database.prepare('DELETE FROM annotation WHERE article_id = ?').run(articleId)
-  database.prepare('DELETE FROM sentence WHERE article_id = ?').run(articleId)
-  database.prepare('DELETE FROM paragraph WHERE article_id = ?').run(articleId)
-
-  const insertParagraph = database.prepare(
-    `INSERT INTO paragraph (article_id, id, ordinal, text, page_start, page_end)
-     VALUES (?, ?, ?, ?, ?, ?)`
-  )
-  const insertSentence = database.prepare(
-    `INSERT INTO sentence (article_id, paragraph_id, ordinal, text, char_start, char_end, page)
-     VALUES (?, ?, ?, ?, ?, ?, ?)`
-  )
-
-  const texts: string[] = []
-  paragraphs.forEach((para, idx) => {
-    const cleanText = para.text.trim()
-    texts.push(cleanText)
-    const paraId =
-      unitKind === 'long_match' && para.letter && /^[A-Z]$/.test(para.letter.trim().toUpperCase())
-        ? para.letter.trim().toUpperCase()
-        : para.id || `p${idx + 1}`
-    insertParagraph.run(articleId, paraId, idx, cleanText, para.region.page, para.region.page)
-
-    const split = splitGeneratedText(cleanText)
-    const sentences = split[0]?.sentences ?? [{ text: cleanText, start: 0, end: cleanText.length }]
-    sentences.forEach((s, sIdx) => {
-      insertSentence.run(articleId, paraId, sIdx, s.text, s.start, s.end, para.region.page)
-    })
-  })
-
-  const bodyText = texts.join('\n\n')
-  const wordCount = countEnglishWords(bodyText)
-  database
-    .prepare('UPDATE article SET body_text = ?, word_count = ? WHERE id = ?')
-    .run(bodyText, wordCount, articleId)
-}
-
 /**
  * 导入后：在单事务内原位补回已校对通过的内容，设置 manual_override = 1，
  * 写入不可变 paper_proofread_log，并移除已解决的 paper_review_item。
- * 触及已有学习记录或结构校验不通过时强制拦截，原资料丝毫不变。
+ *
+ * 已有收集不再被一律拦下：能唯一可靠对应的原句与卷面出处按原 id 接到新位置，
+ * 接不上的连同旧文、词形、范围与旧版出处保留为待重新关联。结构校验不过时仍然整笔拒绝。
+ * 带 `expectedRevisionHash` 时先核对资料有没有在预览之后又变过，变了就停下刷新影响。
  */
 export function applyPersistedReviewProofread(
   database: AppDatabase,
   paperId: string,
   reviewItemId: string,
-  candidate: ProofreadCandidate
+  candidate: ProofreadCandidate,
+  options: { expectedRevisionHash?: string } = {}
 ): PaperReviewApplyResult {
   try {
     return database.transaction((): PaperReviewApplyResult => {
-      const previewRes = previewPersistedReviewProofread(database, paperId, reviewItemId, candidate)
-      if (previewRes.status === 'missing') {
-        return { status: 'missing', message: previewRes.message }
-      }
-      const { impact } = previewRes
-      if (!impact.canApply) {
-        return {
-          status: 'blocked',
-          message:
-            impact.safeRevisionReason ??
-            impact.validationIssues[0]?.message ??
-            '校验未通过，继续保持待核对。',
-          impact
-        }
-      }
-
       const ctx = loadPaperReviewProofreadContext(database, paperId, reviewItemId)
       if (!ctx) {
         return { status: 'missing', message: '未找到对应的待核对项。' }
       }
 
-      const touchedUnitIds = new Set<string>()
-      const updateUnit = database.prepare(
-        `UPDATE paper_unit
-            SET content_json = ?,
-                content_sha256 = ?,
-                manual_override = 1
-          WHERE id = ? AND paper_id = ?`
-      )
+      const previewRes = previewPersistedReviewProofread(database, paperId, reviewItemId, candidate)
+      if (previewRes.status === 'missing') {
+        return { status: 'missing', message: previewRes.message }
+      }
+      const { impact } = previewRes
 
-      const loadUnitContent = (unitId: string): { row: PersistedUnitRow; content: PaperUnitContent } => {
-        const row = database
-          .prepare('SELECT * FROM paper_unit WHERE id = ? AND paper_id = ?')
-          .get(unitId, paperId) as PersistedUnitRow | undefined
-        if (!row) {
-          throw new Error(`未找到目标单元 ${unitId}`)
-        }
+      if (
+        options.expectedRevisionHash !== undefined &&
+        impact.revisionHash !== options.expectedRevisionHash
+      ) {
         return {
-          row,
-          content: parseJsonSafe<PaperUnitContent>(row.content_json, emptyUnitContent())
+          status: 'stale',
+          message: '提交前资料又发生了变化，已停止写入并刷新影响，请重新核对。',
+          impact
         }
       }
 
-      let primaryUnitId = impact.targetUnitId
-
-      if (candidate.kind === 'question') {
-        const q = candidate.question
-        primaryUnitId = q.targetUnitId
-
-        // 若题目改了归属单元，从原单元先清理（若原单元中存在）
-        if (candidate.unitId !== q.targetUnitId) {
-          const oldUnit = database
-            .prepare('SELECT * FROM paper_unit WHERE id = ? AND paper_id = ?')
-            .get(candidate.unitId, paperId) as PersistedUnitRow | undefined
-          if (oldUnit) {
-            const oldContent = parseJsonSafe<PaperUnitContent>(oldUnit.content_json, emptyUnitContent())
-            const cleaned = removeQuestionFromContent(oldContent, q.itemId, q.number)
-            updateUnit.run(JSON.stringify(cleaned), sha256Json(cleaned), oldUnit.id, paperId)
-            touchedUnitIds.add(oldUnit.id)
-          }
+      if (!impact.canApply) {
+        return {
+          status: 'blocked',
+          message:
+            impact.validationIssues[0]?.message ?? '校验未通过，继续保持待核对。',
+          impact
         }
-
-        const { content } = loadUnitContent(q.targetUnitId)
-        const nextContent = upsertQuestionInContent(content, q)
-        updateUnit.run(JSON.stringify(nextContent), sha256Json(nextContent), q.targetUnitId, paperId)
-        touchedUnitIds.add(q.targetUnitId)
-      } else if (candidate.kind === 'question-group') {
-        const { content } = loadUnitContent(candidate.unitId)
-        let nextContent = {
-          ...content,
-          questionGroups: [...(content.questionGroups ?? [])]
-        }
-        if (!nextContent.questionGroups.some((g) => g.groupId === candidate.group.groupId)) {
-          nextContent.questionGroups.push({
-            groupId: candidate.group.groupId,
-            prompt: candidate.group.prompt.trim(),
-            questionItemIds: [],
-            questionNumbers: [],
-            region: candidate.group.region
-          })
-        } else {
-          nextContent.questionGroups = nextContent.questionGroups.map((g) =>
-            g.groupId === candidate.group.groupId
-              ? { ...g, prompt: candidate.group.prompt.trim() }
-              : g
-          )
-        }
-        for (const q of candidate.questions) {
-          if (q.targetUnitId === candidate.unitId) {
-            nextContent = upsertQuestionInContent(nextContent, q)
-          } else {
-            const other = loadUnitContent(q.targetUnitId)
-            const updatedOther = upsertQuestionInContent(other.content, q)
-            updateUnit.run(
-              JSON.stringify(updatedOther),
-              sha256Json(updatedOther),
-              q.targetUnitId,
-              paperId
-            )
-            touchedUnitIds.add(q.targetUnitId)
-          }
-        }
-        updateUnit.run(
-          JSON.stringify(nextContent),
-          sha256Json(nextContent),
-          candidate.unitId,
-          paperId
-        )
-        touchedUnitIds.add(candidate.unitId)
-      } else if (candidate.kind === 'passage') {
-        const { row, content } = loadUnitContent(candidate.unitId)
-        if (row.unit_kind === 'long_match' || row.unit_kind === 'careful_reading') {
-          const articleId = ensureReadingArticleForUnit(database, paperId, row)
-          replaceArticleParagraphs(database, articleId, row.unit_kind, candidate.paragraphs)
-        } else {
-          const nextContent: PaperUnitContent = {
-            ...content,
-            paragraphs: candidate.paragraphs.map((p, idx) => ({
-              id: p.id || `p${idx + 1}`,
-              letter: p.letter ? p.letter.trim().toUpperCase() : null,
-              text: p.text.trim(),
-              region: p.region
-            }))
-          }
-          updateUnit.run(
-            JSON.stringify(nextContent),
-            sha256Json(nextContent),
-            candidate.unitId,
-            paperId
-          )
-        }
-        database
-          .prepare('UPDATE paper_unit SET manual_override = 1 WHERE id = ? AND paper_id = ?')
-          .run(candidate.unitId, paperId)
-        touchedUnitIds.add(candidate.unitId)
-      } else if (candidate.kind === 'word-bank') {
-        const { content } = loadUnitContent(candidate.unitId)
-        const nextWordBank: PaperUnitWordBankItem[] = candidate.wordBank.map((w) => ({
-          itemId: w.itemId,
-          letter: w.letter.trim().toUpperCase(),
-          word: w.word.trim(),
-          column: w.column,
-          region: w.region
-        }))
-        const nextContent: PaperUnitContent = { ...content, wordBank: nextWordBank }
-        updateUnit.run(
-          JSON.stringify(nextContent),
-          sha256Json(nextContent),
-          candidate.unitId,
-          paperId
-        )
-        touchedUnitIds.add(candidate.unitId)
-      } else if (candidate.kind === 'unit') {
-        const { row, content } = loadUnitContent(candidate.unitId)
-        let nextContent: PaperUnitContent = {
-          ...content,
-          directions: candidate.directions,
-          omissionNotice: candidate.omissionNotice,
-          givenSentence: candidate.givenSentence,
-          chinesePassage: candidate.chinesePassage,
-          passageTitle: candidate.passageTitle,
-          wordBank: candidate.wordBank.map((w) => ({
-            itemId: w.itemId,
-            letter: w.letter.trim().toUpperCase(),
-            word: w.word.trim(),
-            column: w.column,
-            region: w.region
-          }))
-        }
-        if (
-          (row.unit_kind === 'long_match' || row.unit_kind === 'careful_reading') &&
-          candidate.paragraphs.length > 0
-        ) {
-          const articleId = ensureReadingArticleForUnit(database, paperId, row)
-          replaceArticleParagraphs(database, articleId, row.unit_kind, candidate.paragraphs)
-        } else {
-          nextContent = {
-            ...nextContent,
-            paragraphs: candidate.paragraphs.map((p, idx) => ({
-              id: p.id || `p${idx + 1}`,
-              letter: p.letter ? p.letter.trim().toUpperCase() : null,
-              text: p.text.trim(),
-              region: p.region
-            }))
-          }
-        }
-        for (const q of candidate.questions) {
-          nextContent = upsertQuestionInContent(nextContent, q)
-        }
-        updateUnit.run(
-          JSON.stringify(nextContent),
-          sha256Json(nextContent),
-          candidate.unitId,
-          paperId
-        )
-        touchedUnitIds.add(candidate.unitId)
       }
 
-      // 删除已解决的待核对项，并把原始依据与修正结果写入 paper_proofread_log
+      const built = buildUnitRevisions(database, paperId, candidate, {
+        markManualOverride: true
+      })
+      if (!built) {
+        return {
+          status: 'failed',
+          message: '未找到目标单元，原资料未改动。'
+        }
+      }
+      const plan = planPaperUnitRevisions(database, paperId, built.revisions)
+      const counts = applyPaperUnitRevisions(database, paperId, built.revisions, plan)
+
       database
         .prepare('DELETE FROM paper_review_item WHERE id = ? AND paper_id = ?')
         .run(reviewItemId, paperId)
 
-      const summary =
-        impact.diffs.length > 0
-          ? impact.diffs.map((d) => d.label).join('；')
-          : `已核对并补回 ${ctx.reviewItem.itemRef ?? ctx.reviewItem.unitLabel}`
+      const summary = summarizeRevision(
+        impact,
+        counts,
+        `已核对并补回 ${ctx.reviewItem.itemRef ?? ctx.reviewItem.unitLabel}`
+      )
 
       database
         .prepare(
@@ -1632,7 +1685,7 @@ export function applyPersistedReviewProofread(
         .run(
           randomUUID(),
           paperId,
-          primaryUnitId,
+          built.primaryUnitId,
           reviewItemId,
           ctx.reviewItem.scope,
           ctx.reviewItem.itemRef ?? ctx.reviewItem.unitLabel,
@@ -1641,15 +1694,17 @@ export function applyPersistedReviewProofread(
           JSON.stringify(candidate)
         )
 
-      // 刷新受影响单元的 status：若该单元已无剩余待核对项，则恢复为 reliable
-      for (const uid of touchedUnitIds) {
+      // 该单元已无剩余待核对项时恢复为 reliable；其他单元不受影响。
+      for (const revision of built.revisions) {
         const left = database
           .prepare('SELECT COUNT(*) AS n FROM paper_review_item WHERE paper_id = ? AND unit_id = ?')
-          .get(paperId, uid) as { n: number }
+          .get(paperId, revision.unitId) as { n: number }
         if (left.n === 0) {
           database
-            .prepare("UPDATE paper_unit SET status = 'reliable' WHERE id = ? AND paper_id = ? AND status = 'needs-review'")
-            .run(uid, paperId)
+            .prepare(
+              "UPDATE paper_unit SET status = 'reliable' WHERE id = ? AND paper_id = ? AND status = 'needs-review'"
+            )
+            .run(revision.unitId, paperId)
         }
       }
 
@@ -1660,9 +1715,140 @@ export function applyPersistedReviewProofread(
       return {
         status: 'applied',
         paperId,
-        unitId: primaryUnitId,
+        unitId: built.primaryUnitId,
         remainingReviewCount: remaining.n,
-        resolvedSummary: summary
+        resolvedSummary: summary,
+        relocatedCount: counts.relocatedCount,
+        pendingCount: counts.pendingCount
+      }
+    })()
+  } catch (error) {
+    const detail = error instanceof Error ? error.message : String(error)
+    return {
+      status: 'failed',
+      message: `保存校对结果失败，已整体回滚：${detail}`
+    }
+  }
+}
+
+/** 导入后主动校对任意单元：预览差异、结构校验与已有学习记录影响。 */
+export function previewPaperUnitProofread(
+  database: AppDatabase,
+  paperId: string,
+  unitId: string,
+  candidate: ProofreadCandidate
+): PaperReviewPreviewResult {
+  const ctx = loadPaperUnitProofreadContext(database, paperId, unitId)
+  if (!ctx) {
+    return { status: 'missing', message: '未找到这个单元，可能已被删除。' }
+  }
+  const issues = validateProofreadCandidate(
+    candidate,
+    ctx.units,
+    loadPersistedQuestionNumbersByUnit(database, paperId)
+  )
+  const diffs = computeProofreadDiff(ctx.candidate, candidate, ctx.units)
+  const built = buildUnitRevisions(database, paperId, candidate, {
+    markManualOverride: true
+  })
+  const plan = built
+    ? planPaperUnitRevisions(database, paperId, built.revisions)
+    : emptyRevisionPlan()
+  return {
+    status: 'ready',
+    impact: impactFromPlan(
+      database,
+      paperId,
+      candidate,
+      ctx.units,
+      diffs,
+      issues,
+      plan,
+      ctx.unit.label
+    )
+  }
+}
+
+/**
+ * 主动校对的提交：与待核对项补回共用同一套安全修订，
+ * 结构校验不过整笔拒绝；带 `expectedRevisionHash` 时先发现「预览之后资料又变了」。
+ */
+export function applyPaperUnitProofread(
+  database: AppDatabase,
+  paperId: string,
+  unitId: string,
+  candidate: ProofreadCandidate,
+  options: { expectedRevisionHash?: string } = {}
+): PaperReviewApplyResult {
+  try {
+    return database.transaction((): PaperReviewApplyResult => {
+      const ctx = loadPaperUnitProofreadContext(database, paperId, unitId)
+      if (!ctx) {
+        return { status: 'missing', message: '未找到这个单元。' }
+      }
+      const previewRes = previewPaperUnitProofread(database, paperId, unitId, candidate)
+      if (previewRes.status === 'missing') {
+        return { status: 'missing', message: previewRes.message }
+      }
+      const { impact } = previewRes
+      if (
+        options.expectedRevisionHash !== undefined &&
+        impact.revisionHash !== options.expectedRevisionHash
+      ) {
+        return {
+          status: 'stale',
+          message: '提交前资料又发生了变化，已停止写入并刷新影响，请重新核对。',
+          impact
+        }
+      }
+      if (!impact.canApply) {
+        return {
+          status: 'blocked',
+          message: impact.validationIssues[0]?.message ?? '校验未通过，原资料未改动。',
+          impact
+        }
+      }
+
+      const built = buildUnitRevisions(database, paperId, candidate, {
+        markManualOverride: true
+      })
+      if (!built) {
+        return { status: 'failed', message: '未找到目标单元，原资料未改动。' }
+      }
+      const plan = planPaperUnitRevisions(database, paperId, built.revisions)
+      const counts = applyPaperUnitRevisions(database, paperId, built.revisions, plan)
+
+      const summary = summarizeRevision(impact, counts, `已校对并补回 ${ctx.unit.label}`)
+
+      database
+        .prepare(
+          `INSERT INTO paper_proofread_log (
+             id, paper_id, unit_id, review_item_id, scope, target_ref, summary, original_json, revised_json
+           ) VALUES (?, ?, ?, NULL, ?, ?, ?, ?, ?)`
+        )
+        .run(
+          randomUUID(),
+          paperId,
+          unitId,
+          candidate.kind === 'passage' ? 'passage' : 'unit',
+          ctx.unit.label,
+          summary,
+          JSON.stringify(ctx.candidate),
+          JSON.stringify(candidate)
+        )
+
+      const remaining = database
+        .prepare('SELECT COUNT(*) AS n FROM paper_review_item WHERE paper_id = ?')
+        .get(paperId) as { n: number }
+
+      return {
+        status: 'applied',
+        paperId,
+        unitId,
+        remainingReviewCount: remaining.n,
+        resolvedSummary: summary,
+        relocatedCount: counts.relocatedCount,
+        pendingCount: counts.pendingCount
       }
     })()
   } catch (error) {

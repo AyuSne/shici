@@ -44,6 +44,7 @@ export function PaperReviewModal({
   )
   const [editingContext, setEditingContext] = useState<PaperReviewProofreadContext | null>(null)
   const [loadingEdit, setLoadingEdit] = useState(false)
+  const [revisionHash, setRevisionHash] = useState<string | null>(null)
   const [sourceOverride, setSourceOverride] = useState<{
     filePath: string
     fileName: string
@@ -95,6 +96,7 @@ export function PaperReviewModal({
     async (item: PaperReviewItem) => {
       setSelectedId(item.id)
       setLoadingEdit(true)
+      setRevisionHash(null)
       setSourceNotice(null)
       try {
         const ctx = await loadPaperReviewContext({
@@ -137,6 +139,7 @@ export function PaperReviewModal({
         showToast({ message: res.message, tone: 'error' })
         return null
       }
+      setRevisionHash(res.impact.revisionHash)
       return res.impact
     },
     [editingContext, paper.id]
@@ -148,7 +151,8 @@ export function PaperReviewModal({
       const res = await applyPaperReviewProofread({
         paperId: paper.id,
         reviewItemId: editingContext.reviewItem.id,
-        candidate
+        candidate,
+        ...(revisionHash === null ? {} : { expectedRevisionHash: revisionHash })
       })
       if (res.status !== 'applied') {
         return { ok: false, message: res.message }
@@ -165,7 +169,7 @@ export function PaperReviewModal({
       }
       return { ok: true }
     },
-    [editingContext, items, onClose, onResolved, paper.id]
+    [editingContext, items, onClose, onResolved, paper.id, revisionHash]
   )
 
   return (

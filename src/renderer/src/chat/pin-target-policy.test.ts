@@ -16,6 +16,7 @@ function entry(id: string, mainForm: string, variants: string[] = []): EntryList
     variants,
     sentenceCount: 1,
     paperCount: 0,
+    pendingCount: 0,
     articleCount: 1,
     noteCount: 0,
     lastCollectedAt: '2026-11-18T08:00:00.000Z'

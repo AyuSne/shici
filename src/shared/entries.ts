@@ -57,6 +57,8 @@ export type EntrySummary = {
   sentenceCount: number
   /** 卷面文字出处的条数：选项、题干、词库项、说明与给定句等非整句项。 */
   paperCount: number
+  /** 因换版或校对接不上的旧出处条数；不算正式收集，但词条与学习内容都保留。 */
+  pendingCount: number
   articleCount: number
   noteCount: number
   /** ISO 8601 UTC。 */
@@ -147,6 +149,96 @@ export type EntryPaperGroup = {
   /** 组内按卷面顺序：说明、正文、题组、题目与选项、词库。 */
   occurrences: EntryPaperOccurrence[]
 }
+
+/** 一处待重新关联的旧出处为什么接不上：目标不见了、对应不唯一，或所选词已经改变。 */
+export type EntryRelinkReason = 'missing' | 'ambiguous' | 'changed'
+
+/**
+ * 手动重新关联时可选的一处新位置。候选只来自同一篇原文或同一套卷的同一单元，
+ * 并带上建议区间；确认后原记录原样迁过去，不新增一处收集。
+ */
+export type EntryRelinkCandidate = {
+  /** 候选的稳定 id，界面原样回传。 */
+  id: string
+  /** 「第 3 段第 2 句」「第 47 题 A 项」这类位置说明。 */
+  label: string
+  /** 候选位置的完整文字。 */
+  text: string
+  /** 建议圈下的表达在候选文字里的区间。 */
+  start: number
+  end: number
+  page: number | null
+  /** 为什么列出它：文字一致、段落位置一致，或只是文字相近。 */
+  note: string
+  articleId: string | null
+  paragraphId: string | null
+  sentenceOrdinal: number | null
+  paperId: string | null
+  unitId: string | null
+  targetKind: PaperTextKind | null
+  targetId: string | null
+}
+
+/**
+ * 待重新关联的一处旧出处：旧文、词形、范围、旧版出处与学习关系都原样保留。
+ * 未解决期间它不算正式收集，也不参与计数与搜索；词条与学习内容照常可看。
+ */
+export type EntryRelinkPending = {
+  /** 旧出处的 id；重新关联后按这个 id 写回，因此不会多计一处。 */
+  id: string
+  entryId: string
+  kind: 'sentence' | 'paper'
+  surface: string
+  /** 旧出处的完整文字（那一句，或那一段卷面文字）。 */
+  text: string
+  /** 「六级 · 2026年6月 · 第1套 · 仔细阅读 Passage One · 第 3 段第 2 句」。 */
+  sourceLabel: string
+  page: number | null
+  /** 当时选中的范围，按旧出处文字计。 */
+  start: number
+  end: number
+  /** 圈下的词形在旧出处文字里的起始位置。 */
+  surfaceOffset: number
+  collectedAt: string
+  reason: EntryRelinkReason
+  /** 为什么不能自动接上，界面直接显示。 */
+  message: string
+  candidates: EntryRelinkCandidate[]
+  /** 快照时的来源文件与指纹，用于说明「旧版出处」。 */
+  sourcePdf: string
+  sourceSha256: string
+  /** 快照时的卷面版本；非卷面出处时为 null。 */
+  sourceVersion: number | null
+  /** 快照所属的卷；非卷面出处时为 null。 */
+  paperId: string | null
+  unitId: string | null
+  articleId: string | null
+  createdAt: string
+}
+
+/** 手动把一处待重新关联的旧出处接到候选位置；确认前不会新增收集。 */
+export type RelinkEntryRequest = {
+  pendingId: string
+  candidateId: string
+  /** 可选：在候选文字里换一个区间；缺省沿用候选建议的区间。 */
+  start?: number
+  end?: number
+}
+
+export type RelinkEntryResult =
+  | {
+      status: 'relinked'
+      entry: EntrySummary
+      kind: 'sentence' | 'paper'
+      articleId: string | null
+      paperId: string | null
+      unitId: string | null
+    }
+  | { status: 'missing' }
+  | { status: 'rejected'; reason: 'entry' | 'candidate' | 'range' | 'conflict' }
+
+/** 取消一处待重新关联：只丢旧出处快照，词条与学习内容保留。 */
+export type DismissRelinkResult = { status: 'dismissed' } | { status: 'missing' }
 
 /** 词条下的一条原句：选中词形、原句文字与出处。 */
 export type EntrySentence = {
@@ -373,6 +465,8 @@ export type EntryListItem = {
   sentenceCount: number
   /** 卷面文字出处的条数；左栏在它大于 0 时补一句「卷面 N 处」。 */
   paperCount: number
+  /** 待重新关联的旧出处条数；左栏据此提示，但不算已收集。 */
+  pendingCount: number
   articleCount: number
   noteCount: number
   lastCollectedAt: string
@@ -480,6 +574,8 @@ export type EntryPage = {
   groups: EntrySentenceGroup[]
   /** 按卷与单元分组的卷面出处；正文原句仍在上面的 `groups` 里。 */
   paperGroups: EntryPaperGroup[]
+  /** 换版或校对接不上、等待手动确认新位置的旧出处。 */
+  pending: EntryRelinkPending[]
   /** 置顶的在前，其余按写下的时间倒序。 */
   notes: LearningNote[]
 }

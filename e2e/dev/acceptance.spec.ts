@@ -72,7 +72,17 @@ test.describe('收官验收 · 整条学习链路', () => {
     // 2. 文章库：63 篇真题材按场次分组，详情面板能开这一篇。
     await page.getByRole('button', { name: '从文章库挑一篇' }).click()
     await expect(page.getByRole('heading', { name: '文章库', level: 1 })).toBeVisible()
-    await expect(page.locator('.library-count')).toHaveText('63 篇 · 7 个场次')
+    await expect(page.locator('.library-count')).toHaveText(
+      '7 个场次 · 21 套卷 · 175 个单元 · 63 篇'
+    )
+    const firstSession = page.locator('.library-session').first()
+    const sessionToggle = firstSession.locator('.library-session-head button')
+    if ((await sessionToggle.getAttribute('aria-expanded')) === 'false') {
+      await sessionToggle.click()
+    }
+    const firstSet = firstSession.locator('.library-set').first()
+    const setToggle = firstSet.locator('.library-set-head button.library-group-toggle')
+    if ((await setToggle.getAttribute('aria-expanded')) === 'false') await setToggle.click()
     await page.locator('.library-row').first().click()
     const detail = page.getByRole('complementary', { name: '文章详情' })
     await expect(detail).toBeVisible()

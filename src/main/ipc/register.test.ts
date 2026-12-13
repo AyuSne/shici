@@ -7,6 +7,7 @@ import type {
   CollectSelectionResult,
   DeleteEntryPaperSourceResult,
   DeleteEntrySentenceResult,
+  DismissRelinkResult,
   EntryListResult,
   EntryOccurrenceTarget,
   EntryPage,
@@ -16,6 +17,7 @@ import type {
   MoveEntrySentenceResult,
   ReselectEntryPaperSourceResult,
   ReselectEntrySentenceResult,
+  RelinkEntryResult,
   RestoreEntryPaperSourceResult,
   RestoreEntrySentenceResult,
   SetEntryLaterResult,
@@ -228,6 +230,8 @@ function entriesHandlers() {
     'entries:restore-sentence': (): RestoreEntrySentenceResult => ({ status: 'missing' }),
     'entries:delete-paper-source': (): DeleteEntryPaperSourceResult => ({ status: 'missing' }),
     'entries:restore-paper-source': (): RestoreEntryPaperSourceResult => ({ status: 'missing' }),
+    'entries:relink': (): RelinkEntryResult => ({ status: 'missing' }),
+    'entries:dismiss-relink': (): DismissRelinkResult => ({ status: 'missing' }),
     'entries:list': (): EntryListResult => ({ total: 0, entries: [] }),
     'entries:page': (): EntryPage | null => null,
     'entries:sentence': (): EntrySentenceTarget | null => null,
@@ -410,7 +414,16 @@ function settingsHandlers() {
     'paper:review-load': () => null,
     'paper:review-preview': () => ({ status: 'missing' as const, message: 'missing' }),
     'paper:review-apply': () => ({ status: 'missing' as const, message: 'missing' }),
-    'paper:review-relocate-source': () => ({ status: 'cancelled' as const })
+    'paper:review-relocate-source': () => ({ status: 'cancelled' as const }),
+    'paper:unit-proofread-load': () => null,
+    'paper:unit-proofread-preview': () => ({
+      status: 'missing' as const,
+      message: 'missing'
+    }),
+    'paper:unit-proofread-apply': () => ({
+      status: 'missing' as const,
+      message: 'missing'
+    })
   }
 }
 

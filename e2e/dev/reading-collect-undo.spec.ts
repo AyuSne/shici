@@ -107,7 +107,7 @@ test.describe('收词反馈与撤销', () => {
     await selectText(page, 0, 'approach')
 
     const panel = page.getByRole('complementary', { name: '选词结果' })
-    await expect(panel.getByText('这条原句已经收过')).toBeVisible()
+    await expect(panel.getByText('这一处已经收过')).toBeVisible()
     await expect(page.locator('.toast')).toContainText('这条原句已经收过')
     await expect(page.locator('.toast').getByRole('button', { name: '撤销' })).toHaveCount(0)
 

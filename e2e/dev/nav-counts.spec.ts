@@ -118,10 +118,13 @@ test('全局栏显示词条/文章/未归档计数；0 显示 0，读回来之�
 
 async function selectLibraryArticle(page: Page, label: string): Promise<void> {
   const [session, set, kind] = label.split(' · ')
-  const sessionSection = page.locator('.library-session').filter({ has: page.getByRole('button', { name: new RegExp(`^${session} `) }) })
+  // 场次按「年月」分组，套次标题现在带考试类型（如「六级 · 第1套」）。
+  const sessionSection = page
+    .locator('.library-session')
+    .filter({ has: page.getByRole('button', { name: new RegExp(session) }) })
   const sessionToggle = sessionSection.locator('.library-session-head button')
   if (await sessionToggle.getAttribute('aria-expanded') === 'false') await sessionToggle.click()
-  const setToggle = sessionSection.getByRole('button', { name: new RegExp(`^${set} `) })
+  const setToggle = sessionSection.getByRole('button', { name: new RegExp(`· ${set}`) })
   if (await setToggle.getAttribute('aria-expanded') === 'false') await setToggle.click()
   await sessionSection.locator('.library-row').filter({ hasText: kind }).click()
 }
@@ -471,7 +474,9 @@ test('存为 AI 文章后文章数即时加一，词条与未归档不变', asyn
   await expectCounts(page, { entries: 1, articles: 3, unfiled: 0 })
 
   await nav(page).getByRole('button', { name: '文章库' }).click()
-  await expect(page.locator('.library-count')).toHaveText('3 篇 · 2 个场次')
+  await expect(page.locator('.library-count')).toHaveText(
+    '2 个场次 · 2 套卷 · 2 个单元 · 3 篇'
+  )
 })
 
 /** 系统对话框在 E2E 里没法点：换成直接返回用例给的路径。 */

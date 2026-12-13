@@ -82,6 +82,19 @@ async function openLibrary(page: Page): Promise<void> {
     .getByRole('button', { name: '文章库' })
     .click()
   await expect(page.getByRole('heading', { name: '文章库', level: 1 })).toBeVisible()
+  // 真题按场次与套折叠；展开第一组，才能看到里面的文章行。
+  const session = page.locator('.library-session').first()
+  if ((await session.count()) > 0) {
+    const sessionToggle = session.locator('.library-session-head button')
+    if ((await sessionToggle.getAttribute('aria-expanded')) === 'false') {
+      await sessionToggle.click()
+    }
+    const set = session.locator('.library-set').first()
+    if ((await set.count()) > 0) {
+      const setToggle = set.locator('.library-set-head button.library-group-toggle')
+      if ((await setToggle.getAttribute('aria-expanded')) === 'false') await setToggle.click()
+    }
+  }
   const toggle = page.getByRole('region', { name: 'AI 生成' }).getByRole('button', { name: /^AI 生成 \d+ 篇$/ })
   if (await toggle.getAttribute('aria-expanded') === 'false') await toggle.click()
 }
@@ -144,7 +157,9 @@ test('生成文章全链路：回答完成后存为文章，AI 段阅读、选�
   await expect(aiRow).toContainText('词')
   // 真题仍按场次分组，场次数不把生成文章算进去。
   await expect(page.locator('.library-session')).toHaveCount(1)
-  await expect(page.locator('.library-count')).toHaveText('2 篇 · 1 个场次')
+  await expect(page.locator('.library-count')).toHaveText(
+    '1 个场次 · 1 套卷 · 1 个单元 · 2 篇'
+  )
 
   await aiRow.click()
   const detail = page.getByRole('complementary', { name: '文章详情' })
@@ -301,7 +316,9 @@ test('没有词上下文就没有存为文章；同一回答重复保存新建�
   await openLibrary(page)
   const aiSection = page.getByRole('region', { name: 'AI 生成' })
   await expect(aiSection.locator('.library-row')).toHaveCount(2)
-  await expect(page.locator('.library-count')).toHaveText('3 篇 · 1 个场次')
+  await expect(page.locator('.library-count')).toHaveText(
+    '1 个场次 · 1 套卷 · 1 个单元 · 3 篇'
+  )
 })
 
 test('文章库删到一篇不剩时，AI 空态入口仍可用且不再暗示已删文章会复活', async ({

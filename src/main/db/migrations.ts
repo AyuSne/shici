@@ -741,6 +741,68 @@ export const migrations: readonly Migration[] = [
           ON entry_paper_source (entry_id);
       `)
     }
+  },
+  {
+    version: 20,
+    up: (database) => {
+      // 换版重导与安全修订：接不上的旧出处不再随段落 / 目标一起消失，而是带着旧文、
+      // 词形、范围、旧版出处与候选位置停在待重新关联里，等用户核对后接回原位。
+      //
+      // - 待重新关联不算正式收集：不参与计数、选词、搜索与模型上下文，但词条与学习内容
+      //   仍在；重新关联按原来的 id 写回，不多计一处。
+      // - 卷或文章被主动删除时仍随外键一起消失，与正文原句、卷面出处的既有语义一致。
+      // - `paper_source_version` 记下同一套卷每次换版的来源指纹与文件名：待重新关联可以
+      //   说清「旧版哪份文件、第几页」，原 PDF 本身仍不入库。
+      database.exec(`
+        CREATE TABLE IF NOT EXISTS entry_source_pending (
+          id               TEXT PRIMARY KEY,
+          entry_id         TEXT NOT NULL REFERENCES word_entry(id) ON DELETE CASCADE,
+          kind             TEXT NOT NULL,
+          surface          TEXT NOT NULL,
+          char_start       INTEGER NOT NULL,
+          char_end         INTEGER NOT NULL,
+          source_text      TEXT NOT NULL,
+          source_label     TEXT NOT NULL,
+          source_page      INTEGER,
+          collected_at     TEXT NOT NULL,
+          reason           TEXT NOT NULL,
+          message          TEXT NOT NULL,
+          candidates_json  TEXT NOT NULL DEFAULT '[]',
+          source_pdf       TEXT NOT NULL,
+          source_sha256    TEXT NOT NULL,
+          source_version   INTEGER,
+          paper_id         TEXT REFERENCES exam_paper(id) ON DELETE CASCADE,
+          unit_id          TEXT,
+          article_id       TEXT REFERENCES article(id) ON DELETE CASCADE,
+          paragraph_id     TEXT,
+          sentence_ordinal INTEGER,
+          target_kind      TEXT,
+          target_id        TEXT,
+          source_key       TEXT,
+          created_at       TEXT NOT NULL
+        );
+
+        CREATE INDEX IF NOT EXISTS entry_source_pending_entry
+          ON entry_source_pending (entry_id, created_at DESC);
+        CREATE INDEX IF NOT EXISTS entry_source_pending_paper
+          ON entry_source_pending (paper_id, unit_id);
+
+        CREATE TABLE IF NOT EXISTS paper_source_version (
+          paper_id    TEXT NOT NULL REFERENCES exam_paper(id) ON DELETE CASCADE,
+          version     INTEGER NOT NULL,
+          sha256      TEXT NOT NULL,
+          file_name   TEXT NOT NULL,
+          page_count  INTEGER,
+          imported_at TEXT NOT NULL,
+          PRIMARY KEY (paper_id, version)
+        );
+      `)
+
+      const paperColumns = database.pragma('table_info(exam_paper)') as { name: string }[]
+      if (!paperColumns.some((column) => column.name === 'source_version')) {
+        database.exec('ALTER TABLE exam_paper ADD COLUMN source_version INTEGER NOT NULL DEFAULT 1')
+      }
+    }
   }
 ]
 

@@ -10,9 +10,12 @@ import { migrate } from '../db/migrations'
 import { confirmPdfImport, planPdfImport } from './importer'
 import { createPdfPreviewService } from './preview-service'
 import {
+  applyPaperUnitProofread,
   applyPersistedReviewProofread,
   applyPreviewProofread,
+  loadPaperUnitProofreadContext,
   loadPaperReviewProofreadContext,
+  previewPaperUnitProofread,
   previewPersistedReviewProofread,
   previewPreviewProofread,
   validateProofreadCandidate
@@ -488,7 +491,7 @@ describe('proofread 核心校验、预览与持久化补回', () => {
     })
   })
 
-  it('触及已有已收集学习记录时必须转入安全修订流程，在能力可用前禁止覆盖', () => {
+  it('触及已有已收集原句时按唯一对应对接回原位，保留记录 id、词形与收集时间', () => {
     const paperId = 'cet6-2027-06-s1'
     const unitId = `${paperId}-c1`
     const reviewId = `${paperId}:rev:passage`
@@ -570,7 +573,14 @@ describe('proofread 核心校验、预览与持久化补回', () => {
 
     const edited: ProofreadCandidate = {
       ...passageCandidate,
-      paragraphs: [{ id: 'p1', letter: null, text: 'The resilient cities grew rapidly.', region: REGION }]
+      paragraphs: [
+        {
+          id: 'p1',
+          letter: null,
+          text: 'Recently the resilient city grew.',
+          region: REGION
+        }
+      ]
     }
 
     const previewRes = previewPersistedReviewProofread(db, paperId, reviewId, edited)
@@ -578,16 +588,310 @@ describe('proofread 核心校验、预览与持久化补回', () => {
     if (previewRes.status !== 'ready') return
     expect(previewRes.impact.requiresSafeRevision).toBe(true)
     expect(previewRes.impact.affectedSentenceCount).toBe(1)
+    expect(previewRes.impact.affectedPaperCount).toBe(0)
+    expect(previewRes.impact.relocatedCount).toBe(1)
+    expect(previewRes.impact.pendingCount).toBe(0)
     expect(previewRes.impact.affectedEntries).toEqual(['resilient'])
-    expect(previewRes.impact.canApply).toBe(false)
+    expect(previewRes.impact.canApply).toBe(true)
+    expect(previewRes.impact.revisionHash).not.toBeNull()
+    expect(previewRes.impact.relocations).toHaveLength(1)
+    expect(previewRes.impact.relocations[0]!.action).toBe('relocate')
 
-    // 直接提交也必须在主进程强制拦截，原段落丝毫不变
-    const applyRes = applyPersistedReviewProofread(db, paperId, reviewId, edited)
-    expect(applyRes.status).toBe('blocked')
+    // 提交时先核对版本指纹，再按原 id 接回新位置
+    const staleRes = applyPersistedReviewProofread(db, paperId, reviewId, edited, {
+      expectedRevisionHash: 'stale'
+    })
+    expect(staleRes.status).toBe('stale')
+
+    const applyRes = applyPersistedReviewProofread(db, paperId, reviewId, edited, {
+      expectedRevisionHash: previewRes.impact.revisionHash ?? undefined
+    })
+    expect(applyRes.status).toBe('applied')
+    if (applyRes.status !== 'applied') return
+    expect(applyRes.relocatedCount).toBe(1)
+    expect(applyRes.pendingCount).toBe(0)
+
     const para = db
       .prepare('SELECT text FROM paragraph WHERE article_id = ? AND id = ?')
       .get(unitId, 'p1') as { text: string }
-    expect(para.text).toBe('The resilient city grew.')
+    expect(para.text).toBe('Recently the resilient city grew.')
+
+    const relocated = db
+      .prepare(
+        `SELECT id, surface, char_start, char_end, collected_at FROM entry_sentence
+          WHERE entry_id = 'we-1'`
+      )
+      .all() as Array<{
+      id: string
+      surface: string
+      char_start: number
+      char_end: number
+      collected_at: string
+    }>
+    expect(relocated).toHaveLength(1)
+    expect(relocated[0]!.id).toBe('es-1')
+    expect(relocated[0]!.surface).toBe('resilient')
+    expect(relocated[0]!.char_start).toBe(13)
+    expect(relocated[0]!.char_end).toBe(22)
+    expect(relocated[0]!.collected_at).toBe('2026-12-12T00:00:00Z')
+    expect(
+      db.prepare('SELECT COUNT(*) AS n FROM entry_source_pending').get()
+    ).toEqual({ n: 0 })
+  })
+
+  it('所选词随校对改变时保留旧文、词形、范围与学习关系，等待手动重新关联', () => {
+    const paperId = 'cet6-2027-06-s1'
+    const unitId = `${paperId}-c1`
+    const reviewId = `${paperId}:rev:passage`
+
+    db.prepare(
+      `INSERT INTO exam_paper (
+         id, exam_type, exam_label, session_key, session_label,
+         exam_year, exam_month, exam_set, set_label, title,
+         source_pdf, source_sha256, source_path, page_count
+       ) VALUES (?, 'cet6', '六级', '2027-06', '2027年6月', 2027, 6, 1, '第1套', '六级 · 2027年6月 · 第1套',
+                 'cet6.pdf', ?, 'C:\\tmp\\cet6.pdf', 8)`
+    ).run(paperId, 'a'.repeat(64))
+
+    db.prepare(
+      `INSERT INTO article (
+         id, title, kind, source_type, kind_label, session_key, session_label, set_label,
+         exam_year, exam_month, exam_set, word_count, body_text, source_pdf, source_sha256, ordinal
+       ) VALUES (?, 'Passage One', 'careful_reading', 'exam', '仔细阅读 Passage One', '2027-06', '2027年6月', '第1套',
+                 2027, 6, 1, 10, 'The resilient city grew.', 'cet6.pdf', ?, 0)`
+    ).run(unitId, 'a'.repeat(64))
+
+    db.prepare(
+      `INSERT INTO paragraph (article_id, id, ordinal, text, page_start, page_end)
+       VALUES (?, 'p1', 0, 'The resilient city grew.', 5, 5)`
+    ).run(unitId)
+    db.prepare(
+      `INSERT INTO sentence (article_id, paragraph_id, ordinal, text, char_start, char_end, page)
+       VALUES (?, 'p1', 0, 'The resilient city grew.', 0, 24, 5)`
+    ).run(unitId)
+    db.prepare(
+      `INSERT INTO paper_unit (
+         id, paper_id, unit_kind, part_label, label, status, ordinal, article_id, page_start, page_end, region_json, content_json
+       ) VALUES (?, ?, 'careful_reading', 'Part III · Section C · Passage One', '仔细阅读 Passage One', 'needs-review', 0, ?, 5, 5, ?, ?)`
+    ).run(
+      unitId,
+      paperId,
+      unitId,
+      JSON.stringify(REGION),
+      JSON.stringify({
+        directions: null,
+        omissionNotice: null,
+        givenSentence: null,
+        chinesePassage: null,
+        passageTitle: null,
+        paragraphs: [],
+        wordBank: [],
+        questionGroups: [],
+        questions: []
+      })
+    )
+    db.prepare(
+      `INSERT INTO word_entry (id, main_form, normalized_key, created_at, last_collected_at)
+       VALUES ('we-1', 'resilient', 'resilient', '2026-12-12T00:00:00Z', '2026-12-12T00:00:00Z')`
+    ).run()
+    db.prepare(
+      `INSERT INTO entry_sentence (
+         id, entry_id, article_id, paragraph_id, sentence_ordinal, surface, char_start, char_end, collected_at
+       ) VALUES ('es-1', 'we-1', ?, 'p1', 0, 'resilient', 4, 13, '2026-12-12T00:00:00Z')`
+    ).run(unitId)
+    db.prepare(
+      `INSERT INTO learning_note (id, entry_id, body, pinned, source_kind, created_at, updated_at)
+       VALUES ('ln-1', 'we-1', '有韧性的', 1, 'manual', '2026-12-12T00:00:00Z', '2026-12-12T00:00:00Z')`
+    ).run()
+
+    const candidate: ProofreadCandidate = {
+      kind: 'passage',
+      unitId,
+      unitKind: 'careful_reading',
+      articleId: unitId,
+      paragraphs: [
+        { id: 'p1', letter: null, text: 'The resilience of the city grew.', region: REGION }
+      ]
+    }
+    db.prepare(
+      `INSERT INTO paper_review_item (
+         id, paper_id, unit_id, unit_label, kind, severity, scope, item_ref, reason, excerpt,
+         region_json, source_pdf, source_sha256, source_path, candidate_json
+       ) VALUES (?, ?, ?, '仔细阅读 Passage One', 'cross-page-hyphen', 'review', 'passage', '正文',
+                 '跨页断词', 'resilient', ?, 'cet6.pdf', ?, 'C:\\tmp\\cet6.pdf', ?)`
+    ).run(
+      reviewId,
+      paperId,
+      unitId,
+      JSON.stringify(REGION),
+      'a'.repeat(64),
+      JSON.stringify({
+        kind: 'passage',
+        unitId,
+        unitKind: 'careful_reading',
+        articleId: unitId,
+        paragraphs: [{ id: 'p1', letter: null, text: 'The resilient city grew.', region: REGION }]
+      })
+    )
+
+    const preview = previewPersistedReviewProofread(db, paperId, reviewId, candidate)
+    expect(preview.status).toBe('ready')
+    if (preview.status !== 'ready') return
+    expect(preview.impact.canApply).toBe(true)
+    expect(preview.impact.relocatedCount).toBe(0)
+    expect(preview.impact.pendingCount).toBe(1)
+    expect(preview.impact.relocations[0]!.reason).toBe('changed')
+
+    const applied = applyPersistedReviewProofread(db, paperId, reviewId, candidate, {
+      expectedRevisionHash: preview.impact.revisionHash ?? undefined
+    })
+    expect(applied.status).toBe('applied')
+    if (applied.status !== 'applied') return
+    expect(applied.relocatedCount).toBe(0)
+    expect(applied.pendingCount).toBe(1)
+
+    // 原记录已经离开正式收集，但词条、学习内容与旧快照都还在。
+    expect(db.prepare('SELECT COUNT(*) AS n FROM entry_sentence').get()).toEqual({ n: 0 })
+    expect(db.prepare("SELECT COUNT(*) AS n FROM word_entry WHERE id = 'we-1'").get()).toEqual({
+      n: 1
+    })
+    expect(db.prepare("SELECT COUNT(*) AS n FROM learning_note WHERE id = 'ln-1'").get()).toEqual({
+      n: 1
+    })
+    const pending = db
+      .prepare('SELECT * FROM entry_source_pending WHERE id = ?')
+      .get('es-1') as {
+      entry_id: string
+      kind: string
+      surface: string
+      char_start: number
+      char_end: number
+      source_text: string
+      source_label: string
+      collected_at: string
+      reason: string
+      candidates_json: string
+    }
+    expect(pending.entry_id).toBe('we-1')
+    expect(pending.kind).toBe('sentence')
+    expect(pending.surface).toBe('resilient')
+    expect(pending.char_start).toBe(4)
+    expect(pending.char_end).toBe(13)
+    expect(pending.source_text).toBe('The resilient city grew.')
+    expect(pending.source_label).toContain('Passage One')
+    expect(pending.collected_at).toBe('2026-12-12T00:00:00Z')
+    expect(pending.reason).toBe('changed')
+    const candidates = JSON.parse(pending.candidates_json) as Array<{
+      paragraphId: string
+      text: string
+    }>
+    expect(candidates.length).toBeGreaterThan(0)
+    expect(candidates[0]!.paragraphId).toBe('p1')
+    expect(candidates[0]!.text).toBe('The resilience of the city grew.')
+  })
+
+  it('主动校对任意单元：不依赖待核对项，唯一对应接回并写修正日志', () => {
+    const paperId = 'cet6-2027-06-s1'
+    const unitId = `${paperId}-c1`
+
+    db.prepare(
+      `INSERT INTO exam_paper (
+         id, exam_type, exam_label, session_key, session_label,
+         exam_year, exam_month, exam_set, set_label, title,
+         source_pdf, source_sha256, source_path, page_count
+       ) VALUES (?, 'cet6', '六级', '2027-06', '2027年6月', 2027, 6, 1, '第1套', '六级 · 2027年6月 · 第1套',
+                 'cet6.pdf', ?, 'C:\\tmp\\cet6.pdf', 8)`
+    ).run(paperId, 'a'.repeat(64))
+    db.prepare(
+      `INSERT INTO article (
+         id, title, kind, source_type, kind_label, session_key, session_label, set_label,
+         exam_year, exam_month, exam_set, word_count, body_text, source_pdf, source_sha256, ordinal
+       ) VALUES (?, 'Passage One', 'careful_reading', 'exam', '仔细阅读 Passage One', '2027-06', '2027年6月', '第1套',
+                 2027, 6, 1, 10, 'The resilient city grew.', 'cet6.pdf', ?, 0)`
+    ).run(unitId, 'a'.repeat(64))
+    db.prepare(
+      `INSERT INTO paragraph (article_id, id, ordinal, text, page_start, page_end)
+       VALUES (?, 'p1', 0, 'The resilient city grew.', 5, 5)`
+    ).run(unitId)
+    db.prepare(
+      `INSERT INTO sentence (article_id, paragraph_id, ordinal, text, char_start, char_end, page)
+       VALUES (?, 'p1', 0, 'The resilient city grew.', 0, 24, 5)`
+    ).run(unitId)
+    db.prepare(
+      `INSERT INTO paper_unit (
+         id, paper_id, unit_kind, part_label, label, status, ordinal, article_id, page_start, page_end, region_json, content_json
+       ) VALUES (?, ?, 'careful_reading', 'Part III · Section C · Passage One', '仔细阅读 Passage One', 'reliable', 0, ?, 5, 5, ?, ?)`
+    ).run(
+      unitId,
+      paperId,
+      unitId,
+      JSON.stringify(REGION),
+      JSON.stringify({
+        directions: null,
+        omissionNotice: null,
+        givenSentence: null,
+        chinesePassage: null,
+        passageTitle: null,
+        paragraphs: [],
+        wordBank: [],
+        questionGroups: [],
+        questions: []
+      })
+    )
+    db.prepare(
+      `INSERT INTO word_entry (id, main_form, normalized_key, created_at, last_collected_at)
+       VALUES ('we-1', 'resilient', 'resilient', '2026-12-12T00:00:00Z', '2026-12-12T00:00:00Z')`
+    ).run()
+    db.prepare(
+      `INSERT INTO entry_sentence (
+         id, entry_id, article_id, paragraph_id, sentence_ordinal, surface, char_start, char_end, collected_at
+       ) VALUES ('es-1', 'we-1', ?, 'p1', 0, 'resilient', 4, 13, '2026-12-12T00:00:00Z')`
+    ).run(unitId)
+
+    const ctx = loadPaperUnitProofreadContext(db, paperId, unitId)
+    expect(ctx).not.toBeNull()
+    expect(ctx!.candidate.kind).toBe('unit')
+    if (ctx!.candidate.kind !== 'unit') return
+    expect(ctx!.candidate.paragraphs[0]!.text).toBe('The resilient city grew.')
+
+    const candidate: ProofreadCandidate = {
+      ...ctx!.candidate,
+      paragraphs: [
+        { id: 'p1', letter: null, text: 'Recently the resilient city grew.', region: REGION }
+      ]
+    }
+    const preview = previewPaperUnitProofread(db, paperId, unitId, candidate)
+    expect(preview.status).toBe('ready')
+    if (preview.status !== 'ready') return
+    expect(preview.impact.canApply).toBe(true)
+    expect(preview.impact.relocatedCount).toBe(1)
+
+    const applied = applyPaperUnitProofread(db, paperId, unitId, candidate, {
+      expectedRevisionHash: preview.impact.revisionHash ?? undefined
+    })
+    expect(applied.status).toBe('applied')
+    if (applied.status !== 'applied') return
+    expect(applied.relocatedCount).toBe(1)
+
+    const sentence = db
+      .prepare('SELECT id, char_start, char_end FROM entry_sentence WHERE entry_id = ?')
+      .get('we-1') as { id: string; char_start: number; char_end: number }
+    expect(sentence.id).toBe('es-1')
+    expect(sentence.char_start).toBe(13)
+    expect(sentence.char_end).toBe(22)
+
+    const log = db
+      .prepare('SELECT review_item_id, scope, summary FROM paper_proofread_log')
+      .get() as { review_item_id: string | null; scope: string; summary: string }
+    expect(log.review_item_id).toBeNull()
+    expect(log.scope).toBe('unit')
+    expect(log.summary).toContain('自动重新关联 1 处')
+    expect(db.prepare('SELECT COUNT(*) AS n FROM paper_review_item').get()).toEqual({ n: 0 })
+
+    const stale = applyPaperUnitProofread(db, paperId, unitId, candidate, {
+      expectedRevisionHash: 'stale'
+    })
+    expect(stale.status).toBe('stale')
   })
 
   it('再次解析同一 PDF 与重新指定不匹配/匹配的源 PDF：保留已确认修正与待核对进度，不修改原 PDF', async () => {

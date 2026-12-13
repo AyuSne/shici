@@ -11,6 +11,19 @@ export async function openArticle(page: Page, title: string): Promise<void> {
     .getByRole('button', { name: '文章库' })
     .click()
   await expect(page.getByRole('heading', { name: '文章库', level: 1 })).toBeVisible()
+  // 文章库按场次与套折叠；先展开第一组再点第一篇。
+  const [sessionLabel, setLabel] = title.split(' · ')
+  const session = page
+    .locator('.library-session')
+    .filter({ hasText: sessionLabel ?? '' })
+    .first()
+  const sessionToggle = session.locator('.library-session-head button')
+  if ((await sessionToggle.getAttribute('aria-expanded')) === 'false') {
+    await sessionToggle.click()
+  }
+  const set = session.locator('.library-set').filter({ hasText: setLabel ?? '' }).first()
+  const setToggle = set.locator('.library-set-head button.library-group-toggle')
+  if ((await setToggle.getAttribute('aria-expanded')) === 'false') await setToggle.click()
   await page.locator('.library-row').first().click()
   await page
     .getByRole('complementary', { name: '文章详情' })

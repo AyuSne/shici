@@ -68,8 +68,22 @@ type EntrySummaryRow = {
   later_marked_at: string | null
   sentence_count: number
   paper_count: number
+  pending_count: number
   article_count: number
   note_count: number
+}
+
+/** 老库还没迁到 v20 时没有待重新关联表；读取时按「没有」处理。 */
+const pendingTableCache = new WeakSet<AppDatabase>()
+
+export function hasPendingTable(database: AppDatabase): boolean {
+  if (pendingTableCache.has(database)) return true
+  const ready =
+    database
+      .prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'entry_source_pending'")
+      .get() !== undefined
+  if (ready) pendingTableCache.add(database)
+  return ready
 }
 
 export type EntrySentenceRow = {
@@ -107,6 +121,8 @@ export const ENTRY_SENTENCE_JOINS = `JOIN article a ON a.id = es.article_id
    AND s.ordinal = es.sentence_ordinal`
 
 export function readEntrySummary(database: AppDatabase, entryId: string): EntrySummary | null {
+  const paperReady = hasPaperSourceTable(database)
+  const pendingReady = hasPendingTable(database)
   const row = database
     .prepare(
       `SELECT we.id, we.main_form, we.last_collected_at,
@@ -114,10 +130,15 @@ export function readEntrySummary(database: AppDatabase, entryId: string): EntryS
                 AS later_marked_at,
               (SELECT COUNT(*) FROM entry_sentence es WHERE es.entry_id = we.id) AS sentence_count,
               ${
-                hasPaperSourceTable(database)
+                paperReady
                   ? `(SELECT COUNT(*) FROM entry_paper_source eps WHERE eps.entry_id = we.id)`
                   : '0'
               } AS paper_count,
+              ${
+                pendingReady
+                  ? `(SELECT COUNT(*) FROM entry_source_pending esp WHERE esp.entry_id = we.id)`
+                  : '0'
+              } AS pending_count,
               (SELECT COUNT(DISTINCT es.article_id) FROM entry_sentence es
                 WHERE es.entry_id = we.id) AS article_count,
               (SELECT COUNT(*) FROM learning_note ln WHERE ln.entry_id = we.id) AS note_count
@@ -133,16 +154,12 @@ export function readEntrySummary(database: AppDatabase, entryId: string): EntryS
     .prepare(
       `SELECT surface FROM (
          SELECT surface, collected_at FROM entry_sentence WHERE entry_id = ?
-         ${
-           hasPaperSourceTable(database)
-             ? 'UNION ALL SELECT surface, collected_at FROM entry_paper_source WHERE entry_id = ?'
-             : ''
-         }
+         ${paperReady ? 'UNION ALL SELECT surface, collected_at FROM entry_paper_source WHERE entry_id = ?' : ''}
        )
         GROUP BY surface
         ORDER BY MIN(collected_at), surface`
     )
-    .all(...(hasPaperSourceTable(database) ? [entryId, entryId] : [entryId])) as {
+    .all(...(paperReady ? [entryId, entryId] : [entryId])) as {
     surface: string
   }[]
 
@@ -154,6 +171,7 @@ export function readEntrySummary(database: AppDatabase, entryId: string): EntryS
       .filter((surface) => surface !== row.main_form),
     sentenceCount: row.sentence_count,
     paperCount: row.paper_count,
+    pendingCount: row.pending_count,
     articleCount: row.article_count,
     noteCount: row.note_count,
     lastCollectedAt: row.last_collected_at,
@@ -600,24 +618,34 @@ export function deleteEntrySentence(
 
 /** 一条出处删掉后按剩余数量决定是否连词条一起删；返回剩余条数。 */
 export function finishOccurrenceRemoval(database: AppDatabase, entryId: string): number {
+  const pendingReady = hasPendingTable(database)
+  const pendingCount = pendingReady
+    ? (database
+        .prepare('SELECT COUNT(*) AS count FROM entry_source_pending WHERE entry_id = ?')
+        .get(entryId) as { count: number }).count
+    : 0
   if (!hasPaperSourceTable(database)) {
     const legacy = database
       .prepare('SELECT COUNT(*) AS count FROM entry_sentence WHERE entry_id = ?')
       .get(entryId) as { count: number }
-    if (legacy.count === 0) {
+    if (legacy.count + pendingCount === 0) {
       reassignPinsFromEntry(database, entryId, null)
       database.prepare('DELETE FROM word_entry WHERE id = ?').run(entryId)
     } else {
       refreshLastCollected(database, entryId)
     }
-    return legacy.count
+    return legacy.count + pendingCount
   }
   const count = database
     .prepare(
       `SELECT (SELECT COUNT(*) FROM entry_sentence WHERE entry_id = ?)
-            + (SELECT COUNT(*) FROM entry_paper_source WHERE entry_id = ?) AS count`
+            + (SELECT COUNT(*) FROM entry_paper_source WHERE entry_id = ?)
+            ${pendingReady ? '+ (SELECT COUNT(*) FROM entry_source_pending WHERE entry_id = ?)' : ''}
+            AS count`
     )
-    .get(entryId, entryId) as { count: number }
+    .get(...(pendingReady ? [entryId, entryId, entryId] : [entryId, entryId])) as {
+    count: number
+  }
   if (count.count === 0) {
     // 词条删掉后，钉在上面的学习内容也随级联没了；钉住本身退回未归档等重新落点。
     reassignPinsFromEntry(database, entryId, null)

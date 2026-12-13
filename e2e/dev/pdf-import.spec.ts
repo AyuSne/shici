@@ -33,7 +33,7 @@ async function openLibrary(page: Page): Promise<void> {
 }
 
 test.describe('确认导入四六级试卷与异常留待核对', () => {
-  test('正常导入：四六级同月同套并存、立即可读、同件改名不建副本、不同版本冲突保住已有内容', async ({
+  test('正常导入：四六级同月同套并存、立即可读、同件改名不建副本、同名异卷仍判冲突', async ({
     launch
   }) => {
     const cet4Bytes = buildSampleCetPdf({
@@ -49,6 +49,15 @@ test.describe('确认导入四六级试卷与异常留待核对', () => {
     await writeFile(cet4Renamed, cet4Bytes)
     await writeFile(
       cet4Conflict,
+      buildSampleCetPdf({
+        examType: 'cet4',
+        header: '2027 年 6 月大学英语四级考试真题（第 1 套）',
+        alternateReading: true
+      })
+    )
+    const cet4SameVersion = join(workspace, 'cet4-same-paper-new-version.pdf')
+    await writeFile(
+      cet4SameVersion,
       buildSampleCetPdf({
         examType: 'cet4',
         header: '2027 年 6 月大学英语四级考试真题（第 1 套）',
@@ -107,7 +116,17 @@ test.describe('确认导入四六级试卷与异常留待核对', () => {
     await expect(dialog).toBeHidden()
     await expect(page.getByRole('heading', { name: '四级 · 2027年6月 · 第1套' })).toBeVisible()
 
-    // 4. 不同版本同场次同套：判为冲突，保住已有内容，不替换
+    // 4. 同卷另一版本（结构对得上）：优先补缺并保护已有收集
+    await stubOpenPdfDialog(electronApp, cet4SameVersion)
+    await page.getByRole('button', { name: '预览本地 PDF' }).click()
+    await expect(dialog).toContainText('导入比对：同卷另一版本')
+    await expect(
+      dialog.getByRole('button', { name: '按新版补缺并保留收集' })
+    ).toBeVisible()
+    await dialog.getByRole('button', { name: '关闭预览' }).click()
+    await expect(dialog).toBeHidden()
+
+    // 5. 同名同场次同套但阅读正文完全不同：判为冲突，保住已有内容，不替换
     await stubOpenPdfDialog(electronApp, cet4Conflict)
     await page.getByRole('button', { name: '预览本地 PDF' }).click()
     await expect(dialog).toContainText('导入比对：同场次不同版本冲突，保住已有内容')

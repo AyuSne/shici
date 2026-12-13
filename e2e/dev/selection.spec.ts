@@ -119,7 +119,7 @@ test.describe('选词与原句', () => {
     await expect(panel.locator('.reading-panel-sentence')).toHaveText(
       'Employers approach hiring differently.'
     )
-    await expect(panel.getByText('已有 1 条原句 · 来自 1 篇文章')).toBeVisible()
+    await expect(panel.getByText('1 条原句 · 来自 1 篇文章')).toBeVisible()
 
     await clickAway(page)
     await expect(page.locator('.reading-collected')).toHaveText(['hiring'])
@@ -149,8 +149,8 @@ test.describe('选词与原句', () => {
     await selectText(page, 0, 'hiring')
 
     const panel = page.getByRole('complementary', { name: '选词结果' })
-    await expect(panel.getByText('这条原句已经收过')).toBeVisible()
-    await expect(panel.getByText('已有 1 条原句 · 来自 1 篇文章')).toBeVisible()
+    await expect(panel.getByText('这一处已经收过')).toBeVisible()
+    await expect(panel.getByText('1 条原句 · 来自 1 篇文章')).toBeVisible()
     await clickAway(page)
     await expect(page.locator('.reading-collected')).toHaveCount(1)
   })
@@ -170,7 +170,7 @@ test.describe('选词与原句', () => {
     const card = page.getByRole('complementary', { name: '词条' })
     await expect(card).toBeVisible()
     await expect(card.locator('.reading-panel-word')).toHaveText('approach')
-    await expect(card.getByText('已收集 2 条原句 · 来自 1 篇文章')).toBeVisible()
+    await expect(card.getByText('2 条原句 · 来自 1 篇文章')).toBeVisible()
     await expect(card.locator('.reading-panel-variants')).toContainText('Approaching')
     await expect(card.locator('.reading-panel-sentence')).toHaveCount(2)
   })
@@ -205,7 +205,7 @@ test.describe('选词与原句', () => {
 
     await page.locator('.reading-collected').first().click()
     const card = page.getByRole('complementary', { name: '词条' })
-    await expect(card.getByText('已收集 2 条原句 · 来自 1 篇文章')).toBeVisible()
+    await expect(card.getByText('2 条原句 · 来自 1 篇文章')).toBeVisible()
 
     // 删除收进每行的 ··· 菜单：先把菜单点开，再点删除。
     const deleteFirst = async (): Promise<void> => {
@@ -215,14 +215,14 @@ test.describe('选词与原句', () => {
 
     // 还剩一条时直接删，不弹确认；顶部给出 5 秒撤销。
     await deleteFirst()
-    await expect(card.getByText('已收集 1 条原句 · 来自 1 篇文章')).toBeVisible()
+    await expect(card.getByText('1 条原句 · 来自 1 篇文章')).toBeVisible()
     await expect(page.locator('.toast')).toContainText('原句已删除。')
 
     // 最后一条先给提示，取消后不动。
     await deleteFirst()
     await expect(card.getByText('这是最后一条原句')).toBeVisible()
     await card.getByRole('button', { name: '取消' }).click()
-    await expect(card.getByText('已收集 1 条原句 · 来自 1 篇文章')).toBeVisible()
+    await expect(card.getByText('1 条原句 · 来自 1 篇文章')).toBeVisible()
 
     await deleteFirst()
     await card.getByRole('button', { name: '删除词条与原句' }).click()

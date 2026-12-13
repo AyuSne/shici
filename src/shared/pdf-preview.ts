@@ -234,6 +234,7 @@ export type PdfImportDisposition =
   | 'new'
   | 'partial'
   | 'fill-missing'
+  | 'new-version'
   | 'duplicate'
   | 'conflict'
   | 'blocked'
@@ -242,6 +243,7 @@ export type PdfImportUnitAction =
   | 'add'
   | 'preserve'
   | 'fill'
+  | 'update'
   | 'omitted'
   | 'isolated'
 
@@ -263,12 +265,39 @@ export type PdfImportPlanSummary = {
   preservedArticles: number
   filledUnits: number
   filledArticles: number
+  /** 同卷另一版本里文字确有变化、会按新版写入的单元数。 */
+  changedUnits: number
+  /** 会被本次提交触及的已有收集记录数（正文原句与卷面出处）。 */
+  affectedCount: number
+  /** 其中能唯一可靠对应、会自动接到新位置的记录数。 */
+  relocatedCount: number
+  /** 其中接不上、提交后保留为待重新关联的记录数。 */
+  pendingCount: number
   omittedUnits: number
   isolatedQuestions: number
   isolatedUnits: number
   reviewItemCount: number
   excludedCount: number
   quarantinedCount: number
+}
+
+/** 同卷另一版本与库中内容的差异：只说哪一段变了，便于提交前核对。 */
+export type PdfImportPlanChange = {
+  unitId: string
+  label: string
+  kind: 'text' | 'questions' | 'word-bank' | 'directions'
+  summary: string
+}
+
+/** 本次换版会触及的一处已有学习记录，以及它能自动接上还是留待手动重新关联。 */
+export type PdfImportPlanAffected = {
+  unitId: string
+  entryMainForm: string
+  surface: string
+  sourceLabel: string
+  kind: 'sentence' | 'paper'
+  action: 'relocate' | 'pending'
+  reason: string | null
 }
 
 /** 确认导入前的比对计划：向用户明确展示新增、保留、补缺、待核对与冲突范围。 */
@@ -285,6 +314,10 @@ export type PdfImportPlan = {
   existingSourceSha256: string | null
   summary: PdfImportPlanSummary
   units: PdfImportPlanUnit[]
+  /** 同卷另一版本里与库中不同的单元；仅 new-version 时有内容。 */
+  changes: PdfImportPlanChange[]
+  /** 会被触及的已有收集记录；仅 new-version 时有内容。 */
+  affected: PdfImportPlanAffected[]
 }
 
 export type PdfImportPlanRequest = {
@@ -310,8 +343,11 @@ export type PdfImportConfirmResult =
       addedArticles: number
       filledUnits: number
       filledArticles: number
+      changedUnits: number
       preservedUnits: number
       reviewItemCount: number
+      relocatedCount: number
+      pendingCount: number
       alreadyUpToDate: boolean
     }
   | {

@@ -171,7 +171,8 @@ test.describe('设置与密钥', () => {
       fileMustExist: true
     })
     try {
-      expect(legacy.pragma('user_version', { simple: true })).toBe(14)
+      // 启动时显式迁移到最新结构；旧表只作为回滚副本保留。
+      expect(legacy.pragma('user_version', { simple: true })).toBe(20)
       expect(legacy.prepare('SELECT COUNT(*) AS count FROM model_profile').get()).toEqual({
         count: 2
       })

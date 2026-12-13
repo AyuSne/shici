@@ -51,7 +51,9 @@ test.describe('文章重命名与删除', () => {
       const first = await launch({ env: { CORPUS_DIRECTORY: corpusDirectory } })
       const page = first.page
       await openLibrary(page)
-      await expect(page.getByText('2 篇 · 1 个场次')).toBeVisible()
+      await expect(
+        page.getByText('1 个场次 · 1 套卷 · 2 个单元 · 2 篇')
+      ).toBeVisible()
 
       const detail = page.getByRole('complementary', { name: '文章详情' })
       await expect(detail.locator('.library-detail-title')).toHaveText(TITLE_A)
@@ -87,7 +89,9 @@ test.describe('文章重命名与删除', () => {
       const second = await launch({ userDataDirectory, env: { CORPUS_DIRECTORY: corpusDirectory } })
       await openLibrary(second.page)
       await expect(second.page.locator('.library-row').first()).toContainText('我的文章')
-      await expect(second.page.getByText('2 篇 · 1 个场次')).toBeVisible()
+      await expect(
+        second.page.getByText('1 个场次 · 1 套卷 · 2 个单元 · 2 篇')
+      ).toBeVisible()
 
       await second.page.locator('.library-row').first().click()
       const secondDetail = second.page.getByRole('complementary', { name: '文章详情' })
@@ -128,7 +132,9 @@ test.describe('文章重命名与删除', () => {
 
       await dialog.getByRole('button', { name: '确认删除' }).click()
 
-      await expect(second.page.getByText('1 篇 · 1 个场次')).toBeVisible()
+      await expect(
+        second.page.getByText('1 个场次 · 1 套卷 · 1 个单元 · 1 篇')
+      ).toBeVisible()
       await expect(second.page.locator('.library-row')).toHaveCount(1)
       await expect(second.page.locator('.library-row').first()).toContainText('仔细阅读 Passage Two')
       await expect(second.page.getByText('文章已删除。')).toBeVisible()
@@ -144,7 +150,9 @@ test.describe('文章重命名与删除', () => {
       await second.close()
       const third = await launch({ userDataDirectory, env: { CORPUS_DIRECTORY: corpusDirectory } })
       await openLibrary(third.page)
-      await expect(third.page.getByText('1 篇 · 1 个场次')).toBeVisible()
+      await expect(
+        third.page.getByText('1 个场次 · 1 套卷 · 1 个单元 · 1 篇')
+      ).toBeVisible()
       await expect(third.page.locator('.library-row')).toHaveCount(1)
       await expect(third.page.locator('.library-row').first()).toContainText('仔细阅读 Passage Two')
       const bootstrap = await readBootstrap(third.page)

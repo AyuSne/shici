@@ -514,6 +514,75 @@
   line-height: 16px;
 }
 
+/* 待重新关联：旧文与旧版出处照常可读，候选位置逐条给出「接回此处」。 */
+.entry-relink-group .entry-group-head span:first-child {
+  color: var(--ink-2);
+}
+
+.entry-relink-note {
+  margin: 6px 0 2px;
+  color: var(--ink-2);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.entry-relink-message {
+  margin: 2px 0 8px;
+  color: var(--amber);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.entry-relink-candidates {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;
+}
+
+.entry-relink-candidate {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 10px;
+  border: 1px solid color-mix(in srgb, var(--rule) 70%, transparent);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--bed-pin) 55%, transparent);
+}
+
+.entry-relink-candidate-main {
+  min-width: 0;
+}
+
+.entry-relink-candidate-label {
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+}
+
+.entry-relink-candidate-note {
+  margin-left: 8px;
+  color: var(--ink-2);
+  font-size: 11px;
+}
+
+.entry-relink-candidate-text {
+  margin: 4px 0 0;
+  font-family: var(--font-serif);
+  font-size: 14px;
+  line-height: 20px;
+  text-wrap: pretty;
+}
+
+.entry-relink-empty {
+  margin: 0 0 8px;
+  color: var(--ink-2);
+  font-size: 12px;
+  line-height: 18px;
+}
+
 /* 同篇前后句：SmoothCurtain 的 grid 拉帘，点开才展开，正文仍是衬线。 */
 .entry-neighbors-curtain .entry-neighbors {
   margin-top: 8px;

@@ -36,6 +36,7 @@ import type {
   CreateLearningNoteRequest,
   DeleteEntryPaperSourceResult,
   DeleteEntrySentenceResult,
+  DismissRelinkResult,
   EntryListRequest,
   EntryListResult,
   EntryOccurrenceTarget,
@@ -53,6 +54,8 @@ import type {
   ReselectEntrySentenceRequest,
   ReselectEntryPaperSourceResult,
   ReselectEntrySentenceResult,
+  RelinkEntryRequest,
+  RelinkEntryResult,
   RestoreEntryPaperSourceResult,
   RestoreEntrySentenceResult,
   SetEntryLaterRequest,
@@ -82,6 +85,10 @@ import type {
   PaperReviewProofreadContext,
   PaperReviewRelocateSourceRequest,
   PaperReviewRelocateSourceResult,
+  PaperUnitProofreadApplyRequest,
+  PaperUnitProofreadContext,
+  PaperUnitProofreadLoadRequest,
+  PaperUnitProofreadPreviewRequest,
   PdfPreviewProofreadApplyRequest,
   PdfPreviewProofreadApplyResult,
   PdfPreviewProofreadPreviewRequest,
@@ -427,6 +434,16 @@ export function restoreEntryPaperSource(
   snapshot: EntryPaperSnapshot
 ): Promise<RestoreEntryPaperSourceResult> {
   return invoke('entries:restore-paper-source', { snapshot })
+}
+
+/** 手动把一处待重新关联的旧出处接回候选位置；只迁这一条，不新增收集。 */
+export function relinkEntryRequest(request: RelinkEntryRequest): Promise<RelinkEntryResult> {
+  return invoke('entries:relink', request)
+}
+
+/** 取消一处待重新关联：只丢旧出处快照，词条与学习内容保留。 */
+export function dismissEntryRelink(pendingId: string): Promise<DismissRelinkResult> {
+  return invoke('entries:dismiss-relink', { pendingId })
 }
 
 /** 词条页左栏：计数、搜索、排序与筛选。 */
@@ -895,4 +912,25 @@ export function relocatePaperReviewSource(
   request: PaperReviewRelocateSourceRequest
 ): Promise<PaperReviewRelocateSourceResult> {
   return invoke('paper:review-relocate-source', request)
+}
+
+/** 导入后主动校对任意单元：读出当前正式内容与版本指纹。 */
+export function loadPaperUnitProofread(
+  request: PaperUnitProofreadLoadRequest
+): Promise<PaperUnitProofreadContext | null> {
+  return invoke('paper:unit-proofread-load', request)
+}
+
+/** 主动校对提交前：差异、结构校验、影响范围与版本指纹。 */
+export function previewPaperUnitProofread(
+  request: PaperUnitProofreadPreviewRequest
+): Promise<PaperReviewPreviewResult> {
+  return invoke('paper:unit-proofread-preview', request)
+}
+
+/** 主动校对提交：单事务写入，版本已变时拒绝。 */
+export function applyPaperUnitProofread(
+  request: PaperUnitProofreadApplyRequest
+): Promise<PaperReviewApplyResult> {
+  return invoke('paper:unit-proofread-apply', request)
 }

@@ -116,10 +116,11 @@ describe('PDF 试卷确认导入与异常隔离 (importer)', () => {
     expect(singleArticle!.paragraphs.length).toBeGreaterThan(0)
   })
 
-  it('相同文件改名或重复确认不产生副本；不同版本同场次同套冲突时保住已有内容不覆盖', async () => {
+  it('相同文件改名不产生副本；同卷另一版本优先补缺并保住收集；同名异卷仍判冲突', async () => {
     const fileA = join(dir, 'original-name.pdf')
     const fileRenamed = join(dir, 'renamed-copy.pdf')
     const fileDifferentVersion = join(dir, 'different-edition.pdf')
+    const fileOtherPaper = join(dir, 'same-title-other-paper.pdf')
 
     const bytesA = buildSampleCetPdf({
       examType: 'cet4',
@@ -133,6 +134,14 @@ describe('PDF 试卷确认导入与异常隔离 (importer)', () => {
         examType: 'cet4',
         header: '2027 年 6 月大学英语四级考试真题（第 1 套）',
         doubleColumnOptions: true // 同场次同套但排版/内容不同 → 不同 SHA-256
+      })
+    )
+    writeFileSync(
+      fileOtherPaper,
+      buildSampleCetPdf({
+        examType: 'cet4',
+        header: '2027 年 6 月大学英语四级考试真题（第 1 套）',
+        alternateReading: true // 同名同场次同套，但阅读正文完全不同
       })
     )
 
@@ -165,6 +174,8 @@ describe('PDF 试卷确认导入与异常隔离 (importer)', () => {
       end: s0.start + firstWordMatch.index! + firstWordMatch[0].length
     })
     expect(collectRes.status).toBe('collected')
+    if (collectRes.status !== 'collected') return
+    const collectedId = collectRes.sentence.id
 
     // 1. 相同文件改名：识别为重复，不产生副本
     const parsedRenamed = await parseCetPdfFile(fileRenamed, { requestId: 'b' })
@@ -176,27 +187,152 @@ describe('PDF 试卷确认导入与异常隔离 (importer)', () => {
     expect(planRenamed.summary.preservedUnits).toBeGreaterThan(0)
     expect(readLibrary(db).paperCount).toBe(1)
 
-    // 2. 同场次同套但不同 SHA-256：判为冲突，保住已有内容，不替换
+    // 2. 同场次同套但不同 SHA-256，且卷面结构对得上：按同卷另一版本处理
     const parsedDiff = await parseCetPdfFile(fileDifferentVersion, { requestId: 'c' })
     expect(parsedDiff.status).toBe('ready')
     if (parsedDiff.status !== 'ready') return
     const planDiff = planPdfImport(db, parsedDiff.preview, 'pv-c')
-    expect(planDiff.disposition).toBe('conflict')
-    expect(planDiff.canConfirm).toBe(false)
+    expect(planDiff.disposition).toBe('new-version')
+    expect(planDiff.canConfirm).toBe(true)
     expect(planDiff.existingPaperId).toBe('cet4-2027-06-s1')
+    expect(planDiff.changes.length).toBe(planDiff.summary.changedUnits)
 
     const resDiff = await confirmPdfImport(db, {
       previewId: 'pv-c',
       preview: parsedDiff.preview,
       expectedPlanHash: planDiff.planHash
     })
-    expect(resDiff.status).toBe('conflict')
+    expect(resDiff.status).toBe('imported')
+    if (resDiff.status !== 'imported') return
+    expect(resDiff.changedUnits).toBe(planDiff.summary.changedUnits)
 
-    // 既有收集与阅读点完好无损
+    // 既有收集与阅读点完好无损；来源指针换到了新版
     const viewAfter = openReadingView(db, 'cet4-2027-06-s1-c1')!
     expect(viewAfter.collected.length).toBe(1)
+    expect(viewAfter.collected[0]!.id).toBe(collectedId)
+    expect(viewAfter.collected[0]!.surface).toBe(firstWordMatch[0])
     expect(viewAfter.readingPoint?.paragraphId).toBe(p0.id)
-    expect(readPaperDetail(db, 'cet4-2027-06-s1')?.sourceSha256).toBe(parsedA.preview.source.sha256)
+    expect(readPaperDetail(db, 'cet4-2027-06-s1')?.sourceSha256).toBe(
+      parsedDiff.preview.source.sha256
+    )
+    expect(
+      db.prepare('SELECT COUNT(*) AS n FROM paper_source_version WHERE paper_id = ?').get(
+        'cet4-2027-06-s1'
+      )
+    ).toEqual({ n: 2 })
+
+    // 3. 同名同场次同套但正文完全不同：不能仅凭标题合并，仍判冲突
+    const parsedOther = await parseCetPdfFile(fileOtherPaper, { requestId: 'd' })
+    expect(parsedOther.status).toBe('ready')
+    if (parsedOther.status !== 'ready') return
+    const planOther = planPdfImport(db, parsedOther.preview, 'pv-d')
+    expect(planOther.disposition).toBe('conflict')
+    expect(planOther.canConfirm).toBe(false)
+    const resOther = await confirmPdfImport(db, {
+      previewId: 'pv-d',
+      preview: parsedOther.preview,
+      expectedPlanHash: planOther.planHash
+    })
+    expect(resOther.status).toBe('conflict')
+    expect(openReadingView(db, 'cet4-2027-06-s1-c1')!.collected.length).toBe(1)
+  })
+
+  it('同卷新版本：计划列出变化与受影响记录，提交后唯一对应的原句接回新位置', async () => {
+    const originalPath = join(dir, 'cet4-2027-08-s1.pdf')
+    const revisedPath = join(dir, 'cet4-2027-08-s1-revised.pdf')
+    writeFileSync(
+      originalPath,
+      buildSampleCetPdf({
+        examType: 'cet4',
+        header: '2027 年 8 月大学英语四级考试真题（第 1 套）'
+      })
+    )
+    writeFileSync(
+      revisedPath,
+      buildSampleCetPdf({
+        examType: 'cet4',
+        header: '2027 年 8 月大学英语四级考试真题（第 1 套）',
+        revisedReading: true
+      })
+    )
+
+    const parsedOriginal = await parseCetPdfFile(originalPath, { requestId: 'v1' })
+    expect(parsedOriginal.status).toBe('ready')
+    if (parsedOriginal.status !== 'ready') return
+    const planOriginal = planPdfImport(db, parsedOriginal.preview, 'pv-v1')
+    const imported = await confirmPdfImport(db, {
+      previewId: 'pv-v1',
+      preview: parsedOriginal.preview,
+      expectedPlanHash: planOriginal.planHash
+    })
+    expect(imported.status).toBe('imported')
+
+    const view = openReadingView(db, 'cet4-2027-08-s1-c1')!
+    const paragraph = view.paragraphs.find((item) => item.text.includes('harassment'))!
+    const sentence = paragraph.sentences.find((item) => item.text.includes('harassment'))!
+    const offset = sentence.text.indexOf('harassment')
+    const collected = collectSelection(db, {
+      articleId: 'cet4-2027-08-s1-c1',
+      paragraphId: paragraph.id,
+      sentenceOrdinal: sentence.ordinal,
+      start: sentence.start + offset,
+      end: sentence.start + offset + 'harassment'.length
+    })
+    expect(collected.status).toBe('collected')
+    if (collected.status !== 'collected') return
+    const collectedId = collected.sentence.id
+
+    const parsedRevised = await parseCetPdfFile(revisedPath, { requestId: 'v2' })
+    expect(parsedRevised.status).toBe('ready')
+    if (parsedRevised.status !== 'ready') return
+    const planRevised = planPdfImport(db, parsedRevised.preview, 'pv-v2')
+    expect(planRevised.disposition).toBe('new-version')
+    expect(planRevised.canConfirm).toBe(true)
+    expect(planRevised.summary.changedUnits).toBeGreaterThan(0)
+    expect(planRevised.changes.some((change) => change.kind === 'text')).toBe(true)
+    expect(planRevised.summary.affectedCount).toBe(1)
+    expect(planRevised.summary.relocatedCount).toBe(1)
+    expect(planRevised.summary.pendingCount).toBe(0)
+    expect(planRevised.affected[0]).toMatchObject({
+      entryMainForm: 'harassment',
+      action: 'relocate'
+    })
+
+    const confirmed = await confirmPdfImport(db, {
+      previewId: 'pv-v2',
+      preview: parsedRevised.preview,
+      expectedPlanHash: planRevised.planHash
+    })
+    expect(confirmed.status).toBe('imported')
+    if (confirmed.status !== 'imported') return
+    expect(confirmed.relocatedCount).toBe(1)
+    expect(confirmed.pendingCount).toBe(0)
+
+    const row = db
+      .prepare(
+        `SELECT id, surface, char_start, char_end FROM entry_sentence WHERE article_id = ?`
+      )
+      .get('cet4-2027-08-s1-c1') as {
+      id: string
+      surface: string
+      char_start: number
+      char_end: number
+    }
+    expect(row.id).toBe(collectedId)
+    expect(row.surface).toBe('harassment')
+    expect(row.char_start).toBeGreaterThan(0)
+    expect(
+      (
+        db
+          .prepare('SELECT body_text FROM article WHERE id = ?')
+          .get('cet4-2027-08-s1-c1') as { body_text: string }
+      ).body_text
+    ).toContain('Recently workplace harassment')
+    expect(
+      db.prepare('SELECT COUNT(*) AS n FROM paper_source_version WHERE paper_id = ?').get(
+        'cet4-2027-08-s1'
+      )
+    ).toEqual({ n: 2 })
   })
 
   it('部分导入：只隔离有疑义项，保留可靠内容；待核对项随卷持久化且不进正式选词/计数/搜索/学习上下文', async () => {

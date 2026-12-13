@@ -327,6 +327,24 @@ function persist(
   }
 
   if (existing) {
+    // 已人工确认的修正不能被随包刷新悄悄覆盖：保留旧文，只补齐卷与单元归属。
+    const manual = database
+      .prepare(
+        `SELECT 1 AS ok FROM paper_unit
+          WHERE (article_id = ? OR id = ?) AND manual_override = 1
+          LIMIT 1`
+      )
+      .get(article.id, article.id)
+    if (manual) {
+      database.transaction(() => {
+        ensurePaperAndUnit(database, article, ordinal)
+      })()
+      return {
+        status: 'preserved',
+        reason: '这一篇已有人工确认的校对，随包刷新保留本机修正，不覆盖正文'
+      }
+    }
+
     const incompatible = countIncompatibleCollectedSentences(database, article)
     if (incompatible > 0) {
       // 尚不能安全迁移的版本保留旧文并说明原因，同时确保旧文仍有卷内归属。

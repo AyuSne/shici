@@ -162,12 +162,25 @@ test.beforeAll(async () => {
 
 async function openReading(page: Page): Promise<void> {
   await nav(page, '文章库')
+  await expandFirstSet(page)
   await page.locator('.library-row').first().click()
   await page
     .getByRole('complementary', { name: '文章详情' })
     .getByRole('button', { name: '继续阅读' })
     .click()
   await expect(page.locator('[data-reading-page="true"]')).toBeVisible()
+}
+
+/** 文章库按场次与套折叠：展开第一组，才能看到里面的文章行。 */
+async function expandFirstSet(page: Page): Promise<void> {
+  const session = page.locator('.library-session').first()
+  const sessionToggle = session.locator('.library-session-head button')
+  if ((await sessionToggle.getAttribute('aria-expanded')) === 'false') {
+    await sessionToggle.click()
+  }
+  const set = session.locator('.library-set').first()
+  const setToggle = set.locator('.library-set-head button.library-group-toggle')
+  if ((await setToggle.getAttribute('aria-expanded')) === 'false') await setToggle.click()
 }
 
 test.describe('收官验收 · 错误态', () => {
@@ -182,14 +195,19 @@ test.describe('收官验收 · 错误态', () => {
     await expect(warning).toContainText('有 1 篇没导进来')
     await expect(warning).toContainText(secondArticle.id)
     await expect(warning.getByRole('button', { name: '重新导入' })).toBeVisible()
-    await expect(page.locator('.library-count')).toHaveText('1 篇 · 1 个场次')
+    await expect(page.locator('.library-count')).toHaveText(
+      '1 个场次 · 1 套卷 · 1 个单元 · 1 篇'
+    )
 
     writeFileSync(brokenFile, brokenContent, 'utf8')
     await warning.getByRole('button', { name: '重新导入' }).click()
 
     await expect(page.getByRole('status')).toContainText('重新导入完成：2 篇都在库里了。')
     await expect(page.getByRole('alert').filter({ hasText: '没导进来' })).toHaveCount(0)
-    await expect(page.locator('.library-count')).toHaveText('2 篇 · 1 个场次')
+    await expect(page.locator('.library-count')).toHaveText(
+      '1 个场次 · 1 套卷 · 2 个单元 · 2 篇'
+    )
+    await expandFirstSet(page)
     await expect(page.locator('.library-row')).toHaveCount(2)
   })
 
@@ -223,7 +241,9 @@ test.describe('收官验收 · 错误态', () => {
     await expect(libraryError).toContainText('文章库没有读出来。')
     await restoreHandler(electronApp, 'library:list', listing)
     await libraryError.getByRole('button', { name: '再试一次' }).click()
-    await expect(page.locator('.library-count')).toHaveText('63 篇 · 7 个场次')
+    await expect(page.locator('.library-count')).toHaveText(
+      '7 个场次 · 21 套卷 · 175 个单元 · 63 篇'
+    )
     await expect(page.locator('.error-block')).toHaveCount(0)
 
     // 词条。

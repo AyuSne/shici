@@ -76,7 +76,7 @@ test('非最后一条从次级菜单删除：顶部撤销恢复原句、卡片�
   await openArticle(page, articleTitle)
   await collectTwo(page)
   const card = await openCard(page)
-  await expect(card.getByText('已收集 2 条原句 · 来自 1 篇文章')).toBeVisible()
+  await expect(card.getByText('2 条原句 · 来自 1 篇文章')).toBeVisible()
 
   // 删除不再常驻在行内：只有打开 `···` 才看见，避免误碰。
   await expect(card.getByRole('button', { name: '删除这条原句' })).toHaveCount(0)
@@ -105,13 +105,13 @@ test('非最后一条从次级菜单删除：顶部撤销恢复原句、卡片�
   await expect(card).toBeVisible()
 
   await deleteFromMenu(card)
-  await expect(card.getByText('已收集 1 条原句 · 来自 1 篇文章')).toBeVisible()
+  await expect(card.getByText('1 条原句 · 来自 1 篇文章')).toBeVisible()
   await expect(page.locator('.reading-collected')).toHaveCount(1)
   await expect(page.locator('.toast')).toContainText('原句已删除。')
   expect(await sentenceCount(page)).toBe(1)
 
   await page.locator('.toast-undo').click()
-  await expect(card.getByText('已收集 2 条原句 · 来自 1 篇文章')).toBeVisible()
+  await expect(card.getByText('2 条原句 · 来自 1 篇文章')).toBeVisible()
   await expect(page.locator('.reading-collected')).toHaveCount(2)
   expect(await sentenceCount(page)).toBe(2)
 
@@ -140,7 +140,7 @@ test('最后一条仍走危险确认；确认后词条与正文一起消失、�
   await deleteFromMenu(card)
   await expect(card.getByText('这是最后一条原句')).toBeVisible()
   await card.getByRole('button', { name: '取消' }).click()
-  await expect(card.getByText('已收集 1 条原句 · 来自 1 篇文章')).toBeVisible()
+  await expect(card.getByText('1 条原句 · 来自 1 篇文章')).toBeVisible()
 
   await deleteFromMenu(card)
   await card.getByRole('button', { name: '删除词条与原句' }).click()
