@@ -5,7 +5,6 @@ import type {
   ChatStopResult,
   ChatStreamUpdate
 } from './chat'
-import type { ArticleWordsView } from './article-words'
 import type { NavCounts } from './counts'
 import type { DictionaryLookup, DictionaryLookupRequest } from './dictionary'
 import type {
@@ -198,6 +197,7 @@ import type {
   SetTitleBarSurfaceResult,
   UiPreferences
 } from './ui-preferences'
+import type { WordsView } from './words'
 
 /**
  * 渲染层与主进程之间唯一的调用契约。新增能力时先在这里加 channel，
@@ -304,7 +304,11 @@ export interface IpcContract {
     payload: PaperReadingProgressRequest
     result: ReadingProgressResult
   }
-  'reading:words': { payload: { articleId: string }; result: ArticleWordsView | null }
+  /** 集中整理：整卷或单篇进入同一份视图，按卷面顺序给出实际收下的词与计数。 */
+  'reading:words': {
+    payload: { articleId?: string | null; paperId?: string | null }
+    result: WordsView | null
+  }
   'reading:complete': {
     payload: { articleId: string }
     result: MarkArticleCompletedResult

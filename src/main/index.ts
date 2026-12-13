@@ -49,7 +49,7 @@ import {
   updateLearningNote
 } from './entries/notes'
 import { readEntryList, readEntryPage } from './entries/page'
-import { readArticleWords } from './entries/article-words'
+import { readWordsView } from './entries/words-view'
 import { setEntryLater } from './entries/later'
 import {
   collectPaperSelection,
@@ -297,7 +297,8 @@ function start(): void {
     'reading:paper-open': (payload) => openPaperReadingView(opened, payload.paperId),
     'reading:paper-unit': (payload) => readPaperUnitPanel(opened, payload),
     'reading:paper-progress': (payload) => savePaperReadingPoint(opened, payload),
-    'reading:words': (payload) => readArticleWords(opened, payload.articleId),
+    // 集中整理：整卷或单篇进入同一份只读视图，按卷面顺序给出实际收下的词与计数。
+    'reading:words': (payload) => readWordsView(opened, payload),
     'reading:complete': (payload) => markArticleCompleted(opened, payload.articleId),
     'reading:uncomplete': (payload) => unmarkArticleCompleted(opened, payload.articleId),
     'reading:progress': (payload) => saveReadingPoint(opened, payload),

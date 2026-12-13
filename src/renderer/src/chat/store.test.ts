@@ -306,6 +306,36 @@ describe('就地打开对话（迷你轻问抽屉）', () => {
     expect(navigation.navigate).toHaveBeenCalledWith('chat', { threadId: 't-page' })
   })
 
+  it('从一处发起轻问：整份替换材料，只留这次选中的词条与那一处', async () => {
+    const selected: ThreadContextItem[] = [
+      alpha,
+      {
+        id: 'paper-source:eps-1',
+        kind: 'excerpt',
+        label: '第 47 题 A 项',
+        text: 'The more frequently they interact on social media.',
+        source: '六级 · 2026年6月 · 第1套 · 第 47 题 A 项'
+      }
+    ]
+    api.openThreadForMainRequest.mockResolvedValueOnce({
+      status: 'reused',
+      thread: view('t-ask', [beta, gamma])
+    })
+    api.updateThreadContext.mockResolvedValueOnce({
+      status: 'saved',
+      thread: view('t-ask', selected)
+    })
+
+    await store.openThreadForMain(main, { openInPlace: true, contextItems: selected })
+
+    expect(api.updateThreadContext).toHaveBeenCalledWith({ threadId: 't-ask', items: selected })
+    expect(store.getChatStore().current?.context.map((item) => item.id)).toEqual(
+      selected.map((item) => item.id)
+    )
+    // 打开材料本身不发模型请求：只有明确发送才会走 chat:ask。
+    expect(api.askThread).not.toHaveBeenCalled()
+  })
+
   it('一个调用方取消不会误取消另一个有效调用方，迟到的激活也不会替取消方导航', async () => {
     const pending = deferred<Awaited<ReturnType<typeof api.openThreadForMainRequest>>>()
     api.openThreadForMainRequest.mockReturnValueOnce(pending.promise)

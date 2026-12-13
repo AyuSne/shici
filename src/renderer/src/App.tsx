@@ -14,7 +14,7 @@ import { HomePage } from './pages/HomePage'
 import { LibraryPage } from './pages/LibraryPage'
 import { PaperReadingPage } from './pages/PaperReadingPage'
 import { ReadingPage } from './pages/ReadingPage'
-import { ArticleWordsPage } from './reading/article-words-page'
+import { WordsPage } from './reading/words-page'
 import { GlobalSearch } from './search/global-search'
 import { SettingsPage } from './pages/SettingsPage'
 import { focusModeAfterRouteChange, titleBarSurfaceFor } from './shell/focus-mode'
@@ -263,7 +263,20 @@ export function App() {
             {view.route === 'home' ? (
               <HomePage />
             ) : reading ? (
-              view.paperId !== null ? (
+              view.readingWords ? (
+                <WordsPage
+                  paperId={view.paperId}
+                  articleId={view.articleId}
+                  scope={view.readingWordsScope ?? 'article'}
+                  entrySentenceId={view.entrySentenceId}
+                  readingFrom={view.readingFrom}
+                  fromPaperId={view.fromPaperId}
+                  searchParagraphId={view.searchParagraphId}
+                  searchSentenceOrdinal={view.searchSentenceOrdinal}
+                  searchQuery={view.searchQuery}
+                  onDrawerOpenChange={onReadingDrawerChange}
+                />
+              ) : view.paperId !== null ? (
                 <PaperReadingPage
                   paperId={view.paperId}
                   paperUnitId={view.paperUnitId}
@@ -275,16 +288,6 @@ export function App() {
                   onToggleFocusMode={toggleFocusMode}
                   onDrawerOpenChange={onReadingDrawerChange}
                   onOpenSearch={openSearch}
-                />
-              ) : view.readingWords ? (
-                <ArticleWordsPage
-                  articleId={view.articleId}
-                  entrySentenceId={view.entrySentenceId}
-                  readingFrom={view.readingFrom}
-                  fromPaperId={view.fromPaperId}
-                  searchParagraphId={view.searchParagraphId}
-                  searchSentenceOrdinal={view.searchSentenceOrdinal}
-                  searchQuery={view.searchQuery}
                 />
               ) : (
                 <ReadingPage

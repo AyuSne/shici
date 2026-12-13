@@ -21,6 +21,7 @@ import {
   ensureChatEvents,
   getChatStore,
   regenerateLastAnswer,
+  removeContextItem,
   retryChat,
   retryPendingSave,
   sendChatMessage,
@@ -28,7 +29,7 @@ import {
   useChatStore
 } from '../chat/store'
 import { PendingSaveNotice } from '../chat/pending-save'
-import { contextSummaryText } from '../chat/turns'
+import { CONTEXT_KIND_LABEL, contextSummaryText } from '../chat/turns'
 import { ErrorBlock } from '../components/error-block'
 import { SmoothCurtain } from '../components/motion/SmoothCurtain'
 import { SymmetricOverlay } from '../components/motion/SymmetricOverlay'
@@ -489,6 +490,39 @@ export function AskPanel({
       </div>
 
       <div className="reading-drawer-composer">
+        {view === null || view.context.length === 0 ? null : (
+          <ul className="reading-drawer-materials" aria-label="这次交给模型的材料">
+            {view.context.map((item) => {
+              const label = item.kind === 'sentence' || item.label === '' ? item.text : item.label
+              return (
+                <li
+                  key={item.id}
+                  className="reading-drawer-material"
+                  data-material-id={item.id}
+                  data-material-kind={item.kind}
+                >
+                  <span className="reading-drawer-material-kind">
+                    {CONTEXT_KIND_LABEL[item.kind]}
+                  </span>
+                  <span
+                    className="reading-drawer-material-label"
+                    title={item.source === '' ? item.text : item.source}
+                  >
+                    {label}
+                  </span>
+                  <button
+                    type="button"
+                    className="reading-drawer-material-remove"
+                    aria-label={`移除材料：${label}`}
+                    onClick={() => removeContextItem(item.id)}
+                  >
+                    ×
+                  </button>
+                </li>
+              )
+            })}
+          </ul>
+        )}
         <textarea
           ref={inputRef}
           className="reading-drawer-input"

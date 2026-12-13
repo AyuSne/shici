@@ -1,6 +1,6 @@
 import type { DictionaryLookup } from '../../shared/dictionary'
-import type { ArticleWordsView } from '../../shared/article-words'
 import type { GlobalSearchResults, SearchShortcuts } from '../../shared/global-search'
+import type { WordsView } from '../../shared/words'
 import type {
   ArticleDeletionPreview,
   ArticleDetail,
@@ -322,11 +322,14 @@ export function openReadingView(articleId: string): Promise<ReadingView | null> 
 }
 
 /**
- * 一篇文章的「本篇选词」：按段落列出实际收下的词条与原句。
+ * 集中整理：从整卷或单篇读同一份视图，按卷面顺序给出实际收下的词与计数。
  * 纯查询，不写完成时间、不记最近打开、不改阅读位置与本篇阅读设置。
  */
-export function loadArticleWords(articleId: string): Promise<ArticleWordsView | null> {
-  return invoke('reading:words', { articleId })
+export function loadWordsView(request: {
+  articleId?: string | null
+  paperId?: string | null
+}): Promise<WordsView | null> {
+  return invoke('reading:words', request)
 }
 
 /**

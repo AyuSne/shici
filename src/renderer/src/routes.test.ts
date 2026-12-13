@@ -21,6 +21,7 @@ function view(route: Route, overrides: Partial<View> = {}): View {
     fromEntryId: null,
     readingFrom: null,
     readingWords: false,
+    readingWordsScope: null,
     readingWordsFrom: null,
     noteId: null,
     searchParagraphId: null,
@@ -75,25 +76,36 @@ describe('parseView', () => {
 
   it('阅读页的「本篇选词」是同一篇文章下的子视图，刷新后仍从地址恢复', () => {
     expect(parseView('#/reading/a%20b/words')).toEqual(
-      view('reading', { articleId: 'a b', readingWords: true })
+      view('reading', { articleId: 'a b', readingWords: true, readingWordsScope: 'article' })
     )
     expect(parseView('#/reading/a/words?from=library')).toEqual(
-      view('reading', { articleId: 'a', readingWords: true, readingFrom: 'library' })
+      view('reading', {
+        articleId: 'a',
+        readingWords: true,
+        readingWordsScope: 'article',
+        readingFrom: 'library'
+      })
     )
     // 直接上游单独记：页脚进来是 reader，文章库详情进来是 library；认不出时为空。
     expect(parseView('#/reading/a/words?from=library&wordsFrom=reader')).toEqual(
       view('reading', {
         articleId: 'a',
         readingWords: true,
+        readingWordsScope: 'article',
         readingFrom: 'library',
         readingWordsFrom: 'reader'
       })
     )
     expect(parseView('#/reading/a/words?wordsFrom=library')).toEqual(
-      view('reading', { articleId: 'a', readingWords: true, readingWordsFrom: 'library' })
+      view('reading', {
+        articleId: 'a',
+        readingWords: true,
+        readingWordsScope: 'article',
+        readingWordsFrom: 'library'
+      })
     )
     expect(parseView('#/reading/a/words?wordsFrom=nope')).toEqual(
-      view('reading', { articleId: 'a', readingWords: true })
+      view('reading', { articleId: 'a', readingWords: true, readingWordsScope: 'article' })
     )
     // 正文页不认 wordsFrom，别把子视图的上游带到正文上。
     expect(parseView('#/reading/a?wordsFrom=reader')).toEqual(
@@ -102,6 +114,78 @@ describe('parseView', () => {
     // 子视图段认不出时不当成文章，回首页。
     expect(parseView('#/reading/a/other')).toEqual(view('home'))
     expect(parseView('#/reading/a/words/more')).toEqual(view('home'))
+  })
+
+  it('整卷的集中整理带卷、可切换的本篇与当前范围，刷新后仍从地址恢复', () => {
+    expect(parseView('#/reading/paper/p1/words')).toEqual(
+      view('reading', { paperId: 'p1', readingWords: true, readingWordsScope: 'paper' })
+    )
+    expect(parseView('#/reading/paper/p1/words?article=a1&scope=article')).toEqual(
+      view('reading', {
+        paperId: 'p1',
+        articleId: 'a1',
+        readingWords: true,
+        readingWordsScope: 'article'
+      })
+    )
+    // 没写 scope 时整卷地址默认「本卷」；article 只说明切到本篇时打开哪一篇。
+    expect(parseView('#/reading/paper/p1/words?article=a1')).toEqual(
+      view('reading', {
+        paperId: 'p1',
+        articleId: 'a1',
+        readingWords: true,
+        readingWordsScope: 'paper'
+      })
+    )
+    // 单篇也可以记成「本卷」范围：切范围后刷新仍停在同一边。
+    expect(parseView('#/reading/a/words?scope=paper')).toEqual(
+      view('reading', {
+        articleId: 'a',
+        readingWords: true,
+        readingWordsScope: 'paper'
+      })
+    )
+    // 整卷的选词段也接受来源与直接上游，并把这些定位带回阅读页。
+    expect(
+      parseView('#/reading/paper/p1/words?article=a1&scope=article&from=library&wordsFrom=reader')
+    ).toEqual(
+      view('reading', {
+        paperId: 'p1',
+        articleId: 'a1',
+        readingWords: true,
+        readingWordsScope: 'article',
+        readingFrom: 'library',
+        readingWordsFrom: 'reader'
+      })
+    )
+    // 从词条或搜索带来的定位跟着选词子视图走，回到阅读后回跳条才接得上。
+    expect(
+      parseView(
+        '#/reading/paper/p1/words?article=a1&scope=article&sentence=es-1&search=2%3A1&q=zebra'
+      )
+    ).toEqual(
+      view('reading', {
+        paperId: 'p1',
+        articleId: 'a1',
+        entrySentenceId: 'es-1',
+        readingWords: true,
+        readingWordsScope: 'article',
+        searchParagraphId: '2',
+        searchSentenceOrdinal: 1,
+        searchQuery: 'zebra'
+      })
+    )
+    expect(parseView('#/reading/paper/p1/words?article=a1&paper=p1')).toEqual(
+      view('reading', {
+        paperId: 'p1',
+        articleId: 'a1',
+        fromPaperId: 'p1',
+        readingWords: true,
+        readingWordsScope: 'paper'
+      })
+    )
+    // 多一段仍然不是合法视图；没有卷 id 的 paper 段退回阅读页空态。
+    expect(parseView('#/reading/paper/p1/words/more')).toEqual(view('home'))
   })
 
   it('词条页带要打开的代码', () => {
@@ -167,6 +251,7 @@ describe('parseView', () => {
       view('reading', {
         articleId: 'a',
         readingWords: true,
+        readingWordsScope: 'article',
         readingFrom: 'search',
         searchParagraphId: '1',
         searchSentenceOrdinal: 0,
@@ -263,6 +348,45 @@ describe('routeHash', () => {
     expect(routeHash('reading', { words: true })).toBe('#/reading')
   })
 
+  it('整卷的集中整理把卷、可切换的本篇与当前范围编进 hash', () => {
+    expect(routeHash('reading', { paperId: 'p1', words: true, wordsScope: 'paper' })).toBe(
+      '#/reading/paper/p1/words'
+    )
+    expect(
+      routeHash('reading', {
+        paperId: 'p1',
+        articleId: 'a1',
+        words: true,
+        wordsScope: 'paper'
+      })
+    ).toBe('#/reading/paper/p1/words?article=a1')
+    expect(
+      routeHash('reading', {
+        paperId: 'p1',
+        articleId: 'a1',
+        words: true,
+        wordsScope: 'article'
+      })
+    ).toBe('#/reading/paper/p1/words?article=a1&scope=article')
+    expect(
+      routeHash('reading', {
+        paperId: 'p1',
+        articleId: 'a1',
+        words: true,
+        wordsScope: 'article',
+        entrySentenceId: 'es-1',
+        searchParagraphId: '2',
+        searchSentenceOrdinal: 1,
+        searchQuery: 'zebra'
+      })
+    ).toBe(
+      '#/reading/paper/p1/words?article=a1&scope=article&sentence=es-1&search=2%3A1&q=zebra'
+    )
+    expect(
+      routeHash('reading', { articleId: 'a', words: true, wordsScope: 'paper' })
+    ).toBe('#/reading/a/words?scope=paper')
+  })
+
   it('阅读页带上要定位的原句与重新圈定', () => {
     expect(routeHash('reading', { articleId: 'a', entrySentenceId: 'es 1' })).toBe(
       '#/reading/a?sentence=es%201'
@@ -287,6 +411,7 @@ describe('routeHash', () => {
         articleId: 'a',
         entrySentenceId: 'es-1',
         readingWords: true,
+        readingWordsScope: 'article',
         readingFrom: 'entries',
         readingWordsFrom: 'reader'
       })

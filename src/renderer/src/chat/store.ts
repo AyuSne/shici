@@ -382,6 +382,11 @@ type OpenThreadOptions = {
   ensureSentenceContext?: boolean
   contextItem?: ThreadContextItem
   /**
+   * 这次要交给模型的全部材料：给出时整份替换线程原来的上下文。
+   * 从整理页按一处发起轻问时用它，只带选中的那一处，不默认带整卷。
+   */
+  contextItems?: readonly ThreadContextItem[]
+  /**
    * 就地打开：仍在同一份 store 里激活线程、沿用同一套生成事件、停止与落库，
    * 只是不跳去对话页。迷你轻问抽屉用它；默认（false）保持完整对话页语义。
    */
@@ -419,6 +424,7 @@ export function openThreadForMain(
     forceNew: options.forceNew === true,
     ensureSentenceContext: options.ensureSentenceContext === true,
     contextItem: options.contextItem,
+    contextItems: options.contextItems,
     openInPlace: options.openInPlace === true
   })
   let opening = openingThreads.get(key)
@@ -475,11 +481,23 @@ async function openMainThread(
     }
     if (isDeletedChatThread(result.thread.id)) return null
     let thread = result.thread
-    if (options.contextItem) {
-      const saved = await updateThreadContext({ threadId: thread.id, items: [...thread.context, options.contextItem] })
+    if (options.contextItem || options.contextItems !== undefined) {
+      const items =
+        options.contextItems !== undefined
+          ? [...options.contextItems]
+          : options.contextItem === undefined
+            ? []
+            : [...thread.context, options.contextItem]
+      const saved = await updateThreadContext({ threadId: thread.id, items })
       if (!ownership.isLive()) return null
       if (saved.status !== 'saved') {
-        if (ownership.isLatest()) fail('摘录没有带上，再试一次。', '摘录没有带上，再试一次。', null)
+        if (ownership.isLatest()) {
+          const message =
+            saved.status === 'rejected' && saved.reason === 'too-many-words'
+              ? `一条对话最多带 ${GROUP_WORD_LIMIT} 个词，先移除一个再试。`
+              : '这次的材料没有带上，再试一次。'
+          fail(message, message, null)
+        }
         return null
       }
       thread = saved.thread

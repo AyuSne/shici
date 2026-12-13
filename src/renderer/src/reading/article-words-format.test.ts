@@ -1,74 +1,78 @@
 import { describe, expect, it } from 'vitest'
-import type { EntrySentence } from '../../../shared/entries'
+import type { WordsOccurrence } from '../../../shared/words'
 import {
   articleWordsSummaryText,
-  paragraphWordsCountText,
-  paragraphWordsLabel,
-  splitSentenceSurface
+  groupWordsCountText,
+  splitOccurrenceSurface,
+  wordsSummaryText
 } from './article-words-format'
 
+describe('wordsSummaryText', () => {
+  it('纯正文时写「条原句」，混有卷面出处时写「处」', () => {
+    expect(
+      wordsSummaryText({ entryCount: 3, occurrenceCount: 5, hasPaperText: false })
+    ).toBe('3 个词条 · 5 条原句')
+    expect(
+      wordsSummaryText({ entryCount: 2, occurrenceCount: 3, hasPaperText: true })
+    ).toBe('2 个词条 · 3 处')
+  })
+})
+
 describe('articleWordsSummaryText', () => {
-  it('分别写出不同词条数与原句数', () => {
+  it('文章库详情仍按「词条 + 原句」说，不把卷面出处混成原句', () => {
     expect(
       articleWordsSummaryText({ wordEntryCount: 3, collectedSentenceCount: 5 })
     ).toBe('3 个词条 · 5 条原句')
-    expect(
-      articleWordsSummaryText({ wordEntryCount: 1, collectedSentenceCount: 1 })
-    ).toBe('1 个词条 · 1 条原句')
   })
 })
 
-describe('paragraphWordsLabel', () => {
-  it('长篇匹配用原卷段落字母，仔细阅读写第几段', () => {
-    expect(paragraphWordsLabel({ ordinal: 1, letter: 'A' })).toBe('A')
-    expect(paragraphWordsLabel({ ordinal: 2, letter: null })).toBe('第 2 段')
+describe('groupWordsCountText', () => {
+  it('按这一组的词条数写', () => {
+    expect(groupWordsCountText(0)).toBe('0 个词条')
+    expect(groupWordsCountText(2)).toBe('2 个词条')
   })
 })
 
-describe('paragraphWordsCountText', () => {
-  it('按这一段的词条数写', () => {
-    expect(paragraphWordsCountText(0)).toBe('0 个词条')
-    expect(paragraphWordsCountText(2)).toBe('2 个词条')
-  })
-})
-
-describe('splitSentenceSurface', () => {
-  const sentence = (overrides: Partial<EntrySentence> = {}): EntrySentence => ({
+describe('splitOccurrenceSurface', () => {
+  const occurrence = (overrides: Partial<WordsOccurrence> = {}): WordsOccurrence => ({
+    key: 'sentence:es-1',
     id: 'es-1',
+    kind: 'sentence',
+    entryId: 'entry-1',
     surface: 'approach',
-    articleId: 'a',
-    articleTitle: '篇名',
+    text: 'Employers approach hiring differently.',
+    surfaceOffset: 10,
+    sourceLabel: '第 1 段 · 第 1 句',
+    sourceContext: '篇名 · 第 1 段 · 第 1 句',
+    page: 1,
+    organized: false,
+    collectedAt: '2026-11-18T08:00:00.000Z',
+    unitId: 'cet6-2026-06-s1-c1',
     paragraphId: '1',
     paragraphOrdinal: 1,
     paragraphLetter: null,
     sentenceOrdinal: 0,
-    sentenceText: 'Employers approach hiring differently.',
-    start: 10,
-    end: 18,
-    surfaceOffset: 10,
-    page: 1,
-    previousSentence: null,
-    nextSentence: null,
-    canSplitToNew: false,
-    collectedAt: '2026-11-18T08:00:00.000Z',
+    targetKind: null,
+    targetId: null,
+    missing: false,
     ...overrides
   })
 
-  it('把原句切成「前 / 圈下的词 / 后」，保留原句逐字', () => {
-    expect(splitSentenceSurface(sentence())).toEqual({
+  it('把真实文字切成「前 / 圈下的词 / 后」，保留原文逐字', () => {
+    expect(splitOccurrenceSurface(occurrence())).toEqual({
       before: 'Employers ',
       surface: 'approach',
       after: ' hiring differently.'
     })
   })
 
-  it('位置对不上时整句不标，不猜也不吞字', () => {
-    expect(splitSentenceSurface(sentence({ surfaceOffset: 0 }))).toEqual({
+  it('位置对不上时整段不标，不猜也不吞字', () => {
+    expect(splitOccurrenceSurface(occurrence({ surfaceOffset: 0 }))).toEqual({
       before: 'Employers approach hiring differently.',
       surface: '',
       after: ''
     })
-    expect(splitSentenceSurface(sentence({ surface: '' }))).toEqual({
+    expect(splitOccurrenceSurface(occurrence({ surface: '' }))).toEqual({
       before: 'Employers approach hiring differently.',
       surface: '',
       after: ''

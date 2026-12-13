@@ -1,3 +1,5 @@
+import type { WordsScope } from '../../shared/words'
+
 export const ROUTES = ['home', 'reading', 'entries', 'chat', 'library', 'settings'] as const
 
 export type Route = (typeof ROUTES)[number]
@@ -56,6 +58,11 @@ export type View = {
   readingFrom: ReadingSource | null
   /** 阅读页正在看的是「本篇选词」子视图，而不是正文。 */
   readingWords: boolean
+  /**
+   * 「本篇选词」当前的范围：整卷从「本卷」开始，单篇从「本篇」开始。
+   * 不是选词子视图时为 null。
+   */
+  readingWordsScope: WordsScope | null
   /** 本篇选词的直接上游；直接打开或刷新时为空，界面按 `reader` 兜底。 */
   readingWordsFrom: WordsSource | null
 }
@@ -88,6 +95,8 @@ export type RouteHashOptions = {
   readingFrom?: ReadingSource | null
   /** 阅读页进入「本篇选词」；只有带文章 id 时才成立。 */
   words?: boolean
+  /** 选词子视图的范围；只从单篇进入时缺省为本篇，整卷地址缺省为本卷。 */
+  wordsScope?: WordsScope | null
   /** 本篇选词的直接上游：页脚进来是 reader，文章库详情进来是 library。 */
   wordsFrom?: WordsSource | null
 }
@@ -149,6 +158,7 @@ function blankView(route: Route): View {
     fromEntryId: null,
     readingFrom: null,
     readingWords: false,
+    readingWordsScope: null,
     readingWordsFrom: null
   }
 }
@@ -172,7 +182,10 @@ export function parseView(hash: string): View {
   if (route === 'reading') {
     // `#/reading/paper/<paperId>` 是整卷连读；`#/reading/<articleId>` 是单篇正文；
     // `#/reading/<articleId>/words` 是单篇的「本篇选词」子视图。
-    if (segments.length > 3) {
+    // 只有整卷的集中整理是四段；其余四段路径都不是合法视图。
+    const paperWordsPath =
+      segments.length === 4 && segments[1] === 'paper' && segments[3] === 'words'
+    if (segments.length > 3 && !paperWordsPath) {
       return blankView('home')
     }
     const params = new URLSearchParams(query)
@@ -186,7 +199,9 @@ export function parseView(hash: string): View {
         ? from
         : null
     if (segments[1] === 'paper') {
-      if (segments.length !== 3) {
+      // `#/reading/paper/<paperId>/words` 是本卷的集中整理；其余长度都不是合法视图。
+      const paperWords = segments.length === 4 && segments[3] === 'words'
+      if (segments.length !== 3 && !paperWords) {
         return blankView('home')
       }
       const paperId = decodeSegment(segments[2] as string)
@@ -197,13 +212,35 @@ export function parseView(hash: string): View {
       const paperUnitId = unitParam === null ? null : decodeSegment(unitParam)
       const paperUnitStandalone = paperUnitId !== null && params.get('mode') === 'unit'
       const sourceParam = params.get('source')
+      const articleParam = params.get('article')
+      const articleId = paperWords && articleParam !== null ? decodeSegment(articleParam) : null
+      const wordsFromParam = params.get('wordsFrom')
+      const readingWordsFrom =
+        wordsFromParam === 'reader' || wordsFromParam === 'library' ? wordsFromParam : null
+      const scopeParam = params.get('scope')
+      const sentenceParam = paperWords ? params.get('sentence') : null
+      const searchTarget = paperWords ? parseSearchTarget(params.get('search')) : null
+      const fromPaperParam = paperWords ? params.get('paper') : null
       return {
         ...blankView('reading'),
         paperId,
         paperUnitId,
         paperUnitStandalone,
+        articleId: paperWords ? articleId : null,
+        entrySentenceId:
+          sentenceParam === null ? null : decodeSegment(sentenceParam),
         entryPaperSourceId: sourceParam === null ? null : decodeSegment(sourceParam),
-        readingFrom: readingFrom === 'paper' ? null : readingFrom
+        readingFrom: readingFrom === 'paper' ? null : readingFrom,
+        readingWords: paperWords,
+        readingWordsScope:
+          paperWords && articleId !== null && scopeParam === 'article' ? 'article' : paperWords ? 'paper' : null,
+        readingWordsFrom: paperWords ? readingWordsFrom : null,
+        fromPaperId:
+          fromPaperParam === null ? null : decodeSegment(fromPaperParam),
+        searchParagraphId: searchTarget?.paragraphId ?? null,
+        searchSentenceOrdinal: searchTarget?.sentenceOrdinal ?? null,
+        searchQuery:
+          searchTarget === null ? null : decodeSegment(params.get('q') ?? '')
       }
     }
     const readingWords = segments.length === 3 && segments[2] === 'words'
@@ -213,6 +250,7 @@ export function parseView(hash: string): View {
     const wordsFromParam = params.get('wordsFrom')
     const readingWordsFrom =
       wordsFromParam === 'reader' || wordsFromParam === 'library' ? wordsFromParam : null
+    const wordsScopeParam = params.get('scope')
     if (segments.length === 1) {
       return { ...blankView('reading'), readingFrom }
     }
@@ -248,6 +286,11 @@ export function parseView(hash: string): View {
       fromEntryId: null,
       readingFrom,
       readingWords,
+      readingWordsScope: readingWords
+        ? wordsScopeParam === 'paper'
+          ? 'paper'
+          : 'article'
+        : null,
       readingWordsFrom: readingWords ? readingWordsFrom : null
     }
   }
@@ -306,6 +349,36 @@ export function parseView(hash: string): View {
 export function routeHash(route: Route, options: RouteHashOptions = {}): string {
   if (route === 'reading') {
     if (options.paperId) {
+      if (options.words === true) {
+        let hash = `#/reading/paper/${encodeURIComponent(options.paperId)}/words`
+        const params: string[] = []
+        if (options.articleId) {
+          params.push(`article=${encodeURIComponent(options.articleId)}`)
+        }
+        if (options.wordsScope === 'article' && options.articleId) params.push('scope=article')
+        if (options.articleId && options.entrySentenceId) {
+          params.push(`sentence=${encodeURIComponent(options.entrySentenceId)}`)
+        }
+        if (options.articleId && options.searchParagraphId) {
+          const target =
+            options.searchSentenceOrdinal === null || options.searchSentenceOrdinal === undefined
+              ? options.searchParagraphId
+              : `${options.searchParagraphId}:${options.searchSentenceOrdinal}`
+          params.push(`search=${encodeURIComponent(target)}`)
+          if (options.searchQuery) {
+            params.push(`q=${encodeURIComponent(options.searchQuery)}`)
+          }
+        }
+        if (options.readingFrom && options.readingFrom !== 'paper') {
+          params.push(`from=${options.readingFrom}`)
+        }
+        if (options.fromPaperId) params.push(`paper=${encodeURIComponent(options.fromPaperId)}`)
+        if (options.wordsFrom === 'reader' || options.wordsFrom === 'library') {
+          params.push(`wordsFrom=${options.wordsFrom}`)
+        }
+        if (params.length > 0) hash += `?${params.join('&')}`
+        return hash
+      }
       let hash = `#/reading/paper/${encodeURIComponent(options.paperId)}`
       const params: string[] = []
       if (options.paperUnitId) {
@@ -349,6 +422,9 @@ export function routeHash(route: Route, options: RouteHashOptions = {}): string 
     if (options.fromPaperId) params.push(`paper=${encodeURIComponent(options.fromPaperId)}`)
     if (words && (options.wordsFrom === 'reader' || options.wordsFrom === 'library')) {
       params.push(`wordsFrom=${options.wordsFrom}`)
+    }
+    if (words && options.wordsScope === 'paper') {
+      params.push('scope=paper')
     }
     if (params.length > 0) hash += `?${params.join('&')}`
     return hash

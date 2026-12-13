@@ -73,7 +73,7 @@ import type {
   UpdateThreadContextResult
 } from '../../shared/threads'
 import type { AppBootstrap } from '../../shared/types'
-import type { ArticleWordsView } from '../../shared/article-words'
+import type { WordsView } from '../../shared/words'
 import type { NavCounts } from '../../shared/counts'
 import { IPC_CHANNELS } from '../../shared/ipc-contract'
 import {
@@ -193,7 +193,7 @@ function readingHandlers() {
     'reading:paper-open': (): PaperReadingView | null => null,
     'reading:paper-unit': (): PaperUnitPanelContext | null => null,
     'reading:paper-progress': (): ReadingProgressResult => ({ saved: false }),
-    'reading:words': (): ArticleWordsView | null => null,
+    'reading:words': (): WordsView | null => null,
     'reading:complete': (): MarkArticleCompletedResult => ({ status: 'missing' }),
     'reading:uncomplete': (): MarkArticleUncompletedResult => ({ status: 'missing' }),
     'reading:progress': (): ReadingProgressResult => ({ saved: false }),

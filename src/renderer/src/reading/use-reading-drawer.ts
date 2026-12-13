@@ -19,6 +19,8 @@ export type AskRequest = {
   main?: CreateThreadRequest['main']
   ensureSentenceContext?: boolean
   contextItem?: ThreadContextItem
+  /** 这次要交给模型的全部材料；给出时整份替换，不再沿用线程原来的上下文。 */
+  contextItems?: readonly ThreadContextItem[]
 }
 
 export type ReadingDrawerController = {
@@ -120,7 +122,8 @@ export function useReadingDrawer(options: {
         openInPlace: true,
         signal: controller.signal,
         ...(resolved.ensureSentenceContext === true ? { ensureSentenceContext: true } : {}),
-        ...(resolved.contextItem === undefined ? {} : { contextItem: resolved.contextItem })
+        ...(resolved.contextItem === undefined ? {} : { contextItem: resolved.contextItem }),
+        ...(resolved.contextItems === undefined ? {} : { contextItems: resolved.contextItems })
       }).then(
         (threadId) => {
           if (current !== token.current || controller.signal.aborted) return

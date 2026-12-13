@@ -78,6 +78,13 @@
   line-height: 18px;
 }
 
+.article-words-pack-note {
+  flex-basis: 100%;
+  color: var(--ink-2);
+  font-size: 12px;
+  line-height: 16px;
+}
+
 .article-words-pack-button {
   flex: none;
 }
@@ -183,6 +190,13 @@
   border-color: var(--line-pin);
   background: var(--bed-pin);
   color: var(--amber);
+}
+
+.article-words-total {
+  color: var(--ink-2);
+  font-size: 12px;
+  line-height: 16px;
+  white-space: nowrap;
 }
 
 .article-words-entry-actions {
@@ -314,4 +328,197 @@
   font-size: 20px;
   font-weight: 600;
   line-height: 28px;
+}
+
+/* ---------- 集中整理：范围切换与逐处对照 ---------- */
+
+.words-scope-switch {
+  display: inline-flex;
+  flex: none;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  background: var(--sunken);
+}
+
+.words-scope-switch button {
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink-2);
+  font-family: var(--font-ui);
+  font-size: 12px;
+  line-height: 16px;
+  white-space: nowrap;
+  transition:
+    background var(--motion-hover) ease-out,
+    color var(--motion-hover) ease-out;
+}
+
+.words-scope-switch button[aria-pressed="true"] {
+  background: var(--panel);
+  color: var(--ink);
+  box-shadow: var(--shadow-1);
+}
+
+.words-scope-switch button:disabled {
+  color: var(--ink-3);
+}
+
+.words-scope-switch button:focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: 2px;
+}
+
+.article-words-occurrence {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.article-words-occurrence + .article-words-occurrence {
+  padding-top: 8px;
+  border-top: 1px dashed var(--rule);
+}
+
+.article-words-occurrence-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
+  color: var(--ink-2);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.article-words-source {
+  color: var(--ink-2);
+}
+
+.article-words-organized {
+  padding: 0 8px;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+.article-words-organized[data-organized="true"] {
+  border-color: var(--line-pin);
+  background: var(--bed-pin);
+  color: var(--amber);
+}
+
+.article-words-ask,
+.article-words-write,
+.article-words-others-toggle {
+  padding: 4px 8px;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  background: var(--panel);
+  color: var(--ink-2);
+  font-size: 12px;
+  line-height: 16px;
+  white-space: nowrap;
+  transition:
+    border-color var(--motion-hover) ease-out,
+    background var(--motion-hover) ease-out,
+    color var(--motion-hover) ease-out;
+}
+
+.article-words-ask {
+  margin-left: auto;
+}
+
+.article-words-ask:hover,
+.article-words-write:hover,
+.article-words-others-toggle:hover {
+  border-color: var(--rule-hover);
+  background: var(--hover);
+  color: var(--ink);
+}
+
+.article-words-others-box {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--rule);
+}
+
+.article-words-others {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.article-words-other {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.article-words-other-source {
+  color: var(--ink-2);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.article-words-other-text {
+  color: var(--ink-2);
+  font-family: var(--font-serif);
+  font-size: 14px;
+  line-height: 24px;
+}
+
+/* 轻问材料：发送前逐项可看、可移除。 */
+.reading-drawer-materials {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;
+}
+
+.reading-drawer-material {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  padding: 4px 8px;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  background: var(--sunken);
+  color: var(--ink-2);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.reading-drawer-material-kind {
+  color: var(--ink-2);
+}
+
+.reading-drawer-material-label {
+  overflow: hidden;
+  max-width: 180px;
+  color: var(--ink);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.reading-drawer-material-remove {
+  padding: 0 4px;
+  border: 0;
+  background: transparent;
+  color: var(--ink-2);
+  font-size: 13px;
+  line-height: 16px;
+}
+
+.reading-drawer-material-remove:hover {
+  color: var(--danger);
 }

@@ -1011,6 +1011,24 @@ export function PaperReadingPage({
               待核对 ({view.paper.reviewItemCount})
             </button>
           ) : null}
+          {standaloneUnit !== null ? null : (
+            <button
+              type="button"
+              className="reading-tool"
+              onClick={() =>
+                navigate('reading', {
+                  paperId: view.paper.id,
+                  words: true,
+                  wordsScope: 'paper',
+                  articleId: activeUnit?.article?.id ?? null,
+                  fromPaperId: view.paper.id,
+                  readingFrom: 'paper'
+                })
+              }
+            >
+              本卷选词
+            </button>
+          )}
           {standaloneUnit !== null ? (
             <button
               type="button"

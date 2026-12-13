@@ -1,11 +1,29 @@
-import type { EntrySentence } from '../../../shared/entries'
+import type { WordsOccurrence } from '../../../shared/words'
 
 /**
- * 「本篇选词」的文案与切片：计数、段落标签，以及把原句切成
+ * 集中整理的文案与切片：范围名、计数、组头，以及把原句 / 选项原文切成
  * 「前 / 圈下的词 / 后」。都是纯函数，界面不自己拼字符串。
  */
 
-/** 「3 个词条 · 5 条原句」；词条数按不同词条算，不是原句数。 */
+export type WordsSummaryInput = {
+  entryCount: number
+  occurrenceCount: number
+  /** 这个范围里是否混有卷面文字（题干、选项、词库项等非整句出处）。 */
+  hasPaperText: boolean
+}
+
+/** 「3 个词条 · 5 处」；纯正文时仍说「条原句」，不把卷面出处叫成原句。 */
+export function wordsSummaryText(summary: WordsSummaryInput): string {
+  const unit = summary.hasPaperText ? '处' : '条原句'
+  return `${summary.entryCount} 个词条 · ${summary.occurrenceCount} ${unit}`
+}
+
+/** 组头计数：这一组里有几个词条。 */
+export function groupWordsCountText(count: number): string {
+  return `${count} 个词条`
+}
+
+/** 文章库详情里的「本篇收过」仍按词条数与原句数说，不把卷面出处混成原句。 */
 export function articleWordsSummaryText(summary: {
   wordEntryCount: number
   collectedSentenceCount: number
@@ -13,44 +31,32 @@ export function articleWordsSummaryText(summary: {
   return `${summary.wordEntryCount} 个词条 · ${summary.collectedSentenceCount} 条原句`
 }
 
-/** 长篇匹配写原卷字母，仔细阅读写第几段。 */
-export function paragraphWordsLabel(paragraph: {
-  ordinal: number
-  letter: string | null
-}): string {
-  return paragraph.letter ?? `第 ${paragraph.ordinal} 段`
-}
-
-export function paragraphWordsCountText(count: number): string {
-  return `${count} 个词条`
-}
-
-export type SentenceParts = {
+export type SurfaceParts = {
   before: string
   surface: string
   after: string
 }
 
 /**
- * 按存下的段内偏移把原句切三段，界面把中间那段标成当时圈下的词。
- * 偏移与原文对不上时整句不标——宁可少一个高亮，也不吞字或错位。
+ * 按存下的出处内偏移把真实文字切三段，界面把中间那段标成当时圈下的词。
+ * 偏移与原文对不上时整段不标——宁可少一个高亮，也不吞字或错位。
  */
-export function splitSentenceSurface(
-  sentence: Pick<EntrySentence, 'sentenceText' | 'surface' | 'surfaceOffset'>
-): SentenceParts {
-  const { sentenceText, surface, surfaceOffset } = sentence
+export function splitOccurrenceSurface(
+  occurrence: Pick<WordsOccurrence, 'text' | 'surface' | 'surfaceOffset'>
+): SurfaceParts {
+  const { text, surface, surfaceOffset } = occurrence
   const start = surfaceOffset
   const aligned =
     surface !== '' &&
     start >= 0 &&
-    start + surface.length <= sentenceText.length &&
-    sentenceText.slice(start, start + surface.length) === surface
+    start + surface.length <= text.length &&
+    text.slice(start, start + surface.length) === surface
   if (!aligned) {
-    return { before: sentenceText, surface: '', after: '' }
+    return { before: text, surface: '', after: '' }
   }
   return {
-    before: sentenceText.slice(0, start),
+    before: text.slice(0, start),
     surface,
-    after: sentenceText.slice(start + surface.length)
+    after: text.slice(start + surface.length)
   }
 }
