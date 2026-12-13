@@ -6,11 +6,18 @@ import {
   type CSSProperties,
   type MouseEvent as ReactMouseEvent
 } from 'react'
-import type { ReadingCollectionMark } from '../../../shared/entries'
+import type {
+  PaperCollectionMark,
+  PaperTextTarget,
+  ReadingCollectionMark
+} from '../../../shared/entries'
 import type { PaperReadingUnit, PaperReadingView } from '../../../shared/reading'
 import {
   collectSelection,
+  collectPaperSelection,
+  deleteEntryPaperSource,
   deleteEntrySentence,
+  loadEntryPaperTarget,
   loadWordEntryCard,
   openPaperReadingView,
   savePaperReadingProgress,
@@ -35,6 +42,8 @@ import {
 } from '../reading/entry-panel'
 import { ReadingParagraphView } from '../reading/paragraph'
 import { PaperUnitDirectionsBlock, PaperUnitQuestionsBlock } from '../reading/paper-unit-content'
+import type { PaperTextBinding } from '../reading/paper-text'
+import { paperTargetKey, targetKeyOfParts } from '../reading/paper-text'
 import { AskPanel } from '../reading/ask-panel'
 import { QuestionsPanel } from '../reading/questions-panel'
 import { ReadingDrawer } from '../reading/reading-drawer'
@@ -53,6 +62,8 @@ type PaperReadingPageProps = {
   /** 仅展示单个独立单元（写作/听力/选词填空/长篇匹配/仔细阅读/翻译均可独立打开）。 */
   paperUnitStandalone?: boolean
   readingFrom: ReadingSource | null
+  /** 从词条页点卷面出处「回到原文」时要落到的那一处。 */
+  focusPaperSourceId: string | null
   focusRevision: number
   focusMode: boolean
   onToggleFocusMode: () => void
@@ -65,6 +76,17 @@ type ActivePaperSelection = ReadingSelection & {
   articleId: string
   entryId: string | null
   entryMainForm: string
+  ink?: boolean
+}
+
+/** 刚在卷面文字上圈下、还没落库或刚落库的一处。 */
+type ActivePaperTextSelection = {
+  unitId: string
+  targetKey: string
+  entryId: string | null
+  label: string
+  start: number
+  end: number
   ink?: boolean
 }
 
@@ -81,6 +103,8 @@ export function PaperReadingPage({
   paperId,
   paperUnitId,
   paperUnitStandalone = false,
+  focusPaperSourceId,
+  readingFrom,
   focusRevision,
   focusMode,
   onToggleFocusMode,
@@ -95,8 +119,24 @@ export function PaperReadingPage({
   const [collectedByArticle, setCollectedByArticle] = useState<
     Record<string, ReadingCollectionMark[]>
   >({})
+  const [paperMarksByUnit, setPaperMarksByUnit] = useState<
+    Record<string, PaperCollectionMark[]>
+  >({})
   const [activeUnitId, setActiveUnitId] = useState<string | null>(null)
   const [activeSelection, setActiveSelection] = useState<ActivePaperSelection | null>(null)
+  const [activePaperSelection, setActivePaperSelection] =
+    useState<ActivePaperTextSelection | null>(null)
+  /** 从词条跳来的卷面出处：定位成功后保留回跳条，目标失效时说明原因。 */
+  const [paperFocus, setPaperFocus] = useState<{
+    entryId: string
+    entryMainForm: string
+    unitId: string
+    targetKey: string | null
+    targetLabel: string
+    /** 这次定位来自词条还是全局搜索；回跳按钮跟着来源走。 */
+    origin: 'entry' | 'search'
+    notice: string | null
+  } | null>(null)
   const [panel, setPanel] = useState<PanelState | null>(null)
   const [panelArticleId, setPanelArticleId] = useState<string | null>(null)
   const [reviewModalItemId, setReviewModalItemId] = useState<string | null>(null)
@@ -123,6 +163,8 @@ export function PaperReadingPage({
   const lastSavedKey = useRef<string | null>(null)
   const suppressScrollSave = useRef(false)
   const activePointKey = useRef<string | null>(null)
+  /** 这一次「从词条回到卷面」只自动定位一次：用户收起抽屉后不再替他打开。 */
+  const handledPaperFocus = useRef<string | null>(null)
   const later = useLaterMark()
 
   const showLoading = useDelayedLoading(view === null && !missing && loadError === null)
@@ -207,6 +249,8 @@ export function PaperReadingPage({
     setPanel(null)
     setPanelArticleId(null)
     setActiveSelection(null)
+    setActivePaperSelection(null)
+    setPaperFocus(null)
     lastSavedKey.current = null
 
     openPaperReadingView(paperId).then(
@@ -219,17 +263,63 @@ export function PaperReadingPage({
         setView(loaded)
         setAnnotationsVisible(loaded.settings.annotationsVisible)
         const map: Record<string, ReadingCollectionMark[]> = {}
+        const paperMap: Record<string, PaperCollectionMark[]> = {}
         for (const unit of loaded.units) {
           if (unit.article !== null) {
             map[unit.article.id] = unit.collected
           }
+          paperMap[unit.unitId] = unit.paperCollected
         }
         setCollectedByArticle(map)
+        setPaperMarksByUnit(paperMap)
         setActiveUnitId(
           paperUnitId && loaded.units.some((u) => u.unitId === paperUnitId)
             ? paperUnitId
             : (loaded.paper.readingPoint?.unitId ?? loaded.units[0]?.unitId ?? null)
         )
+
+        if (focusPaperSourceId !== null) {
+          loadEntryPaperTarget(focusPaperSourceId).then(
+            (target) => {
+              if (token !== paperToken.current) return
+              if (target === null || target.kind !== 'paper') {
+                setPaperFocus({
+                  entryId: '',
+                  entryMainForm: '',
+                  unitId: '',
+                  targetKey: null,
+                  targetLabel: '',
+                  origin: readingFrom === 'search' ? 'search' : 'entry',
+                  notice: '这条卷面出处已经不在了。'
+                })
+                return
+              }
+              const occurrence = target.occurrence
+              const focusedUnit = loaded.units.find((unit) => unit.unitId === occurrence.unitId)
+              const unitRendered =
+                focusedUnit !== undefined &&
+                (paperUnitStandalone ? focusedUnit.unitId === paperUnitId : true)
+              setPaperFocus({
+                entryId: target.entry.id,
+                entryMainForm: target.entry.mainForm,
+                unitId: occurrence.unitId,
+                targetKey: targetKeyOfParts(occurrence.targetKind, occurrence.targetId),
+                targetLabel: occurrence.targetLabel,
+                origin: readingFrom === 'search' ? 'search' : 'entry',
+                notice:
+                  occurrence.missing || !unitRendered
+                    ? occurrence.missing
+                      ? '原来的卷面位置在这一版里对不上了，已保留当时的文字。'
+                      : '这条出处所属的单元不在当前视图里。'
+                    : null
+              })
+            },
+            () => {
+              if (token !== paperToken.current) return
+              setPaperFocus(null)
+            }
+          )
+        }
       },
       (error: unknown) => {
         if (token !== paperToken.current) return
@@ -243,7 +333,7 @@ export function PaperReadingPage({
         progressTimer.current = null
       }
     }
-  }, [paperId, reloadToken])
+  }, [paperId, reloadToken, focusPaperSourceId, paperUnitId, paperUnitStandalone, readingFrom])
 
   // 定位优先级：显式单元参数优先于整卷上次停驻位置。
   useEffect(() => {
@@ -287,6 +377,48 @@ export function PaperReadingPage({
       window.cancelAnimationFrame(frame)
     }
   }, [view, paperUnitId, focusRevision])
+
+  // 从词条点卷面出处跳来：落到对应单元；目标在题目里时自动打开题目抽屉，再滚到实际命中处。
+  useEffect(() => {
+    if (view === null || paperFocus === null || paperFocus.targetKey === null) return
+    const targetKey = paperFocus.targetKey
+    const focusKey = `${focusRevision}:${paperFocus.unitId}:${targetKey}`
+    if (handledPaperFocus.current === focusKey) return
+    handledPaperFocus.current = focusKey
+    const inDrawer =
+      standaloneUnit !== null &&
+      standaloneUnit.article !== null &&
+      standaloneUnit.unitId === paperFocus.unitId &&
+      (standaloneUnit.content?.questions.length ?? 0) > 0 &&
+      (targetKey.startsWith('option:') ||
+        targetKey.startsWith('question-stem:') ||
+        targetKey.startsWith('group-prompt:'))
+    if (inDrawer) drawer.select('questions')
+
+    let cancelled = false
+    let attempts = 0
+    const locate = (): void => {
+      if (cancelled) return
+      const container = inDrawer
+        ? document.querySelector<HTMLElement>('[data-questions-scroll="true"]')
+        : scrollRef.current
+      const element =
+        container?.querySelector<HTMLElement>(
+          `[data-paper-target="${CSS.escape(targetKey)}"]`
+        ) ?? null
+      if (container !== null && element !== null) {
+        scrollTargetIntoReading(container, element)
+        return
+      }
+      attempts += 1
+      if (attempts < 15) window.setTimeout(locate, 80)
+    }
+    const frame = window.requestAnimationFrame(locate)
+    return () => {
+      cancelled = true
+      window.cancelAnimationFrame(frame)
+    }
+  }, [view, paperFocus, focusRevision, standaloneUnit, drawer])
 
   // 滚动进度丝线 + 整卷独立阅读位置保存（绝不触发任何单篇完成状态）。
   useEffect(() => {
@@ -383,6 +515,7 @@ export function PaperReadingPage({
         event.preventDefault()
         setPanel(null)
         setActiveSelection(null)
+        setActivePaperSelection(null)
         return
       }
       // 抽屉打开时 Esc 归抽屉自己（它管钉住弹层与选中胶囊）。
@@ -398,9 +531,35 @@ export function PaperReadingPage({
 
   const totalCollectedCount = useMemo(
     () =>
-      Object.values(collectedByArticle).reduce((sum, marks) => sum + marks.length, 0),
-    [collectedByArticle]
+      Object.values(collectedByArticle).reduce((sum, marks) => sum + marks.length, 0) +
+      Object.values(paperMarksByUnit).reduce((sum, marks) => sum + marks.length, 0),
+    [collectedByArticle, paperMarksByUnit]
   )
+
+  /** 一个单元里卷面文字的高亮、当前选中与圈选回调。 */
+  function paperBindingFor(unit: PaperReadingUnit): PaperTextBinding {
+    const active =
+      activePaperSelection !== null && activePaperSelection.unitId === unit.unitId
+        ? {
+            targetKey: activePaperSelection.targetKey,
+            entryId: activePaperSelection.entryId,
+            label: activePaperSelection.label,
+            start: activePaperSelection.start,
+            end: activePaperSelection.end,
+            ink: activePaperSelection.ink
+          }
+        : null
+    return {
+      marks: paperMarksByUnit[unit.unitId] ?? [],
+      active,
+      focusedTargetKey:
+        paperFocus !== null && paperFocus.unitId === unit.unitId
+          ? paperFocus.targetKey
+          : null,
+      onSelect: (target, range) => handlePaperSelect(unit, target, range),
+      onReject: (message) => showToast({ message, tone: 'error' })
+    }
+  }
 
   function persistUnitPoint(unit: PaperReadingUnit): void {
     if (view === null) return
@@ -474,6 +633,7 @@ export function PaperReadingPage({
     if (unitEl?.dataset.paperUnit !== unit.unitId) return
 
     selection?.removeAllRanges()
+    setActivePaperSelection(null)
     const token = paperToken.current
     const request = collectRequest.current + 1
     collectRequest.current = request
@@ -519,6 +679,7 @@ export function PaperReadingPage({
           surface: result.sentence.surface,
           sentenceText: result.sentence.sentenceText,
           sentenceCount: result.entry.sentenceCount,
+          paperCount: result.entry.paperCount,
           articleCount: result.entry.articleCount,
           duplicate: result.status === 'duplicate',
           glance: result.glance,
@@ -543,25 +704,147 @@ export function PaperReadingPage({
     )
   }
 
+  /**
+   * 收下卷面上的一段文字：题干、选项、词库项、考试说明、写作给定句或非文章正文。
+   * 与正文原句共用词条与词形归并；同一处重复圈只返回已有记录，不增加处数。
+   */
+  function handlePaperSelect(
+    unit: PaperReadingUnit,
+    target: PaperTextTarget,
+    range: { start: number; end: number }
+  ): void {
+    if (view === null) return
+    const token = paperToken.current
+    const request = collectRequest.current + 1
+    collectRequest.current = request
+    const targetKey = paperTargetKey(target)
+    setActiveSelection(null)
+
+    setActivePaperSelection({
+      unitId: unit.unitId,
+      targetKey,
+      entryId: null,
+      label: '',
+      start: range.start,
+      end: range.end
+    })
+
+    collectPaperSelection({
+      paperId: view.paper.id,
+      unitId: unit.unitId,
+      target,
+      start: range.start,
+      end: range.end
+    }).then(
+      (result) => {
+        if (token !== paperToken.current || request !== collectRequest.current) return
+        if (result.status === 'rejected') {
+          setActivePaperSelection(null)
+          showToast({
+            message:
+              result.reason === 'empty'
+                ? '圈中的内容不算一个词，再圈一次试试。'
+                : result.reason === 'target'
+                  ? '这一段卷面已经不在当前版本里。'
+                  : '这段选区没有收下来，再圈一次试试。',
+            tone: 'error'
+          })
+          return
+        }
+        setPaperMarksByUnit((previous) => ({
+          ...previous,
+          [unit.unitId]: result.paperMarks
+        }))
+        setActivePaperSelection({
+          unitId: unit.unitId,
+          targetKey,
+          entryId: result.entry.id,
+          label: result.entry.mainForm,
+          start: range.start,
+          end: range.end,
+          ink: result.status === 'collected'
+        })
+        setPanelArticleId(null)
+        setPanel({
+          kind: 'collected',
+          entryId: result.entry.id,
+          entryMainForm: result.entry.mainForm,
+          surface: result.paper.surface,
+          sentenceText: result.paper.text,
+          sentenceCount: result.entry.sentenceCount,
+          paperCount: result.entry.paperCount,
+          articleCount: result.entry.articleCount,
+          duplicate: result.status === 'duplicate',
+          glance: result.glance,
+          dictionary: { lookup: null, loading: true }
+        })
+        lookupDictionaryOrUnavailable(result.paper.surface).then((lookup) => {
+          if (token !== paperToken.current || request !== collectRequest.current) return
+          setPanel((current) =>
+            current !== null &&
+            current.kind === 'collected' &&
+            current.entryId === result.entry.id
+              ? { ...current, dictionary: { lookup, loading: false } }
+              : current
+          )
+        })
+
+        if (result.status === 'collected') {
+          const snapshot = { ...result.paper }
+          showToast({
+            message: `已拾下「${result.paper.surface}」`,
+            action: {
+              label: '撤销',
+              run: async () => {
+                const deleted = await deleteEntryPaperSource(snapshot.id)
+                if (deleted.status === 'missing') {
+                  throw new Error('这条卷面出处已经不在了。')
+                }
+                if (token !== paperToken.current) return
+                setPaperMarksByUnit((previous) => ({
+                  ...previous,
+                  [deleted.unitId]: deleted.paperMarks
+                }))
+                setActivePaperSelection(null)
+                if (deleted.entryDeleted) setPanel(null)
+              },
+              failureMessage: '撤销没有完成，再试一次。'
+            }
+          })
+        } else {
+          showToast({ message: '这条出处已经收过' })
+        }
+      },
+      (error: unknown) => {
+        if (token !== paperToken.current || request !== collectRequest.current) return
+        setActivePaperSelection(null)
+        showToast({ message: failureText(error, '选词没有保存成功。'), tone: 'error' })
+      }
+    )
+  }
+
   function handleUnitClick(unit: PaperReadingUnit, event: ReactMouseEvent<HTMLElement>): void {
-    if (unit.article === null) return
     const entryId = entryIdOf(event.target)
     if (entryId === null) return
     const markEl = (event.target as Element | null)?.closest<HTMLElement>('[data-mark-id]')
     const entrySentenceId = markEl?.dataset.markId ?? null
+    // 卷面文字上的标记不是正文原句，卡片里不冒充某一句。
+    const paperMark =
+      (event.target as Element | null)?.closest<HTMLElement>('[data-paper-target]') !== null
     const token = paperToken.current
-    setPanelArticleId(unit.article.id)
+    setActivePaperSelection(null)
+    setPanelArticleId(unit.article?.id ?? null)
     setPanel({
       kind: 'entry',
       entryId,
-      entrySentenceId,
+      entrySentenceId: paperMark ? null : entrySentenceId,
       card: null,
       error: null,
       confirmingDelete: false,
       deleting: false,
       laterNotice: null
     })
-    loadWordEntryCard(entryId, unit.article.id).then(
+    loadWordEntryCard(entryId, unit.article?.id).then(
       (card) => {
         if (token !== paperToken.current) return
         if (card === null) {
@@ -823,6 +1106,37 @@ export function PaperReadingPage({
         </div>
       </header>
 
+      {paperFocus === null ? null : (
+        <div className="reading-context" role="status">
+          <p className="reading-context-text">
+            {paperFocus.notice !== null
+              ? paperFocus.notice
+              : paperFocus.entryId === ''
+                ? '来自词条 · 这条出处已经不在'
+                : `${
+                    paperFocus.origin === 'search' ? '来自全局搜索' : `来自词条 ${paperFocus.entryMainForm}`
+                  }${paperFocus.targetLabel === '' ? '' : ` · ${paperFocus.targetLabel}`}`}
+          </p>
+          <div className="reading-context-actions">
+            {paperFocus.entryId === '' ? null : (
+              <button
+                type="button"
+                className="reading-tool"
+                onClick={() => {
+                  if (paperFocus.origin === 'search') {
+                    onOpenSearch()
+                    return
+                  }
+                  navigate('entries', { entryId: paperFocus.entryId })
+                }}
+              >
+                {paperFocus.origin === 'search' ? '回搜索结果' : '回词条'}
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+
       <nav className="paper-toc" aria-label="整卷目录">
         {view.units.map((unit, index) => {
           const unitCollected =
@@ -1018,6 +1332,7 @@ export function PaperReadingPage({
                   content={unit.content}
                   unitKind={unit.unitKind}
                   status={unit.status}
+                  binding={paperBindingFor(unit)}
                 />
 
                 {article !== null && unit.paragraphs.length > 0 ? (
@@ -1068,7 +1383,10 @@ export function PaperReadingPage({
                 {/* 独立阅读长篇匹配与仔细阅读时题目收进抽屉，正文下方不追加常驻题目；
                     其余题型（听力、选词填空、写作、翻译）的必需题面仍直接跟在正文后面。 */}
                 {standaloneUnit !== null && standaloneUnit.article !== null ? null : (
-                  <PaperUnitQuestionsBlock content={unit.content} />
+                  <PaperUnitQuestionsBlock
+                    content={unit.content}
+                    binding={paperBindingFor(unit)}
+                  />
                 )}
               </section>
             )
@@ -1116,6 +1434,7 @@ export function PaperReadingPage({
                           content={standaloneUnit.content}
                           activePick={activeQuestion}
                           onPick={setActiveQuestion}
+                          binding={paperBindingFor(standaloneUnit)}
                           onOpenSource={(next) => {
                             setSourceFollowUnitId(activeUnit?.unitId ?? null)
                             setSourceFocus(next)
@@ -1177,6 +1496,7 @@ export function PaperReadingPage({
             onClose={() => {
               setPanel(null)
               setActiveSelection(null)
+              setActivePaperSelection(null)
             }}
             onOpenEntry={() => navigate('entries', { entryId: panel.entryId })}
           />
@@ -1219,6 +1539,15 @@ export function PaperReadingPage({
             }}
             onOpenEntry={() => navigate('entries', { entryId: panel.entryId })}
             onAsk={() => navigate('chat')}
+            onOpenPaperSource={(occurrence) =>
+              navigate('reading', {
+                paperId: occurrence.paperId,
+                paperUnitId: occurrence.unitId,
+                paperUnitStandalone: true,
+                entryPaperSourceId: occurrence.id,
+                readingFrom: 'entries'
+              })
+            }
             onDelete={(sentenceId) => {
               if (panel.card && panel.card.sentences.length <= 1) {
                 setPanel((current) =>

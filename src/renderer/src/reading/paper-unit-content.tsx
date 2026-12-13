@@ -4,6 +4,12 @@ import type {
   PaperUnitQuestion,
   PaperUnitStatus
 } from '../../../shared/paper'
+import type { PaperTextTarget } from '../../../shared/entries'
+import {
+  PaperTextSpan,
+  splitClozeSegments,
+  type PaperTextBinding
+} from './paper-text'
 
 /** 题目面板里点中的是题干还是某个选项；只带身份，落点由调用方查回。 */
 export type PaperQuestionPick =
@@ -16,33 +22,22 @@ type PickConfig = {
   onPick: (pick: PaperQuestionPick) => void
 }
 
-function renderClozeText(text: string): Array<string | { blankNumber: string; key: number }> {
-  const parts: Array<string | { blankNumber: string; key: number }> = []
-  const re = /___(\d{1,3})___/g
-  let lastIndex = 0
-  let match: RegExpExecArray | null
-  let key = 0
-  while ((match = re.exec(text)) !== null) {
-    if (match.index > lastIndex) {
-      parts.push(text.slice(lastIndex, match.index))
-    }
-    parts.push({ blankNumber: match[1]!, key: key++ })
-    lastIndex = re.lastIndex
-  }
-  if (lastIndex < text.length) {
-    parts.push(text.slice(lastIndex))
-  }
-  return parts
+function hasSelection(): boolean {
+  const selection = window.getSelection()
+  return selection !== null && !selection.isCollapsed && selection.toString().trim() !== ''
 }
 
 function QuestionBlock({
   question,
-  pick
+  pick,
+  binding
 }: {
   question: PaperUnitQuestion
   pick?: PickConfig
+  binding?: PaperTextBinding
 }) {
   const activeQuestion = pick !== undefined && pick.activeId === question.itemId
+  const stemTarget: PaperTextTarget = { kind: 'question-stem', questionId: question.itemId }
   return (
     <div
       className={
@@ -56,16 +51,38 @@ function QuestionBlock({
         <span className="paper-question-num">{question.number}.</span>
         {pick === undefined ? (
           question.stem ? (
-            <span className="paper-question-stem">{question.stem}</span>
+            <span className="paper-question-stem">
+              <PaperTextSpan
+                text={question.stem}
+                target={stemTarget}
+                from={0}
+                to={question.stem.length}
+                binding={binding}
+              />
+            </span>
           ) : null
         ) : (
           <button
             type="button"
             className="paper-question-stem paper-question-pick"
             aria-pressed={activeQuestion}
-            onClick={() => pick.onPick({ kind: 'question', itemId: question.itemId })}
+            onClick={() => {
+              // 拖选收词后浏览器仍会补一次 click：有选区时不当作「点题」。
+              if (hasSelection()) return
+              pick.onPick({ kind: 'question', itemId: question.itemId })
+            }}
           >
-            {question.stem || `第 ${question.number} 题`}
+            {question.stem ? (
+              <PaperTextSpan
+                text={question.stem}
+                target={stemTarget}
+                from={0}
+                to={question.stem.length}
+                binding={binding}
+              />
+            ) : (
+              `第 ${question.number} 题`
+            )}
           </button>
         )}
       </div>
@@ -79,6 +96,11 @@ function QuestionBlock({
         >
           {question.options.map((opt) => {
             const activeOption = pick !== undefined && pick.activeId === opt.optionId
+            const optionTarget: PaperTextTarget = {
+              kind: 'option',
+              questionId: question.itemId,
+              optionId: opt.optionId
+            }
             return (
               <li
                 key={opt.optionId}
@@ -93,17 +115,36 @@ function QuestionBlock({
                 {pick === undefined ? (
                   <>
                     <span className="paper-option-letter">{opt.letter}.</span>
-                    <span className="paper-option-text">{opt.text}</span>
+                    <span className="paper-option-text">
+                      <PaperTextSpan
+                        text={opt.text}
+                        target={optionTarget}
+                        from={0}
+                        to={opt.text.length}
+                        binding={binding}
+                      />
+                    </span>
                   </>
                 ) : (
                   <button
                     type="button"
                     className="paper-question-option-pick"
                     aria-pressed={activeOption}
-                    onClick={() => pick.onPick({ kind: 'option', optionId: opt.optionId })}
+                    onClick={() => {
+                      if (hasSelection()) return
+                      pick.onPick({ kind: 'option', optionId: opt.optionId })
+                    }}
                   >
                     <span className="paper-option-letter">{opt.letter}.</span>
-                    <span className="paper-option-text">{opt.text}</span>
+                    <span className="paper-option-text">
+                      <PaperTextSpan
+                        text={opt.text}
+                        target={optionTarget}
+                        from={0}
+                        to={opt.text.length}
+                        binding={binding}
+                      />
+                    </span>
                   </button>
                 )}
               </li>
@@ -115,15 +156,78 @@ function QuestionBlock({
   )
 }
 
+/** 一段非文章正文：填空正文按空缺切开，每一块单独可选，跨空缺的拖选不成立。 */
+function UnitParagraph({
+  text,
+  paragraphId,
+  unitKind,
+  binding
+}: {
+  text: string
+  paragraphId: string
+  unitKind: PaperUnitKind
+  binding?: PaperTextBinding
+}) {
+  const target: PaperTextTarget = { kind: 'unit-paragraph', paragraphId }
+  const segments = unitKind === 'banked_cloze' ? splitClozeSegments(text) : [{ from: 0, to: text.length }]
+  if (segments.length === 0) {
+    return null
+  }
+  if (unitKind !== 'banked_cloze') {
+    return (
+      <PaperTextSpan text={text} target={target} from={0} to={text.length} binding={binding} />
+    )
+  }
+
+  const parts: Array<{ kind: 'text'; from: number; to: number } | { kind: 'blank'; blank: string }> = []
+  let cursor = 0
+  const pattern = /___\d{1,3}___/g
+  let match: RegExpExecArray | null
+  while ((match = pattern.exec(text)) !== null) {
+    if (match.index > cursor) {
+      parts.push({ kind: 'text', from: cursor, to: match.index })
+    }
+    parts.push({ kind: 'blank', blank: match[1] ?? '' })
+    cursor = match.index + match[0].length
+  }
+  if (cursor < text.length) {
+    parts.push({ kind: 'text', from: cursor, to: text.length })
+  }
+
+  return (
+    <>
+      {parts.map((part, index) =>
+        part.kind === 'blank' ? (
+          <span key={index} className="paper-cloze-blank" data-blank-number={part.blank}>
+            {part.blank}
+          </span>
+        ) : (
+          <PaperTextSpan
+            key={index}
+            text={text}
+            target={target}
+            from={part.from}
+            to={part.to}
+            binding={binding}
+          />
+        )
+      )}
+    </>
+  )
+}
+
 /** 渲染整卷或独立单元内的题面：说明、省略提示、给定首句、词库、听力题组、阅读题目与翻译中文。 */
 export function PaperUnitDirectionsBlock({
   content,
   unitKind,
-  status
+  status,
+  binding
 }: {
   content: PaperUnitContent | null
   unitKind: PaperUnitKind
   status: PaperUnitStatus
+  /** 给出时这一段卷面文字可圈选、可显示已收高亮；不给时只读。 */
+  binding?: PaperTextBinding
 }) {
   if (!content) return null
 
@@ -142,12 +246,28 @@ export function PaperUnitDirectionsBlock({
         <h3 className="paper-passage-title">{content.passageTitle}</h3>
       ) : null}
       {content.directions ? (
-        <p className="paper-unit-directions">{content.directions}</p>
+        <p className="paper-unit-directions">
+          <PaperTextSpan
+            text={content.directions}
+            target={{ kind: 'directions' }}
+            from={0}
+            to={content.directions.length}
+            binding={binding}
+          />
+        </p>
       ) : null}
       {unitKind === 'writing' && content.givenSentence ? (
         <blockquote className="paper-unit-given">
           <span className="paper-unit-given-tag">给定首句</span>
-          <p>{content.givenSentence}</p>
+          <p>
+            <PaperTextSpan
+              text={content.givenSentence}
+              target={{ kind: 'given-sentence' }}
+              from={0}
+              to={content.givenSentence.length}
+              binding={binding}
+            />
+          </p>
         </blockquote>
       ) : null}
       {content.paragraphs.length > 0 ? (
@@ -155,21 +275,12 @@ export function PaperUnitDirectionsBlock({
           {content.paragraphs.map((p) => (
             <p key={p.id} className="reading-paragraph" data-page={p.region.page}>
               {p.letter ? <span className="paragraph-letter">{p.letter}</span> : null}
-              {unitKind === 'banked_cloze'
-                ? renderClozeText(p.text).map((part) =>
-                    typeof part === 'string' ? (
-                      part
-                    ) : (
-                      <span
-                        key={part.key}
-                        className="paper-cloze-blank"
-                        data-blank-number={part.blankNumber}
-                      >
-                        {part.blankNumber}
-                      </span>
-                    )
-                  )
-                : p.text}
+              <UnitParagraph
+                text={p.text}
+                paragraphId={p.id}
+                unitKind={unitKind}
+                binding={binding}
+              />
             </p>
           ))}
         </div>
@@ -186,7 +297,15 @@ export function PaperUnitDirectionsBlock({
                 data-page={item.region.page}
               >
                 <span className="paper-option-letter">{item.letter}.</span>
-                <span>{item.word}</span>
+                <span>
+                  <PaperTextSpan
+                    text={item.word}
+                    target={{ kind: 'word-bank', wordBankItemId: item.itemId }}
+                    from={0}
+                    to={item.word.length}
+                    binding={binding}
+                  />
+                </span>
               </li>
             ))}
           </ul>
@@ -204,11 +323,13 @@ export function PaperUnitDirectionsBlock({
 /** 渲染听力与阅读单元的题组与题目（位于阅读正文下方，单篇阅读页不渲染此块）。 */
 export function PaperUnitQuestionsBlock({
   content,
-  pick
+  pick,
+  binding
 }: {
   content: PaperUnitContent | null
   /** 给出时题干与选项可点、可选中；不给时是整卷正文里的静态题面。 */
   pick?: PickConfig
+  binding?: PaperTextBinding
 }) {
   if (!content || content.questions.length === 0) return null
 
@@ -231,17 +352,23 @@ export function PaperUnitQuestionsBlock({
       {groups.map(({ group, items }) => (
         <div key={group.groupId} className="paper-question-group" data-group-id={group.groupId}>
           <p className="paper-question-group-prompt" data-page={group.region.page}>
-            {group.prompt}
+            <PaperTextSpan
+              text={group.prompt}
+              target={{ kind: 'group-prompt', groupId: group.groupId }}
+              from={0}
+              to={group.prompt.length}
+              binding={binding}
+            />
           </p>
           {items.map((q) => (
-            <QuestionBlock key={q.itemId} question={q} pick={pick} />
+            <QuestionBlock key={q.itemId} question={q} pick={pick} binding={binding} />
           ))}
         </div>
       ))}
       {ungrouped.length > 0 ? (
         <div className="paper-question-list">
           {ungrouped.map((q) => (
-            <QuestionBlock key={q.itemId} question={q} pick={pick} />
+            <QuestionBlock key={q.itemId} question={q} pick={pick} binding={binding} />
           ))}
         </div>
       ) : null}

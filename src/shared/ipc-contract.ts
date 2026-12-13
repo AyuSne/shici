@@ -11,13 +11,18 @@ import type { DictionaryLookup, DictionaryLookupRequest } from './dictionary'
 import type {
   ChangeMainFormRequest,
   ChangeMainFormResult,
+  CollectPaperSelectionRequest,
+  CollectPaperSelectionResult,
   CollectSelectionRequest,
   CollectSelectionResult,
   CreateLearningNoteRequest,
+  DeleteEntryPaperSourceResult,
   DeleteEntrySentenceResult,
   EntryListRequest,
   EntryListResult,
+  EntryOccurrenceTarget,
   EntryPage,
+  EntryPaperSnapshot,
   EntrySentenceTarget,
   EntrySentenceSnapshot,
   LearningNoteResult,
@@ -28,7 +33,9 @@ import type {
   MoveLearningNoteRequest,
   PinLearningNoteRequest,
   ReselectEntrySentenceRequest,
+  ReselectEntryPaperSourceResult,
   ReselectEntrySentenceResult,
+  RestoreEntryPaperSourceResult,
   RestoreEntrySentenceResult,
   SetEntryLaterRequest,
   SetEntryLaterResult,
@@ -319,6 +326,11 @@ export interface IpcContract {
     result: ReadingGlobalPreferencesResult
   }
   'reading:collect': { payload: CollectSelectionRequest; result: CollectSelectionResult }
+  /** 收下一段卷面文字：题干、选项、词库项、说明、给定句或非文章单元正文。 */
+  'reading:collect-paper': {
+    payload: CollectPaperSelectionRequest
+    result: CollectPaperSelectionResult
+  }
   'dictionary:lookup': { payload: DictionaryLookupRequest; result: DictionaryLookup }
   'entries:card': {
     payload: { entryId: string; articleId?: string }
@@ -332,11 +344,24 @@ export interface IpcContract {
     payload: { snapshot: EntrySentenceSnapshot }
     result: RestoreEntrySentenceResult
   }
+  'entries:delete-paper-source': {
+    payload: { entryPaperSourceId: string }
+    result: DeleteEntryPaperSourceResult
+  }
+  'entries:restore-paper-source': {
+    payload: { snapshot: EntryPaperSnapshot }
+    result: RestoreEntryPaperSourceResult
+  }
   'entries:list': { payload: EntryListRequest; result: EntryListResult }
   'entries:page': { payload: { entryId: string }; result: EntryPage | null }
   'entries:sentence': {
     payload: { entrySentenceId: string }
     result: EntrySentenceTarget | null
+  }
+  /** 卷面出处回到卷面：带回词条、卷面身份与目标是否还可用。 */
+  'entries:paper-target': {
+    payload: { entryPaperSourceId: string }
+    result: EntryOccurrenceTarget | null
   }
   'entries:merge': { payload: MergeEntriesRequest; result: MergeEntriesResult }
   'entries:main-form': { payload: ChangeMainFormRequest; result: ChangeMainFormResult }
@@ -347,6 +372,10 @@ export interface IpcContract {
   'entries:reselect-sentence': {
     payload: ReselectEntrySentenceRequest
     result: ReselectEntrySentenceResult
+  }
+  'entries:reselect-paper-source': {
+    payload: { entryPaperSourceId: string; start: number; end: number }
+    result: ReselectEntryPaperSourceResult
   }
   'entries:later': { payload: SetEntryLaterRequest; result: SetEntryLaterResult }
   'entries:create-note': {
@@ -530,17 +559,22 @@ const CHANNEL_TABLE: Record<IpcChannel, true> = {
   'reading:global-preferences': true,
   'reading:global-preferences-save': true,
   'reading:collect': true,
+  'reading:collect-paper': true,
   'dictionary:lookup': true,
   'entries:card': true,
   'entries:delete-sentence': true,
   'entries:restore-sentence': true,
+  'entries:delete-paper-source': true,
+  'entries:restore-paper-source': true,
   'entries:list': true,
   'entries:page': true,
   'entries:sentence': true,
+  'entries:paper-target': true,
   'entries:merge': true,
   'entries:main-form': true,
   'entries:move-sentence': true,
   'entries:reselect-sentence': true,
+  'entries:reselect-paper-source': true,
   'entries:later': true,
   'entries:create-note': true,
   'entries:update-note': true,

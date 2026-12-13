@@ -145,7 +145,7 @@ describe('migrate', () => {
     expect(outcome.from).toBe(8)
     // 后缀按实际排在 position→ordinal 之后的迁移逐条写出来，不靠「迁到最新」一句带过：
     // 10 是稍后看表，11 是完成时间列，12 是学习指令表，13 是生成文章来源，14 是模型提供商。
-    expect(outcome.applied).toEqual([9, 10, 11, 12, 13, 14, 15, 16, 17, 18])
+expect(outcome.applied).toEqual([9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19])
     const columns = (database.pragma('table_info(article)') as { name: string }[]).map(
       (column) => column.name
     )
@@ -197,7 +197,7 @@ describe('migrate', () => {
 
     expect(outcome.from).toBe(9)
     // 10 先建稍后看表，11 再给文章补完成时间，12 最后建学习指令表；三笔都只增不改。
-    expect(outcome.applied).toEqual([10, 11, 12, 13, 14, 15, 16, 17, 18])
+expect(outcome.applied).toEqual([10, 11, 12, 13, 14, 15, 16, 17, 18, 19])
     // 稍后看表跟着建起来，已有的词条数据不受影响。
     expect(
       database
@@ -248,7 +248,7 @@ describe('migrate', () => {
 
     const outcome = migrate(database)
 
-    expect(outcome.applied).toEqual([10, 11, 12, 13, 14, 15, 16, 17, 18])
+expect(outcome.applied).toEqual([10, 11, 12, 13, 14, 15, 16, 17, 18, 19])
     expect(readSchemaVersion(database)).toBe(LATEST_SCHEMA_VERSION)
     expect(
       (database.pragma('table_info(article)') as { name: string }[]).map((column) => column.name)
@@ -301,7 +301,7 @@ describe('migrate', () => {
     const outcome = migrate(database)
 
     expect(outcome.from).toBe(11)
-    expect(outcome.applied).toEqual([12, 13, 14, 15, 16, 17, 18])
+expect(outcome.applied).toEqual([12, 13, 14, 15, 16, 17, 18, 19])
     expect(readSchemaVersion(database)).toBe(LATEST_SCHEMA_VERSION)
     expect(
       database
@@ -377,7 +377,7 @@ describe('migrate', () => {
     const outcome = migrate(database)
 
     expect(outcome.from).toBe(12)
-    expect(outcome.applied).toEqual([13, 14, 15, 16, 17, 18])
+expect(outcome.applied).toEqual([13, 14, 15, 16, 17, 18, 19])
     expect(readSchemaVersion(database)).toBe(LATEST_SCHEMA_VERSION)
     const columns = (database.pragma('table_info(article)') as { name: string }[]).map(
       (column) => column.name
@@ -497,7 +497,7 @@ describe('migrate', () => {
     const outcome = migrate(database)
 
     expect(outcome.from).toBe(13)
-    expect(outcome.applied).toEqual([14, 15, 16, 17, 18])
+expect(outcome.applied).toEqual([14, 15, 16, 17, 18, 19])
     expect(readSchemaVersion(database)).toBe(LATEST_SCHEMA_VERSION)
 
     const providers = database
@@ -723,7 +723,7 @@ describe('migrate', () => {
     const outcome = migrate(database)
 
     expect(outcome.from).toBe(11)
-    expect(outcome.applied).toEqual([12, 13, 14, 15, 16, 17, 18])
+expect(outcome.applied).toEqual([12, 13, 14, 15, 16, 17, 18, 19])
     expect(readSchemaVersion(database)).toBe(LATEST_SCHEMA_VERSION)
     expect(
       (database.pragma('table_info(article)') as { name: string }[]).map((column) => column.name)
@@ -832,7 +832,7 @@ describe('migrate', () => {
       .run()
 
     const outcome = migrate(database)
-    expect(outcome).toEqual({ from: 14, to: 18, applied: [15, 16, 17, 18] })
+expect(outcome).toEqual({ from: 14, to: 19, applied: [15, 16, 17, 18, 19] })
 
     const reviewCols = database.pragma('table_info(paper_review_item)') as { name: string }[]
     expect(reviewCols.some((c) => c.name === 'candidate_json')).toBe(true)

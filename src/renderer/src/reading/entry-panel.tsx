@@ -1,5 +1,9 @@
 import { useRef, useState, type RefObject } from 'react'
-import type { EntryLearningGlance, WordEntryCard } from '../../../shared/entries'
+import type {
+  EntryLearningGlance,
+  EntryPaperOccurrence,
+  WordEntryCard
+} from '../../../shared/entries'
 import { DictionaryView } from '../dictionary/dictionary-view'
 import { phoneticText } from '../dictionary/presentation'
 import type { DictionaryLookupState } from '../dictionary/lookup'
@@ -18,6 +22,8 @@ export type CollectedPanel = {
   surface: string
   sentenceText: string
   sentenceCount: number
+  /** 卷面文字出处的条数；正文原句之外的选项、题干与词库项。 */
+  paperCount: number
   articleCount: number
   duplicate: boolean
   /** 内置词典对圈下这个词形的查询状态。 */
@@ -42,6 +48,19 @@ export type EntryPanel = {
 
 export type PanelState = CollectedPanel | EntryPanel
 
+/** 卡片上的规模行：原句、卷面出处与篇数各按实际含义说清，不把选项冒充成原句。 */
+function entryScaleText(entry: {
+  sentenceCount: number
+  paperCount: number
+  articleCount: number
+}): string {
+  const parts: string[] = []
+  if (entry.sentenceCount > 0) parts.push(`${entry.sentenceCount} 条原句`)
+  if (entry.paperCount > 0) parts.push(`${entry.paperCount} 处卷面`)
+  if (entry.articleCount > 0) parts.push(`来自 ${entry.articleCount} 篇文章`)
+  return parts.length === 0 ? '还没有收下任何一处' : parts.join(' · ')
+}
+
 export function CollectedPanelView({
   panel,
   panelRef,
@@ -57,7 +76,7 @@ export function CollectedPanelView({
     <aside className="reading-panel" aria-label="选词结果" ref={panelRef}>
       <header className="reading-panel-head">
         <p className="reading-panel-eyebrow">
-          {panel.duplicate ? '这条原句已经收过' : '已收下'}
+          {panel.duplicate ? '这一处已经收过' : '已收下'}
         </p>
         <button type="button" className="reading-panel-close" aria-label="关闭" onClick={onClose}>
           ×
@@ -84,9 +103,7 @@ export function CollectedPanelView({
         showHead={false}
       />
       <blockquote className="reading-panel-sentence">{panel.sentenceText}</blockquote>
-      <p className="reading-panel-meta">
-        已有 {panel.sentenceCount} 条原句 · 来自 {panel.articleCount} 篇文章
-      </p>
+      <p className="reading-panel-meta">{entryScaleText(panel)}</p>
       <div className="reading-panel-actions">
         <button type="button" className="button" onClick={onOpenEntry}>
           查看词条
@@ -208,6 +225,7 @@ export function EntryPanelView({
   laterBusy,
   onToggleLater,
   onDelete,
+  onOpenPaperSource,
   onConfirmDeleteLast,
   onCancelConfirm
 }: {
@@ -220,6 +238,8 @@ export function EntryPanelView({
   laterBusy: boolean
   onToggleLater: () => void
   onDelete: (entrySentenceId: string) => void
+  /** 词条卡里的卷面出处也直接回到卷面那一处。 */
+  onOpenPaperSource?: (occurrence: EntryPaperOccurrence) => void
   onConfirmDeleteLast: () => void
   onCancelConfirm: () => void
 }) {
@@ -245,10 +265,7 @@ export function EntryPanelView({
       ) : (
         <>
           <h2 className="reading-panel-word">{panel.card.entry.mainForm}</h2>
-          <p className="reading-panel-meta">
-            已收集 {panel.card.entry.sentenceCount} 条原句 · 来自{' '}
-            {panel.card.entry.articleCount} 篇文章
-          </p>
+          <p className="reading-panel-meta">{entryScaleText(panel.card.entry)}</p>
           {panel.card.entry.variants.length === 0 ? null : (
             <p className="reading-panel-variants">
               变体：{panel.card.entry.variants.join('、')}
@@ -294,6 +311,25 @@ export function EntryPanelView({
                 deleting={panel.deleting}
                 onDelete={onDelete}
               />
+            ))}
+            {panel.card.paper.map((occurrence) => (
+              <li className="reading-panel-sentence-row" key={occurrence.id}>
+                <blockquote className="reading-panel-sentence">
+                  {occurrence.text}
+                </blockquote>
+                <p className="reading-panel-source">
+                  {occurrence.unitLabel} · {occurrence.targetLabel} · {occurrence.surface}
+                </p>
+                {onOpenPaperSource === undefined ? null : (
+                  <button
+                    type="button"
+                    className="button button-small"
+                    onClick={() => onOpenPaperSource(occurrence)}
+                  >
+                    回到原文
+                  </button>
+                )}
+              </li>
             ))}
           </ul>
 

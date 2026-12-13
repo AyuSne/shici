@@ -14,14 +14,16 @@ import { formatDay } from '../library/format'
 export const ENTRY_SEARCH_MATCH_LABELS: Record<EntrySearchMatch, string> = {
   'main-form': '主词形',
   sentence: '原句',
+  'paper-source': '卷面出处',
   'learning-note': '学习内容'
 }
 
 /** 左栏一行：「2 句 · 1 篇」。 */
 export function entryListMetaText(
-  entry: Pick<EntryListItem, 'sentenceCount' | 'articleCount'>
+  entry: Pick<EntryListItem, 'sentenceCount' | 'articleCount'> & { paperCount?: number }
 ): string {
-  return `${entry.sentenceCount} 句 · ${entry.articleCount} 篇`
+  const base = `${entry.sentenceCount} 句 · ${entry.articleCount} 篇`
+  return (entry.paperCount ?? 0) > 0 ? `${base} · 卷面 ${entry.paperCount} 处` : base
 }
 
 /**
@@ -77,9 +79,14 @@ export function noteExcerpt(body: string, limit = 28): string {
 
 /** 词条标题下的一行：「已收集 6 条原句 · 来自 3 篇 · 最近 2026-11-15」。 */
 export function entryHeadlineText(
-  entry: Pick<EntrySummary, 'sentenceCount' | 'articleCount' | 'lastCollectedAt'>
+  entry: Pick<EntrySummary, 'sentenceCount' | 'articleCount' | 'lastCollectedAt'> & {
+    paperCount?: number
+  }
 ): string {
-  const base = `已收集 ${entry.sentenceCount} 条原句 · 来自 ${entry.articleCount} 篇`
+  const base =
+    (entry.paperCount ?? 0) > 0
+      ? `已收集 ${entry.sentenceCount} 条原句 · 卷面 ${entry.paperCount} 处 · 来自 ${entry.articleCount} 篇`
+      : `已收集 ${entry.sentenceCount} 条原句 · 来自 ${entry.articleCount} 篇`
   const day = formatDay(entry.lastCollectedAt)
   return day === '' ? base : `${base} · 最近 ${day}`
 }
@@ -96,4 +103,12 @@ export function deleteLastSentenceText(mainForm: string, noteCount: number): str
     return `这是最后一条原句。删掉后「${mainForm}」词条也会一起删除。`
   }
   return `这是最后一条原句。删掉后「${mainForm}」词条连同 ${noteCount} 条学习内容也会一起删除。`
+}
+
+/** 删最后一处卷面出处的确认文案：这一处可能不是原句，不能说「最后一条原句」。 */
+export function deleteLastPaperSourceText(mainForm: string, noteCount: number): string {
+  if (noteCount <= 0) {
+    return `这是最后一处出处。删掉后「${mainForm}」词条也会一起删除。`
+  }
+  return `这是最后一处出处。删掉后「${mainForm}」词条连同 ${noteCount} 条学习内容也会一起删除。`
 }

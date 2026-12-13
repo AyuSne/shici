@@ -29,13 +29,18 @@ import type {
 import type {
   ChangeMainFormRequest,
   ChangeMainFormResult,
+  CollectPaperSelectionRequest,
+  CollectPaperSelectionResult,
   CollectSelectionRequest,
   CollectSelectionResult,
   CreateLearningNoteRequest,
+  DeleteEntryPaperSourceResult,
   DeleteEntrySentenceResult,
   EntryListRequest,
   EntryListResult,
+  EntryOccurrenceTarget,
   EntryPage,
+  EntryPaperSnapshot,
   EntrySentenceSnapshot,
   EntrySentenceTarget,
   LearningNoteResult,
@@ -46,7 +51,9 @@ import type {
   MoveLearningNoteRequest,
   PinLearningNoteRequest,
   ReselectEntrySentenceRequest,
+  ReselectEntryPaperSourceResult,
   ReselectEntrySentenceResult,
+  RestoreEntryPaperSourceResult,
   RestoreEntrySentenceResult,
   SetEntryLaterRequest,
   SetEntryLaterResult,
@@ -373,6 +380,13 @@ export function collectSelection(
   return invoke('reading:collect', request)
 }
 
+/** 收下一段卷面文字：题干、选项、词库项、说明、给定句或非文章单元正文。 */
+export function collectPaperSelection(
+  request: CollectPaperSelectionRequest
+): Promise<CollectPaperSelectionResult> {
+  return invoke('reading:collect-paper', request)
+}
+
 /** 查内置离线词典：不联网、不调用模型。 */
 export function lookupDictionary(word: string): Promise<DictionaryLookup> {
   return invoke('dictionary:lookup', { word })
@@ -391,11 +405,25 @@ export function deleteEntrySentence(entrySentenceId: string): Promise<DeleteEntr
   return invoke('entries:delete-sentence', { entrySentenceId })
 }
 
+/** 删掉一条卷面出处；删的是最后一处时词条一起删除。 */
+export function deleteEntryPaperSource(
+  entryPaperSourceId: string
+): Promise<DeleteEntryPaperSourceResult> {
+  return invoke('entries:delete-paper-source', { entryPaperSourceId })
+}
+
 /** 撤销删除非最后一条原句：按删除时返回的不可变快照原样恢复。 */
 export function restoreEntrySentence(
   snapshot: EntrySentenceSnapshot
 ): Promise<RestoreEntrySentenceResult> {
   return invoke('entries:restore-sentence', { snapshot })
+}
+
+/** 撤销删除一条卷面出处：按删除时返回的快照原样恢复。 */
+export function restoreEntryPaperSource(
+  snapshot: EntryPaperSnapshot
+): Promise<RestoreEntryPaperSourceResult> {
+  return invoke('entries:restore-paper-source', { snapshot })
 }
 
 /** 词条页左栏：计数、搜索、排序与筛选。 */
@@ -413,6 +441,13 @@ export function loadEntrySentenceTarget(
   entrySentenceId: string
 ): Promise<EntrySentenceTarget | null> {
   return invoke('entries:sentence', { entrySentenceId })
+}
+
+/** 词条页点卷面出处「回到原文」时的目标。 */
+export function loadEntryPaperTarget(
+  entryPaperSourceId: string
+): Promise<EntryOccurrenceTarget | null> {
+  return invoke('entries:paper-target', { entryPaperSourceId })
 }
 
 /** 合并两个词条，源词条的原句与学习内容迁到目标。 */
@@ -439,6 +474,13 @@ export function reselectEntrySentence(
   request: ReselectEntrySentenceRequest
 ): Promise<ReselectEntrySentenceResult> {
   return invoke('entries:reselect-sentence', request)
+}
+
+/** 重新圈定一条卷面出处：只在同一段题干、选项、词库项、说明或段落里换范围。 */
+export function reselectEntryPaperSource(
+  request: { entryPaperSourceId: string; start: number; end: number }
+): Promise<ReselectEntryPaperSourceResult> {
+  return invoke('entries:reselect-paper-source', request)
 }
 
 /** 标记或取消「稍后看」；只改独立标记，不新建词条、不动收集。 */

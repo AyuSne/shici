@@ -96,7 +96,13 @@ export function MoreActions({
         onClose()
         const repeated =
           result.repeatedSentences > 0 ? `，其中 ${result.repeatedSentences} 条并成一条` : ''
-        onChanged(`已把「${mergeTarget.mainForm}」并进来，迁入 ${result.movedSentences} 条原句${repeated}。`)
+        const paper =
+          result.movedPaperSources > 0
+            ? `，另有 ${result.movedPaperSources} 处卷面出处`
+            : ''
+        onChanged(
+          `已把「${mergeTarget.mainForm}」并进来，迁入 ${result.movedSentences} 条原句${paper}${repeated}。`
+        )
         return
       }
       if (result.status === 'rejected') {

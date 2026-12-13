@@ -221,6 +221,8 @@ export type ArticleDeletionPreview = {
   articleId: string
   /** 该篇的已收集原句关联条数。 */
   sentenceAssociationCount: number
+  /** 该篇所属卷内单元里收下的卷面出处条数（题干、选项、词库项等），会随单元一起删除。 */
+  paperAssociationCount: number
   /** 这些原句涉及的、去重后的词条总数（含存活与消失）。 */
   affectedEntryCount: number
   /** 删除后一条原句都不剩、词条连同学习内容一起消失的数量。 */

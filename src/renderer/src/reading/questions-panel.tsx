@@ -1,5 +1,6 @@
 import type { PaperUnitContent, PaperUnitStatus } from '../../../shared/paper'
 import { PaperUnitQuestionsBlock } from './paper-unit-content'
+import type { PaperTextBinding } from './paper-text'
 import {
   optionFocusOf,
   questionFocusOf,
@@ -20,7 +21,8 @@ export function QuestionsPanel({
   content,
   activePick,
   onPick,
-  onOpenSource
+  onOpenSource,
+  binding
 }: {
   partLabel: string
   status: PaperUnitStatus
@@ -29,6 +31,8 @@ export function QuestionsPanel({
   activePick: SourceFocus | null
   onPick: (focus: SourceFocus) => void
   onOpenSource: (focus: SourceFocus) => void
+  /** 给出时题目文字可圈选、可显示已收高亮；与正文共用同一份卷面出处。 */
+  binding?: PaperTextBinding
 }) {
   const count = content?.questions.length ?? 0
 
@@ -69,6 +73,7 @@ export function QuestionsPanel({
         ) : (
           <PaperUnitQuestionsBlock
             content={content}
+            binding={binding}
             pick={{
               activeId:
                 activePick === null

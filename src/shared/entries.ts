@@ -53,13 +53,99 @@ export type EntrySummary = {
   mainForm: string
   /** 除主词形外，已收集到的其他词形，按首次收集时间排。 */
   variants: string[]
+  /** 正文原句的条数；卷面上的选项、题干、词库项另计在 `paperCount`。 */
   sentenceCount: number
+  /** 卷面文字出处的条数：选项、题干、词库项、说明与给定句等非整句项。 */
+  paperCount: number
   articleCount: number
   noteCount: number
   /** ISO 8601 UTC。 */
   lastCollectedAt: string
   /** 「稍后看」的标记时间；没标时为 null。与收集时间、计数互不影响。 */
   laterMarkedAt: string | null
+}
+
+/**
+ * 卷面上可收词的一段实际英文。题号、选项字母、段落字母、页码与水印不在其中：
+ * 它们只用来辨认出处，本身不是表达。`targetId` 是卷面里的稳定身份，不靠题号单独辨认。
+ */
+export type PaperTextKind =
+  | 'directions'
+  | 'given-sentence'
+  | 'unit-paragraph'
+  | 'group-prompt'
+  | 'question-stem'
+  | 'option'
+  | 'word-bank'
+
+export type PaperTextTarget =
+  | { kind: 'directions' }
+  | { kind: 'given-sentence' }
+  | { kind: 'unit-paragraph'; paragraphId: string }
+  | { kind: 'group-prompt'; groupId: string }
+  | { kind: 'question-stem'; questionId: string }
+  | { kind: 'option'; questionId: string; optionId: string }
+  | { kind: 'word-bank'; wordBankItemId: string }
+
+/**
+ * 卷面上的一处已收集标记。`targetKind` / `targetId` 是出处身份，`start` / `end` 是
+ * 目标文字内的字符区间；渲染层按同一套身份把高亮标回整卷、单篇与题目抽屉。
+ */
+export type PaperCollectionMark = {
+  /** entry_paper_source 的 id；删除与撤销用它。 */
+  id: string
+  entryId: string
+  entryMainForm: string
+  surface: string
+  unitId: string
+  targetKind: PaperTextKind
+  /** 非整单元目标（说明、给定句）为空串。 */
+  targetId: string
+  start: number
+  end: number
+}
+
+/** 卷面出处连同它的卷面身份、真实文字与出处说明。 */
+export type EntryPaperOccurrence = {
+  id: string
+  surface: string
+  /** 出处目标的完整文字：选项原文、词库项、题干、说明或段落，逐字一致。 */
+  text: string
+  paperId: string
+  paperTitle: string
+  unitId: string
+  unitLabel: string
+  targetKind: PaperTextKind
+  /** 目标在单元里的稳定 id；说明与给定句这类整段目标为空串。 */
+  targetId: string
+  /** 「第 47 题 A 项」「词库 L 项」「考试说明」这类出处说明。 */
+  targetLabel: string
+  /** 出处文字里的字符区间。 */
+  start: number
+  end: number
+  /** 圈下的词形在出处文字里的起始位置，界面据此把原词标出来。 */
+  surfaceOffset: number
+  /** 原 PDF 页码；卷面没给时为 null。 */
+  page: number | null
+  collectedAt: string
+  /** 这一版卷面里找不到这个位置（或文字已改）时为 true；旧文字快照仍然保留。 */
+  missing: boolean
+}
+
+/** 词条页里按卷与单元分组的一组卷面出处。 */
+export type EntryPaperGroup = {
+  paperId: string
+  paperTitle: string
+  examLabel: string
+  sessionLabel: string
+  setLabel: string
+  unitId: string
+  unitLabel: string
+  partLabel: string
+  /** 这一组里最新收集的时间，组间按它倒序。 */
+  latestCollectedAt: string
+  /** 组内按卷面顺序：说明、正文、题组、题目与选项、词库。 */
+  occurrences: EntryPaperOccurrence[]
 }
 
 /** 词条下的一条原句：选中词形、原句文字与出处。 */
@@ -96,11 +182,17 @@ export type WordEntryCard = {
   entry: EntrySummary
   /** 按最近收集在前。 */
   sentences: EntrySentence[]
+  /** 这个词条在卷面上的其他出处，按最近收集在前；选项、题干与词库项都在这里。 */
+  paper: EntryPaperOccurrence[]
   /** 阅读卡首屏要先摆出来的置顶学习内容与故人重逢。 */
   glance: EntryLearningGlance
 }
 
-export type CollectSelectionRequest = {
+/**
+ * 正文原句的收词请求：按「段 + 句 + 段内字符区间」定位。
+ * 卷面文字另用 `CollectPaperSelectionRequest`，两种出处共用同一套词条与词形归并规则。
+ */
+export type CollectArticleSelectionRequest = {
   articleId: string
   paragraphId: string
   /** 段内句序，0 起。 */
@@ -110,7 +202,26 @@ export type CollectSelectionRequest = {
   end: number
 }
 
-export type CollectRejection = 'article' | 'paragraph' | 'sentence' | 'range' | 'empty'
+export type CollectSelectionRequest = CollectArticleSelectionRequest
+
+/** 卷面文字的收词请求：按「卷 + 单元 + 目标 + 目标内区间」定位。 */
+export type CollectPaperSelectionRequest = {
+  paperId: string
+  unitId: string
+  target: PaperTextTarget
+  /** 目标文字内的字符区间。 */
+  start: number
+  end: number
+}
+
+export type CollectRejection =
+  | 'article'
+  | 'paragraph'
+  | 'sentence'
+  | 'range'
+  | 'empty'
+  /** 卷、单元或这一段卷面文字已经不在了。 */
+  | 'target'
 
 export type CollectSelectionResult =
   | {
@@ -138,6 +249,22 @@ export type CollectSelectionResult =
       reason: CollectRejection
     }
 
+/** 收下一段卷面文字的结果：不新增正文原句，只返回卷面出处与这一段的最新标记。 */
+export type CollectPaperSelectionResult =
+  | {
+      status: 'collected' | 'duplicate'
+      entry: EntrySummary
+      /** 卷面出处连同真实文字与出处说明。 */
+      paper: EntryPaperOccurrence
+      /** 这一段卷面的最新已收集标记，渲染层直接换上。 */
+      paperMarks: PaperCollectionMark[]
+      glance: EntryLearningGlance
+    }
+  | {
+      status: 'rejected'
+      reason: CollectRejection
+    }
+
 /**
  * 一条被删原句的不可变快照。只用于非最后一条原句的 5 秒撤销：
  * 恢复时原样写回 id、句锚点、词形与收集时间，不重新解析选区，也不新建词条。
@@ -154,6 +281,25 @@ export type EntrySentenceSnapshot = {
   start: number
   end: number
   /** ISO 8601 UTC；恢复后仍是这个时间。 */
+  collectedAt: string
+}
+
+/** 一条被删卷面出处的不可变快照；撤销时原样写回，不复活已删内容。 */
+export type EntryPaperSnapshot = {
+  id: string
+  entryId: string
+  paperId: string
+  unitId: string
+  targetKind: PaperTextKind
+  /** 说明与给定句这类整段目标为空串。 */
+  targetId: string
+  sourceKey: string
+  surface: string
+  start: number
+  end: number
+  text: string
+  label: string
+  page: number | null
   collectedAt: string
 }
 
@@ -191,6 +337,33 @@ export type RestoreEntrySentenceResult =
   | { status: 'missing' }
   | { status: 'rejected'; reason: 'source' | 'entry' | 'conflict' }
 
+/** 删掉一条卷面出处；删的是最后一处时词条一起消失。撤销快照只给非最后一处。 */
+export type DeleteEntryPaperSourceResult =
+  | {
+      status: 'deleted'
+      entryDeleted: boolean
+      entry: EntrySummary | null
+      paperId: string
+      unitId: string
+      /** 该单元最新的卷面标记。 */
+      paperMarks: PaperCollectionMark[]
+      snapshot?: EntryPaperSnapshot
+    }
+  | { status: 'missing' }
+
+/** 撤销删除卷面出处：只按快照恢复，目标已不在这一版卷面时明确拒绝。 */
+export type RestoreEntryPaperSourceResult =
+  | {
+      status: 'restored'
+      entry: EntrySummary
+      paper: EntryPaperOccurrence
+      paperId: string
+      unitId: string
+      paperMarks: PaperCollectionMark[]
+    }
+  | { status: 'missing' }
+  | { status: 'rejected'; reason: 'source' | 'entry' | 'conflict' }
+
 /** 词条页左栏的一行。 */
 export type EntryListItem = {
   id: string
@@ -198,6 +371,8 @@ export type EntryListItem = {
   /** 已收集到的其他词形，按首次收集时间排；不含主词形。 */
   variants: string[]
   sentenceCount: number
+  /** 卷面文字出处的条数；左栏在它大于 0 时补一句「卷面 N 处」。 */
+  paperCount: number
   articleCount: number
   noteCount: number
   lastCollectedAt: string
@@ -208,7 +383,7 @@ export type EntryListItem = {
   hit?: EntrySearchHit
 }
 
-/** 词条搜索的命中类型：主词形、已收原句、学习内容正文。 */
+/** 词条搜索的命中类型：主词形、已收原句、卷面出处、学习内容正文。 */
 export type EntrySearchMatch = EntrySearchHit['match']
 
 /**
@@ -228,6 +403,15 @@ export type EntrySearchHit =
       entryId: string
       /** 词条里命中的原句关联 id；跳回原文并定位原句时用。 */
       entrySentenceId: string
+    }
+  | {
+      match: 'paper-source'
+      snippet: SearchSnippet
+      entryId: string
+      /** 词条里命中的卷面出处 id；回到卷面并定位题干、选项或词库项时用。 */
+      entryPaperSourceId: string
+      paperId: string
+      unitId: string
     }
   | {
       match: 'learning-note'
@@ -294,6 +478,8 @@ export type EntrySentenceGroup = {
 export type EntryPage = {
   entry: EntrySummary
   groups: EntrySentenceGroup[]
+  /** 按卷与单元分组的卷面出处；正文原句仍在上面的 `groups` 里。 */
+  paperGroups: EntryPaperGroup[]
   /** 置顶的在前，其余按写下的时间倒序。 */
   notes: LearningNote[]
 }
@@ -314,6 +500,10 @@ export type MergeEntriesResult =
       movedSentences: number
       /** 目标词条里已有同篇同句，合并成一条的条数。 */
       repeatedSentences: number
+      /** 一起迁过来的卷面出处条数（题干、选项、词库项等，不计作原句）。 */
+      movedPaperSources: number
+      /** 目标词条里已有同一处卷面出处，并成一条的条数。 */
+      repeatedPaperSources: number
       movedNotes: number
     }
   | { status: 'missing' }
@@ -364,6 +554,19 @@ export type ReselectEntrySentenceResult =
   | { status: 'missing' }
   | { status: 'rejected'; reason: CollectRejection }
 
+/** 重新圈定卷面出处：只在同一段题干、选项、词库项、说明或段落里换范围。 */
+export type ReselectEntryPaperSourceResult =
+  | {
+      status: 'resaved'
+      entry: EntrySummary
+      paper: EntryPaperOccurrence
+      paperId: string
+      unitId: string
+      paperMarks: PaperCollectionMark[]
+    }
+  | { status: 'missing' }
+  | { status: 'rejected'; reason: CollectRejection }
+
 export type CreateLearningNoteRequest = {
   entryId: string
   body: string
@@ -396,6 +599,20 @@ export type EntrySentenceTarget = {
   entry: EntrySummary
   sentence: EntrySentence
 }
+
+/**
+ * 词条页点「回到原文」时的定位目标。正文原句回到文章的那一句；卷面出处回到
+ * 卷内单元里的题干、选项、词库项或说明。目标失效时由阅读页说明并退回上一级。
+ */
+export type EntryOccurrenceTarget =
+  | { kind: 'sentence'; entry: EntrySummary; sentence: EntrySentence }
+  | {
+      kind: 'paper'
+      entry: EntrySummary
+      occurrence: EntryPaperOccurrence
+      /** 目标所在单元还能读出来；为 false 时只能退到整卷或保留旧文字。 */
+      unitAvailable: boolean
+    }
 
 /** 设置或取消一个词条的「稍后看」标记。 */
 export type SetEntryLaterRequest = {

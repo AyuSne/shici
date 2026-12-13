@@ -1,4 +1,4 @@
-import type { ReadingCollectionMark } from './entries'
+import type { PaperCollectionMark, ReadingCollectionMark } from './entries'
 import type { ArticleDetail, PaperDetail, ReadingPoint } from './library'
 import type { PaperUnitContent, PaperUnitKind, PaperUnitStatus } from './paper'
 import type { PdfPageRegion } from './pdf-preview'
@@ -183,6 +183,8 @@ export type PaperReadingUnit = {
   paragraphs: ReadingParagraph[]
   knownWordCount: number
   collected: ReadingCollectionMark[]
+  /** 本单元卷面文字（题干、选项、词库项、说明、非文章正文）里的已收集标记。 */
+  paperCollected: PaperCollectionMark[]
   /** 完整题面负载（说明、听力题组与选项、词库、匹配/阅读题目、翻译题文等）。 */
   content: PaperUnitContent | null
 }

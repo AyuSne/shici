@@ -32,6 +32,7 @@ import type { AppDatabase } from '../db/database'
 import { readSetting, writeSetting } from '../db/settings'
 import { paragraphLetter } from '../corpus/letter'
 import { readArticleCollections } from '../entries/queries'
+import { readUnitPaperCollections } from '../entries/paper-sources'
 import { openArticle, readArticleDetail, readPaperDetail, readReadingPoint } from '../library/queries'
 import { readReadingGlobalPreferences } from './global-preferences'
 import { readArticlePreviouslyCollectedCount } from './known-words'
@@ -488,7 +489,8 @@ export function readPaperUnitPanel(
       wordBankCount: content?.wordBank.length ?? 0,
       region: parseJsonOrNull<PdfPageRegion>(unit.region_json)
     },
-    content
+    content,
+    collected: readUnitPaperCollections(database, paper.id, unit.id)
   }
 }
 
@@ -552,6 +554,7 @@ export function readPaperReadingView(
         paragraphs: view.paragraphs,
         knownWordCount: view.knownWordCount,
         collected: view.collected,
+        paperCollected: readUnitPaperCollections(database, paperId, row.id),
         content
       })
     } else {
@@ -569,6 +572,7 @@ export function readPaperReadingView(
         paragraphs: [],
         knownWordCount: 0,
         collected: [],
+        paperCollected: readUnitPaperCollections(database, paperId, row.id),
         content
       })
     }

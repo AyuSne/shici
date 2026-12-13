@@ -8,6 +8,7 @@ import type {
 import { ARTICLE_TITLE_MAX_LENGTH } from '../../shared/library'
 import type { AppDatabase } from '../db/database'
 import { refreshLastCollected } from '../entries/entry-state'
+import { hasPaperSourceTable } from '../entries/paper-sources'
 import { reassignPinsFromEntry } from '../pins/pins'
 import {
   forgetArticleTitleOverride,
@@ -23,7 +24,10 @@ import {
 
 type AffectedEntryRow = {
   entry_id: string
-  in_article: number
+  /** 这篇正文里的原句关联条数。 */
+  sentences: number
+  /** 这篇所属卷内单元里的卷面出处条数。 */
+  paper: number
   total: number
 }
 
@@ -32,17 +36,40 @@ type AffectedEntryRow = {
  * `total === in_article` 的就是删完会消失的词条；其余是仍被其他文章支撑的存活词条。
  */
 function readAffectedEntries(database: AppDatabase, articleId: string): AffectedEntryRow[] {
+  if (!hasPaperSourceTable(database)) {
+    return database
+      .prepare(
+        `SELECT es.entry_id,
+                COUNT(*) AS sentences,
+                0 AS paper,
+                (SELECT COUNT(*) FROM entry_sentence all_es
+                  WHERE all_es.entry_id = es.entry_id) AS total
+           FROM entry_sentence es
+          WHERE es.article_id = ?
+          GROUP BY es.entry_id`
+      )
+      .all(articleId) as AffectedEntryRow[]
+  }
   return database
     .prepare(
-      `SELECT es.entry_id,
-              COUNT(*) AS in_article,
+      `SELECT affected.entry_id,
+              SUM(affected.sentences) AS sentences,
+              SUM(affected.paper) AS paper,
               (SELECT COUNT(*) FROM entry_sentence all_es
-                WHERE all_es.entry_id = es.entry_id) AS total
-         FROM entry_sentence es
-        WHERE es.article_id = ?
-        GROUP BY es.entry_id`
+                WHERE all_es.entry_id = affected.entry_id)
+              + (SELECT COUNT(*) FROM entry_paper_source all_eps
+                WHERE all_eps.entry_id = affected.entry_id) AS total
+         FROM (
+                SELECT entry_id, 1 AS sentences, 0 AS paper
+                  FROM entry_sentence WHERE article_id = ?
+                UNION ALL
+                SELECT eps.entry_id, 0, 1 FROM entry_paper_source eps
+                  JOIN paper_unit pu ON pu.id = eps.unit_id
+                 WHERE pu.article_id = ?
+              ) affected
+        GROUP BY affected.entry_id`
     )
-    .all(articleId) as AffectedEntryRow[]
+    .all(articleId, articleId) as AffectedEntryRow[]
 }
 
 function readArticlePinCount(database: AppDatabase, articleId: string): number {
@@ -78,7 +105,7 @@ export function readArticleDeletionPreview(
   let disappearingEntryCount = 0
   let disappearingLearningNoteCount = 0
   for (const row of affected) {
-    if (row.total === row.in_article) {
+    if (row.total === row.sentences + row.paper) {
       disappearingEntryCount += 1
       disappearingLearningNoteCount += readEntryNoteCount(database, row.entry_id)
     }
@@ -86,7 +113,8 @@ export function readArticleDeletionPreview(
 
   return {
     articleId,
-    sentenceAssociationCount: affected.reduce((total, row) => total + row.in_article, 0),
+    sentenceAssociationCount: affected.reduce((total, row) => total + row.sentences, 0),
+    paperAssociationCount: affected.reduce((total, row) => total + row.paper, 0),
     affectedEntryCount: affected.length,
     disappearingEntryCount,
     survivingEntryCount: affected.length - disappearingEntryCount,
@@ -135,6 +163,7 @@ function sameDeletionPreview(
   return (
     confirmed.articleId === current.articleId &&
     confirmed.sentenceAssociationCount === current.sentenceAssociationCount &&
+    confirmed.paperAssociationCount === current.paperAssociationCount &&
     confirmed.affectedEntryCount === current.affectedEntryCount &&
     confirmed.disappearingEntryCount === current.disappearingEntryCount &&
     confirmed.survivingEntryCount === current.survivingEntryCount &&
@@ -168,7 +197,7 @@ export function deleteArticle(
     database.prepare('DELETE FROM article WHERE id = ?').run(request.articleId)
 
     for (const row of affected) {
-      if (row.total === row.in_article) {
+      if (row.total === row.sentences + row.paper) {
         // 词条删掉后，钉在上面的学习内容随级联没了；钉住本身退回未归档等重新落点。
         reassignPinsFromEntry(database, row.entry_id, null)
         database.prepare('DELETE FROM word_entry WHERE id = ?').run(row.entry_id)

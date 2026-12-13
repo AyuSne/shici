@@ -1,12 +1,18 @@
 import { randomUUID } from 'node:crypto'
 import type {
+  CollectPaperSelectionRequest,
+  CollectPaperSelectionResult,
   CollectSelectionRequest,
   CollectSelectionResult,
+  DeleteEntryPaperSourceResult,
   DeleteEntrySentenceResult,
+  EntryOccurrenceTarget,
+  EntryPaperSnapshot,
   EntrySentence,
   EntrySentenceTarget,
   EntrySummary,
   ReadingCollectionMark,
+  RestoreEntryPaperSourceResult,
   WordEntryCard
 } from '../../shared/entries'
 import type { ArticleKind } from '../../shared/library'
@@ -18,6 +24,20 @@ import { readArticlePreviouslyCollectedCount } from '../reading/known-words'
 import { refreshLastCollected } from './entry-state'
 import { readEntryGlance, readEntryGlances } from './glance'
 import { resolveEntryKey } from './key'
+import {
+  paperSourceKey,
+  hasPaperSourceTable,
+  readEntryPaperOccurrences,
+  readExistingPaperSource,
+  readEntryPaperTarget,
+  readPaperSourceRow,
+  readPaperUnitContext,
+  readUnitPaperCollections,
+  rangeHitsClozeBlank,
+  resolveRequestedTarget,
+  resolvePaperTextTarget,
+  toEntryPaperOccurrence
+} from './paper-sources'
 import { readEntrySelection } from './selection'
 
 /**
@@ -47,6 +67,7 @@ type EntrySummaryRow = {
   last_collected_at: string
   later_marked_at: string | null
   sentence_count: number
+  paper_count: number
   article_count: number
   note_count: number
 }
@@ -92,6 +113,11 @@ export function readEntrySummary(database: AppDatabase, entryId: string): EntryS
               (SELECT el.marked_at FROM entry_later el WHERE el.entry_id = we.id)
                 AS later_marked_at,
               (SELECT COUNT(*) FROM entry_sentence es WHERE es.entry_id = we.id) AS sentence_count,
+              ${
+                hasPaperSourceTable(database)
+                  ? `(SELECT COUNT(*) FROM entry_paper_source eps WHERE eps.entry_id = we.id)`
+                  : '0'
+              } AS paper_count,
               (SELECT COUNT(DISTINCT es.article_id) FROM entry_sentence es
                 WHERE es.entry_id = we.id) AS article_count,
               (SELECT COUNT(*) FROM learning_note ln WHERE ln.entry_id = we.id) AS note_count
@@ -105,12 +131,20 @@ export function readEntrySummary(database: AppDatabase, entryId: string): EntryS
 
   const variants = database
     .prepare(
-      `SELECT surface FROM entry_sentence
-        WHERE entry_id = ?
+      `SELECT surface FROM (
+         SELECT surface, collected_at FROM entry_sentence WHERE entry_id = ?
+         ${
+           hasPaperSourceTable(database)
+             ? 'UNION ALL SELECT surface, collected_at FROM entry_paper_source WHERE entry_id = ?'
+             : ''
+         }
+       )
         GROUP BY surface
-        ORDER BY MIN(collected_at), MIN(rowid)`
+        ORDER BY MIN(collected_at), surface`
     )
-    .all(entryId) as { surface: string }[]
+    .all(...(hasPaperSourceTable(database) ? [entryId, entryId] : [entryId])) as {
+    surface: string
+  }[]
 
   return {
     id: row.id,
@@ -119,6 +153,7 @@ export function readEntrySummary(database: AppDatabase, entryId: string): EntryS
       .map((variant) => variant.surface)
       .filter((surface) => surface !== row.main_form),
     sentenceCount: row.sentence_count,
+    paperCount: row.paper_count,
     articleCount: row.article_count,
     noteCount: row.note_count,
     lastCollectedAt: row.last_collected_at,
@@ -174,6 +209,30 @@ export function readEntrySentenceTarget(
   const entry = readEntrySummary(database, stored.entry_id)
   const sentence = readEntrySentence(database, entrySentenceId)
   return entry && sentence ? { entry, sentence } : null
+}
+
+/** 词条页点卷面出处「回到原文」时的目标：词条 + 卷面身份 + 目标是否还可用。 */
+export function readEntryPaperOccurrenceTarget(
+  database: AppDatabase,
+  occurrenceId: string
+): EntryOccurrenceTarget | null {
+  const target = readEntryPaperTarget(database, occurrenceId)
+  if (!target) {
+    return null
+  }
+  const row = database
+    .prepare('SELECT entry_id FROM entry_paper_source WHERE id = ?')
+    .get(occurrenceId) as { entry_id: string } | undefined
+  const summary = row ? readEntrySummary(database, row.entry_id) : null
+  if (!summary) {
+    return null
+  }
+  return {
+    kind: 'paper',
+    entry: summary,
+    occurrence: target.occurrence,
+    unitAvailable: target.unitAvailable
+  }
 }
 
 /** 一篇原文里全部已收集标记，按段序、句序、段内位置排。 */
@@ -250,6 +309,7 @@ export function readWordEntryCard(
   return {
     entry,
     sentences: rows.map(toEntrySentence),
+    paper: readEntryPaperOccurrences(database, entryId),
     glance: readEntryGlance(database, entryId, { excludeArticleId: options.articleId }) ?? {
       pinnedNote: null,
       encounter: null
@@ -258,9 +318,53 @@ export function readWordEntryCard(
 }
 
 /**
- * 收下一次选词：找到或建一个词条，再挂上这条原句。同篇同句同一个词条已经收过时
- * 只返回已有的一条，不新增、不累加计数。
+ * 找或建一个词条：先按词条键找，再按已收过的同一个词形找（正文与卷面都算），
+ * 免得手工合并 / 换主词形后同一个表达散成两条词条。
  */
+function resolveEntryForSurface(
+  database: AppDatabase,
+  surface: string,
+  now: string,
+  options: { dictionary?: Dictionary }
+): string {
+  const key = resolveEntryKey(database, surface, options.dictionary)
+  const paperFallback = hasPaperSourceTable(database)
+    ? `UNION ALL
+       SELECT entry_id, surface, collected_at FROM entry_paper_source`
+    : ''
+  const existingEntry =
+    (database
+      .prepare('SELECT id FROM word_entry WHERE normalized_key = ?')
+      .get(key) as EntryRow | undefined) ??
+    (database
+      .prepare(
+        `SELECT entry_id AS id FROM (
+           SELECT entry_id, surface, collected_at FROM entry_sentence
+           ${paperFallback}
+         )
+         WHERE lower(surface) = lower(?)
+         ORDER BY collected_at DESC, entry_id DESC LIMIT 1`
+      )
+      .get(surface) as EntryRow | undefined)
+  if (existingEntry) {
+    return existingEntry.id
+  }
+
+  const entryId = randomUUID()
+  database
+    .prepare(
+      `INSERT INTO word_entry (id, main_form, normalized_key, created_at, last_collected_at)
+       VALUES (?, ?, ?, ?, ?)`
+    )
+    .run(entryId, surface, key, now, now)
+  return entryId
+}
+
+function emptyGlance(): { pinnedNote: null; encounter: null } {
+  return { pinnedNote: null, encounter: null }
+}
+
+/** 收下一次选词：正文原句与卷面文字共用同一套词条、词形归并与重复规则。 */
 export function collectSelection(
   database: AppDatabase,
   request: CollectSelectionRequest,
@@ -298,36 +402,10 @@ export function collectSelection(
   }
   const { surface, start, end } = read
 
-  const key = resolveEntryKey(database, surface, options.dictionary)
   const now = options.now ?? new Date().toISOString()
 
   const stored = database.transaction((): { entryId: string; sentenceId: string; created: boolean } => {
-    // 先按词条键找；手工合并/换主词形后键可能没跟着变，再按已收过的同一个词形找，
-    // 免得同一个表达散成两条词条。
-    const existingEntry =
-      (database
-        .prepare('SELECT id FROM word_entry WHERE normalized_key = ?')
-        .get(key) as EntryRow | undefined) ??
-      (database
-        .prepare(
-          `SELECT entry_id AS id FROM entry_sentence
-            WHERE lower(surface) = lower(?)
-            ORDER BY collected_at DESC, id DESC LIMIT 1`
-        )
-        .get(surface) as EntryRow | undefined)
-
-    let entryId: string
-    if (existingEntry) {
-      entryId = existingEntry.id
-    } else {
-      entryId = randomUUID()
-      database
-        .prepare(
-          `INSERT INTO word_entry (id, main_form, normalized_key, created_at, last_collected_at)
-           VALUES (?, ?, ?, ?, ?)`
-        )
-        .run(entryId, surface, key, now, now)
-    }
+    const entryId = resolveEntryForSurface(database, surface, now, options)
 
     const duplicate = database
       .prepare(
@@ -380,8 +458,92 @@ export function collectSelection(
     marks: readArticleCollections(database, request.articleId),
     glance: readEntryGlance(database, stored.entryId, {
       excludeArticleId: request.articleId
-    }) ?? { pinnedNote: null, encounter: null },
+    }) ?? emptyGlance(),
     knownWordCount: readArticlePreviouslyCollectedCount(database, request.articleId)
+  }
+}
+
+/**
+ * 收下一段卷面文字：题干、选项、词库项、考试说明、写作给定句与非文章单元正文。
+ * 出处身份是「卷 + 单元 + 目标」，同一词条在同一处只留一条；不同出处即使文字相同也分开。
+ */
+export function collectPaperSelection(
+  database: AppDatabase,
+  request: CollectPaperSelectionRequest,
+  options: { now?: string; dictionary?: Dictionary } = {}
+): CollectPaperSelectionResult {
+  const context = readPaperUnitContext(database, request.paperId, request.unitId)
+  const resolved = resolveRequestedTarget(context?.content ?? null, request.target)
+  if (!resolved) {
+    return { status: 'rejected', reason: 'target' }
+  }
+
+  const read = readEntrySelection(
+    resolved.text,
+    { char_start: 0, char_end: resolved.text.length },
+    request.start,
+    request.end
+  )
+  if (read.status === 'rejected') {
+    return read
+  }
+  const { surface, start, end } = read
+  if (resolved.kind === 'unit-paragraph' && rangeHitsClozeBlank(resolved.text, start, end)) {
+    return { status: 'rejected', reason: 'range' }
+  }
+  const now = options.now ?? new Date().toISOString()
+  const sourceKey = paperSourceKey(resolved.kind, resolved.targetId)
+
+  const stored = database.transaction((): { entryId: string; sourceId: string; created: boolean } => {
+    const entryId = resolveEntryForSurface(database, surface, now, options)
+    const duplicate = readExistingPaperSource(database, entryId, sourceKey)
+    if (duplicate) {
+      return { entryId, sourceId: duplicate.id, created: false }
+    }
+
+    const sourceId = randomUUID()
+    database
+      .prepare(
+        `INSERT INTO entry_paper_source (
+           id, entry_id, paper_id, unit_id, target_kind, target_id, source_key,
+           surface, char_start, char_end, source_text, source_label, source_page, collected_at
+         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+      )
+      .run(
+        sourceId,
+        entryId,
+        request.paperId,
+        request.unitId,
+        resolved.kind,
+        resolved.targetId,
+        sourceKey,
+        surface,
+        start,
+        end,
+        resolved.text,
+        resolved.label,
+        resolved.page,
+        now
+      )
+    database
+      .prepare('UPDATE word_entry SET last_collected_at = ? WHERE id = ?')
+      .run(now, entryId)
+    return { entryId, sourceId, created: true }
+  })()
+
+  const entry = readEntrySummary(database, stored.entryId)
+  const row = readPaperSourceRow(database, stored.sourceId)
+  if (!entry || !row) {
+    return { status: 'rejected', reason: 'target' }
+  }
+  const occurrence = toEntryPaperOccurrence(database, row, { context })
+
+  return {
+    status: stored.created ? 'collected' : 'duplicate',
+    entry,
+    paper: occurrence,
+    paperMarks: readUnitPaperCollections(database, request.paperId, request.unitId),
+    glance: readEntryGlance(database, stored.entryId) ?? emptyGlance()
   }
 }
 
@@ -406,17 +568,7 @@ export function deleteEntrySentence(
 
   const remaining = database.transaction((): number => {
     database.prepare('DELETE FROM entry_sentence WHERE id = ?').run(entrySentenceId)
-    const count = database
-      .prepare('SELECT COUNT(*) AS count FROM entry_sentence WHERE entry_id = ?')
-      .get(stored.entry_id) as { count: number }
-    if (count.count === 0) {
-      // 词条删掉后，钉在上面的学习内容也随级联没了；钉住本身退回未归档等重新落点。
-      reassignPinsFromEntry(database, stored.entry_id, null)
-      database.prepare('DELETE FROM word_entry WHERE id = ?').run(stored.entry_id)
-    } else {
-      refreshLastCollected(database, stored.entry_id)
-    }
-    return count.count
+    return finishOccurrenceRemoval(database, stored.entry_id)
   })()
 
   const entryDeleted = remaining === 0
@@ -443,5 +595,187 @@ export function deleteEntrySentence(
             collectedAt: stored.collected_at
           }
         })
+  }
+}
+
+/** 一条出处删掉后按剩余数量决定是否连词条一起删；返回剩余条数。 */
+export function finishOccurrenceRemoval(database: AppDatabase, entryId: string): number {
+  if (!hasPaperSourceTable(database)) {
+    const legacy = database
+      .prepare('SELECT COUNT(*) AS count FROM entry_sentence WHERE entry_id = ?')
+      .get(entryId) as { count: number }
+    if (legacy.count === 0) {
+      reassignPinsFromEntry(database, entryId, null)
+      database.prepare('DELETE FROM word_entry WHERE id = ?').run(entryId)
+    } else {
+      refreshLastCollected(database, entryId)
+    }
+    return legacy.count
+  }
+  const count = database
+    .prepare(
+      `SELECT (SELECT COUNT(*) FROM entry_sentence WHERE entry_id = ?)
+            + (SELECT COUNT(*) FROM entry_paper_source WHERE entry_id = ?) AS count`
+    )
+    .get(entryId, entryId) as { count: number }
+  if (count.count === 0) {
+    // 词条删掉后，钉在上面的学习内容也随级联没了；钉住本身退回未归档等重新落点。
+    reassignPinsFromEntry(database, entryId, null)
+    database.prepare('DELETE FROM word_entry WHERE id = ?').run(entryId)
+  } else {
+    refreshLastCollected(database, entryId)
+  }
+  return count.count
+}
+
+/** 删掉一条卷面出处；删的是最后一处时连词条一起删。 */
+export function deleteEntryPaperSource(
+  database: AppDatabase,
+  sourceId: string
+): DeleteEntryPaperSourceResult {
+  const stored = readPaperSourceRow(database, sourceId)
+  if (!stored) {
+    return { status: 'missing' }
+  }
+
+  const remaining = database.transaction((): number => {
+    database.prepare('DELETE FROM entry_paper_source WHERE id = ?').run(sourceId)
+    return finishOccurrenceRemoval(database, stored.entry_id)
+  })()
+
+  const entryDeleted = remaining === 0
+  return {
+    status: 'deleted',
+    entryDeleted,
+    entry: entryDeleted ? null : readEntrySummary(database, stored.entry_id),
+    paperId: stored.paper_id,
+    unitId: stored.unit_id,
+    paperMarks: readUnitPaperCollections(database, stored.paper_id, stored.unit_id),
+    ...(entryDeleted
+      ? {}
+      : {
+          snapshot: {
+            id: stored.id,
+            entryId: stored.entry_id,
+            paperId: stored.paper_id,
+            unitId: stored.unit_id,
+            targetKind: stored.target_kind,
+            targetId: stored.target_id,
+            sourceKey: stored.source_key,
+            surface: stored.surface,
+            start: stored.char_start,
+            end: stored.char_end,
+            text: stored.source_text,
+            label: stored.source_label,
+            page: stored.source_page,
+            collectedAt: stored.collected_at
+          }
+        })
+  }
+}
+
+/**
+ * 撤销删除一条卷面出处：目标仍在当前卷面、快照区间与当时的词形逐字对应、
+ * 同一处没有被后来的收集占用时才写回。恢复按快照原样写回，不改主词形、不新建词条。
+ */
+export function restoreEntryPaperSource(
+  database: AppDatabase,
+  snapshot: EntryPaperSnapshot
+): RestoreEntryPaperSourceResult {
+  if (
+    !Number.isInteger(snapshot.start) ||
+    !Number.isInteger(snapshot.end) ||
+    snapshot.start < 0 ||
+    snapshot.end <= snapshot.start
+  ) {
+    return { status: 'rejected', reason: 'conflict' }
+  }
+
+  const stored = readPaperSourceRow(database, snapshot.id)
+  if (stored) {
+    const same =
+      stored.entry_id === snapshot.entryId &&
+      stored.paper_id === snapshot.paperId &&
+      stored.unit_id === snapshot.unitId &&
+      stored.target_kind === snapshot.targetKind &&
+      stored.target_id === snapshot.targetId &&
+      stored.surface === snapshot.surface &&
+      stored.char_start === snapshot.start &&
+      stored.char_end === snapshot.end &&
+      stored.collected_at === snapshot.collectedAt
+    return same
+      ? readRestoredPaperSource(database, snapshot)
+      : { status: 'rejected', reason: 'conflict' }
+  }
+
+  if (!readEntrySummary(database, snapshot.entryId)) {
+    return { status: 'rejected', reason: 'entry' }
+  }
+
+  const context = readPaperUnitContext(database, snapshot.paperId, snapshot.unitId)
+  const resolved = resolvePaperTextTarget(
+    context?.content ?? null,
+    snapshot.targetKind,
+    snapshot.targetId
+  )
+  if (
+    resolved === null ||
+    resolved.text.length < snapshot.end ||
+    resolved.text.slice(snapshot.start, snapshot.end) !== snapshot.surface
+  ) {
+    return { status: 'rejected', reason: 'source' }
+  }
+
+  const occupied = readExistingPaperSource(database, snapshot.entryId, snapshot.sourceKey)
+  if (occupied) {
+    return { status: 'rejected', reason: 'conflict' }
+  }
+
+  database.transaction(() => {
+    database
+      .prepare(
+        `INSERT INTO entry_paper_source (
+           id, entry_id, paper_id, unit_id, target_kind, target_id, source_key,
+           surface, char_start, char_end, source_text, source_label, source_page, collected_at
+         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+      )
+      .run(
+        snapshot.id,
+        snapshot.entryId,
+        snapshot.paperId,
+        snapshot.unitId,
+        snapshot.targetKind,
+        snapshot.targetId,
+        snapshot.sourceKey,
+        snapshot.surface,
+        snapshot.start,
+        snapshot.end,
+        snapshot.text,
+        snapshot.label,
+        snapshot.page,
+        snapshot.collectedAt
+      )
+    refreshLastCollected(database, snapshot.entryId)
+  })()
+
+  return readRestoredPaperSource(database, snapshot)
+}
+
+function readRestoredPaperSource(
+  database: AppDatabase,
+  snapshot: EntryPaperSnapshot
+): RestoreEntryPaperSourceResult {
+  const entry = readEntrySummary(database, snapshot.entryId)
+  const row = readPaperSourceRow(database, snapshot.id)
+  if (!entry || !row) {
+    return { status: 'missing' }
+  }
+  return {
+    status: 'restored',
+    entry,
+    paper: toEntryPaperOccurrence(database, row),
+    paperId: snapshot.paperId,
+    unitId: snapshot.unitId,
+    paperMarks: readUnitPaperCollections(database, snapshot.paperId, snapshot.unitId)
   }
 }

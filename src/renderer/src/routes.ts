@@ -33,6 +33,8 @@ export type View = {
   threadId: string | null
   /** 阅读页或词条页要定位的原句。 */
   entrySentenceId: string | null
+  /** 阅读页或词条页要定位的卷面出处（题干、选项或词库项）。 */
+  entryPaperSourceId: string | null
   /** 词条页要定位的学习内容 id；从全局搜索点进来时用。 */
   noteId: string | null
   /** 阅读页要把这条原句的范围换掉（重新圈定）。 */
@@ -71,6 +73,8 @@ export type RouteHashOptions = {
   entryId?: string | null
   threadId?: string | null
   entrySentenceId?: string | null
+  /** 卷面出处：跳回卷面那一处或词条页聚焦那一条。 */
+  entryPaperSourceId?: string | null
   /** 词条页要定位的学习内容。 */
   noteId?: string | null
   /** 阅读页按全局搜索的命中段落与段内句序定位正文。 */
@@ -135,6 +139,7 @@ function blankView(route: Route): View {
     entryId: null,
     threadId: null,
     entrySentenceId: null,
+    entryPaperSourceId: null,
     noteId: null,
     reselect: false,
     searchParagraphId: null,
@@ -191,11 +196,13 @@ export function parseView(hash: string): View {
       const unitParam = params.get('unit')
       const paperUnitId = unitParam === null ? null : decodeSegment(unitParam)
       const paperUnitStandalone = paperUnitId !== null && params.get('mode') === 'unit'
+      const sourceParam = params.get('source')
       return {
         ...blankView('reading'),
         paperId,
         paperUnitId,
         paperUnitStandalone,
+        entryPaperSourceId: sourceParam === null ? null : decodeSegment(sourceParam),
         readingFrom: readingFrom === 'paper' ? null : readingFrom
       }
     }
@@ -230,6 +237,7 @@ export function parseView(hash: string): View {
       entryId: null,
       threadId: null,
       entrySentenceId,
+      entryPaperSourceId: null,
       noteId: null,
       // 「本篇选词」只带回定位，不参与重新圈定：圈选永远发生在正文页。
       reselect: !readingWords && entrySentenceId !== null && params.get('reselect') === '1',
@@ -271,6 +279,7 @@ export function parseView(hash: string): View {
       ...blankView('entries'),
       entryId,
       entrySentenceId: entryId === null ? null : params.get('sentence') || null,
+      entryPaperSourceId: entryId === null ? null : decodeSegment(params.get('source') ?? ''),
       noteId: entryId === null ? null : decodeSegment(params.get('note') ?? '')
     }
   }
@@ -307,6 +316,9 @@ export function routeHash(route: Route, options: RouteHashOptions = {}): string 
       }
       if (options.readingFrom && options.readingFrom !== 'paper') {
         params.push(`from=${options.readingFrom}`)
+      }
+      if (options.entryPaperSourceId) {
+        params.push(`source=${encodeURIComponent(options.entryPaperSourceId)}`)
       }
       if (params.length > 0) hash += `?${params.join('&')}`
       return hash
@@ -346,6 +358,9 @@ export function routeHash(route: Route, options: RouteHashOptions = {}): string 
     const params: string[] = []
     if (options.entrySentenceId) {
       params.push(`sentence=${encodeURIComponent(options.entrySentenceId)}`)
+    }
+    if (options.entryPaperSourceId) {
+      params.push(`source=${encodeURIComponent(options.entryPaperSourceId)}`)
     }
     if (options.noteId) {
       params.push(`note=${encodeURIComponent(options.noteId)}`)

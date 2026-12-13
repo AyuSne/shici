@@ -1,9 +1,17 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
-import type { EntryListResult, EntryPage, EntrySentence } from '../../../shared/entries'
+import type {
+  EntryListResult,
+  EntryPage,
+  EntryPaperOccurrence,
+  EntrySentence
+} from '../../../shared/entries'
 import {
+  deleteEntryPaperSource,
   deleteEntrySentence,
   loadEntryList,
   loadEntryPage,
+  reselectEntryPaperSource,
+  restoreEntryPaperSource,
   restoreEntrySentence
 } from '../api'
 import { getChatStore, openGroupThread, openThreadForMain } from '../chat/store'
@@ -14,7 +22,11 @@ import { showToast } from '../components/toast-store'
 import { isDictionarySettled, useDictionaryLookup } from '../dictionary/lookup'
 import { dictionaryGlanceOf } from '../dictionary/presentation'
 import { EntryList, type EntryFilter, type EntrySort } from '../entries/entry-list'
-import { deleteLastSentenceText, entryHeadlineText } from '../entries/format'
+import {
+  deleteLastPaperSourceText,
+  deleteLastSentenceText,
+  entryHeadlineText
+} from '../entries/format'
 import { nextEntryId } from '../entries/keyboard'
 import {
   entryLayoutForWidth,
@@ -27,6 +39,7 @@ import {
   toggleEntrySelection
 } from '../entries/selection'
 import { SentenceRow } from '../entries/sentence-row'
+import { PaperSourceRow } from '../entries/paper-source-row'
 import { failureText } from '../errors'
 import { laterToggleLabel } from '../later/format'
 import { useLaterMark } from '../later/use-later-mark'
@@ -47,11 +60,14 @@ const LEARNING_RAIL_ID = 'entries-learning-rail'
 export function EntriesPage({
   entryId,
   entrySentenceId,
+  entryPaperSourceId = null,
   noteId = null,
   focusRevision = 0
 }: {
   entryId: string | null
   entrySentenceId: string | null
+  /** 从全局搜索或词条页跳回来时要定位的卷面出处。 */
+  entryPaperSourceId?: string | null
   /** 从全局搜索点进来的学习内容：打开右栏并定位到那一条。 */
   noteId?: string | null
   /** 显式点搜索结果时递增；同 hash 时也用它重新打开右栏、滚回目标。 */
@@ -73,6 +89,8 @@ export function EntriesPage({
   const [pageError, setPageError] = useState<string | null>(null)
   const [actionError, setActionError] = useState<string | null>(null)
   const [confirmDelete, setConfirmDelete] = useState<EntrySentence | null>(null)
+  const [confirmDeletePaper, setConfirmDeletePaper] = useState<EntryPaperOccurrence | null>(null)
+  const [reselectPaperId, setReselectPaperId] = useState<string | null>(null)
   const [deleting, setDeleting] = useState(false)
   const [hint, setHint] = useState<string | null>(null)
   const [reloadToken, setReloadToken] = useState(0)
@@ -279,6 +297,18 @@ export function EntriesPage({
     return () => window.cancelAnimationFrame(frame)
   }, [dictionarySettled, entryId, entrySentenceId, focusRevision, page])
 
+  // 卷面出处跳转：滚到那一条，并清掉别的词条留下的重新圈定状态。
+  useEffect(() => {
+    setReselectPaperId(null)
+    if (page === null || page.entry.id !== entryId || entryPaperSourceId === null) return
+    const frame = window.requestAnimationFrame(() => {
+      const row = Array.from(document.querySelectorAll<HTMLElement>('.entry-paper-source'))
+        .find((item) => item.dataset.entryPaperSourceId === entryPaperSourceId)
+      row?.scrollIntoView({ block: 'center' })
+    })
+    return () => window.cancelAnimationFrame(frame)
+  }, [entryId, entryPaperSourceId, focusRevision, page])
+
   useEffect(() => {
     if (hint === null) return
     showToast({ message: hint })
@@ -395,6 +425,118 @@ export function EntriesPage({
     })
   }
 
+  /** 卷面出处的「回到原文」：打开所属单元的独立视图，并把目标高亮在题干、选项或词库项上。 */
+  function openPaperSource(occurrence: EntryPaperOccurrence): void {
+    navigate('reading', {
+      paperId: occurrence.paperId,
+      paperUnitId: occurrence.unitId,
+      paperUnitStandalone: true,
+      entryPaperSourceId: occurrence.id,
+      readingFrom: 'entries'
+    })
+  }
+
+  async function removePaperSource(occurrence: EntryPaperOccurrence): Promise<void> {
+    if (deleting) return
+    const entryId = page?.entry.id ?? null
+    const mainForm = page?.entry.mainForm ?? '这个词条'
+    setDeleting(true)
+    setActionError(null)
+    try {
+      const result = await deleteEntryPaperSource(occurrence.id)
+      const stillHere = entryId !== null && isCurrentEntry(entryId)
+      if (result.status === 'missing') {
+        if (stillHere) {
+          setActionError('这条卷面出处已经不在了。')
+          setConfirmDeletePaper(null)
+          refresh()
+        }
+        return
+      }
+      if (result.entryDeleted || result.entry === null) {
+        if (stillHere) {
+          setHint(`出处与「${mainForm}」已删除。`)
+          setConfirmDeletePaper(null)
+          setPage(null)
+          setRailOpen(false)
+          replaceRoute('entries')
+          refresh()
+        } else if (mountedRef.current) {
+          refresh()
+        }
+        return
+      }
+      if (stillHere) {
+        setConfirmDeletePaper(null)
+        if (result.snapshot === undefined) {
+          refresh('出处已删除。')
+          return
+        }
+        const snapshot = result.snapshot
+        showToast({
+          message: '出处已删除。',
+          action: {
+            label: '撤销',
+            run: async () => {
+              const restored = await restoreEntryPaperSource(snapshot)
+              if (restored.status !== 'restored') {
+                throw new Error('restore rejected')
+              }
+              refresh()
+            },
+            failureMessage: '撤销没有完成，出处或卷面可能已被改动，再试一次。'
+          }
+        })
+        refresh()
+      } else if (mountedRef.current) {
+        refresh()
+      }
+    } catch (error) {
+      if (entryId === null || isCurrentEntry(entryId)) setActionError(failureText(error))
+    } finally {
+      setDeleting(false)
+    }
+  }
+
+  function requestDeletePaperSource(occurrence: EntryPaperOccurrence): void {
+    if (page === null) return
+    if (page.entry.sentenceCount + page.entry.paperCount <= 1) {
+      setConfirmDeletePaper(occurrence)
+      return
+    }
+    void removePaperSource(occurrence)
+  }
+
+  async function reselectPaperSource(
+    occurrence: EntryPaperOccurrence,
+    start: number,
+    end: number
+  ): Promise<void> {
+    try {
+      const result = await reselectEntryPaperSource({
+        entryPaperSourceId: occurrence.id,
+        start,
+        end
+      })
+      if (result.status === 'missing') {
+        setActionError('这一版卷面里找不到这段文字了，旧出处仍保留。')
+        return
+      }
+      if (result.status === 'rejected') {
+        setActionError(
+          result.reason === 'empty'
+            ? '圈中的内容不算一个词，再圈一次试试。'
+            : '圈中的范围不在这一段卷面里，再圈一次试试。'
+        )
+        return
+      }
+      setReselectPaperId(null)
+      refresh(`已重新圈定为「${result.paper.surface}」。`)
+    } catch (error) {
+      setActionError(failureText(error))
+    }
+  }
+
   async function removeSentence(sentence: EntrySentence): Promise<void> {
     if (deleting) return
     // 删除已发出后用户可能切页或切词条；迟到的成功回复只更新仍相关的那一页。
@@ -463,7 +605,7 @@ export function EntriesPage({
 
   function requestDelete(sentence: EntrySentence): void {
     if (page === null) return
-    if (page.entry.sentenceCount <= 1) {
+    if (page.entry.sentenceCount + page.entry.paperCount <= 1) {
       setConfirmDelete(sentence)
       return
     }
@@ -651,8 +793,8 @@ export function EntriesPage({
               />
             )}
 
-            {page.groups.length === 0 ? (
-              <p className="empty-line">这个词条还没有原句。</p>
+            {page.groups.length === 0 && page.paperGroups.length === 0 ? (
+              <p className="empty-line">这个词条还没有收下任何一处。</p>
             ) : (
               page.groups.map((group) => (
                 <section
@@ -682,6 +824,39 @@ export function EntriesPage({
               ))
             )}
 
+            {page.paperGroups.map((group) => (
+              <section
+                className="entry-group entry-paper-group"
+                key={`${group.paperId}:${group.unitId}`}
+                aria-label={`${group.paperTitle} ${group.unitLabel} 的卷面出处`}
+              >
+                <h3 className="entry-group-head">
+                  <span>
+                    {group.paperTitle} · {group.unitLabel}
+                  </span>
+                  <span className="entry-group-count">
+                    {group.occurrences.length} 处
+                  </span>
+                </h3>
+                <ul className="entry-sentences">
+                  {group.occurrences.map((occurrence) => (
+                    <PaperSourceRow
+                      key={occurrence.id}
+                      occurrence={occurrence}
+                      focused={page.entry.id === entryId && occurrence.id === entryPaperSourceId}
+                      busy={deleting}
+                      reselecting={reselectPaperId === occurrence.id}
+                      onBack={() => openPaperSource(occurrence)}
+                      onStartReselect={() => setReselectPaperId(occurrence.id)}
+                      onCancelReselect={() => setReselectPaperId(null)}
+                      onReselect={(start, end) => void reselectPaperSource(occurrence, start, end)}
+                      onRequestDelete={() => requestDeletePaperSource(occurrence)}
+                    />
+                  ))}
+                </ul>
+              </section>
+            ))}
+
             {confirmDelete === null ? null : (
               <div className="entry-confirm" role="alertdialog" aria-label="删除最后一条原句">
                 <p>{deleteLastSentenceText(page.entry.mainForm, page.entry.noteCount)}</p>
@@ -701,6 +876,30 @@ export function EntriesPage({
                     onClick={() => void removeSentence(confirmDelete)}
                   >
                     删除词条与原句
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {confirmDeletePaper === null ? null : (
+              <div className="entry-confirm" role="alertdialog" aria-label="删除最后一处出处">
+                <p>{deleteLastPaperSourceText(page.entry.mainForm, page.entry.noteCount)}</p>
+                <div className="entries-main-actions">
+                  <button
+                    type="button"
+                    className="button"
+                    disabled={deleting}
+                    onClick={() => setConfirmDeletePaper(null)}
+                  >
+                    取消
+                  </button>
+                  <button
+                    type="button"
+                    className="button entry-action-danger"
+                    disabled={deleting}
+                    onClick={() => void removePaperSource(confirmDeletePaper)}
+                  >
+                    删除词条与出处
                   </button>
                 </div>
               </div>

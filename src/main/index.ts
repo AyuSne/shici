@@ -38,6 +38,7 @@ import {
   changeEntryMainForm,
   mergeEntries,
   moveEntrySentence,
+  reselectEntryPaperSource,
   reselectEntrySentence
 } from './entries/curation'
 import {
@@ -51,9 +52,13 @@ import { readEntryList, readEntryPage } from './entries/page'
 import { readArticleWords } from './entries/article-words'
 import { setEntryLater } from './entries/later'
 import {
+  collectPaperSelection,
   collectSelection,
+  deleteEntryPaperSource,
   deleteEntrySentence,
+  readEntryPaperOccurrenceTarget,
   readEntrySentenceTarget,
+  restoreEntryPaperSource,
   readWordEntryCard
 } from './entries/queries'
 import { restoreEntrySentence } from './entries/sentence-undo'
@@ -303,15 +308,23 @@ function start(): void {
       saveReadingGlobalPreferences(opened, payload.preferences),
     'reading:collect': (payload) =>
       collectSelection(opened, payload, { dictionary: entryDictionary }),
+    'reading:collect-paper': (payload) =>
+      collectPaperSelection(opened, payload, { dictionary: entryDictionary }),
     'dictionary:lookup': (payload) => lookupDictionary.lookup(payload.word),
     'entries:card': (payload) =>
       readWordEntryCard(opened, payload.entryId, { articleId: payload.articleId }),
     'entries:delete-sentence': (payload) => deleteEntrySentence(opened, payload.entrySentenceId),
     'entries:restore-sentence': (payload) => restoreEntrySentence(opened, payload.snapshot),
+    'entries:delete-paper-source': (payload) =>
+      deleteEntryPaperSource(opened, payload.entryPaperSourceId),
+    'entries:restore-paper-source': (payload) =>
+      restoreEntryPaperSource(opened, payload.snapshot),
     'entries:list': (payload) => readEntryList(opened, payload),
     'entries:page': (payload) =>
       readEntryPage(opened, payload.entryId, { dictionary: entryDictionary }),
     'entries:sentence': (payload) => readEntrySentenceTarget(opened, payload.entrySentenceId),
+    'entries:paper-target': (payload) =>
+      readEntryPaperOccurrenceTarget(opened, payload.entryPaperSourceId),
     'entries:merge': (payload) => mergeEntries(opened, payload),
     'entries:main-form': (payload) =>
       changeEntryMainForm(opened, payload, { dictionary: entryDictionary }),
@@ -319,6 +332,8 @@ function start(): void {
       moveEntrySentence(opened, payload, { dictionary: entryDictionary }),
     'entries:reselect-sentence': (payload) =>
       reselectEntrySentence(opened, payload, { dictionary: entryDictionary }),
+    'entries:reselect-paper-source': (payload) =>
+      reselectEntryPaperSource(opened, payload, { dictionary: entryDictionary }),
     'entries:later': (payload) => setEntryLater(opened, payload),
     'entries:create-note': (payload) => createLearningNote(opened, payload),
     'entries:update-note': (payload) => updateLearningNote(opened, payload),

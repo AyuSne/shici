@@ -201,6 +201,17 @@ function GlobalSearchContent({
       navigate('entries', { entryId: hit.entryId, entrySentenceId: hit.entrySentenceId })
       return
     }
+    if (hit.match === 'paper-source') {
+      // 卷面出处直接回到卷面里的那一处；题干、选项与词库项在独立单元视图里自动定位。
+      navigate('reading', {
+        paperId: hit.paperId,
+        paperUnitId: hit.unitId,
+        paperUnitStandalone: true,
+        entryPaperSourceId: hit.entryPaperSourceId,
+        readingFrom: 'search'
+      })
+      return
+    }
     if (hit.match === 'learning-note') {
       navigate('entries', { entryId: hit.entryId, noteId: hit.noteId })
       return

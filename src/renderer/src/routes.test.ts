@@ -14,6 +14,7 @@ function view(route: Route, overrides: Partial<View> = {}): View {
     fromPaperId: null,
     entryId: null,
     entrySentenceId: null,
+    entryPaperSourceId: null,
     reselect: false,
     threadId: null,
     pinId: null,

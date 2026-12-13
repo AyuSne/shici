@@ -11,10 +11,11 @@ import {
 } from './format'
 
 describe('ENTRY_SEARCH_MATCH_LABELS', () => {
-  it('三类命中各有明确说法', () => {
+  it('四类命中各有明确说法', () => {
     expect(ENTRY_SEARCH_MATCH_LABELS).toEqual({
       'main-form': '主词形',
       sentence: '原句',
+      'paper-source': '卷面出处',
       'learning-note': '学习内容'
     })
   })

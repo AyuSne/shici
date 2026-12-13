@@ -703,6 +703,44 @@ export const migrations: readonly Migration[] = [
           ON paper_proofread_log(paper_id, created_at DESC, id);
       `)
     }
+  },
+  {
+    version: 19,
+    up: (database) => {
+      // 全卷选词：正文原句仍存在 entry_sentence；题干、选项、词库项、考试说明、写作给定句
+      // 与非文章单元正文另存一张表，保留卷面身份（卷 / 单元 / 稳定目标 id）、真实文字快照
+      // 与目标内字符区间。不改 entry_sentence，老原句与其级联规则一条不动。
+      //
+      // - `source_key` 按「目标类型 + 目标 id」生成；同一词条在同一处只留一条，不同出处即使
+      //   文字相同也各留一条。
+      // - 目标文字按收集那一刻抄下来，卷面之后被校对或重导也能显示当时的真实文字；
+      //   目标是否还在由读取时对照当前卷面判断，不在库里静默改写。
+      // - 卷或单元被删时这条出处随外键消失，与正文原句随文章删除的既有语义一致。
+      database.exec(`
+        CREATE TABLE IF NOT EXISTS entry_paper_source (
+          id           TEXT PRIMARY KEY,
+          entry_id     TEXT NOT NULL REFERENCES word_entry(id) ON DELETE CASCADE,
+          paper_id     TEXT NOT NULL REFERENCES exam_paper(id) ON DELETE CASCADE,
+          unit_id      TEXT NOT NULL REFERENCES paper_unit(id) ON DELETE CASCADE,
+          target_kind  TEXT NOT NULL,
+          target_id    TEXT NOT NULL DEFAULT '',
+          source_key   TEXT NOT NULL,
+          surface      TEXT NOT NULL,
+          char_start   INTEGER NOT NULL,
+          char_end     INTEGER NOT NULL,
+          source_text  TEXT NOT NULL,
+          source_label TEXT NOT NULL,
+          source_page  INTEGER,
+          collected_at TEXT NOT NULL,
+          UNIQUE (entry_id, source_key)
+        );
+
+        CREATE INDEX IF NOT EXISTS entry_paper_source_unit
+          ON entry_paper_source (paper_id, unit_id, id);
+        CREATE INDEX IF NOT EXISTS entry_paper_source_entry
+          ON entry_paper_source (entry_id);
+      `)
+    }
   }
 ]
 

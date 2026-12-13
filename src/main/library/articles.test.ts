@@ -244,6 +244,7 @@ describe('readArticleDeletionPreview', () => {
     expect(readArticleDeletionPreview(db, articleA.id)).toEqual({
       articleId: articleA.id,
       sentenceAssociationCount: 2,
+      paperAssociationCount: 0,
       affectedEntryCount: 2,
       disappearingEntryCount: 1,
       survivingEntryCount: 1,

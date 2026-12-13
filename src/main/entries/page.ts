@@ -20,6 +20,8 @@ import {
   toEntrySentence,
   type EntrySentenceRow
 } from './queries'
+import { readEntryPaperGroups } from './paper-sources'
+import { hasPaperSourceTable } from './paper-sources'
 
 /**
  * 词条页的读模型：左栏列表与中/右栏的一整页。
@@ -31,6 +33,7 @@ type EntryListRow = {
   main_form: string
   last_collected_at: string
   sentence_count: number
+  paper_count: number
   article_count: number
   note_count: number
 }
@@ -47,15 +50,29 @@ type EntryNoteHitRow = {
   body: string
 }
 
+type EntryPaperHitRow = {
+  entry_id: string
+  id: string
+  paper_id: string
+  unit_id: string
+  source_text: string
+}
+
 /**
  * 词条列表与首页「最近收集」共用同一份列：计数口径只有一处，
  * 首页不必再拼一套 SQL，也就不会和词条页漂移。
  */
-export const ENTRY_LIST_COLUMNS = `we.id, we.main_form, we.last_collected_at,
+export function entryListColumns(database: AppDatabase): string {
+  const paperCount = hasPaperSourceTable(database)
+    ? '(SELECT COUNT(*) FROM entry_paper_source eps WHERE eps.entry_id = we.id)'
+    : '0'
+  return `we.id, we.main_form, we.last_collected_at,
   (SELECT COUNT(*) FROM entry_sentence es WHERE es.entry_id = we.id) AS sentence_count,
+  ${paperCount} AS paper_count,
   (SELECT COUNT(DISTINCT es.article_id) FROM entry_sentence es
     WHERE es.entry_id = we.id) AS article_count,
   (SELECT COUNT(*) FROM learning_note ln WHERE ln.entry_id = we.id) AS note_count`
+}
 
 function toEntryListItem(row: EntryListRow): EntryListItem {
   return {
@@ -63,6 +80,7 @@ function toEntryListItem(row: EntryListRow): EntryListItem {
     mainForm: row.main_form,
     variants: [],
     sentenceCount: row.sentence_count,
+    paperCount: row.paper_count,
     articleCount: row.article_count,
     noteCount: row.note_count,
     lastCollectedAt: row.last_collected_at
@@ -85,9 +103,14 @@ export function readRecentEntryChips(
 ): HomeEntryChip[] {
   const rows = database
     .prepare(
-      `SELECT ${ENTRY_LIST_COLUMNS}
+      `SELECT ${entryListColumns(database)}
          FROM word_entry we
         WHERE EXISTS (SELECT 1 FROM entry_sentence es WHERE es.entry_id = we.id)
+           ${
+             hasPaperSourceTable(database)
+               ? 'OR EXISTS (SELECT 1 FROM entry_paper_source eps WHERE eps.entry_id = we.id)'
+               : ''
+           }
         ORDER BY we.last_collected_at DESC, we.id DESC
         LIMIT ?`
     )
@@ -131,6 +154,7 @@ function readEntryHits(
   rows: readonly EntryListRow[],
   pattern: string
 ): Map<string, EntrySearchHit> {
+  const paperReady = hasPaperSourceTable(database)
   const wanted = new Set(rows.map((row) => row.id))
   const sentenceRows = database
     .prepare(
@@ -148,6 +172,23 @@ function readEntryHits(
   for (const row of sentenceRows) {
     if (wanted.has(row.entry_id) && !firstSentence.has(row.entry_id)) {
       firstSentence.set(row.entry_id, row)
+    }
+  }
+
+  const paperRows = paperReady
+    ? (database
+        .prepare(
+          `SELECT eps.entry_id, eps.id, eps.paper_id, eps.unit_id, eps.source_text
+             FROM entry_paper_source eps
+            WHERE instr(lower(eps.source_text), ?) > 0
+            ORDER BY eps.collected_at DESC, eps.id DESC`
+        )
+        .all(pattern) as EntryPaperHitRow[])
+    : []
+  const firstPaper = new Map<string, EntryPaperHitRow>()
+  for (const row of paperRows) {
+    if (wanted.has(row.entry_id) && !firstPaper.has(row.entry_id)) {
+      firstPaper.set(row.entry_id, row)
     }
   }
 
@@ -183,6 +224,18 @@ function readEntryHits(
         snippet: buildSearchSnippet(sentence.text, pattern),
         entryId: row.id,
         entrySentenceId: sentence.id
+      })
+      continue
+    }
+    const paper = firstPaper.get(row.id)
+    if (paper) {
+      hits.set(row.id, {
+        match: 'paper-source',
+        snippet: buildSearchSnippet(paper.source_text, pattern),
+        entryId: row.id,
+        entryPaperSourceId: paper.id,
+        paperId: paper.paper_id,
+        unitId: paper.unit_id
       })
       continue
     }
@@ -238,10 +291,11 @@ export function readEntryList(
   const query = (request.query ?? '').trim().toLowerCase()
   const sort = request.sort === 'alpha' ? 'alpha' : 'recent'
   const filter = request.filter ?? 'all'
+  const paperReady = hasPaperSourceTable(database)
 
   const rows = database
     .prepare(
-      `SELECT ${ENTRY_LIST_COLUMNS}
+      `SELECT ${entryListColumns(database)}
          FROM word_entry we
         WHERE ? = ''
            OR instr(lower(we.main_form), ?) > 0
@@ -253,6 +307,14 @@ export function readEntryList(
                    AND s.ordinal = es.sentence_ordinal
                  WHERE es.entry_id = we.id AND instr(lower(s.text), ?) > 0
               )
+           ${
+             paperReady
+               ? `OR EXISTS (
+                    SELECT 1 FROM entry_paper_source eps
+                     WHERE eps.entry_id = we.id AND instr(lower(eps.source_text), ?) > 0
+                  )`
+               : ''
+           }
            OR EXISTS (
                 SELECT 1 FROM learning_note ln
                  WHERE ln.entry_id = we.id AND instr(lower(ln.body), ?) > 0
@@ -263,7 +325,7 @@ export function readEntryList(
             : 'we.last_collected_at DESC, we.id DESC'
         }`
     )
-    .all(query, query, query, query) as EntryListRow[]
+    .all(...(paperReady ? [query, query, query, query, query] : [query, query, query, query])) as EntryListRow[]
 
   const total = (database.prepare('SELECT COUNT(*) AS count FROM word_entry').get() as {
     count: number
@@ -384,5 +446,14 @@ export function readEntryPage(
         storedKey.normalized_key
   }
 
-  return { entry, groups, notes: readLearningNotes(database, entryId) }
+  const paperGroups = hasPaperSourceTable(database)
+    ? readEntryPaperGroups(database, entryId)
+    : []
+
+  return {
+    entry,
+    groups,
+    paperGroups,
+    notes: readLearningNotes(database, entryId)
+  }
 }

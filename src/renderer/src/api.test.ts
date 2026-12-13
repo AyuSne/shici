@@ -21,6 +21,7 @@ import {
 const preview: ArticleDeletionPreview = {
   articleId: 'article-1',
   sentenceAssociationCount: 0,
+  paperAssociationCount: 0,
   affectedEntryCount: 0,
   disappearingEntryCount: 0,
   survivingEntryCount: 0,

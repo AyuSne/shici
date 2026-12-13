@@ -5,6 +5,7 @@ import { deletionImpactLines } from './impact'
 const preview: ArticleDeletionPreview = {
   articleId: 'article-1',
   sentenceAssociationCount: 4,
+  paperAssociationCount: 0,
   affectedEntryCount: 3,
   disappearingEntryCount: 2,
   survivingEntryCount: 1,
@@ -26,6 +27,7 @@ describe('deletionImpactLines', () => {
       deletionImpactLines({
         ...preview,
         sentenceAssociationCount: 0,
+        paperAssociationCount: 0,
         affectedEntryCount: 0,
         disappearingEntryCount: 0,
         survivingEntryCount: 0,

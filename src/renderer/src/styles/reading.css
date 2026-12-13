@@ -1728,6 +1728,53 @@
   color: var(--amber);
 }
 
+/* 卷面文字可圈选：题干、选项、词库项、说明与给定句共用同一套高亮。
+   已收集为琥珀弱底，本次选中为麦色底；从词条跳来时整块加一层底色提示。 */
+.paper-text {
+  border-radius: 3px;
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+.paper-text.is-focused {
+  /* 从词条跳来时只把实际收下的那一段描出来，不给整块选项铺底色。 */
+  background: none;
+}
+
+.paper-text.is-focused .paper-text-mark {
+  outline: 2px solid var(--amber);
+  outline-offset: 2px;
+}
+
+.paper-text-mark {
+  border-radius: 3px;
+  border-bottom: 1.5px dashed var(--amber-underline);
+  color: var(--amber);
+  cursor: pointer;
+}
+
+.paper-text-mark.is-selected {
+  background: var(--bed-select);
+  border-bottom-color: transparent;
+  animation: reading-ink-sweep var(--motion-ink) var(--ease-fluid) both;
+}
+
+.paper-text-mark[data-ink='true'] {
+  animation: reading-ink-sweep var(--motion-ink) var(--ease-fluid) both;
+}
+
+.paper-text-mark:focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .paper-text-mark.is-selected,
+  .paper-text-mark[data-ink='true'] {
+    animation: none;
+  }
+}
+
 /* 本卷待核对提示条（仅本卷出现，绝不加全局红点） */
 .paper-review-tool {
   color: var(--accent);

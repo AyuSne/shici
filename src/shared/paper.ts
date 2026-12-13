@@ -1,3 +1,4 @@
+import type { PaperCollectionMark } from './entries'
 import type { PaperDetail } from './library'
 import type { PdfAnomalyKind, PdfPageRegion } from './pdf-preview'
 
@@ -141,4 +142,6 @@ export type PaperUnitPanelContext = {
   paper: PaperSourceRef
   unit: PaperUnitSummary & { region: PdfPageRegion | null }
   content: PaperUnitContent | null
+  /** 本单元卷面文字里的已收集标记，题目抽屉据此把同一处高亮回来。 */
+  collected: PaperCollectionMark[]
 }

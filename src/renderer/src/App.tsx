@@ -268,6 +268,7 @@ export function App() {
                   paperId={view.paperId}
                   paperUnitId={view.paperUnitId}
                   paperUnitStandalone={view.paperUnitStandalone}
+                  focusPaperSourceId={view.entryPaperSourceId}
                   readingFrom={view.readingFrom}
                   focusRevision={focusRevision}
                   focusMode={shell.focusMode}
@@ -306,6 +307,7 @@ export function App() {
               <EntriesPage
                 entryId={view.entryId}
                 entrySentenceId={view.entrySentenceId}
+                entryPaperSourceId={view.entryPaperSourceId}
                 noteId={view.noteId}
                 focusRevision={focusRevision}
               />

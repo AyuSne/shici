@@ -3,15 +3,20 @@ import type { ChatStartResult, ChatStopResult } from '../../shared/chat'
 import type { DictionaryLookup } from '../../shared/dictionary'
 import type {
   ChangeMainFormResult,
+  CollectPaperSelectionResult,
   CollectSelectionResult,
+  DeleteEntryPaperSourceResult,
   DeleteEntrySentenceResult,
   EntryListResult,
+  EntryOccurrenceTarget,
   EntryPage,
   EntrySentenceTarget,
   LearningNoteResult,
   MergeEntriesResult,
   MoveEntrySentenceResult,
+  ReselectEntryPaperSourceResult,
   ReselectEntrySentenceResult,
+  RestoreEntryPaperSourceResult,
   RestoreEntrySentenceResult,
   SetEntryLaterResult,
   WordEntryCard
@@ -207,6 +212,10 @@ function readingHandlers() {
     'reading:collect': (): CollectSelectionResult => ({
       status: 'rejected',
       reason: 'article'
+    }),
+    'reading:collect-paper': (): CollectPaperSelectionResult => ({
+      status: 'rejected',
+      reason: 'target'
     })
   }
 }
@@ -217,13 +226,19 @@ function entriesHandlers() {
     'entries:card': (): WordEntryCard | null => null,
     'entries:delete-sentence': (): DeleteEntrySentenceResult => ({ status: 'missing' }),
     'entries:restore-sentence': (): RestoreEntrySentenceResult => ({ status: 'missing' }),
+    'entries:delete-paper-source': (): DeleteEntryPaperSourceResult => ({ status: 'missing' }),
+    'entries:restore-paper-source': (): RestoreEntryPaperSourceResult => ({ status: 'missing' }),
     'entries:list': (): EntryListResult => ({ total: 0, entries: [] }),
     'entries:page': (): EntryPage | null => null,
     'entries:sentence': (): EntrySentenceTarget | null => null,
+    'entries:paper-target': (): EntryOccurrenceTarget | null => null,
     'entries:merge': (): MergeEntriesResult => ({ status: 'missing' }),
     'entries:main-form': (): ChangeMainFormResult => ({ status: 'missing' }),
     'entries:move-sentence': (): MoveEntrySentenceResult => ({ status: 'missing' }),
     'entries:reselect-sentence': (): ReselectEntrySentenceResult => ({ status: 'missing' }),
+    'entries:reselect-paper-source': (): ReselectEntryPaperSourceResult => ({
+      status: 'missing'
+    }),
     'entries:later': (): SetEntryLaterResult => ({ status: 'missing' }),
     'entries:create-note': missingNote,
     'entries:update-note': missingNote,

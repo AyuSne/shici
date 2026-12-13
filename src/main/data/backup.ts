@@ -256,7 +256,8 @@ const TABLES_BY_VERSION: readonly { version: number; tables: readonly string[] }
   { version: 7, tables: ['pin'] },
   { version: 8, tables: ['model_profile'] },
   { version: 10, tables: ['entry_later'] },
-  { version: 14, tables: ['model_provider', 'model_provider_model'] }
+  { version: 14, tables: ['model_provider', 'model_provider_model'] },
+  { version: 19, tables: ['entry_paper_source'] }
 ]
 
 /**

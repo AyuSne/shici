@@ -17,5 +17,11 @@ export function deletionImpactLines(preview: ArticleDeletionPreview): string[] {
     preview.articlePinCount === 0
       ? '没有挂在本篇的钉住。'
       : `${preview.articlePinCount} 条钉住会移到未归档，内容与出处仍可查看。`
-  return [sentenceLine, entryLine, pinLine]
+  const lines = [sentenceLine, entryLine, pinLine]
+  if (preview.paperAssociationCount > 0) {
+    lines.push(
+      `另有 ${preview.paperAssociationCount} 处卷面出处（题干、选项或词库项）会随本篇单元一起删除。`
+    )
+  }
+  return lines
 }
