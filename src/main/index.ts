@@ -28,6 +28,12 @@ import {
 import { importCorpus } from './corpus/import'
 import { readNavCounts } from './counts/counts'
 import { backupDirectoryOf, inspectBackupFile } from './data/backup'
+import {
+  beginLibraryRestore,
+  currentLibraryEpoch,
+  finishLibraryRestore,
+  libraryEpochAccepts
+} from './data/library-epoch'
 import { backupTo, restoreFrom } from './data/operations'
 import type { AppDatabase } from './db/database'
 import { openDatabase } from './db/database'
@@ -275,6 +281,7 @@ function start(): void {
 
   registerIpcHandlers(ipcMain, {
     'app:bootstrap': () => createBootstrap(opened, corpusImport, configuredModel),
+    'app:epoch': () => currentLibraryEpoch(),
     // 界面偏好与主题一样只落 setting 表；侧栏折叠随整库备份 / 恢复一起走。
     'ui:preferences': () => readUiPreferences(opened),
     'ui:sidebar': (payload) => saveSidebarPreference(opened, payload),
@@ -481,7 +488,22 @@ function start(): void {
         createdAt: inspection.createdAt
       }
     },
-    'settings:restore': (payload) => restoreFrom(opened, payload.file, settingsOptions()),
+    'settings:restore': async (payload) => {
+      beginLibraryRestore()
+      try {
+        const result = await restoreFrom(opened, payload.file, {
+          ...settingsOptions(),
+          // 确认可以替换后再作废预览：被拒绝或取消的恢复不动当前会话。
+          beforeReplace: () => pdfPreview.invalidate()
+        })
+        // 成功才推进代次；失败/回滚后旧文档仍是有效库，可以继续用。
+        finishLibraryRestore(result.status === 'restored')
+        return result
+      } catch (error) {
+        finishLibraryRestore(false)
+        throw error
+      }
+    },
     'pdf:pick-file': async () => {
       const chosen = await dialog.showOpenDialog({
         title: '选择四六级试卷 PDF',
@@ -544,7 +566,7 @@ function start(): void {
       applyPaperUnitProofread(opened, payload.paperId, payload.unitId, payload.candidate, {
         expectedRevisionHash: payload.expectedRevisionHash
       })
-  })
+  }, { isLibraryEpoch: libraryEpochAccepts })
 
   Menu.setApplicationMenu(null)
   createMainWindow(readThemePreference(opened))

@@ -141,49 +141,39 @@ test.describe('A+B 可折叠侧栏', () => {
     await expect(pill).toHaveCSS('opacity', '1')
     const pillY = () => pill.evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).m42)
     const homeY = await pillY()
-    // 挂上帧采样器验证胶囊经过了平滑的中间帧，而不是被 transition:none 瞬间掐死。
-    const slideTracePromise = page.evaluate(
-      (startY) =>
-        new Promise<{ hasTransformTransition: boolean; intermediateCount: number; endY: number }>(
-          (resolve) => {
-            const el = document.querySelector<HTMLElement>('.nav-pill-bg')
-            if (!el) {
-              resolve({ hasTransformTransition: false, intermediateCount: 0, endY: startY })
-              return
-            }
-            const ys: number[] = []
-            let hasTransformTransition = false
-            const t0 = performance.now()
-            const sample = (): void => {
-              const y = new DOMMatrix(getComputedStyle(el).transform).m42
-              ys.push(y)
-              if (
-                el
-                  .getAnimations()
-                  .some((a) => 'transitionProperty' in a && a.transitionProperty === 'transform')
-              ) {
-                hasTransformTransition = true
-              }
-              if (performance.now() - t0 < 360) {
-                requestAnimationFrame(sample)
-              } else {
-                const endY = ys[ys.length - 1] ?? startY
-                const intermediateCount = ys.filter(
-                  (v) => Math.abs(v - startY) > 1 && Math.abs(v - endY) > 1
-                ).length
-                resolve({ hasTransformTransition, intermediateCount, endY })
-              }
-            }
-            requestAnimationFrame(sample)
+    // 用真实的 transition 事件判断是弹簧过渡而不是 transition:none 瞬移。
+    // 不按墙钟采样帧：窗口被遮挡时 rAF 会被浏览器节流，采样会误判成没动。
+    const transitionPromise = page.evaluate(
+      () =>
+        new Promise<boolean>((resolve) => {
+          const el = document.querySelector<HTMLElement>('.nav-pill-bg')
+          if (!el) {
+            resolve(false)
+            return
           }
-        ),
-      homeY
+          let settled = false
+          let timer = 0
+          let onRun: (event: TransitionEvent) => void = () => undefined
+          const finish = (value: boolean): void => {
+            if (settled) return
+            settled = true
+            el.removeEventListener('transitionrun', onRun)
+            window.clearTimeout(timer)
+            resolve(value)
+          }
+          onRun = (event: TransitionEvent): void => {
+            if (event.propertyName === 'transform') finish(true)
+          }
+          el.addEventListener('transitionrun', onRun)
+          timer = window.setTimeout(() => finish(false), 3_000)
+        })
     )
     await nav(page).getByRole('button', { name: '设置', exact: true }).click()
-    const slideTrace = await slideTracePromise
-    expect(slideTrace.endY).toBeGreaterThan(homeY + 100)
-    expect(slideTrace.hasTransformTransition).toBe(true)
-    expect(slideTrace.intermediateCount).toBeGreaterThanOrEqual(2)
+    await expect(
+      nav(page).getByRole('button', { name: '设置', exact: true })
+    ).toHaveAttribute('aria-current', 'page')
+    expect(await transitionPromise).toBe(true)
+    await expect.poll(pillY).toBeGreaterThan(homeY + 100)
     await nav(page).getByRole('button', { name: '首页', exact: true }).click()
     await expect.poll(pillY).toBe(homeY)
 

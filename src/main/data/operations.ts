@@ -16,7 +16,11 @@ import {
  * 这里只管文件已经选定之后的事：失败原因、概览刷新与快照位置。
  */
 
-export type DataOperationOptions = OverviewOptions & { now?: string }
+export type DataOperationOptions = OverviewOptions & {
+  now?: string
+  /** 恢复真正开始换页前调用；恢复被拒时不触发。 */
+  beforeReplace?: () => void
+}
 
 function nowOf(options: DataOperationOptions): string {
   return options.now ?? new Date().toISOString()
@@ -55,7 +59,8 @@ export async function restoreFrom(
   const outcome = await restoreBackup(database, {
     file,
     snapshotDirectory: snapshotDirectoryOf(options.dataDirectory),
-    now: nowOf(options)
+    now: nowOf(options),
+    ...(options.beforeReplace === undefined ? {} : { beforeReplace: options.beforeReplace })
   })
   const overview = readSettingsOverview(database, options)
 

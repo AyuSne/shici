@@ -33,7 +33,9 @@ test('打包产物能启动并显示首页', async ({ launch }) => {
 
   // 语料随包分发：打包产物里也能看到全部 63 篇。
   await navigation.getByRole('button', { name: '文章库' }).click()
-  await expect(page.getByText('63 篇 · 7 个场次')).toBeVisible()
+  await expect(page.locator('.library-count')).toHaveText(
+    '7 个场次 · 21 套卷 · 175 个单元 · 63 篇'
+  )
   await expect(page.locator('.library-session')).toHaveCount(7)
 
   // 词典也随包分发：打包后从 resources 里读得到，不走 asar。

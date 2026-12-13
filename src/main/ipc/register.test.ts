@@ -97,9 +97,12 @@ const bootstrap: AppBootstrap = {
 
 function fakeIpcMain(): {
   ipc: IpcMainLike
-  registered: Map<string, (event: unknown, payload: unknown) => unknown>
+  registered: Map<string, (event: unknown, payload: unknown, epoch?: number) => unknown>
 } {
-  const registered = new Map<string, (event: unknown, payload: unknown) => unknown>()
+  const registered = new Map<
+    string,
+    (event: unknown, payload: unknown, epoch?: number) => unknown
+  >()
   const ipc: IpcMainLike = {
     handle(channel, listener) {
       registered.set(channel, listener)
@@ -449,8 +452,9 @@ describe('registerIpcHandlers', () => {
         events.push(event)
         return bootstrap
       },
+      'app:epoch': () => 0,
       'counts:summary': (): NavCounts => ({ entries: 0, articles: 0, unfiled: 0 })
-    })
+    }, { isLibraryEpoch: () => true })
 
     expect([...registered.keys()].sort()).toEqual([...IPC_CHANNELS].sort())
     const listener = registered.get('app:bootstrap')
@@ -459,6 +463,45 @@ describe('registerIpcHandlers', () => {
     expect(listener?.(event, undefined)).toEqual(bootstrap)
     expect(received).toEqual([undefined])
     expect(events).toEqual([event])
+  })
+
+  it('恢复备份后，旧文档带着旧代次的请求在进处理函数前被拒绝；新代次与领代次请求照常通过', () => {
+    const { ipc, registered } = fakeIpcMain()
+    let calls = 0
+    registerIpcHandlers(
+      ipc,
+      {
+        ...chatHandlers(),
+        ...libraryHandlers(),
+        ...searchHandlers(),
+        ...readingHandlers(),
+        ...entriesHandlers(),
+        ...instructionsHandlers(),
+        ...pinsHandlers(),
+        ...dictionaryHandlers(),
+        ...settingsHandlers(),
+        ...uiHandlers(),
+        'app:bootstrap': () => bootstrap,
+        'app:epoch': () => 1,
+        'counts:summary': () => {
+          calls += 1
+          return { entries: 1, articles: 63, unfiled: 0 }
+        }
+      },
+      { isLibraryEpoch: (epoch) => epoch === 1 }
+    )
+
+    const event: IpcInvokeEvent = { sender: { send() {} } }
+    const counts = registered.get('counts:summary')
+    expect(() => counts?.(event, undefined, 0)).toThrow('本机资料库已经换过')
+    // 没带代次的请求同样拒绝，不能靠省略第三个参数绕过。
+    expect(() => counts?.(event, undefined)).toThrow('本机资料库已经换过')
+    expect(calls).toBe(0)
+    expect(counts?.(event, undefined, 1)).toEqual({ entries: 1, articles: 63, unfiled: 0 })
+    expect(calls).toBe(1)
+
+    // 旧文档也要能领到新代次（它随后会重新载入），否则恢复后永远无法重新进入界面。
+    expect(registered.get('app:epoch')?.(event, undefined, 0)).toBe(1)
   })
 
   it('模型服务写入只走 provider 表：自定义创建与模型 CRUD 都在契约里；获取模型与显式测试连接都已接入', () => {
@@ -513,8 +556,9 @@ describe('registerIpcHandlers', () => {
       ...settingsHandlers(),
       ...uiHandlers(),
       'app:bootstrap': () => bootstrap,
+      'app:epoch': () => 0,
       'counts:summary': (): NavCounts => ({ entries: 0, articles: 0, unfiled: 0 })
-    })
+    }, { isLibraryEpoch: () => true })
     expect(
       registered.get('reading:uncomplete')?.(undefined, { sender: { send() {} } })
     ).toEqual({ status: 'missing' })
@@ -536,8 +580,9 @@ describe('registerIpcHandlers', () => {
       ...settingsHandlers(),
       ...uiHandlers(),
       'app:bootstrap': () => bootstrap,
+      'app:epoch': () => 0,
       'counts:summary': (): NavCounts => ({ entries: 0, articles: 0, unfiled: 0 })
-    })
+    }, { isLibraryEpoch: () => true })
     expect(
       registered.get('chat:pack-article')?.(
         { articleId: 'article-1' },
@@ -563,8 +608,9 @@ describe('registerIpcHandlers', () => {
       ...settingsHandlers(),
       ...uiHandlers(),
       'app:bootstrap': () => bootstrap,
+      'app:epoch': () => 0,
       'counts:summary': (): NavCounts => ({ entries: 0, articles: 0, unfiled: 0 })
-    })
+    }, { isLibraryEpoch: () => true })
     expect(
       registered.get('reading:global-preferences')?.(undefined, { sender: { send() {} } })
     ).toEqual({ silentCollection: false, marginNoteMode: 'all', lightMask: false })
@@ -582,7 +628,11 @@ describe('registerIpcHandlers', () => {
   it('契约里的 channel 没有处理函数时启动即报错', () => {    const { ipc } = fakeIpcMain()
 
     expect(() =>
-      registerIpcHandlers(ipc, { ...chatHandlers() } as unknown as IpcHandlers)
+      registerIpcHandlers(
+        ipc,
+        { ...chatHandlers() } as unknown as IpcHandlers,
+        { isLibraryEpoch: () => true }
+      )
     ).toThrow(/app:bootstrap/)
   })
 
@@ -600,10 +650,13 @@ describe('registerIpcHandlers', () => {
       ...settingsHandlers(),
       ...uiHandlers(),
       'app:bootstrap': () => bootstrap,
+      'app:epoch': () => 0,
       'counts:summary': (): NavCounts => ({ entries: 0, articles: 0, unfiled: 0 }),
       'app:not-in-contract': () => bootstrap
     } as unknown as IpcHandlers
 
-    expect(() => registerIpcHandlers(ipc, handlers)).toThrow(/app:not-in-contract/)
+    expect(() =>
+      registerIpcHandlers(ipc, handlers, { isLibraryEpoch: () => true })
+    ).toThrow(/app:not-in-contract/)
   })
 })

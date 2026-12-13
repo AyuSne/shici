@@ -212,6 +212,11 @@ import type { WordsView } from './words'
  */
 export interface IpcContract {
   'app:bootstrap': { payload: undefined; result: AppBootstrap }
+  /**
+   * 当前资料库代次。渲染层只在文档启动时领一次；恢复备份后旧文档的请求
+   * 会因代次不符被拒绝，重新载入的文档领到新代次。
+   */
+  'app:epoch': { payload: undefined; result: number }
   /** 界面偏好：侧栏折叠等只写 setting 的全局界面状态。 */
   'ui:preferences': { payload: undefined; result: UiPreferences }
   'ui:sidebar': {
@@ -564,6 +569,7 @@ export type IpcEventChannel = keyof IpcEventContract
 // 用 Record 而不是数组列 channel：契约里加了 channel 却忘了登记，这里会编译失败。
 const CHANNEL_TABLE: Record<IpcChannel, true> = {
   'app:bootstrap': true,
+  'app:epoch': true,
   'ui:preferences': true,
   'ui:sidebar': true,
   'ui:titlebar-surface': true,

@@ -439,6 +439,8 @@ export async function restoreBackup(
     snapshotDirectory: string
     now: string
     tempDirectory?: string
+    /** 确认可以替换后、真正换页前调用一次；恢复被拒时不会触发。 */
+    beforeReplace?: () => void
   }
 ): Promise<RestoreOutcome> {
   const file = resolve(options.file)
@@ -462,6 +464,7 @@ export async function restoreBackup(
   }
 
   try {
+    options.beforeReplace?.()
     await replaceWithFile(database, file, options.tempDirectory)
     if (inspection.schemaVersion < LATEST_SCHEMA_VERSION) {
       migrate(database)

@@ -50,6 +50,28 @@ describe('createBridge', () => {
     expect(invocations).toEqual([{ channel: 'app:bootstrap', payload: undefined }])
   })
 
+  it('每次请求带上文档启动时领到的资料库代次，领代次本身不带', async () => {
+    const calls: Array<{ channel: string; payload: unknown; epoch?: number }> = []
+    const bridge = createBridge(
+      {
+        async invoke(channel, payload, epoch) {
+          calls.push({ channel, payload, epoch })
+          return bootstrap
+        },
+        on() {},
+        removeListener() {}
+      },
+      { libraryEpoch: async () => 3 }
+    )
+
+    await expect(bridge.invoke('app:bootstrap')).resolves.toEqual(bootstrap)
+    await expect(bridge.invoke('app:epoch')).resolves.toEqual(bootstrap)
+    expect(calls).toEqual([
+      { channel: 'app:bootstrap', payload: undefined, epoch: 3 },
+      { channel: 'app:epoch', payload: undefined, epoch: undefined }
+    ])
+  })
+
   it('按主对象查询及打开线程的请求可以经过白名单', async () => {
     const { ipc, invocations } = fakeRenderer()
     const bridge = createBridge(ipc)

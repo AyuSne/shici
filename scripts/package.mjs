@@ -11,6 +11,10 @@ const electronVersion = JSON.parse(
   readFileSync(join(root, 'node_modules', 'electron', 'package.json'), 'utf8')
 ).version
 
+// 离线或内网环境拿不到 GitHub 时，可以指向本机已有的 Electron 发行 zip 目录
+// （文件名与官方下载一致，如 electron-v45.3.3-win32-x64.zip）。正常联网构建不需要它。
+const electronZipDir = process.env.ELECTRON_ZIP_DIR?.trim()
+
 // packager 交给 ignore 的是相对仓库根、带前导斜杠、分隔符统一成 / 的路径，
 // 所以这里一律按这个形状写；`out` 是打包输入，不能忽略。
 // release-installer 是旧的生成安装目录，promo 是与运行无关的用户文件：
@@ -36,6 +40,7 @@ const packagedPaths = await packager({
   executableName: '拾词',
   icon: join(root, 'build', 'icon.ico'),
   electronVersion,
+  ...(electronZipDir ? { electronZipDir } : {}),
   overwrite: true,
   asar: { unpack: '**/*.node' },
   extraResource,

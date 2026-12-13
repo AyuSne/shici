@@ -1,7 +1,7 @@
 import { existsSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { askQuestion, createThread, readThreadView } from '../chat/threads'
 import { openDatabase, type AppDatabase } from '../db/database'
 import {
@@ -341,6 +341,58 @@ describe('createBackup', () => {
 })
 
 describe('restoreBackup', () => {
+  it('恢复到一半升级失败时退回快照，原库与学习记录都还在', async () => {
+    migrate(database)
+    const original = startThread('原库问题')
+
+    // 版本号写着 v1、表也有一张 setting，但 article 已经用错误结构占位：
+    // 检查能通过，真正升级到 v2 时会失败，正好走到回滚分支。
+    const broken = join(directory, 'broken-v1.db')
+    const candidate = openDatabase(broken)
+    try {
+      candidate.exec(`
+        CREATE TABLE setting (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+        CREATE TABLE article (id TEXT PRIMARY KEY);
+        PRAGMA user_version = 1;
+      `)
+    } finally {
+      candidate.close()
+    }
+
+    const outcome = await restoreBackup(database, {
+      file: broken,
+      snapshotDirectory: snapshots(),
+      now: later
+    })
+    expect(outcome).toMatchObject({ status: 'failed', rolledBack: true })
+    expect(readThreadView(database, original)).not.toBeNull()
+    expect(readSchemaVersion(database)).toBe(LATEST_SCHEMA_VERSION)
+  })
+
+  it('恢复被拒时不触发替换前钩子，真正换页前才触发一次', async () => {
+    const beforeReplace = vi.fn()
+    const rejected = await restoreBackup(database, {
+      file: join(directory, 'no-such.db'),
+      snapshotDirectory: snapshots(),
+      now: later,
+      beforeReplace
+    })
+    expect(rejected.status).toBe('rejected')
+    expect(beforeReplace).not.toHaveBeenCalled()
+
+    migrate(database)
+    const file = backupFile()
+    await createBackup(database, { file, now })
+    const restored = await restoreBackup(database, {
+      file,
+      snapshotDirectory: snapshots(),
+      now: later,
+      beforeReplace
+    })
+    expect(restored.status).toBe('restored')
+    expect(beforeReplace).toHaveBeenCalledTimes(1)
+  })
+
   it('恢复用备份内容整体替换本机资料库，并先留一份恢复前快照', async () => {
     saveProfile('sk-snapshot-9999')
     writeSetting(database, 'theme', 'dark')

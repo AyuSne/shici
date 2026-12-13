@@ -1,9 +1,13 @@
+import { createHash } from 'node:crypto'
+import { readFileSync } from 'node:fs'
 import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import type { PdfPreviewStartResult } from '../../shared/pdf-preview'
 import { buildSampleCetPdf } from '../../testing/pdf-fixture'
+import { openDatabase } from '../db/database'
+import { migrate } from '../db/migrations'
 import { createPdfPreviewService } from './preview-service'
 
 describe('PDF 预览会话控制（取消、换文件、防乱序与只读核验）', () => {
@@ -130,7 +134,7 @@ describe('PDF 预览会话控制（取消、换文件、防乱序与只读核验
 
     const previewRes = await service.startPreview({ requestId: 'req-1', filePath: mutableFile })
     expect(previewRes.status).toBe('ready')
-    if (previewRes.status !== 'ready') return
+    if (previewRes.status !== 'ready') throw new Error('预览没有准备好')
 
     const sha = previewRes.preview.source.sha256
     const okBytes = await service.readVerifiedBytes({
@@ -149,5 +153,122 @@ describe('PDF 预览会话控制（取消、换文件、防乱序与只读核验
       expectedSha256: sha
     })
     expect(mismatch.status).toBe('mismatch')
+  })
+
+  it('恢复备份前作废会话：进行中的解析被判取消，已就绪的预览不能再确认或读取字节', async () => {
+    // 1. 解析还在进行时换库：完成得再晚也不能算数。
+    let resolvePending!: (value: PdfPreviewStartResult) => void
+    const service = createPdfPreviewService({
+      parseFile: async (filePath) => {
+        if (filePath === fileA) {
+          return new Promise<PdfPreviewStartResult>((resolve) => {
+            resolvePending = resolve
+          })
+        }
+        throw new Error('这条用例只解析 A')
+      }
+    })
+    service.registerPickedFile(fileA)
+    const pending = service.startPreview({ requestId: 'req-before-restore', filePath: fileA })
+    service.invalidate()
+    resolvePending({
+      status: 'cancelled',
+      requestId: 'req-before-restore'
+    })
+    expect(await pending).toEqual({ status: 'cancelled', requestId: 'req-before-restore' })
+
+    // 2. 已就绪的预览在恢复后同样失效：不能再比对、确认或读回原件字节。
+    const database = openDatabase(':memory:')
+    migrate(database)
+    try {
+      const readyService = createPdfPreviewService({ database })
+      readyService.registerPickedFile(fileB)
+      const ready = await readyService.startPreview({ requestId: 'req-ready', filePath: fileB })
+      expect(ready.status).toBe('ready')
+      if (ready.status !== 'ready') throw new Error('预览没有准备好')
+      const previewId = ready.previewId
+      expect(previewId).toBeDefined()
+      if (previewId === undefined) return
+
+      readyService.invalidate()
+      const plan = await readyService.getImportPlan({ previewId })
+      expect(plan).toMatchObject({ status: 'stale', reason: 'preview-changed' })
+      const confirm = await readyService.confirmImport({
+        previewId,
+        expectedPlanHash: 'whatever'
+      })
+      expect(confirm).toMatchObject({ status: 'stale', reason: 'preview-changed' })
+      const bytes = await readyService.readVerifiedBytes({
+        filePath: fileB,
+        expectedSha256: ready.preview.source.sha256
+      })
+      expect(bytes.status).toBe('unauthorized')
+    } finally {
+      database.close()
+    }
+  })
+
+  it('待核对项自带的来源文件按自己的指纹授权：整卷当前来源换过后仍能打开旧原页', async () => {
+    const database = openDatabase(':memory:')
+    migrate(database)
+    try {
+      const sha = createHash('sha256').update(readFileSync(fileA)).digest('hex')
+      database
+        .prepare(
+          `INSERT INTO exam_paper (
+             id, exam_type, exam_label, session_key, session_label,
+             exam_year, exam_month, exam_set, set_label, title,
+             source_pdf, source_sha256
+           ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+        )
+        .run(
+          'cet6-2027-06-s1',
+          'cet6',
+          '六级',
+          '2027-06',
+          '2027年6月',
+          2027,
+          6,
+          1,
+          '第1套',
+          '六级 · 2027年6月 · 第1套',
+          'newer-version.pdf',
+          'f'.repeat(64)
+        )
+      database
+        .prepare(
+          `INSERT INTO paper_review_item (
+             id, paper_id, unit_id, unit_label, kind, severity, scope, item_ref,
+             reason, excerpt, region_json, source_pdf, source_sha256, source_path,
+             created_at
+           ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+        )
+        .run(
+          'cet6-2027-06-s1:rev:1',
+          'cet6-2027-06-s1',
+          null,
+          '仔细阅读 Passage One',
+          'missing-option',
+          'review',
+          'question',
+          '第 47 题',
+          '缺项待核对',
+          'Old excerpt',
+          JSON.stringify({ page: 1, x: 0, y: 0, width: 1, height: 0.1 }),
+          'paper-a.pdf',
+          sha,
+          fileA,
+          '2026-12-13T00:00:00.000Z'
+        )
+
+      const service = createPdfPreviewService({ database })
+      const bytes = await service.readVerifiedBytes({
+        filePath: fileA,
+        expectedSha256: sha
+      })
+      expect(bytes.status).toBe('ok')
+    } finally {
+      database.close()
+    }
   })
 })

@@ -35,6 +35,11 @@ export type PdfPreviewService = {
   registerPickedFile(filePath: string): void
   startPreview(request: PdfPreviewStartRequest): Promise<PdfPreviewStartResult>
   cancelPreview(request: PdfPreviewCancelRequest): PdfPreviewCancelResult
+  /**
+   * 整库恢复前作废当前会话：中止解析、清掉已选文件与可确认的预览版本。
+   * 恢复后旧文档再发来的解析与确认请求不会写进新库。
+   */
+  invalidate(): void
   readVerifiedBytes(request: PdfReadBytesRequest): Promise<PdfReadBytesResult>
   getImportPlan(request: PdfImportPlanRequest): Promise<PdfImportPlanResult>
   confirmImport(request: PdfImportConfirmRequest): Promise<PdfImportConfirmResult>
@@ -79,16 +84,30 @@ export function createPdfPreviewService(options?: {
   let activeController: AbortController | null = null
   let activePreview: { previewId: string; preview: PdfExamPreview } | null = null
   let confirmingPreviewId: string | null = null
+  /** 预览会话版本：恢复备份时加一，跨过恢复的异步结果一律作废。 */
+  let sessionRevision = 0
 
   const normalizePath = (filePath: string): string => resolve(filePath)
 
   const isPersistedSourceAuthorized = (normalizedPath: string, expectedSha256: string): boolean => {
     if (!database) return false
+    // 整卷当前来源与待核对项自己保存的来源都算授权：整卷换了新版原件后，
+    // 旧待核对项仍应能按它当时的指纹打开原页，而不是被新指纹挡掉。
     const rows = database
-      .prepare('SELECT source_path FROM exam_paper WHERE source_sha256 = ? AND source_path IS NOT NULL')
-      .all(expectedSha256) as Array<{ source_path: string }>
+      .prepare(
+        `SELECT source_path FROM exam_paper
+          WHERE source_sha256 = ? AND source_path IS NOT NULL
+         UNION ALL
+         SELECT source_path FROM paper_review_item
+          WHERE source_sha256 = ? AND source_path IS NOT NULL`
+      )
+      .all(expectedSha256, expectedSha256) as Array<{ source_path: string }>
     return rows.some((row) => normalizePath(row.source_path) === normalizedPath)
   }
+
+  /** 异步校验回来后，这次预览是否仍属于当前会话、且没有被取消或换掉。 */
+  const previewStillCurrent = (previewId: string, revisionAtStart: number): boolean =>
+    revisionAtStart === sessionRevision && activePreview?.previewId === previewId
 
   return {
     registerPickedFile(filePath: string): void {
@@ -117,6 +136,7 @@ export function createPdfPreviewService(options?: {
       const controller = new AbortController()
       activeRequestId = request.requestId
       activeController = controller
+      const revisionAtStart = sessionRevision
 
       const result = await parseFile(normalized, {
         requestId: request.requestId,
@@ -124,7 +144,11 @@ export function createPdfPreviewService(options?: {
       })
 
       // 乱序保护：如果在本任务返回前已有新任务启动或本任务已取消，则丢弃旧结果
-      if (controller.signal.aborted || activeRequestId !== request.requestId) {
+      if (
+        controller.signal.aborted ||
+        activeRequestId !== request.requestId ||
+        revisionAtStart !== sessionRevision
+      ) {
         return { status: 'cancelled', requestId: request.requestId }
       }
 
@@ -152,6 +176,19 @@ export function createPdfPreviewService(options?: {
         return { cancelled: true }
       }
       return { cancelled: false }
+    },
+
+    invalidate(): void {
+      if (activeController !== null) {
+        activeController.abort()
+        activeController = null
+      }
+      activeRequestId = null
+      activePreview = null
+      confirmingPreviewId = null
+      pickedPaths.clear()
+      verifiedHashes.clear()
+      sessionRevision += 1
     },
 
     async readVerifiedBytes(request: PdfReadBytesRequest): Promise<PdfReadBytesResult> {
@@ -215,10 +252,19 @@ export function createPdfPreviewService(options?: {
           message: '当前预览版本已过期或已切换文件，请重新预览。'
         }
       }
+      const current = activePreview
+      const revisionAtStart = sessionRevision
       const sourceStatus = await verifySourceFileHash(
-        activePreview.preview.source.filePath,
-        activePreview.preview.source.sha256
+        current.preview.source.filePath,
+        current.preview.source.sha256
       )
+      if (!previewStillCurrent(current.previewId, revisionAtStart)) {
+        return {
+          status: 'stale',
+          reason: 'preview-changed',
+          message: '预览在比对期间已被取消或切换，已停止写入，请重新预览。'
+        }
+      }
       if (sourceStatus !== 'ok') {
         return {
           status: 'stale',
@@ -230,7 +276,7 @@ export function createPdfPreviewService(options?: {
         }
       }
 
-      const plan = planPdfImport(database, activePreview.preview, activePreview.previewId)
+      const plan = planPdfImport(database, current.preview, current.previewId)
       return { status: 'ready', plan }
     },
 
@@ -253,12 +299,20 @@ export function createPdfPreviewService(options?: {
       }
 
       const current = activePreview
+      const revisionAtStart = sessionRevision
       confirmingPreviewId = current.previewId
       try {
         const sourceStatus = await verifySourceFileHash(
           current.preview.source.filePath,
           current.preview.source.sha256
         )
+        if (!previewStillCurrent(current.previewId, revisionAtStart)) {
+          return {
+            status: 'stale',
+            reason: 'preview-changed',
+            message: '预览已取消、切换，或本机资料库已经换过；本次确认已中止，请重新预览。'
+          }
+        }
         if (sourceStatus !== 'ok') {
           return {
             status: 'stale',
@@ -267,15 +321,6 @@ export function createPdfPreviewService(options?: {
               sourceStatus === 'missing'
                 ? '确认时源 PDF 文件已不存在或被移动，已停止写入。'
                 : '确认时源 PDF 文件内容已变化，已停止写入，请重新预览。'
-          }
-        }
-
-        // 再次确认异步哈希校验期间未被取消或切换文件
-        if (!activePreview || activePreview.previewId !== current.previewId) {
-          return {
-            status: 'stale',
-            reason: 'preview-changed',
-            message: '预览已取消或切换至其他文件，本次确认已中止。'
           }
         }
 
@@ -318,10 +363,21 @@ export function createPdfPreviewService(options?: {
           message: '当前预览版本已过期或已切换文件，请重新预览后再校对。'
         }
       }
+      const current = activePreview
+      const revisionAtStart = sessionRevision
       const sourceStatus = await verifySourceFileHash(
-        activePreview.preview.source.filePath,
-        activePreview.preview.source.sha256
+        current.preview.source.filePath,
+        current.preview.source.sha256
       )
+      if (!previewStillCurrent(current.previewId, revisionAtStart)) {
+        return {
+          status: 'stale',
+          message:
+            revisionAtStart !== sessionRevision
+              ? '本机资料库已经换过，本次校对已中止，请重新预览。'
+              : '预览在校对期间已被取消或切换，请重新预览。'
+        }
+      }
       if (sourceStatus !== 'ok') {
         return {
           status: 'stale',
@@ -332,16 +388,12 @@ export function createPdfPreviewService(options?: {
         }
       }
 
-      const applied = applyPreviewProofread(
-        activePreview.preview,
-        request.sectionId,
-        request.candidate
-      )
+      const applied = applyPreviewProofread(current.preview, request.sectionId, request.candidate)
       if (applied.status === 'blocked') {
         return applied
       }
       activePreview = {
-        previewId: activePreview.previewId,
+        previewId: current.previewId,
         preview: applied.preview
       }
       const plan = planPdfImport(database, activePreview.preview, activePreview.previewId)
@@ -362,7 +414,14 @@ export function createPdfPreviewService(options?: {
         return { status: 'missing', message: '未找到对应试卷记录。' }
       }
       const normalized = normalizePath(filePath)
+      const revisionAtStart = sessionRevision
       const status = await verifySourceFileHash(normalized, paper.source_sha256)
+      if (revisionAtStart !== sessionRevision) {
+        return {
+          status: 'missing',
+          message: '本机资料库已经换过，本次来源核验已中止，请重新打开当前整卷。'
+        }
+      }
       if (status === 'missing') {
         return {
           status: 'missing',
