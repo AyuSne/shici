@@ -54,6 +54,13 @@ export type FetchProviderModelsRequest = {
   apiKey?: string
   /** 已在目录或草稿里的模型 ID：候选里不再重复返回。 */
   knownModelIds?: readonly string[]
+  /**
+   * 编辑已有自定义 provider 时，地址改到新目的地仍留空密钥意味着复用已保存
+   * 的本机密钥。这里必须带上界面展示给用户并获确认的新地址：缺失或与本次
+   * 请求的地址对不上就不发送请求（也不解密密钥），并回 `confirmation-required`
+   * 让界面先展示新地址。
+   */
+  confirmedCredentialDestination?: string
 }
 
 export type ModelDiscoveryFailureReason =
@@ -62,6 +69,7 @@ export type ModelDiscoveryFailureReason =
   | 'unknown-catalog'
   | 'unknown-provider'
   | 'provider-mismatch'
+  | 'confirmation-required'
   | 'missing-credential'
   | 'credential-error'
   | 'http-error'

@@ -473,6 +473,7 @@ export function listModelProviders(
       catalogProviderId: provider.catalogProviderId,
       active: provider.id === activeId,
       defaultModelRowId: defaultModel?.id ?? null,
+      updatedAt: provider.updatedAt,
       models: models.map(toModelSummary)
     }
   })

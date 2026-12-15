@@ -21,6 +21,8 @@ import type {
   UpdateProviderResult
 } from '../../shared/model-providers'
 import { isValidProviderId } from '../../shared/model-providers'
+import { needsStoredCredentialReuseConfirmation } from '../../shared/provider-credentials'
+import { sameServiceAddress } from '../../shared/service-address'
 import type { AppDatabase } from '../db/database'
 import { prepareProviderCredential } from './credentials'
 import type { SecretStore } from './secret-store'
@@ -418,9 +420,29 @@ export function updateModelProvider(
     return { status: 'rejected', reason: 'invalid-base-url' }
   }
   const storedBaseUrl = baseUrl === '' ? null : baseUrl
+  // 只差首尾空白、默认端口或末尾斜杠不算换了实际服务地址。
+  const addressChanged = !sameServiceAddress(storedBaseUrl, provider.baseUrl)
+
+  // 已保存的本机密钥会被带到新地址：确认必须针对眼前这个新地址，否则整笔拒绝。
+  if (
+    addressChanged &&
+    needsStoredCredentialReuseConfirmation({
+      savedBaseUrl: provider.baseUrl,
+      nextBaseUrl: storedBaseUrl,
+      savedAuthMode: provider.authMode,
+      hasStoredCiphertext: provider.secretCiphertext !== null,
+      authMode: provider.authMode,
+      apiKey: ''
+    }) &&
+    !(
+      typeof request.confirmedCredentialDestination === 'string' &&
+      sameServiceAddress(request.confirmedCredentialDestination, storedBaseUrl)
+    )
+  ) {
+    return { status: 'rejected', reason: 'confirmation-required' }
+  }
 
   const now = nowOf(options)
-  const addressChanged = (storedBaseUrl ?? '') !== (provider.baseUrl ?? '').trim()
   // 重试策略与验证状态无关：只改策略不动「已验证/未验证」，也不改上次校验时间。
   const storedRetryPolicy = retryPolicy ?? provider.retryPolicy
   const update = database.transaction(() => {

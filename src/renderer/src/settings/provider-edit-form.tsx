@@ -8,8 +8,13 @@ import type {
   ModelProviderSummary,
   ProviderRetryPolicy
 } from '../../../shared/model-providers'
-import type { ProviderCredentialDraft } from '../../../shared/provider-credentials'
+import {
+  needsStoredCredentialReuseConfirmation,
+  type ProviderCredentialDraft
+} from '../../../shared/provider-credentials'
+import { sameServiceAddress } from '../../../shared/service-address'
 import { addProviderModel, updateProvider } from '../api'
+import { clearUnsavedApiKey } from './credential-target'
 import { failureText } from '../errors'
 import { emptyCredentialDraft } from './credential-editor'
 import { providerProtocolText, retryPolicyText } from './format'
@@ -27,6 +32,8 @@ type ProviderEditFormProps = {
   refresh: () => Promise<void>
   notify: (message: string) => void
   onClose: () => void
+  /** 表单里的连接目标草稿一变，父级就作废这张卡上旧的测试反馈与在途测试。 */
+  onTargetDraftChange?: () => void
 }
 
 /**
@@ -37,7 +44,8 @@ export function ProviderEditForm({
   provider,
   refresh,
   notify,
-  onClose
+  onClose,
+  onTargetDraftChange
 }: ProviderEditFormProps) {
   const aggregate = isAggregateModelProvider(provider)
   const [displayName, setDisplayName] = useState(provider.displayName)
@@ -57,6 +65,52 @@ export function ProviderEditForm({
   const [urlError, setUrlError] = useState<string | null>(null)
   const [formError, setFormError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  /** 已存本机密钥将被带到这个新地址：再次确认前不写库。 */
+  const [pendingSaveConfirm, setPendingSaveConfirm] = useState<string | null>(null)
+
+  function changeDisplayName(next: string): void {
+    setDisplayName(next)
+    setNameError(null)
+    setFormError(null)
+    setPendingSaveConfirm(null)
+  }
+
+  /** 地址一变就是新目的地：旧候选、旧报错和为新地址临时填的密钥都不再适用。 */
+  function changeBaseUrl(next: string): void {
+    if (!sameServiceAddress(next, baseUrl)) {
+      setCredential(clearUnsavedApiKey)
+      onTargetDraftChange?.()
+    }
+    setBaseUrl(next)
+    setUrlError(null)
+    setFormError(null)
+    setPendingSaveConfirm(null)
+  }
+
+  function changeRetryMode(next: ProviderRetryPolicy['mode']): void {
+    setRetryMode(next)
+    setFormError(null)
+    setPendingSaveConfirm(null)
+  }
+
+  function changeDiscoveryCredential(next: ProviderCredentialDraft): void {
+    setCredential(next)
+    setFormError(null)
+    // 保存确认锁的是当时那份表单；获取用的密钥草稿变了也让它作废，重新确认。
+    setPendingSaveConfirm(null)
+    onTargetDraftChange?.()
+  }
+
+  function needsSaveConfirmation(nextBaseUrl: string): boolean {
+    return needsStoredCredentialReuseConfirmation({
+      savedBaseUrl: provider.baseUrl,
+      nextBaseUrl,
+      savedAuthMode: provider.authMode,
+      hasStoredCiphertext: provider.hasStoredCiphertext,
+      authMode: provider.authMode,
+      apiKey: ''
+    })
+  }
 
   /**
    * 勾选候选后显式加入：一次事务追加所有选中行，已有模型、默认模型与顺序都不动。
@@ -90,30 +144,28 @@ export function ProviderEditForm({
     }
   }
 
-  async function onSave(): Promise<void> {
-    const nextNameError = displayNameError(displayName)
-    // 聚合入口没有统一地址：地址按模型给，只改显示名不需要填一个假地址。
-    const nextUrlError = aggregate ? null : baseUrlError(baseUrl)
-    setNameError(nextNameError)
-    setUrlError(nextUrlError)
-    setFormError(null)
-    if (nextNameError !== null || nextUrlError !== null) {
-      return
-    }
-
+  async function commitSave(confirmedDestination: string | null): Promise<void> {
     setBusy(true)
     try {
       const result = await updateProvider({
         providerId: provider.id,
         displayName: displayName.trim(),
         baseUrl: aggregate ? '' : baseUrl.trim(),
-        retryPolicy: { mode: retryMode }
+        retryPolicy: { mode: retryMode },
+        ...(confirmedDestination === null
+          ? {}
+          : { confirmedCredentialDestination: confirmedDestination })
       })
       if (result.status === 'missing') {
         setFormError('这套提供商已经不在了，刷新后再试。')
         return
       }
       if (result.status === 'rejected') {
+        if (result.reason === 'confirmation-required') {
+          // 主进程也会守这道门：先展示新地址，确认后才真正写库。
+          setPendingSaveConfirm(aggregate ? '' : baseUrl.trim())
+          return
+        }
         const message = providerUpdateErrorText(result.reason)
         if (result.reason === 'missing-display-name') {
           setNameError(message)
@@ -126,7 +178,7 @@ export function ProviderEditForm({
       }
       await refresh()
       notify(
-        aggregate || baseUrl.trim() === (provider.baseUrl ?? '')
+        aggregate || sameServiceAddress(baseUrl, provider.baseUrl ?? '')
           ? `已保存「${displayName.trim()}」`
           : `已保存「${displayName.trim()}」的新地址`
       )
@@ -136,6 +188,27 @@ export function ProviderEditForm({
     } finally {
       setBusy(false)
     }
+  }
+
+  async function onSave(): Promise<void> {
+    const nextNameError = displayNameError(displayName)
+    // 聚合入口没有统一地址：地址按模型给，只改显示名不需要填一个假地址。
+    const nextUrlError = aggregate ? null : baseUrlError(baseUrl)
+    setNameError(nextNameError)
+    setUrlError(nextUrlError)
+    setFormError(null)
+    setPendingSaveConfirm(null)
+    if (nextNameError !== null || nextUrlError !== null) {
+      return
+    }
+
+    const nextBaseUrl = aggregate ? '' : baseUrl.trim()
+    // 改地址但仍继续用已保存的本机密钥：先给新目的地并重新确认凭据归属。
+    if (needsSaveConfirmation(nextBaseUrl)) {
+      setPendingSaveConfirm(nextBaseUrl)
+      return
+    }
+    await commitSave(null)
   }
 
   return (
@@ -164,7 +237,7 @@ export function ProviderEditForm({
           aria-label="编辑显示名"
           value={displayName}
           disabled={busy}
-          onChange={(event) => setDisplayName(event.target.value)}
+          onChange={(event) => changeDisplayName(event.target.value)}
         />
       </label>
       {nameError === null ? null : (
@@ -187,7 +260,7 @@ export function ProviderEditForm({
               spellCheck={false}
               value={baseUrl}
               disabled={busy}
-              onChange={(event) => setBaseUrl(event.target.value)}
+              onChange={(event) => changeBaseUrl(event.target.value)}
             />
           </label>
           {urlError === null ? null : (
@@ -207,7 +280,7 @@ export function ProviderEditForm({
             value="normal"
             checked={retryMode === 'normal'}
             disabled={busy}
-            onChange={() => setRetryMode('normal')}
+            onChange={() => changeRetryMode('normal')}
           />
           <span>只重试临时错误</span>
         </label>
@@ -218,7 +291,7 @@ export function ProviderEditForm({
             value="always"
             checked={retryMode === 'always'}
             disabled={busy}
-            onChange={() => setRetryMode('always')}
+            onChange={() => changeRetryMode('always')}
           />
           <span>所有失败都重试</span>
         </label>
@@ -234,8 +307,9 @@ export function ProviderEditForm({
         providerId={provider.source === 'custom' ? provider.id : null}
         protocol={provider.protocol}
         baseUrl={aggregate ? '' : baseUrl}
+        savedBaseUrl={provider.baseUrl}
         credential={credential}
-        onCredentialChange={setCredential}
+        onCredentialChange={changeDiscoveryCredential}
         showCredentialFields={provider.source === 'custom'}
         defaultEnvVar={provider.envVar ?? ''}
         hasStoredKey={provider.authMode === 'stored' && provider.hasStoredCiphertext}
@@ -251,6 +325,30 @@ export function ProviderEditForm({
         <p className="field-error" role="alert">
           {formError}
         </p>
+      )}
+
+      {pendingSaveConfirm === null ? null : (
+        <div className="profile-confirm" role="alert" data-credential-reuse-confirm="save">
+          <span>
+            新地址 {pendingSaveConfirm} 会继续使用已保存的本机密钥。确认后，密钥会随之后的请求发送到这个地址。
+          </span>
+          <button
+            type="button"
+            className="button button-small"
+            disabled={busy}
+            onClick={() => void commitSave(pendingSaveConfirm)}
+          >
+            确认使用原密钥并保存
+          </button>
+          <button
+            type="button"
+            className="button button-small"
+            disabled={busy}
+            onClick={() => setPendingSaveConfirm(null)}
+          >
+            取消
+          </button>
+        </div>
       )}
 
       <div className="settings-actions">

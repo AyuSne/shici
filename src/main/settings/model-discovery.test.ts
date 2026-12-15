@@ -468,12 +468,74 @@ describe('自定义 API 凭据优先级', () => {
       providerId,
       baseUrl: stub.baseUrl,
       authMode: 'stored',
-      apiKey: ''
+      apiKey: '',
+      confirmedCredentialDestination: stub.baseUrl
     }))
 
     expect(result).toMatchObject({ status: 'fetched' })
     expect(stub.requests[0]?.headers.authorization).toBe('Bearer sk-saved-synthetic-7777')
     expect(JSON.stringify(result)).not.toContain('sk-saved-synthetic-7777')
+  })
+
+  it('本机已存密钥带到新地址：没有确认就拒绝，不解密也不发请求', async () => {
+    const stub = await stubWith({ body: JSON.stringify({ data: [{ id: 'relay-model' }] }) })
+    const providerId = createStoredRelay()
+    const decrypt = vi.fn(() => {
+      throw new Error('unconfirmed reuse must not decrypt')
+    })
+
+    const result = await fetchProviderModels(
+      database,
+      { encrypt: (plain) => plain, decrypt },
+      {},
+      requestOf({
+        providerId,
+        baseUrl: stub.baseUrl,
+        authMode: 'stored',
+        apiKey: ''
+      })
+    )
+
+    expect(result).toEqual({ status: 'rejected', reason: 'confirmation-required' })
+    expect(stub.requests).toHaveLength(0)
+    expect(decrypt).not.toHaveBeenCalled()
+
+    // 带回来的确认地址不是这次请求的新地址：同样拒绝。
+    const wrongDestination = await fetchProviderModels(
+      database,
+      { encrypt: (plain) => plain, decrypt },
+      {},
+      requestOf({
+        providerId,
+        baseUrl: stub.baseUrl,
+        authMode: 'stored',
+        apiKey: '',
+        confirmedCredentialDestination: 'https://other.example.com/v1'
+      })
+    )
+    expect(wrongDestination).toEqual({
+      status: 'rejected',
+      reason: 'confirmation-required'
+    })
+    expect(stub.requests).toHaveLength(0)
+    expect(decrypt).not.toHaveBeenCalled()
+  })
+
+  it('本机已存密钥带到新地址：确认后才带已存密钥发一次请求', async () => {
+    const stub = await stubWith({ body: JSON.stringify({ data: [{ id: 'relay-model' }] }) })
+    const providerId = createStoredRelay()
+
+    const result = await fetchProviderModels(database, secrets, {}, requestOf({
+      providerId,
+      baseUrl: stub.baseUrl,
+      authMode: 'stored',
+      apiKey: '',
+      confirmedCredentialDestination: stub.baseUrl
+    }))
+
+    expect(result).toMatchObject({ status: 'fetched' })
+    expect(stub.requests).toHaveLength(1)
+    expect(stub.requests[0]?.headers.authorization).toBe('Bearer sk-saved-synthetic-7777')
   })
 
   it('本机模式：表单里的新密钥优先于已存密钥，且结果不回显密钥', async () => {
@@ -589,7 +651,13 @@ describe('自定义 API 凭据优先级', () => {
       database,
       secrets,
       { DEEPSEEK_API_KEY: 'sk-env-fallback' },
-      requestOf({ providerId, baseUrl: stub.baseUrl, authMode: 'stored', apiKey: '' })
+      requestOf({
+        providerId,
+        baseUrl: stub.baseUrl,
+        authMode: 'stored',
+        apiKey: '',
+        confirmedCredentialDestination: stub.baseUrl
+      })
     )
 
     expect(result).toEqual({
@@ -761,7 +829,8 @@ describe('请求与解析失败', () => {
       fetchProviderModels(database, secrets, {}, requestOf({
         providerId,
         baseUrl: stub.baseUrl,
-        authMode: 'stored'
+        authMode: 'stored',
+        confirmedCredentialDestination: stub.baseUrl
       }))
     ).resolves.toEqual({ status: 'rejected', reason: 'invalid-format' })
 
@@ -770,7 +839,8 @@ describe('请求与解析失败', () => {
       fetchProviderModels(database, secrets, {}, requestOf({
         providerId,
         baseUrl: stub.baseUrl,
-        authMode: 'stored'
+        authMode: 'stored',
+        confirmedCredentialDestination: stub.baseUrl
       }))
     ).resolves.toEqual({ status: 'rejected', reason: 'invalid-format' })
 

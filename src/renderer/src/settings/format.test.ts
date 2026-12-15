@@ -55,6 +55,7 @@ function provider(patch: Partial<ModelProviderSummary> = {}): ModelProviderSumma
     catalogProviderId: null,
     active: false,
     defaultModelRowId: 'model-1',
+    updatedAt: '2026-11-21T00:00:00.000Z',
     models: [
       {
         id: 'model-1',

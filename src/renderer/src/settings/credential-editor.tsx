@@ -7,6 +7,7 @@ import type {
   ProviderCredentialDraft,
   UpdateProviderCredentialRequest
 } from '../../../shared/provider-credentials'
+import { switchCredentialAuthMode } from './credential-target'
 
 /**
  * 密钥来源编辑区：本机 / 环境变量、变量名、新密钥与「清除已存密文」的确认位。
@@ -83,7 +84,8 @@ export function CredentialEditor({
     if (authMode === value.authMode) {
       return
     }
-    onChange({ ...value, authMode, confirmClearStored: false })
+    // 切换来源会让输入框里的未保存密钥不再属于眼前的凭据；切回也不带回。
+    onChange(switchCredentialAuthMode(value, authMode))
   }
 
   return (
@@ -181,6 +183,8 @@ export type ProviderCredentialEditorProps = {
   onSubmit: (request: UpdateProviderCredentialRequest) => void
   /** 取消编辑：不写库，原配置保持不变。 */
   onCancel: () => void
+  /** 草稿一变，调用方就作废上一轮保存留下的旧错误提示。 */
+  onDraftChange?: () => void
 }
 
 /**
@@ -202,7 +206,8 @@ export function ProviderCredentialEditor({
   error,
   initialAuthMode,
   onSubmit,
-  onCancel
+  onCancel,
+  onDraftChange
 }: ProviderCredentialEditorProps) {
   const [draft, setDraft] = useState<ProviderCredentialDraft>(() => ({
     ...credentialDraftOfProvider(provider),
@@ -214,6 +219,7 @@ export function ProviderCredentialEditor({
   function changeDraft(next: ProviderCredentialDraft): void {
     setDraft(next)
     setPending(null)
+    onDraftChange?.()
   }
 
   function submit(

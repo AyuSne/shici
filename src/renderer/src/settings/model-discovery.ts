@@ -118,6 +118,8 @@ export function discoveryFailureText(failure: FetchProviderModelsFailure): strin
       return '这套提供商已经不在了，刷新后再试。'
     case 'provider-mismatch':
       return '这套提供商的身份与当前请求不一致，不能借用它的密钥；刷新后再试。'
+    case 'confirmation-required':
+      return '新地址会使用已保存的本机密钥，需要再确认一次。'
     case 'missing-credential':
       if (failure.problem === 'env-var-unset') {
         return '先填环境变量名。'

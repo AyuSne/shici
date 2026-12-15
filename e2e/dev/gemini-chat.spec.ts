@@ -68,6 +68,10 @@ test.describe('Google Gemini 内置入口与聊天', () => {
     await openProviderEditor(card)
     await card.getByLabel('编辑接口地址').fill(`${stub.baseUrl}/v1beta`)
     await card.getByRole('button', { name: '保存修改' }).click()
+    // 已保存的本机密钥要带到新地址：确认弹层展示新地址，确认后才保存。
+    await card
+      .getByRole('button', { name: '确认使用原密钥并保存' })
+      .click()
     await expect(page.getByRole('status')).toContainText('新地址')
 
     await openManageModels(card)

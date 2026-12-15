@@ -23,6 +23,7 @@ import { SmoothCurtain } from '../components/motion/SmoothCurtain'
 import { StatefulButton } from '../components/motion/StatefulButton'
 import { failureText } from '../errors'
 import { ProviderCredentialEditor } from './credential-editor'
+import { credentialSwitchHint } from './credential-target'
 import { CustomProviderForm } from './custom-provider-form'
 import {
   builtinProviderTagline,
@@ -114,6 +115,8 @@ export function ModelSection({ overview, onChange, notify }: ModelSectionProps) 
   const [apiKey, setApiKey] = useState('')
   const [addAuthMode, setAddAuthMode] = useState<ProviderAuthMode>('stored')
   const [addEnvVar, setAddEnvVar] = useState(setups[0]?.envVar ?? '')
+  /** 切换连接目标后的下一步提示：点名新目标，不携带旧目标的任何输入。 */
+  const [switchNotice, setSwitchNotice] = useState<string | null>(null)
   const [busy, setBusy] = useState<string | null>(null)
   const [formError, setFormError] = useState<string | null>(null)
   const [confirmDelete, setConfirmDelete] = useState<string | null>(null)
@@ -130,14 +133,24 @@ export function ModelSection({ overview, onChange, notify }: ModelSectionProps) 
     authMode: ProviderAuthMode
   } | null>(null)
   const [credentialError, setCredentialError] = useState<string | null>(null)
-  /** 刚通过「测试连接」的那张卡：按钮原地变绿勾，短暂停留后回到空闲。 */
-  const [testPassedId, setTestPassedId] = useState<string | null>(null)
-  const testResetTimer = useRef<number | null>(null)
-  /** 最近一次「测试连接」失败：只留在对应卡片上，直到重测或改配置。 */
-  const [testFailure, setTestFailure] = useState<{
-    providerId: string
-    result: ProviderTestFailure
-  } | null>(null)
+  /**
+   * 每套 provider 最近一次通过「测试连接」时的配置修订号；按钮原地变绿勾，
+   * 短暂停留后回到空闲。不同服务可同时测试，各自保留自己的反馈；配置一改，
+   * 这份反馈就不再适用。
+   */
+  const [testPassed, setTestPassed] = useState<Record<string, string>>({})
+  const testResetTimers = useRef(new Map<string, number>())
+  /** 每套 provider 最近一次「测试连接」失败：连同那版配置修订号一起记。 */
+  const [testFailure, setTestFailure] = useState<
+    Record<string, { revision: string; result: ProviderTestFailure }>
+  >({})
+  /**
+   * 改表单草稿（地址、获取凭据）也会推进这套 provider 的反馈代次：更早发起
+   * 的测试即使晚到，也不能冒充眼前这个目标的校验反馈。
+   */
+  const feedbackEpochs = useRef(new Map<string, number>())
+  /** 正在测试的提供商：不同服务可同时测试，迟到结果只归发起时的那一版配置。 */
+  const [testingIds, setTestingIds] = useState<ReadonlySet<string>>(() => new Set())
 
   const setup = setups.find((candidate) => candidate.id === catalogId) ?? setups[0]
   const builtinNames = setups.map((candidate) => candidate.displayName).join('、')
@@ -146,9 +159,10 @@ export function ModelSection({ overview, onChange, notify }: ModelSectionProps) 
 
   useEffect(
     () => () => {
-      if (testResetTimer.current !== null) {
-        window.clearTimeout(testResetTimer.current)
+      for (const timer of testResetTimers.current.values()) {
+        window.clearTimeout(timer)
       }
+      testResetTimers.current.clear()
     },
     []
   )
@@ -160,15 +174,58 @@ export function ModelSection({ overview, onChange, notify }: ModelSectionProps) 
     }
   }, [overview.providers.length])
 
-  function markTestPassed(providerId: string): void {
-    if (testResetTimer.current !== null) {
-      window.clearTimeout(testResetTimer.current)
+  function removeTestFailure(providerId: string): void {
+    setTestFailure((current) => {
+      if (!(providerId in current)) return current
+      const next = { ...current }
+      delete next[providerId]
+      return next
+    })
+  }
+
+  function removeTestPassed(providerId: string): void {
+    setTestPassed((current) => {
+      if (!(providerId in current)) return current
+      const next = { ...current }
+      delete next[providerId]
+      return next
+    })
+  }
+
+  /** 表单草稿换了目标：旧反馈全部作废，在途测试的结果也不再当眼前反馈。 */
+  function invalidateTestFeedback(providerId: string): void {
+    feedbackEpochs.current.set(providerId, (feedbackEpochs.current.get(providerId) ?? 0) + 1)
+    removeTestFailure(providerId)
+    removeTestPassed(providerId)
+  }
+
+  function markTestPassed(providerId: string, revision: string): void {
+    const previous = testResetTimers.current.get(providerId)
+    if (previous !== undefined) {
+      window.clearTimeout(previous)
     }
-    setTestPassedId(providerId)
-    testResetTimer.current = window.setTimeout(() => {
-      testResetTimer.current = null
-      setTestPassedId((current) => (current === providerId ? null : current))
+    setTestPassed((current) => ({ ...current, [providerId]: revision }))
+    const timer = window.setTimeout(() => {
+      testResetTimers.current.delete(providerId)
+      setTestPassed((current) => {
+        if (current[providerId] !== revision) return current
+        const next = { ...current }
+        delete next[providerId]
+        return next
+      })
     }, TEST_SUCCESS_MS)
+    testResetTimers.current.set(providerId, timer)
+  }
+
+  function stopTesting(providerId: string): void {
+    setTestingIds((current) => {
+      if (!current.has(providerId)) {
+        return current
+      }
+      const next = new Set(current)
+      next.delete(providerId)
+      return next
+    })
   }
 
   async function refresh(): Promise<void> {
@@ -187,11 +244,48 @@ export function ModelSection({ overview, onChange, notify }: ModelSectionProps) 
     }
   }
 
+  /**
+   * 换一家内置服务（或从自定义切回来）：旧目标尚未保存的密钥、旧报错全部
+   * 清空，切回也不恢复；只留下点名新目标与下一步的提示。
+   */
   function chooseBuiltin(id: BuiltinProviderId): void {
+    const nextSetup = setups.find((candidate) => candidate.id === id)
+    const changed = addMode !== 'builtin' || catalogId !== id
     setAddMode('builtin')
     setCatalogId(id)
-    const nextSetup = setups.find((candidate) => candidate.id === id)
     setAddEnvVar(nextSetup?.envVar ?? '')
+    if (changed) {
+      setApiKey('')
+      setFormError(null)
+      setSwitchNotice(
+        nextSetup === undefined
+          ? null
+          : credentialSwitchHint(nextSetup.displayName, addAuthMode)
+      )
+    }
+  }
+
+  function chooseCustomMode(): void {
+    if (addMode !== 'custom') {
+      // 自定义表单是另一份全新的连接目标：离开内置表单时也清掉它的未保存密钥。
+      setApiKey('')
+      setFormError(null)
+      setSwitchNotice(null)
+    }
+    setAddMode('custom')
+  }
+
+  function changeAddAuthMode(next: ProviderAuthMode): void {
+    if (next === addAuthMode) {
+      return
+    }
+    // 改来源就是换了凭据归属：清掉刚才为另一档输入的未保存密钥，切回不带回。
+    setAddAuthMode(next)
+    setApiKey('')
+    setFormError(null)
+    setSwitchNotice(
+      setup === undefined ? null : credentialSwitchHint(setup.displayName, next)
+    )
   }
 
   function onAdd(): Promise<void> {
@@ -222,6 +316,7 @@ export function ModelSection({ overview, onChange, notify }: ModelSectionProps) 
         return
       }
       setApiKey('')
+      setSwitchNotice(null)
       setAddOpen(false)
       const next = await loadSettingsOverview()
       onChange(next)
@@ -233,15 +328,24 @@ export function ModelSection({ overview, onChange, notify }: ModelSectionProps) 
         providerId: result.providerId,
         displayName: savedName,
         onTested: async (tested) => {
-          await refresh()
+          const latest = await loadSettingsOverview()
+          onChange(latest)
+          const current = latest.providers.find(
+            (provider) => provider.id === result.providerId
+          )
           if (tested.status === 'verified') {
-            setTestFailure((current) =>
-              current?.providerId === result.providerId ? null : current
-            )
-            markTestPassed(result.providerId)
+            if (tested.persisted && current !== undefined) {
+              removeTestFailure(result.providerId)
+              markTestPassed(result.providerId, current.updatedAt)
+            }
             return
           }
-          setTestFailure({ providerId: result.providerId, result: tested })
+          if (tested.persisted && current !== undefined) {
+            setTestFailure((failures) => ({
+              ...failures,
+              [result.providerId]: { revision: current.updatedAt, result: tested }
+            }))
+          }
         }
       })
     })
@@ -265,12 +369,7 @@ export function ModelSection({ overview, onChange, notify }: ModelSectionProps) 
       const result = await deleteProvider({ providerId: provider.id })
       setConfirmDelete(null)
       setMoreMenuId(null)
-      if (testFailure?.providerId === provider.id) {
-        setTestFailure(null)
-      }
-      if (testPassedId === provider.id) {
-        setTestPassedId(null)
-      }
+      invalidateTestFeedback(provider.id)
       if (result.status !== 'deleted') {
         setFormError('这套提供商已经不在了。')
         return
@@ -287,30 +386,54 @@ export function ModelSection({ overview, onChange, notify }: ModelSectionProps) 
   /**
    * 显式「测试连接」：按这套 provider 的协议发一次最小请求。
    * 保存与测试彻底分开——失败只写验证状态与最后错误，原配置与原密钥原样保留。
+   *
+   * 测试期间不锁住别的服务：每套各自记「测试中」，结果也只认发起时那一版
+   * 配置（`updatedAt`）。改过地址 / 凭据 / 目录后，迟到的结果既不写回数据库，
+   * 也不在界面上冒充当前配置的校验反馈。
    */
-  function onTest(provider: ModelProviderSummary): Promise<void> {
-    return run(`test-${provider.id}`, async () => {
-      if (testFailure?.providerId === provider.id) {
-        setTestFailure(null)
-      }
-      if (testPassedId === provider.id) {
-        setTestPassedId(null)
-      }
+  async function onTest(provider: ModelProviderSummary): Promise<void> {
+    if (testingIds.has(provider.id) || busy !== null) {
+      return
+    }
+    const testedRevision = provider.updatedAt
+    const testedEpoch = feedbackEpochs.current.get(provider.id) ?? 0
+    setFormError(null)
+    removeTestFailure(provider.id)
+    removeTestPassed(provider.id)
+    setTestingIds((current) => new Set(current).add(provider.id))
+    try {
       const result = await testProviderConnection({ providerId: provider.id })
       if (result.status === 'missing') {
         setFormError('这套提供商已经不在了，刷新后再试。')
         await refresh()
         return
       }
-      await refresh()
+      const latest = await loadSettingsOverview()
+      onChange(latest)
+      const current = latest.providers.find((candidate) => candidate.id === provider.id)
+      const stillCurrent =
+        current !== undefined &&
+        current.updatedAt === testedRevision &&
+        (feedbackEpochs.current.get(provider.id) ?? 0) === testedEpoch
       if (result.status === 'verified') {
-        markTestPassed(provider.id)
+        if (stillCurrent && result.persisted) {
+          markTestPassed(provider.id, testedRevision)
+        }
         notify(providerTestVerifiedText(result))
         return
       }
-      setTestFailure({ providerId: provider.id, result })
+      if (stillCurrent && result.persisted) {
+        setTestFailure((failures) => ({
+          ...failures,
+          [provider.id]: { revision: testedRevision, result }
+        }))
+      }
       notify(`「${provider.displayName}」${providerTestFailureText(result)}`)
-    })
+    } catch (error) {
+      setFormError(failureText(error, '这次操作没有完成，再试一次。'))
+    } finally {
+      stopTesting(provider.id)
+    }
   }
 
   function onDefaultModel(provider: ModelProviderSummary, modelRowId: string): Promise<void> {
@@ -342,9 +465,7 @@ export function ModelSection({ overview, onChange, notify }: ModelSectionProps) 
     setMoreMenuId(null)
     setCredentialEditing({ providerId: provider.id, authMode })
     setCredentialError(null)
-    if (testFailure?.providerId === provider.id) {
-      setTestFailure(null)
-    }
+    removeTestFailure(provider.id)
   }
 
   function cancelCredentialEdit(): void {
@@ -437,16 +558,20 @@ export function ModelSection({ overview, onChange, notify }: ModelSectionProps) 
           <ul className="profile-list">
             {overview.providers.map((provider) => {
               const issue = credentialIssueText(provider)
-              const failure = testFailure?.providerId === provider.id ? testFailure : null
+              // 只认当前这版配置的测试反馈：地址、来源或目录一改，旧结果自动消失。
+              const failureEntry = testFailure[provider.id]
+              const failure =
+                failureEntry !== undefined && failureEntry.revision === provider.updatedAt
+                  ? failureEntry
+                  : null
               const requestId = failure === null ? null : providerTestRequestId(failure.result)
               const defaultRowId = provider.defaultModelRowId ?? provider.models[0]?.id ?? ''
               const detailsVisible = detailsOpen.has(provider.id)
-              const testState =
-                busy === `test-${provider.id}`
-                  ? 'loading'
-                  : testPassedId === provider.id
-                    ? 'success'
-                    : 'idle'
+              const testState = testingIds.has(provider.id)
+                ? 'loading'
+                : testPassed[provider.id] === provider.updatedAt
+                  ? 'success'
+                  : 'idle'
               return (
                 <li
                   key={provider.id}
@@ -511,7 +636,11 @@ export function ModelSection({ overview, onChange, notify }: ModelSectionProps) 
                           loadingLabel="测试中…"
                           successLabel="连接通过"
                           aria-label={`测试连接 ${provider.displayName}`}
-                          disabled={busy !== null || provider.models.length === 0}
+                          disabled={
+                            busy !== null ||
+                            testingIds.has(provider.id) ||
+                            provider.models.length === 0
+                          }
                           onClick={() => void onTest(provider)}
                         >
                           测试连接
@@ -647,6 +776,7 @@ export function ModelSection({ overview, onChange, notify }: ModelSectionProps) 
                       initialAuthMode={credentialEditing.authMode}
                       onSubmit={(request) => void submitCredential(request)}
                       onCancel={cancelCredentialEdit}
+                      onDraftChange={() => setCredentialError(null)}
                     />
                   ) : null}
 
@@ -656,6 +786,7 @@ export function ModelSection({ overview, onChange, notify }: ModelSectionProps) 
                       refresh={refresh}
                       notify={notify}
                       onClose={() => setEditingProviderId(null)}
+                      onTargetDraftChange={() => invalidateTestFeedback(provider.id)}
                     />
                   ) : null}
 
@@ -824,7 +955,7 @@ export function ModelSection({ overview, onChange, notify }: ModelSectionProps) 
               className="custom-provider-bar"
               aria-pressed={addMode === 'custom'}
               disabled={busy !== null}
-              onClick={() => setAddMode('custom')}
+              onClick={chooseCustomMode}
             >
               <span className="custom-provider-bar-main">
                 <span className="provider-icon-box">
@@ -859,6 +990,16 @@ export function ModelSection({ overview, onChange, notify }: ModelSectionProps) 
                   </p>
                 )}
 
+                {switchNotice === null ? null : (
+                  <p
+                    className="field-hint"
+                    data-credential-switch-hint="true"
+                    aria-live="polite"
+                  >
+                    {switchNotice}
+                  </p>
+                )}
+
                 <fieldset className="credential-mode">
                   <legend className="settings-field-label">密钥来源</legend>
                   <label className="model-option">
@@ -868,7 +1009,7 @@ export function ModelSection({ overview, onChange, notify }: ModelSectionProps) 
                       value="stored"
                       checked={addAuthMode === 'stored'}
                       disabled={busy !== null}
-                      onChange={() => setAddAuthMode('stored')}
+                      onChange={() => changeAddAuthMode('stored')}
                     />
                     <span>保存在本机</span>
                   </label>
@@ -879,7 +1020,7 @@ export function ModelSection({ overview, onChange, notify }: ModelSectionProps) 
                       value="env"
                       checked={addAuthMode === 'env'}
                       disabled={busy !== null}
-                      onChange={() => setAddAuthMode('env')}
+                      onChange={() => changeAddAuthMode('env')}
                     />
                     <span>使用环境变量</span>
                   </label>

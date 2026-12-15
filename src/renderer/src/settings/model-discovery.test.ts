@@ -164,5 +164,12 @@ describe('失败与来源文案', () => {
     const transport = discoveryFailureText({ status: 'rejected', reason: 'transport' })
     expect(transport).toContain('连不上')
     expect(transport).not.toContain('sk-')
+
+    const confirmation = discoveryFailureText({
+      status: 'rejected',
+      reason: 'confirmation-required'
+    })
+    expect(confirmation).toContain('已保存的本机密钥')
+    expect(confirmation).toContain('确认')
   })
 })

@@ -88,6 +88,10 @@ test.describe('Anthropic Messages 内置入口', () => {
     await openProviderEditor(card)
     await card.getByLabel('编辑接口地址').fill(stub.baseUrl)
     await card.getByRole('button', { name: '保存修改' }).click()
+    // 已保存在本机的密钥将用于新地址：先确认，再保存。
+    await card
+      .getByRole('button', { name: '确认使用原密钥并保存' })
+      .click()
     await expect(page.getByRole('status')).toContainText('新地址')
     await openProviderDetails(card)
     await expect(card).toContainText(stub.baseUrl)

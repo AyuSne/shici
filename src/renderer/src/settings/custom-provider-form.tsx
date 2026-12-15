@@ -9,9 +9,11 @@ import {
   isValidEnvVarName,
   type ProviderCredentialDraft
 } from '../../../shared/provider-credentials'
+import { sameServiceAddress } from '../../../shared/service-address'
 import { createCustomProvider } from '../api'
 import { CustomSelect } from '../components/custom-select'
 import { failureText } from '../errors'
+import { clearUnsavedApiKey } from './credential-target'
 import {
   CredentialEditor,
   emptyCredentialDraft
@@ -81,6 +83,48 @@ export function CustomProviderForm({
     modelId
   )
   const draftModels = combineCustomProviderModels(modelId, selectedFetched)
+
+  /** 换了一个目标：旧候选、已勾选的草稿与旧报错都不再属于眼前的连接。 */
+  function invalidateDiscovery(): void {
+    setSelectedFetched([])
+    setDiscoveryReset((current) => current + 1)
+    setFormError(null)
+  }
+
+  function changeProviderId(next: string): void {
+    if (next.trim() !== providerId.trim()) {
+      setCredential(clearUnsavedApiKey)
+      invalidateDiscovery()
+    }
+    setProviderId(next)
+    setErrors((current) => ({ ...current, providerId: null }))
+    setFormError(null)
+  }
+
+  function changeProtocol(next: ProviderProtocol): void {
+    if (next === protocol) {
+      return
+    }
+    setProtocol(next)
+    // 协议一变，刚才给旧协议填的未保存密钥不属于新目标，切回也不带回。
+    setCredential(clearUnsavedApiKey)
+    invalidateDiscovery()
+  }
+
+  function changeBaseUrl(next: string): void {
+    if (!sameServiceAddress(next, baseUrl)) {
+      setCredential(clearUnsavedApiKey)
+      invalidateDiscovery()
+    }
+    setBaseUrl(next)
+    setErrors((current) => ({ ...current, baseUrl: null }))
+    setFormError(null)
+  }
+
+  function changeCredential(next: ProviderCredentialDraft): void {
+    setCredential(next)
+    setFormError(null)
+  }
 
   function validate(): FieldErrors {
     return {
@@ -189,11 +233,7 @@ export function CustomProviderForm({
           value={providerId}
           disabled={busy}
           placeholder="my-relay"
-          onChange={(event) => {
-            setProviderId(event.target.value)
-            setErrors((current) => ({ ...current, providerId: null }))
-            setFormError(null)
-          }}
+          onChange={(event) => changeProviderId(event.target.value)}
         />
       </label>
       {errors.providerId === null ? (
@@ -237,7 +277,7 @@ export function CustomProviderForm({
           }))}
           value={protocol}
           disabled={busy}
-          onChange={setProtocol}
+          onChange={changeProtocol}
         />
       </div>
       <p className="field-hint">
@@ -253,11 +293,7 @@ export function CustomProviderForm({
           value={baseUrl}
           disabled={busy}
           placeholder="https://relay.example.com/v1"
-          onChange={(event) => {
-            setBaseUrl(event.target.value)
-            setErrors((current) => ({ ...current, baseUrl: null }))
-            setFormError(null)
-          }}
+          onChange={(event) => changeBaseUrl(event.target.value)}
         />
       </label>
       {errors.baseUrl === null ? null : (
@@ -269,7 +305,7 @@ export function CustomProviderForm({
       <CredentialEditor
         idPrefix="custom-provider-credential"
         value={credential}
-        onChange={setCredential}
+        onChange={changeCredential}
         apiKeyLabel="自定义 API 密钥"
         keyHint="可以先留空，使用前再填写密钥。"
         disabled={busy}
@@ -314,7 +350,7 @@ export function CustomProviderForm({
         protocol={protocol}
         baseUrl={baseUrl}
         credential={credential}
-        onCredentialChange={setCredential}
+        onCredentialChange={changeCredential}
         showCredentialFields={false}
         knownModelIds={modelId.trim() === '' ? [] : [modelId.trim()]}
         onDraftSelectionChange={(selected) => {

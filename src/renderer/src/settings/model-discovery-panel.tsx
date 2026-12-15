@@ -1,10 +1,14 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { FetchedModelCandidate } from '../../../shared/model-discovery'
 import type { ProviderProtocol } from '../../../shared/model-providers'
-import type { ProviderCredentialDraft } from '../../../shared/provider-credentials'
+import {
+  needsStoredCredentialReuseConfirmation,
+  type ProviderCredentialDraft
+} from '../../../shared/provider-credentials'
 import { fetchProviderModels } from '../api'
 import { failureText } from '../errors'
 import { CredentialEditor } from './credential-editor'
+import { connectionTargetKey } from './credential-target'
 import { modelCapacityText, modelThinkingText } from './format'
 import {
   discoveryFailureText,
@@ -23,6 +27,8 @@ export type ModelDiscoveryPanelProps = {
   protocol: ProviderProtocol | null
   /** 同一编辑表单里当前（可能尚未保存）的地址。 */
   baseUrl: string
+  /** 已保存的这套自定义 provider 地址；只有编辑已有 provider 时才传。 */
+  savedBaseUrl?: string | null
   /** 当前（可能尚未保存）的密钥来源草稿。 */
   credential: ProviderCredentialDraft
   onCredentialChange: (next: ProviderCredentialDraft) => void
@@ -60,6 +66,7 @@ export function ModelDiscoveryPanel({
   providerId,
   protocol,
   baseUrl,
+  savedBaseUrl,
   credential,
   onCredentialChange,
   showCredentialFields,
@@ -78,21 +85,80 @@ export function ModelDiscoveryPanel({
   const [fetching, setFetching] = useState(false)
   const [applying, setApplying] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  /**
+   * 已存本机密钥将被带到的那个新地址（确认弹层展示的原文快照）。
+   * 非空时先让用户确认；确认前不发请求，表单一变就作废。
+   */
+  const [pendingConfirm, setPendingConfirm] = useState<string | null>(null)
 
+  /**
+   * 当前表单的连接目标（不含明文密钥）。协议、实际地址、密钥来源或环境变量名
+   * 一变就算新目标；同一目标里重新输入密钥也会让旧候选失效（密钥的「指纹」
+   * 用依赖项直接比较，不拼进可打印的目标字符串）。
+   */
+  const targetKey = connectionTargetKey({
+    owner: providerId ?? `${source}:${catalogProviderId ?? ''}`,
+    protocol,
+    baseUrl,
+    savedBaseUrl,
+    authMode: credential.authMode,
+    envVar: credential.envVar
+  })
+
+  /**
+   * 每次目标变化 / 显式重置都换一代请求身份。之前发出的获取或加入即使晚到，
+   * 看到代次不一致就直接丢弃，不写进眼前这个目标的候选、勾选与错误提示。
+   */
+  const scopeRef = useRef(0)
   useEffect(() => {
+    scopeRef.current += 1
     setCandidates(null)
     setSelectedIds([])
     setError(null)
-  }, [resetToken])
+    setFetching(false)
+    setApplying(false)
+    setPendingConfirm(null)
+    onDraftSelectionChange?.([])
+  }, [targetKey, credential.apiKey, resetToken])
 
   const busy = disabled || fetching || applying
   const selected = candidates === null ? [] : selectedCandidates(candidates, selectedIds)
 
-  async function onFetch(): Promise<void> {
+  function needsReuseConfirmation(): boolean {
+    if (source !== 'custom' || providerId === null) {
+      return false
+    }
+    if (savedBaseUrl === undefined || savedBaseUrl === null) {
+      return false
+    }
+    return needsStoredCredentialReuseConfirmation({
+      savedBaseUrl,
+      nextBaseUrl: baseUrl,
+      savedAuthMode: 'stored',
+      hasStoredCiphertext: hasStoredKey,
+      authMode: credential.authMode,
+      apiKey: credential.apiKey
+    })
+  }
+
+  function onFetch(): void {
     if (fetching || applying) {
       return
     }
+    if (needsReuseConfirmation()) {
+      setPendingConfirm(baseUrl.trim())
+      return
+    }
+    void runFetch(null)
+  }
+
+  async function runFetch(confirmedDestination: string | null): Promise<void> {
+    if (fetching || applying) {
+      return
+    }
+    const requestScope = scopeRef.current
     setFetching(true)
+    setPendingConfirm(null)
     setError(null)
     try {
       const result = await fetchProviderModels({
@@ -104,9 +170,20 @@ export function ModelDiscoveryPanel({
         authMode: credential.authMode,
         envVar: credential.envVar,
         apiKey: credential.apiKey,
-        knownModelIds: [...knownModelIds]
+        knownModelIds: [...knownModelIds],
+        ...(confirmedDestination === null
+          ? {}
+          : { confirmedCredentialDestination: confirmedDestination })
       })
+      if (scopeRef.current !== requestScope) {
+        return
+      }
       if (result.status === 'rejected') {
+        // 主进程也可能先于界面发现这是「已存密钥去新地址」；以它的答复为准再确认。
+        if (result.reason === 'confirmation-required') {
+          setPendingConfirm(baseUrl.trim())
+          return
+        }
         setError(discoveryFailureText(result))
         return
       }
@@ -114,9 +191,13 @@ export function ModelDiscoveryPanel({
       setSelectedIds([])
       onDraftSelectionChange?.([])
     } catch (caught) {
-      setError(failureText(caught, '获取可用模型没有完成，再试一次。'))
+      if (scopeRef.current === requestScope) {
+        setError(failureText(caught, '获取可用模型没有完成，再试一次。'))
+      }
     } finally {
-      setFetching(false)
+      if (scopeRef.current === requestScope) {
+        setFetching(false)
+      }
     }
   }
 
@@ -131,27 +212,36 @@ export function ModelDiscoveryPanel({
     if (onApply === undefined || selected.length === 0 || applying) {
       return
     }
+    const requestScope = scopeRef.current
+    const chosen = [...selected]
     setApplying(true)
     setError(null)
     try {
-      await onApply(selected)
+      await onApply(chosen)
+      if (scopeRef.current !== requestScope) {
+        return
+      }
       setCandidates((current) =>
         current === null
           ? null
           : current.filter(
-              (candidate) => !selected.some((chosen) => chosen.modelId === candidate.modelId)
+              (candidate) => !chosen.some((picked) => picked.modelId === candidate.modelId)
             )
       )
       setSelectedIds([])
       onDraftSelectionChange?.([])
     } catch (caught) {
-      setError(
-        caught instanceof Error && caught.message !== ''
-          ? caught.message
-          : '所选模型没有加入成功，再试一次。'
-      )
+      if (scopeRef.current === requestScope) {
+        setError(
+          caught instanceof Error && caught.message !== ''
+            ? caught.message
+            : '所选模型没有加入成功，再试一次。'
+        )
+      }
     } finally {
-      setApplying(false)
+      if (scopeRef.current === requestScope) {
+        setApplying(false)
+      }
     }
   }
 
@@ -162,12 +252,16 @@ export function ModelDiscoveryPanel({
           type="button"
           className="button button-small"
           disabled={busy}
-          onClick={() => void onFetch()}
+          onClick={onFetch}
         >
           获取可用模型
         </button>
         <span className="settings-hint" aria-live="polite">
-          {fetching ? '正在获取…' : candidateCountText(candidates)}
+          {fetching
+            ? '正在获取…'
+            : pendingConfirm !== null
+              ? '等待确认新地址。'
+              : candidateCountText(candidates)}
         </span>
       </div>
       <p className="field-hint">{discoverySourceHint(source)}</p>
@@ -185,6 +279,34 @@ export function ModelDiscoveryPanel({
             disabled={busy}
           />
         </>
+      ) : null}
+
+      {pendingConfirm !== null ? (
+        <div
+          className="profile-confirm"
+          role="alert"
+          data-discovery-confirm="true"
+        >
+          <span>
+            获取会使用已保存的本机密钥访问新地址 {pendingConfirm}。确认后，密钥会随请求发送到这个地址。
+          </span>
+          <button
+            type="button"
+            className="button button-small"
+            disabled={busy}
+            onClick={() => void runFetch(pendingConfirm)}
+          >
+            确认使用原密钥并获取
+          </button>
+          <button
+            type="button"
+            className="button button-small"
+            disabled={busy}
+            onClick={() => setPendingConfirm(null)}
+          >
+            取消
+          </button>
+        </div>
       ) : null}
 
       {error === null ? null : (

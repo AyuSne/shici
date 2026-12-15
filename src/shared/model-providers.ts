@@ -110,6 +110,12 @@ export type ModelProviderSummary = {
   active: boolean
   /** 该 provider 的默认模型**行 id**（库内 id，不是请求里发送的模型名）；没有模型时为 null。 */
   defaultModelRowId: string | null
+  /**
+   * 这套配置的修订时间。地址、密钥来源、模型目录等任何配置写入都会推进它，
+   * 而测试 / 调用写回的验证状态不会。界面据此判断一份迟到的测试反馈是否还
+   * 属于眼前这版配置。
+   */
+  updatedAt: string
   models: ModelProviderModelSummary[]
 }
 
@@ -243,6 +249,12 @@ export type UpdateProviderRequest = {
   baseUrl: string
   /** 不传表示保持原策略；传了就必须是 normal / always，否则整笔拒绝。 */
   retryPolicy?: ProviderRetryPolicy
+  /**
+   * 把地址改到新目的地时，继续用已保存的本机密钥发送请求所确认的新地址
+   * （界面会先展示这个目的地，确认时原样带回来）。缺少它对不上这次的新地址时
+   * 整笔拒绝，原配置一字不动。
+   */
+  confirmedCredentialDestination?: string
 }
 
 export type UpdateProviderRejection =
@@ -250,6 +262,8 @@ export type UpdateProviderRejection =
   | 'missing-base-url'
   | 'invalid-base-url'
   | 'invalid-retry-policy'
+  /** 新地址会继续使用已保存的本机密钥，还没有确认。 */
+  | 'confirmation-required'
 
 export type UpdateProviderResult =
   | { status: 'saved' }

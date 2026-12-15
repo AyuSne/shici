@@ -334,7 +334,8 @@ describe('updateModelProvider', () => {
     const result = updateModelProvider(database, {
       providerId,
       displayName: '中转二号',
-      baseUrl: 'https://relay-2.example.com/v2'
+      baseUrl: 'https://relay-2.example.com/v2',
+      confirmedCredentialDestination: 'https://relay-2.example.com/v2'
     } as UpdateProviderRequest)
 
     expect(result).toEqual({ status: 'saved' })
@@ -375,6 +376,85 @@ describe('updateModelProvider', () => {
       displayName: '改个名字',
       verification: 'verified'
     })
+  })
+
+  it('已存本机密钥带到新地址：未确认整笔拒绝且原服务不变，确认后才保存并重置验证', () => {
+    const providerId = createRelay()
+    database
+      .prepare(`UPDATE model_provider SET verification = 'verified' WHERE id = ?`)
+      .run(providerId)
+    const before = readModelProvider(database, providerId)
+
+    const refused = updateModelProvider(database, {
+      providerId,
+      displayName: '中转二号',
+      baseUrl: 'https://relay-2.example.com/v1'
+    })
+    expect(refused).toEqual({ status: 'rejected', reason: 'confirmation-required' })
+    expect(readModelProvider(database, providerId)).toEqual(before)
+
+    // 确认的是别的地址也不算数：确认必须对得上这次提交的新目的地。
+    const wrongDestination = updateModelProvider(database, {
+      providerId,
+      displayName: '中转二号',
+      baseUrl: 'https://relay-2.example.com/v1',
+      confirmedCredentialDestination: 'https://other.example.com/v1'
+    })
+    expect(wrongDestination).toEqual({ status: 'rejected', reason: 'confirmation-required' })
+    expect(readModelProvider(database, providerId)).toEqual(before)
+
+    const saved = updateModelProvider(database, {
+      providerId,
+      displayName: '中转二号',
+      baseUrl: 'https://relay-2.example.com/v1',
+      confirmedCredentialDestination: 'https://relay-2.example.com/v1'
+    })
+    expect(saved).toEqual({ status: 'saved' })
+    expect(readModelProvider(database, providerId)).toMatchObject({
+      displayName: '中转二号',
+      baseUrl: 'https://relay-2.example.com/v1',
+      verification: 'unverified'
+    })
+  })
+
+  it('地址只差无害写法不算换目的地；环境来源或没有密文时不需要凭据复用确认', () => {
+    const storedId = createRelay()
+    expect(
+      updateModelProvider(database, {
+        providerId: storedId,
+        displayName: '我的中转',
+        baseUrl: 'HTTPS://RELAY.EXAMPLE.COM:443/v1/'
+      })
+    ).toEqual({ status: 'saved' })
+
+    const envId = createRelay({
+      providerKey: 'env-relay',
+      displayName: '环境中转',
+      authMode: 'env',
+      envVar: 'E2E_ENV_KEY',
+      apiKey: ''
+    })
+    expect(
+      updateModelProvider(database, {
+        providerId: envId,
+        displayName: '环境中转',
+        baseUrl: 'https://other.example.com/v1'
+      })
+    ).toEqual({ status: 'saved' })
+
+    // 自定义 API 可以存成缺少密钥的草稿：没有可复用的密文，改地址无需确认。
+    const missingId = createRelay({
+      providerKey: 'missing-relay',
+      displayName: '缺密钥中转',
+      apiKey: ''
+    })
+    expect(
+      updateModelProvider(database, {
+        providerId: missingId,
+        displayName: '缺密钥中转',
+        baseUrl: 'https://other.example.com/v1'
+      })
+    ).toEqual({ status: 'saved' })
   })
 
   it('拒绝空名字与非法地址，找不到 provider 时明确返回缺失', () => {

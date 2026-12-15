@@ -324,6 +324,11 @@ test.describe('获取可用模型', () => {
     await expect(card.getByLabel('API 密钥')).toHaveValue('')
 
     await card.getByRole('button', { name: '获取可用模型' }).click()
+    // 地址改到新目的地且密钥留空：复用已存密钥前必须确认；确认前不发请求。
+    const reuseConfirm = card.locator('[data-discovery-confirm="true"]')
+    await expect(reuseConfirm).toContainText(`${stub.baseUrl}/v1`)
+    expect(stub.requests).toHaveLength(0)
+    await reuseConfirm.getByRole('button', { name: '确认使用原密钥并获取' }).click()
     await expect(
       card.locator('[data-discovery-candidate="relay-alpha"]')
     ).toBeVisible()
@@ -352,6 +357,10 @@ test.describe('获取可用模型', () => {
     await openEditPanel(page, 'existing-relay')
     await card.getByLabel('编辑接口地址').fill(`${stub.baseUrl}/v1`)
     await card.getByRole('button', { name: '获取可用模型' }).click()
+    await card
+      .locator('[data-discovery-confirm="true"]')
+      .getByRole('button', { name: '确认使用原密钥并获取' })
+      .click()
     await expect(
       card.locator('[data-discovery-candidate="relay-alpha"]')
     ).toBeVisible()
@@ -387,6 +396,10 @@ test.describe('获取可用模型', () => {
     await openEditPanel(page, 'existing-relay')
     await card.getByLabel('编辑接口地址').fill(`${stub.baseUrl}/v1`)
     await card.getByRole('button', { name: '获取可用模型' }).click()
+    await card
+      .locator('[data-discovery-confirm="true"]')
+      .getByRole('button', { name: '确认使用原密钥并获取' })
+      .click()
     await expect(card.locator('[data-discovery-error="true"]')).toContainText('HTTP 500')
     expect(queryModels(userDataDirectory, 'existing-relay')).toEqual(afterModels)
     expect(await page.locator('body').innerText()).not.toContain('must-not-echo-SECRET')

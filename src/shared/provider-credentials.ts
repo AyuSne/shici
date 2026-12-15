@@ -1,4 +1,5 @@
 import type { ProviderAuthMode } from './model-providers'
+import { sameServiceAddress } from './service-address'
 
 /**
  * 密钥来源的跨层类型：解析三态、编辑器输入与写回请求。
@@ -48,4 +49,32 @@ const ENV_VAR_NAME = /^[A-Za-z_][A-Za-z0-9_]*$/
 
 export function isValidEnvVarName(value: string): boolean {
   return ENV_VAR_NAME.test(value.trim())
+}
+
+/**
+ * 编辑一套已保存的模型服务时，把已保存的本机密钥带到新地址之前必须让用户
+ * 明确确认。只有「来源仍是本机、密文仍在、这次没有新填密钥、地址真的变了」
+ * 四条同时成立才需要；地址、凭据来源或实际密钥任何一项变化都会让这个判断
+ * 重新算，切回原地址也不再凭空带着旧确认。
+ *
+ * 主进程与界面共用这一份判断，避免界面确认了而主进程不认，或反过来。
+ */
+export function needsStoredCredentialReuseConfirmation(input: {
+  savedBaseUrl: string | null | undefined
+  nextBaseUrl: string | null | undefined
+  savedAuthMode: ProviderAuthMode
+  hasStoredCiphertext: boolean
+  authMode: ProviderAuthMode
+  apiKey?: string | null
+}): boolean {
+  if (input.savedAuthMode !== 'stored' || !input.hasStoredCiphertext) {
+    return false
+  }
+  if (input.authMode !== 'stored') {
+    return false
+  }
+  if ((input.apiKey ?? '').trim() !== '') {
+    return false
+  }
+  return !sameServiceAddress(input.savedBaseUrl, input.nextBaseUrl)
 }

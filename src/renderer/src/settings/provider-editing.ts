@@ -226,6 +226,8 @@ export function providerUpdateErrorText(reason: UpdateProviderRejection): string
       return '接口地址要是 http(s) 开头的完整地址。'
     case 'invalid-retry-policy':
       return '重试策略无法识别；刷新后再选一次。'
+    case 'confirmation-required':
+      return '新地址会继续使用已保存的本机密钥，需要再确认一次。'
   }
 }
 

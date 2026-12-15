@@ -14,6 +14,8 @@ import {
 } from '../../shared/model-discovery'
 import type { ProviderProtocol } from '../../shared/model-providers'
 import { isModelProtocol } from '../../shared/model-protocols'
+import { needsStoredCredentialReuseConfirmation } from '../../shared/provider-credentials'
+import { sameServiceAddress } from '../../shared/service-address'
 import { classifyFailure, type FetchLike } from '../chat/http-capture'
 import type { AppDatabase } from '../db/database'
 import { readEnvValue } from '../process-env'
@@ -167,6 +169,25 @@ function resolveDiscoveryCredential(
   if (provider.secretCiphertext === null) {
     // 清除密钥或备份恢复后的状态：与聊天一致，明确报缺失而不是匿名请求。
     return credentialFailure('missing-credential', 'stored-missing')
+  }
+  // 地址改成了新目的地却仍留空密钥：这是把已保存的本机密钥带过去，必须先由
+  // 界面展示新地址并得到明确确认；确认还得对得上这次请求的地址。未确认时
+  // 不读取密文、也不发请求。
+  if (
+    needsStoredCredentialReuseConfirmation({
+      savedBaseUrl: provider.baseUrl,
+      nextBaseUrl: request.baseUrl,
+      savedAuthMode: provider.authMode,
+      hasStoredCiphertext: provider.secretCiphertext !== null,
+      authMode: 'stored',
+      apiKey: ''
+    }) &&
+    !(
+      typeof request.confirmedCredentialDestination === 'string' &&
+      sameServiceAddress(request.confirmedCredentialDestination, request.baseUrl)
+    )
+  ) {
+    return { ok: false, failure: rejected('confirmation-required') }
   }
   const resolved = resolveProviderCredential(provider, { secrets, env })
   if (resolved.state === 'missing') {

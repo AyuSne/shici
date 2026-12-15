@@ -160,7 +160,8 @@ describe('provider 重试策略持久化', () => {
 
     updateModelProvider(database, updateRequest(providerId, {
       baseUrl: 'https://api.deepseek.com/v1',
-      retryPolicy: { mode: 'always' }
+      retryPolicy: { mode: 'always' },
+      confirmedCredentialDestination: 'https://api.deepseek.com/v1'
     }))
     expect(readModelProvider(database, providerId)).toMatchObject({
       verification: 'unverified',

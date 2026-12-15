@@ -182,6 +182,7 @@ describe('错误文案', () => {
     expect(unsupported).not.toContain('后续版本')
     expect(customProviderErrorText('missing-model')).toContain('至少要有一个模型')
     expect(providerUpdateErrorText('invalid-base-url')).toContain('http(s)')
+    expect(providerUpdateErrorText('confirmation-required')).toContain('再确认一次')
   })
 
   it('凭据类拒绝与凭据编辑共用同一份文案，不再各抄一句', () => {
